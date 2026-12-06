@@ -108,6 +108,7 @@ libcocoa/
 ./build/examples/button_example
 ./build/examples/text_input
 ./build/examples/open_file
+./build/examples/choose_save_path
 ```
 
 `minimal_window` は、アプリの起動完了時とウィンドウのクローズ時に端末へメッセージを出力します。ウィンドウを閉じた後は、アプリケーションメニューの Quit で終了できます。
@@ -115,6 +116,8 @@ libcocoa/
 `text_input` は編集欄の値を Print ボタンで端末に出力します。ラベルと編集欄の生成には macOS 10.12 以降が必要です。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 
 `open_file` はファイルを一つ選び、選択したパスを端末へ出力します。最初の引数で開始フォルダを指定できます。`NSSavePanel_runModal` が `NSModalResponseOK` を返した場合に、`NSSavePanel_URL` から借用 URL を取得します。macOS 10.9 以降では `NSURL_getFileSystemRepresentation` でパスを呼び出し側のバッファへコピーできます。
+
+`choose_save_path` は保存先を選び、確定したパスを端末へ出力します。第1引数に開始フォルダ、第2引数に初期ファイル名を指定できます。パネルが `NSModalResponseOK` を返すと、`NSSavePanel_URL` から保存先の借用 URL を取得できます。ファイルの書き込みは、その URL を受け取った利用側が行います。
 
 ## テスト
 

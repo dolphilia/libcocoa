@@ -12,3 +12,6 @@ target_link_libraries(text_input PRIVATE libcocoa)
 
 add_executable(open_file open_file.c)
 target_link_libraries(open_file PRIVATE libcocoa)
+
+add_executable(choose_save_path choose_save_path.c)
+target_link_libraries(choose_save_path PRIVATE libcocoa)

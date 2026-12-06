@@ -11,7 +11,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
-| [開くパネル](../include/libcocoa/appkit/open_panel.h)と[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダと単一ファイルの選択を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
+| [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
 
@@ -47,8 +47,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 1 | 起動とウィンドウのクローズを C に通知する。`NSApplicationDelegate` と `NSWindowDelegate` の該当メソッド。 | 完了 | [初回サイクルの結果](#初回サイクルの結果)を参照。 |
 | 2 | C からラベルと入力欄を置き、入力値を読む。`NSTextField` と `NSControl` の文字列操作。 | 完了 | [第2サイクルの結果](#第2サイクルの結果)を参照。 |
 | 3 | ファイルを一つ選び、結果を C で扱う。`NSOpenPanel` と選択結果に必要な Foundation の操作。 | 完了 | [第3サイクルの結果](#第3サイクルの結果)を参照。 |
-| 4 | 保存先を選ぶ。`NSSavePanel` の初期ファイル名と選択した URL。 | 候補 | 次回は `savePanel` と `setNameFieldStringValue:` を調べ、開くパネルと共通のモーダル API で保存先の決定とキャンセルを確認する。 |
-| 5 | コントロールを縦横に並べる。`NSStackView`、並びの方向、間隔。 | 候補 | テキスト入力例の固定配置をスタックで表現し、表示とサイズ変更を確認する。 |
+| 4 | 保存先を選ぶ。`NSSavePanel` の初期ファイル名と選択した URL。 | 完了 | [第4サイクルの結果](#第4サイクルの結果)を参照。 |
+| 5 | コントロールを縦横に並べる。`NSStackView`、並びの方向、間隔。 | 候補 | 次回は SDK で方向と間隔の型を確認し、テキスト入力例の固定配置をスタックで表現する。表示とサイズ変更を検証する。 |
 | 後続 | 独自のデリゲートを持つアプリやウィンドウからも C でライフサイクル通知を受け取る。 | 候補 | `NSNotificationCenter` による購読と、購読を解除するタイミングを調べる。 |
 
 ## 初回サイクルの結果
@@ -70,3 +70,9 @@ macOS 10.12 以降で、ラベルと編集欄を生成できるようにした�
 `NSOpenPanel` で単一ファイルを選び、共通のモーダル応答で決定とキャンセルを区別できるようにした。決定後はパネルの借用 URL から、呼び出し側のバッファへ macOS 10.9 以降でパスをコピーできる。AppKit のファイルシステム表現の長さを確認してから終端を含めてコピーするため、容量が足りない場合もバッファを保持する。 [Apple の NSURL リファレンス](https://developer.apple.com/documentation/foundation/nsurl/getfilesystemrepresentation%28_%3Amaxlength%3A%29) · [利用例](../examples/open_file.c) · [テスト](../tests/open_panel.c)
 
 ユニバーサルビルドとデスクトップセッションでの CTest 4 件を確認した。インストール後に `find_package(libcocoa)` からパネルとパス変換のテストをリンクし、Apple Silicon と Rosetta の両方で通過した。Apple Silicon では実際の開くパネルで検証用ファイルを選択し、表示されたパスと終了コードを確認した。別の起動でキャンセルの応答と終了も確認した。
+
+## 第4サイクルの結果
+
+`NSSavePanel_savePanel` とファイル名欄の読み書きを追加した。ファイル名欄は macOS 10.6 以降で使え、パネルが `NSString` をコピーする。保存先を確定した後は、共通のモーダル API から返る借用 URL を C のバッファにコピーできる。 [Apple の NSSavePanel リファレンス](https://developer.apple.com/documentation/appkit/nssavepanel/namefieldstringvalue?language=objc) · [利用例](../examples/choose_save_path.c) · [テスト](../tests/save_panel.c)
+
+macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビルドと CTest 5 件を確認した。インストール済みライブラリからリンクしたテストと、実際のパネルでのキャンセルおよび正常終了は、Apple Silicon と Rosetta の両方で確認した。Apple Silicon では、実際の保存パネルで日本語と空白を含むファイル名を確定し、指定フォルダのパスと終了コード 0 を確認した。出力先フォルダが空のままであることも確認した。

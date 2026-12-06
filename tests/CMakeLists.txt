@@ -19,3 +19,8 @@ add_executable(libcocoa_open_panel open_panel.c)
 target_link_libraries(libcocoa_open_panel PRIVATE libcocoa)
 add_test(NAME libcocoa_open_panel COMMAND libcocoa_open_panel)
 set_tests_properties(libcocoa_open_panel PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_save_panel save_panel.c)
+target_link_libraries(libcocoa_save_panel PRIVATE libcocoa)
+add_test(NAME libcocoa_save_panel COMMAND libcocoa_save_panel)
+set_tests_properties(libcocoa_save_panel PROPERTIES TIMEOUT 15)
