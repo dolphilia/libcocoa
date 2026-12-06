@@ -119,6 +119,7 @@ libcocoa/
 ./build/examples/text_input
 ./build/examples/open_file
 ./build/examples/choose_save_path
+./build/examples/file_sheets.app/Contents/MacOS/file_sheets
 ```
 
 `minimal_window` は、アプリの起動完了時とウィンドウのクローズ時に端末へメッセージを出力します。ウィンドウを閉じた後は、アプリケーションメニューの Quit で終了できます。
@@ -128,6 +129,8 @@ libcocoa/
 `open_file` はファイルを一つ選び、選択したパスを端末へ出力します。最初の引数で開始フォルダを指定できます。`NSSavePanel_runModal` が `NSModalResponseOK` を返した場合に、`NSSavePanel_URL` から借用 URL を取得します。macOS 10.9 以降では `NSURL_getFileSystemRepresentation` でパスを呼び出し側のバッファへコピーできます。
 
 `choose_save_path` は保存先を選び、確定したパスを端末へ出力します。第1引数に開始フォルダ、第2引数に初期ファイル名を指定できます。パネルが `NSModalResponseOK` を返すと、`NSSavePanel_URL` から保存先の借用 URL を取得できます。ファイルの書き込みは、その URL を受け取った利用側が行います。
+
+`file_sheets` はCから親窓にOpen／Saveシートを非同期に表示します。選択したパスまたは取消しを画面と端末に表示します。Saveで選んだパスへの書き込みは利用側が行います。
 
 ## テスト
 

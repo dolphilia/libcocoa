@@ -15,3 +15,7 @@ target_link_libraries(open_file PRIVATE libcocoa)
 
 add_executable(choose_save_path choose_save_path.c)
 target_link_libraries(choose_save_path PRIVATE libcocoa)
+
+add_executable(file_sheets MACOSX_BUNDLE file_sheets.c)
+target_link_libraries(file_sheets PRIVATE libcocoa)
+set_target_properties(file_sheets PROPERTIES MACOSX_BUNDLE_GUI_IDENTIFIER org.libcocoa.file-sheets)
