@@ -1,4 +1,5 @@
 #import <AppKit/AppKit.h>
+#import <objc/runtime.h>
 
 #include "libcocoa/canvas.h"
 
@@ -327,5 +328,73 @@ void libcocoa_ax_post(libcocoa_ref element, libcocoa_accessibility_event event)
         NSAccessibilityValueChangedNotification, NSAccessibilitySelectedChildrenChangedNotification};
     if (element && event >= 0 && (size_t)event < sizeof(names) / sizeof(names[0])) {
         NSAccessibilityPostNotification((__bridge id)element, names[event]);
+    }
+}
+
+@interface LibcocoaAXMenuFocus : NSObject
+@property(nonatomic, strong) NSArray *menus;
+@property(nonatomic, strong) id selected;
+@end
+
+@implementation LibcocoaAXMenuFocus
+@end
+
+static char menu_focus_key;
+
+void libcocoa_ax_close_menu_focus(libcocoa_ref reference, size_t keep)
+{
+    NSView *view = (__bridge NSView *)reference;
+    if (!view) return;
+    LibcocoaAXMenuFocus *focus = objc_getAssociatedObject(view, &menu_focus_key);
+    NSArray *before = focus.menus;
+    if (keep >= before.count) return;
+
+    focus.menus = [before subarrayWithRange:NSMakeRange(0, keep)];
+    focus.selected = nil;
+    if (!keep) objc_setAssociatedObject(view, &menu_focus_key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    for (NSUInteger i = before.count; i > keep; --i)
+        NSAccessibilityPostNotification(before[i - 1], (NSString *)kAXMenuClosedNotification);
+}
+
+static NSArray *menu_path(NSView *view, id focused)
+{
+    NSMutableArray *menus = [NSMutableArray array];
+    NSHashTable *visited = [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
+    for (id node = focused; node && node != view && ![visited containsObject:node];
+         node = [node accessibilityParent]) {
+        if (![node respondsToSelector:@selector(accessibilityParent)] ||
+            ![node respondsToSelector:@selector(accessibilityRole)]) break;
+        [visited addObject:node];
+        if ([[node accessibilityRole] isEqualToString:NSAccessibilityMenuRole]) [menus addObject:node];
+    }
+    return [[menus reverseObjectEnumerator] allObjects];
+}
+
+void libcocoa_ax_sync_menu_focus(libcocoa_ref reference, bool track)
+{
+    NSView *view = (__bridge NSView *)reference;
+    if (!view) return;
+
+    LibcocoaAXMenuFocus *previous = objc_getAssociatedObject(view, &menu_focus_key);
+    id focused = track ? [view accessibilityFocusedUIElement] : nil;
+    NSArray *current = focused ? menu_path(view, focused) : @[];
+    id selected = current.count && [[focused accessibilityRole] isEqualToString:NSAccessibilityMenuItemRole]
+        ? focused : nil;
+
+    NSArray *before = previous.menus;
+    NSUInteger common = 0;
+    while (common < before.count && common < current.count && before[common] == current[common]) ++common;
+
+    id before_selection = previous.selected;
+    if (common != before.count || common != current.count || before_selection != selected) {
+        libcocoa_ax_close_menu_focus(reference, common);
+        LibcocoaAXMenuFocus *next = current.count ? [LibcocoaAXMenuFocus new] : nil;
+        next.menus = current;
+        next.selected = selected;
+        objc_setAssociatedObject(view, &menu_focus_key, next, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        for (NSUInteger i = common; i < current.count; ++i)
+            NSAccessibilityPostNotification(current[i], (NSString *)kAXMenuOpenedNotification);
+        if (selected && before_selection != selected)
+            NSAccessibilityPostNotification(selected, (NSString *)kAXMenuItemSelectedNotification);
     }
 }

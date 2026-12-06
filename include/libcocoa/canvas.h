@@ -65,6 +65,12 @@ void libcocoa_window_set_content(libcocoa_ref window, libcocoa_ref content);
 libcocoa_ref libcocoa_canvas_ax_element(libcocoa_ref canvas, uint32_t id, libcocoa_accessibility_role role);
 void libcocoa_ax_post(libcocoa_ref element, libcocoa_accessibility_event event);
 
+/* On the main thread, close tracked menus beyond the retained ancestor count
+ * before updating or removing the accessibility provider. Then sync the new
+ * focus after publishing the tree. Pass false when focus is outside a menu. */
+void libcocoa_ax_close_menu_focus(libcocoa_ref view, size_t keep);
+void libcocoa_ax_sync_menu_focus(libcocoa_ref view, bool track);
+
 #ifdef __cplusplus
 }
 #endif
