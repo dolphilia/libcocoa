@@ -10,6 +10,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | --- | --- |
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
+| [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
 
@@ -43,8 +44,9 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 順番 | 用途と対象 API | 状態 | 次に確かめること |
 | --- | --- | --- | --- |
 | 1 | 起動とウィンドウのクローズを C に通知する。`NSApplicationDelegate` と `NSWindowDelegate` の該当メソッド。 | 完了 | [初回サイクルの結果](#初回サイクルの結果)を参照。 |
-| 2 | C からラベルと入力欄を置き、入力値を読む。`NSTextField` と `NSControl` の文字列操作。 | 候補 | 次回は SDK の `labelWithString:` と `stringValue` の宣言と所有権を確認し、既存のビューと文字列 API で試作する。空文字列と日本語の入出力も確認する。 |
-| 3 | ファイルを一つ選び、結果を C で扱う。`NSOpenPanel` と選択結果に必要な Foundation の操作。 | 候補 | 選択とキャンセルを区別し、URL またはパスの有効期間を示せるか。保存先の選択は後続候補にする。 |
+| 2 | C からラベルと入力欄を置き、入力値を読む。`NSTextField` と `NSControl` の文字列操作。 | 完了 | [第2サイクルの結果](#第2サイクルの結果)を参照。 |
+| 3 | ファイルを一つ選び、結果を C で扱う。`NSOpenPanel` と選択結果に必要な Foundation の操作。 | 候補 | 次回は `NSSavePanel` から継承したモーダル応答と URL の所有権を調べ、選択とキャンセルを区別する。 |
+| 4 | 保存先を選ぶ。`NSSavePanel` の初期ファイル名と選択した URL。 | 候補 | ファイル選択と共通のモーダル API を使い、保存先の決定とキャンセルを確認する。 |
 | 後続 | 独自のデリゲートを持つアプリやウィンドウからも C でライフサイクル通知を受け取る。 | 候補 | `NSNotificationCenter` による購読と、購読を解除するタイミングを調べる。 |
 
 ## 初回サイクルの結果
@@ -54,3 +56,9 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 - macOS 15.8.3 で macOS 15.5 SDK を使い、`arm64;x86_64` のユニバーサルビルドを `-Wall -Wextra -Werror` 付きで確認した。CTest は 2 件とも通過し、両テストを Rosetta 上の `x86_64` でも実行した。macOS 14.5 SDK でも Debug ビルドと CTest を確認した。
 - インストールしたライブラリを別の CMake プロジェクトの `find_package(libcocoa)` から利用し、`arm64` と Rosetta 上の `x86_64` でライフサイクルのテストを実行した。同じライブラリで `minimal_window` を起動し、実際の起動完了通知、ウィンドウ表示、クローズ通知、Quit メニューでの終了を両方で確認した。実行検証には Apple Silicon の実機を使用した。
 - CTest では起動完了通知をテストから送出し、デリゲートを経由した受け渡し、入れ替え、解除を確認する。クローズ通知は AppKit の `close` を実際に呼び出して確認する。
+
+## 第2サイクルの結果
+
+macOS 10.12 以降で、ラベルと編集欄を生成できるようにした。配置は `NSView_setFrame`、文字列値の読み書きは `NSControl`、C への変換は `NSString_UTF8String` を使う。`stringValue` の読み出しでは AppKit が編集中の値を検証する。 [Apple の NSControl リファレンス](https://developer.apple.com/documentation/appkit/nscontrol/stringvalue) · [利用例](../examples/text_input.c) · [テスト](../tests/text_input.c)
+
+ユニバーサルビルドを `-Wall -Wextra -Werror` で通し、CTest 3 件と Rosetta での入力テストを確認した。macOS 15.8.3 で、インストール後に `find_package(libcocoa)` から利用例とテストをリンクし、Apple Silicon と Rosetta の両方で日本語・絵文字を編集欄に入力して C に読み出し、続けて空欄の読み出しと Quit を確認した。

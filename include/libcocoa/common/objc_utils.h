@@ -22,6 +22,8 @@ void NSAutoreleasePool_drain(id pool);
 
 /* Returns an autoreleased string. */
 id NSString_stringWithUTF8String(const char* str);
+/* Returns borrowed UTF-8 bytes, or NULL. Copy them for use beyond the current context. */
+const char* NSString_UTF8String(id string);
 
 #ifdef __cplusplus
 }

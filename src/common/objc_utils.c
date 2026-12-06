@@ -35,3 +35,7 @@ void NSAutoreleasePool_drain(id pool) {
 id NSString_stringWithUTF8String(const char* str) {
     return ((id (*)(id, SEL, const char*))objc_msgSend)((id)objc_getClass("NSString"), sel_registerName("stringWithUTF8String:"), str);
 }
+
+const char* NSString_UTF8String(id string) {
+    return ((const char* (*)(id, SEL))objc_msgSend)(string, sel_registerName("UTF8String"));
+}

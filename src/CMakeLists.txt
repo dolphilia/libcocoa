@@ -4,6 +4,8 @@ set(LIBCOCOA_SOURCES
     appkit/lifecycle.c
     appkit/window.c
     appkit/view.c
+    appkit/control.c
+    appkit/text_field.c
     appkit/button.c
     appkit/alert.c
     appkit/menu.c

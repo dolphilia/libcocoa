@@ -106,9 +106,12 @@ libcocoa/
 ./build/examples/minimal_window
 ./build/examples/simple_window
 ./build/examples/button_example
+./build/examples/text_input
 ```
 
 `minimal_window` は、アプリの起動完了時とウィンドウのクローズ時に端末へメッセージを出力します。ウィンドウを閉じた後は、アプリケーションメニューの Quit で終了できます。
+
+`text_input` は編集欄の値を Print ボタンで端末に出力します。ラベルと編集欄の生成には macOS 10.12 以降が必要です。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 
 ## テスト
 

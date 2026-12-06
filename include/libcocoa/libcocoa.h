@@ -6,6 +6,8 @@
 #include "appkit/application.h"
 #include "appkit/window.h"
 #include "appkit/view.h"
+#include "appkit/control.h"
+#include "appkit/text_field.h"
 #include "appkit/button.h"
 #include "appkit/alert.h"
 #include "appkit/menu.h"

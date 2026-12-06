@@ -9,3 +9,8 @@ target_link_libraries(libcocoa_lifecycle PRIVATE libcocoa)
 
 add_test(NAME libcocoa_lifecycle COMMAND libcocoa_lifecycle)
 set_tests_properties(libcocoa_lifecycle PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_text_input text_input.c)
+target_link_libraries(libcocoa_text_input PRIVATE libcocoa)
+add_test(NAME libcocoa_text_input COMMAND libcocoa_text_input)
+set_tests_properties(libcocoa_text_input PROPERTIES TIMEOUT 15)

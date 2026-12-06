@@ -9,6 +9,7 @@ extern "C" {
 
 /* The parent view retains the subview. */
 void NSView_addSubview(id view, id subview);
+void NSView_setFrame(id view, CGRect frame);
 
 #ifdef __cplusplus
 }
