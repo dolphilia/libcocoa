@@ -2,6 +2,7 @@
 #import <objc/runtime.h>
 
 #include "libcocoa/interface.h"
+#include "libcocoa/views.h"
 
 @interface LibcocoaAction : NSObject <NSMenuItemValidation> {
 @public
@@ -219,6 +220,16 @@ void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref 
     } else {
         [header.bottomAnchor constraintLessThanOrEqualToAnchor:content.bottomAnchor constant:-margin].active = YES;
     }
+}
+
+void libcocoa_view_attach_fill(libcocoa_ref view, libcocoa_ref parent)
+{
+    NSView *child = (__bridge NSView *)view;
+    NSView *host = (__bridge NSView *)parent;
+    if (!child || !host) return;
+    child.frame = host.bounds;
+    child.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [host addSubview:child];
 }
 
 void libcocoa_window_minimum(libcocoa_ref window, double width, double height)

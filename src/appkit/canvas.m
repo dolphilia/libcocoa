@@ -6,6 +6,7 @@
 @public
     libcocoa_canvas_callbacks callbacks;
     void *context;
+    bool opaque;
 }
 - (NSArray *)childrenFor:(uint32_t)identifier selected:(bool)selected;
 @end
@@ -31,7 +32,7 @@ static bool translate_key(unsigned short key_code, libcocoa_key *key)
 
 - (void)dealloc { [NSNotificationCenter.defaultCenter removeObserver:self]; }
 - (BOOL)isFlipped { return YES; }
-- (BOOL)isOpaque { return YES; }
+- (BOOL)isOpaque { return opaque; }
 - (BOOL)acceptsFirstResponder { return YES; }
 
 - (void)layoutContents
@@ -266,7 +267,16 @@ libcocoa_ref libcocoa_canvas_create(double width, double height,
     if (!canvas) return NULL;
     canvas->callbacks = *callbacks;
     canvas->context = context;
+    canvas->opaque = true;
     return (__bridge_retained libcocoa_ref)canvas;
+}
+
+void libcocoa_canvas_set_opaque(libcocoa_ref canvas, bool opaque)
+{
+    LibcocoaCanvas *native = (__bridge LibcocoaCanvas *)canvas;
+    if (!native || native->opaque == opaque) return;
+    native->opaque = opaque;
+    native.needsDisplay = YES;
 }
 
 void libcocoa_canvas_invalidate(libcocoa_ref canvas)

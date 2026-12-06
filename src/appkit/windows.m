@@ -162,6 +162,14 @@ void libcocoa_window_unobserve(libcocoa_ref observers)
 }
 
 bool libcocoa_window_minimized(libcocoa_ref window) { return ((__bridge NSWindow *)window).miniaturized; }
+
+void libcocoa_window_set_minimized(libcocoa_ref window, bool minimized)
+{
+    NSWindow *native = (__bridge NSWindow *)window;
+    if (minimized) [native miniaturize:nil];
+    else [native deminiaturize:nil];
+}
+
 bool libcocoa_window_visible(libcocoa_ref window) { return ((__bridge NSWindow *)window).visible; }
 bool libcocoa_window_is_key(libcocoa_ref window) { return ((__bridge NSWindow *)window).isKeyWindow; }
 

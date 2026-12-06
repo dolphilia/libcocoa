@@ -52,6 +52,8 @@ typedef struct {
  * callback context, including when an accessibility client may retain elements. */
 libcocoa_ref libcocoa_canvas_create(double width, double height,
                                     const libcocoa_canvas_callbacks *callbacks, void *context);
+/* An overlay still handles input and exposes accessibility elements. */
+void libcocoa_canvas_set_opaque(libcocoa_ref canvas, bool opaque);
 void libcocoa_canvas_invalidate(libcocoa_ref canvas);
 void libcocoa_canvas_redraw(libcocoa_ref canvas);
 bool libcocoa_canvas_key_window(libcocoa_ref canvas);

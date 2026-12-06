@@ -40,6 +40,8 @@ void libcocoa_window_clear_delegate(libcocoa_ref window, libcocoa_ref delegate);
 libcocoa_ref libcocoa_window_observe(libcocoa_ref window, libcocoa_window_callback callback, void *context);
 void libcocoa_window_unobserve(libcocoa_ref observers);
 bool libcocoa_window_minimized(libcocoa_ref window);
+/* Requests miniaturization or restoration. Observe the window event for completion. */
+void libcocoa_window_set_minimized(libcocoa_ref window, bool minimized);
 bool libcocoa_window_visible(libcocoa_ref window);
 bool libcocoa_window_is_key(libcocoa_ref window);
 bool libcocoa_window_attachable(libcocoa_ref window);
