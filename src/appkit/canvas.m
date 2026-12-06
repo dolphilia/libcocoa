@@ -3,12 +3,26 @@
 
 #include "libcocoa/canvas.h"
 
+@class LibcocoaCanvas, LibcocoaAXNode;
+
+@interface LibcocoaCanvasAXTree : NSObject
+@property(nonatomic, weak) LibcocoaCanvas *canvas;
+@property(nonatomic) libcocoa_ax_action_handler action;
+@property(nonatomic) void *actionContext;
+@property(nonatomic, strong) NSDictionary<NSNumber *, LibcocoaAXNode *> *nodes;
+@property(nonatomic, strong) NSArray<LibcocoaAXNode *> *displayOrder;
+@property(nonatomic, strong) LibcocoaAXNode *root;
+@property(nonatomic, strong) LibcocoaAXNode *focused;
+- (LibcocoaAXNode *)hitTest:(NSPoint)point;
+@end
+
 @interface LibcocoaCanvas : NSView {
 @public
     libcocoa_canvas_callbacks callbacks;
     void *context;
     bool opaque;
 }
+@property(nonatomic, strong) LibcocoaCanvasAXTree *axTree;
 - (NSArray *)childrenFor:(uint32_t)identifier selected:(bool)selected;
 @end
 
@@ -147,19 +161,171 @@ static bool translate_key(unsigned short key_code, libcocoa_key *key)
     return children;
 }
 
-- (BOOL)isAccessibilityElement { return context && callbacks.child; }
+- (BOOL)isAccessibilityElement { return self.axTree != nil || (context && callbacks.child); }
 - (NSAccessibilityRole)accessibilityRole { return NSAccessibilityGroupRole; }
-- (NSArray *)accessibilityChildren { return [self childrenFor:0 selected:false]; }
+- (NSArray *)accessibilityChildren
+{
+    if (self.axTree) return [(id)self.axTree.root isAccessibilityElement] ? @[self.axTree.root] : @[];
+    return [self childrenFor:0 selected:false];
+}
 - (id)accessibilityFocusedUIElement
 {
+    if (self.axTree) return (id)self.axTree.focused ?: self;
     if (!context || !callbacks.focused_element) return self;
     return (__bridge id)callbacks.focused_element(context) ?: self;
 }
 - (id)accessibilityHitTest:(NSPoint)point
 {
-    if (!context || !callbacks.hit_test) return self;
+    if (!self.axTree && (!context || !callbacks.hit_test)) return self;
     const NSPoint local = [self convertPoint:[self.window convertPointFromScreen:point] fromView:nil];
+    if (self.axTree) return (id)[self.axTree hitTest:local] ?: self;
     return (__bridge id)callbacks.hit_test(context, local.x, local.y) ?: self;
+}
+@end
+
+@interface LibcocoaAXNode : NSAccessibilityElement {
+@public
+    libcocoa_ax_node info;
+}
+@property(nonatomic, weak) LibcocoaCanvasAXTree *tree;
+@property(nonatomic, weak) LibcocoaAXNode *parentNode;
+@property(nonatomic, weak) LibcocoaAXNode *outline;
+@property(nonatomic, strong) NSMutableArray<LibcocoaAXNode *> *children;
+@property(nonatomic, strong) NSMutableArray<LibcocoaAXNode *> *rows;
+@property(nonatomic, strong) NSMutableArray<LibcocoaAXNode *> *selectedRows;
+@property(nonatomic, copy) NSString *title;
+@property(nonatomic) NSUInteger rowIndex;
+@property(nonatomic) NSUInteger disclosureLevel;
+@end
+
+@implementation LibcocoaCanvasAXTree
+- (LibcocoaAXNode *)hitTest:(NSPoint)point
+{
+    for (LibcocoaAXNode *node in self.displayOrder.reverseObjectEnumerator) {
+        const libcocoa_drawing_rect bounds = node->info.bounds;
+        if (NSPointInRect(point, NSMakeRect(bounds.x, bounds.y, bounds.width, bounds.height))) return node;
+    }
+    return nil;
+}
+@end
+
+@implementation LibcocoaAXNode
+- (BOOL)active
+{
+    return !(info.state & LIBCOCOA_AX_NODE_HIDDEN) && self.tree.canvas.window && self.tree.nodes[@(info.id)] == self;
+}
+- (BOOL)isAccessibilityElement { return self.active; }
+- (BOOL)isAccessibilityEnabled { return self.active && !(info.state & LIBCOCOA_AX_NODE_DISABLED); }
+- (BOOL)supports:(unsigned)actions { return self.accessibilityEnabled && (info.actions & actions) != 0; }
+- (BOOL)perform:(libcocoa_ax_action)action
+{
+    LibcocoaCanvasAXTree *tree = self.tree;
+    return [self supports:action] && tree.action && tree.action(tree.actionContext, info.id, action);
+}
+- (NSAccessibilityRole)accessibilityRole
+{
+    const NSAccessibilityRole roles[] = {NSAccessibilityGroupRole, NSAccessibilityButtonRole,
+        NSAccessibilityCheckBoxRole, NSAccessibilityOutlineRole, NSAccessibilityRowRole,
+        NSAccessibilityMenuRole, NSAccessibilityMenuItemRole};
+    return roles[info.role];
+}
+- (NSString *)accessibilityTitle { return self.active ? self.title : nil; }
+- (NSString *)accessibilityLabel { return self.accessibilityTitle; }
+- (id)accessibilityParent
+{
+    if (!self.active) return nil;
+    return (id)self.outline ?: (id)self.parentNode ?: self.tree.canvas;
+}
+- (id)accessibilityWindow { return self.active ? self.tree.canvas.window : nil; }
+- (id)accessibilityTopLevelUIElement { return self.accessibilityWindow; }
+- (NSRect)accessibilityFrame
+{
+    const libcocoa_drawing_rect bounds = info.bounds;
+    return self.active ? NSAccessibilityFrameInView(self.tree.canvas,
+        NSMakeRect(bounds.x, bounds.y, bounds.width, bounds.height)) : NSZeroRect;
+}
+- (NSArray *)accessibilityChildren
+{
+    if (!self.active) return @[];
+    if (info.role == LIBCOCOA_AX_NODE_OUTLINE) return self.rows;
+    if (info.role != LIBCOCOA_AX_NODE_ROW) return self.children;
+    NSMutableArray *controls = [NSMutableArray array];
+    for (LibcocoaAXNode *child in self.children)
+        if (child->info.role != LIBCOCOA_AX_NODE_ROW) [controls addObject:child];
+    return controls;
+}
+- (NSArray *)accessibilityRows { return self.active ? self.rows : @[]; }
+- (NSArray *)accessibilityVisibleRows { return self.accessibilityRows; }
+- (NSArray *)accessibilitySelectedRows { return self.active ? self.selectedRows : @[]; }
+- (NSInteger)accessibilityRowCount { return (NSInteger)self.accessibilityRows.count; }
+- (NSInteger)accessibilityIndex { return (NSInteger)self.rowIndex; }
+- (NSInteger)accessibilityDisclosureLevel { return (NSInteger)self.disclosureLevel; }
+- (id)accessibilityDisclosedByRow
+{
+    LibcocoaAXNode *parent = self.parentNode;
+    return self.active && parent && parent->info.role == LIBCOCOA_AX_NODE_ROW ? parent : nil;
+}
+- (NSArray *)accessibilityDisclosedRows
+{
+    NSMutableArray *rows = [NSMutableArray array];
+    if (self.accessibilityDisclosed) {
+        for (LibcocoaAXNode *child in self.children)
+            if (child->info.role == LIBCOCOA_AX_NODE_ROW) [rows addObject:child];
+    }
+    return rows;
+}
+- (BOOL)isAccessibilityExpanded { return self.active && (info.state & LIBCOCOA_AX_NODE_EXPANDED); }
+- (void)setAccessibilityExpanded:(BOOL)expanded
+{
+    if (expanded != self.accessibilityExpanded)
+        [self perform:expanded ? LIBCOCOA_AX_ACTION_EXPAND : LIBCOCOA_AX_ACTION_COLLAPSE];
+}
+- (BOOL)isAccessibilityDisclosed { return self.accessibilityExpanded; }
+- (void)setAccessibilityDisclosed:(BOOL)disclosed { self.accessibilityExpanded = disclosed; }
+- (BOOL)isAccessibilityFocused { return self.active && self.tree.focused == self; }
+- (void)setAccessibilityFocused:(BOOL)focused { if (focused) [self perform:LIBCOCOA_AX_ACTION_FOCUS]; }
+- (BOOL)isAccessibilitySelected { return self.active && (info.state & LIBCOCOA_AX_NODE_SELECTED); }
+- (void)setAccessibilitySelected:(BOOL)selected { if (selected) [self perform:LIBCOCOA_AX_ACTION_SELECT]; }
+- (BOOL)accessibilityPerformPick { return [self perform:LIBCOCOA_AX_ACTION_SELECT]; }
+- (BOOL)accessibilityPerformPress
+{
+    return [self perform:(info.actions & LIBCOCOA_AX_ACTION_PRESS) ? LIBCOCOA_AX_ACTION_PRESS : LIBCOCOA_AX_ACTION_SELECT];
+}
+- (BOOL)accessibilityPerformShowMenu { return [self perform:LIBCOCOA_AX_ACTION_SHOW_MENU]; }
+- (BOOL)checkable
+{
+    return self.active && (info.role == LIBCOCOA_AX_NODE_CHECKBOX || (info.state & LIBCOCOA_AX_NODE_CHECKABLE));
+}
+- (id)accessibilityValue { return self.checkable ? @((info.state & LIBCOCOA_AX_NODE_CHECKED) != 0) : nil; }
+- (NSArray *)accessibilityAttributeNames
+{
+    NSArray *names = [super accessibilityAttributeNames];
+    if (info.role == LIBCOCOA_AX_NODE_MENU_ITEM && self.checkable)
+        return [names arrayByAddingObject:(NSString *)kAXMenuItemMarkCharAttribute];
+    return names;
+}
+- (id)accessibilityAttributeValue:(NSString *)attribute
+{
+    if ([attribute isEqualToString:(NSString *)kAXMenuItemMarkCharAttribute])
+        return self.checkable && (info.state & LIBCOCOA_AX_NODE_CHECKED) ? @"✓" : nil;
+    return [super accessibilityAttributeValue:attribute];
+}
+- (BOOL)isAccessibilitySelectorAllowed:(SEL)selector
+{
+    if (selector == @selector(accessibilityRows) || selector == @selector(accessibilitySelectedRows) ||
+        selector == @selector(accessibilityVisibleRows) || selector == @selector(accessibilityRowCount))
+        return self.active && info.role == LIBCOCOA_AX_NODE_OUTLINE;
+    if (selector == @selector(isAccessibilityDisclosed) || selector == @selector(isAccessibilityExpanded))
+        return self.active && (info.actions & (LIBCOCOA_AX_ACTION_EXPAND | LIBCOCOA_AX_ACTION_COLLAPSE));
+    if (selector == @selector(accessibilityPerformPress))
+        return [self supports:LIBCOCOA_AX_ACTION_PRESS | LIBCOCOA_AX_ACTION_SELECT];
+    if (selector == @selector(accessibilityPerformPick) || selector == @selector(setAccessibilitySelected:))
+        return [self supports:LIBCOCOA_AX_ACTION_SELECT];
+    if (selector == @selector(accessibilityPerformShowMenu)) return [self supports:LIBCOCOA_AX_ACTION_SHOW_MENU];
+    if (selector == @selector(setAccessibilityFocused:)) return [self supports:LIBCOCOA_AX_ACTION_FOCUS];
+    if (selector == @selector(setAccessibilityDisclosed:) || selector == @selector(setAccessibilityExpanded:))
+        return [self supports:LIBCOCOA_AX_ACTION_EXPAND | LIBCOCOA_AX_ACTION_COLLAPSE];
+    return [super isAccessibilitySelectorAllowed:selector];
 }
 @end
 
@@ -283,7 +449,10 @@ void libcocoa_canvas_set_opaque(libcocoa_ref canvas, bool opaque)
 void libcocoa_canvas_invalidate(libcocoa_ref canvas)
 {
     LibcocoaCanvas *native = (__bridge LibcocoaCanvas *)canvas;
-    if (native) native->context = NULL;
+    if (native) {
+        libcocoa_canvas_ax_tree_detach(canvas);
+        native->context = NULL;
+    }
 }
 
 void libcocoa_canvas_redraw(libcocoa_ref canvas) { ((__bridge NSView *)canvas).needsDisplay = YES; }
@@ -325,10 +494,109 @@ libcocoa_ref libcocoa_canvas_ax_element(libcocoa_ref canvas, uint32_t identifier
 void libcocoa_ax_post(libcocoa_ref element, libcocoa_accessibility_event event)
 {
     const NSAccessibilityNotificationName names[] = {NSAccessibilityFocusedUIElementChangedNotification,
-        NSAccessibilityValueChangedNotification, NSAccessibilitySelectedChildrenChangedNotification};
+        NSAccessibilityValueChangedNotification, NSAccessibilitySelectedChildrenChangedNotification,
+        NSAccessibilityLayoutChangedNotification, NSAccessibilityRowExpandedNotification,
+        NSAccessibilityRowCollapsedNotification, NSAccessibilitySelectedRowsChangedNotification};
     if (element && event >= 0 && (size_t)event < sizeof(names) / sizeof(names[0])) {
         NSAccessibilityPostNotification((__bridge id)element, names[event]);
     }
+}
+
+static LibcocoaCanvas *ax_canvas(libcocoa_ref reference)
+{
+    id view = (__bridge id)reference;
+    return [view isKindOfClass:LibcocoaCanvas.class] ? view : nil;
+}
+
+bool libcocoa_canvas_ax_tree_attach(libcocoa_ref reference, libcocoa_ax_action_handler action, void *context)
+{
+    LibcocoaCanvas *canvas = ax_canvas(reference);
+    if (!canvas || canvas.axTree || canvas->callbacks.child || !action) return false;
+    LibcocoaCanvasAXTree *tree = [LibcocoaCanvasAXTree new];
+    tree.canvas = canvas;
+    tree.action = action;
+    tree.actionContext = context;
+    canvas.axTree = tree;
+    return true;
+}
+
+bool libcocoa_canvas_ax_tree_replace(libcocoa_ref reference, const libcocoa_ax_node *nodes, size_t count, uint64_t focus)
+{
+    LibcocoaCanvasAXTree *tree = ax_canvas(reference).axTree;
+    if (!tree || !nodes || !count) return false;
+
+    NSMutableDictionary *elements = [NSMutableDictionary dictionaryWithCapacity:count];
+    NSMutableArray *order = [NSMutableArray arrayWithCapacity:count];
+    NSMutableArray<NSString *> *titles = [NSMutableArray arrayWithCapacity:count];
+    NSMutableSet<NSNumber *> *hidden = [NSMutableSet set];
+    for (size_t i = 0; i < count; ++i) {
+        const libcocoa_ax_node *node = &nodes[i];
+        NSNumber *key = @(node->id);
+        if (!node->id || elements[key] || (unsigned)node->role > LIBCOCOA_AX_NODE_MENU_ITEM ||
+            (i == 0 ? node->parent != 0 : elements[@(node->parent)] == nil)) return false;
+        NSString *title = node->label ? @(node->label) : nil;
+        if ((node->state & LIBCOCOA_AX_NODE_HIDDEN) || [hidden containsObject:@(node->parent)]) [hidden addObject:key];
+        if (!title || (focus == node->id && [hidden containsObject:key])) return false;
+        LibcocoaAXNode *element = tree.nodes[key] ?: [LibcocoaAXNode new];
+        elements[key] = element;
+        [order addObject:element];
+        [titles addObject:title];
+    }
+    LibcocoaAXNode *focused = focus ? elements[@(focus)] : nil;
+    if (focus && !focused) return false;
+
+    NSMutableArray *visible = [NSMutableArray arrayWithCapacity:count - hidden.count];
+    for (size_t i = 0; i < count; ++i) {
+        LibcocoaAXNode *element = order[i];
+        const libcocoa_ax_node *node = &nodes[i];
+        LibcocoaAXNode *parent = node->parent ? elements[@(node->parent)] : nil;
+        element->info = *node;
+        element->info.label = NULL;
+        const BOOL shown = ![hidden containsObject:@(node->id)];
+        if (!shown) element->info.state |= LIBCOCOA_AX_NODE_HIDDEN;
+        element.title = titles[i];
+        element.tree = tree;
+        element.parentNode = parent;
+        element.children = [NSMutableArray array];
+        element.outline = nil;
+        element.rowIndex = 0;
+        element.disclosureLevel = 0;
+        if (shown) {
+            [visible addObject:element];
+            [parent.children addObject:element];
+        }
+        const BOOL outline = node->role == LIBCOCOA_AX_NODE_OUTLINE;
+        element.rows = outline ? [NSMutableArray array] : nil;
+        element.selectedRows = outline ? [NSMutableArray array] : nil;
+        if (shown && node->role == LIBCOCOA_AX_NODE_ROW && parent) {
+            element.outline = parent->info.role == LIBCOCOA_AX_NODE_OUTLINE ? parent : parent.outline;
+            element.rowIndex = element.outline.rows.count;
+            if (parent->info.role == LIBCOCOA_AX_NODE_ROW) element.disclosureLevel = parent.disclosureLevel + 1;
+            [element.outline.rows addObject:element];
+            if (node->state & LIBCOCOA_AX_NODE_SELECTED) [element.outline.selectedRows addObject:element];
+        }
+    }
+    tree.nodes = elements;
+    tree.displayOrder = visible;
+    tree.root = order.firstObject;
+    tree.focused = focused;
+    return true;
+}
+
+void libcocoa_canvas_ax_tree_detach(libcocoa_ref reference)
+{
+    LibcocoaCanvas *canvas = ax_canvas(reference);
+    if (!canvas.axTree) return;
+    libcocoa_ax_close_menu_focus(reference, 0);
+    canvas.axTree = nil;
+}
+
+void libcocoa_canvas_ax_tree_post(libcocoa_ref reference, uint64_t identifier, libcocoa_accessibility_event event)
+{
+    LibcocoaCanvas *canvas = ax_canvas(reference);
+    if (!canvas.axTree) return;
+    id element = identifier ? (id)canvas.axTree.nodes[@(identifier)] : canvas;
+    libcocoa_ax_post((__bridge libcocoa_ref)element, event);
 }
 
 @interface LibcocoaAXMenuFocus : NSObject

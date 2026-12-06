@@ -22,7 +22,10 @@ typedef enum {
     LIBCOCOA_AX_BUTTON, LIBCOCOA_AX_STATIC_TEXT
 } libcocoa_accessibility_role;
 
-typedef enum { LIBCOCOA_AX_FOCUS, LIBCOCOA_AX_VALUE, LIBCOCOA_AX_SELECTION } libcocoa_accessibility_event;
+typedef enum {
+    LIBCOCOA_AX_FOCUS, LIBCOCOA_AX_VALUE, LIBCOCOA_AX_SELECTION, LIBCOCOA_AX_LAYOUT,
+    LIBCOCOA_AX_ROW_EXPANDED, LIBCOCOA_AX_ROW_COLLAPSED, LIBCOCOA_AX_ROW_SELECTION
+} libcocoa_accessibility_event;
 
 typedef struct {
     libcocoa_drawing_rect bounds;
@@ -64,6 +67,43 @@ void libcocoa_window_set_content(libcocoa_ref window, libcocoa_ref content);
 /* A canvas is the root group. Extra elements are owned by the caller. */
 libcocoa_ref libcocoa_canvas_ax_element(libcocoa_ref canvas, uint32_t id, libcocoa_accessibility_role role);
 void libcocoa_ax_post(libcocoa_ref element, libcocoa_accessibility_event event);
+
+typedef enum {
+    LIBCOCOA_AX_NODE_GROUP, LIBCOCOA_AX_NODE_BUTTON, LIBCOCOA_AX_NODE_CHECKBOX,
+    LIBCOCOA_AX_NODE_OUTLINE, LIBCOCOA_AX_NODE_ROW, LIBCOCOA_AX_NODE_MENU, LIBCOCOA_AX_NODE_MENU_ITEM
+} libcocoa_ax_node_role;
+
+typedef enum {
+    LIBCOCOA_AX_ACTION_PRESS = 1u << 0, LIBCOCOA_AX_ACTION_FOCUS = 1u << 1,
+    LIBCOCOA_AX_ACTION_SELECT = 1u << 2, LIBCOCOA_AX_ACTION_EXPAND = 1u << 3,
+    LIBCOCOA_AX_ACTION_COLLAPSE = 1u << 4, LIBCOCOA_AX_ACTION_SHOW_MENU = 1u << 5
+} libcocoa_ax_action;
+
+enum {
+    LIBCOCOA_AX_NODE_DISABLED = 1u << 0, LIBCOCOA_AX_NODE_SELECTED = 1u << 1,
+    LIBCOCOA_AX_NODE_CHECKED = 1u << 2, LIBCOCOA_AX_NODE_EXPANDED = 1u << 3,
+    LIBCOCOA_AX_NODE_CHECKABLE = 1u << 4, LIBCOCOA_AX_NODE_HIDDEN = 1u << 5
+};
+
+typedef struct {
+    uint64_t id, parent;
+    const char *label;
+    libcocoa_ax_node_role role;
+    libcocoa_drawing_rect bounds;
+    unsigned state, actions;
+} libcocoa_ax_node;
+
+typedef bool (*libcocoa_ax_action_handler)(void *context, uint64_t id, libcocoa_ax_action action);
+
+/* Main thread only. Attach to a canvas without another AX provider. Detach
+ * before freeing the action context. Publish nodes in parent-first display
+ * order with nonzero IDs and zero for the root's parent or no focus.
+ * The provider copies the snapshot and preserves live element identities.
+ * Do not reuse removed IDs in the same attachment. */
+bool libcocoa_canvas_ax_tree_attach(libcocoa_ref canvas, libcocoa_ax_action_handler action, void *context);
+bool libcocoa_canvas_ax_tree_replace(libcocoa_ref canvas, const libcocoa_ax_node *nodes, size_t count, uint64_t focus);
+void libcocoa_canvas_ax_tree_detach(libcocoa_ref canvas);
+void libcocoa_canvas_ax_tree_post(libcocoa_ref canvas, uint64_t id, libcocoa_accessibility_event event);
 
 /* On the main thread, close tracked menus beyond the retained ancestor count
  * before updating or removing the accessibility provider. Then sync the new
