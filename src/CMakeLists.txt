@@ -10,6 +10,7 @@ set(LIBCOCOA_SOURCES
     appkit/view.c
     appkit/control.c
     appkit/drawing.c
+    appkit/raster_view.m
     appkit/drawing_text.m
     appkit/editor_view.m
     appkit/text_field.c
