@@ -44,6 +44,8 @@
 
 - (void)drawRect:(NSRect)rect
 {
+    rect = NSIntersectionRect(rect, self.bounds);
+    if (NSIsEmptyRect(rect)) return;
     libcocoa_drawing_ref drawing = libcocoa_drawing_current();
     if (!drawing) return;
     const libcocoa_drawing_rect dirty = {NSMinX(rect), NSMinY(rect), NSWidth(rect), NSHeight(rect)};
@@ -64,6 +66,7 @@ libcocoa_ref libcocoa_raster_view_create(uint32_t background_rgb, const libcocoa
     view->background = background_rgb | UINT32_C(0xff000000);
     view->callbacks = *callbacks;
     view->callbackContext = context;
+    view.clipsToBounds = YES;
     view.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
     return (__bridge_retained libcocoa_ref)view;
 }
