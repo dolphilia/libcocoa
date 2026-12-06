@@ -3,11 +3,9 @@
 #include <objc/message.h>
 #include <CoreFoundation/CoreFoundation.h>
 #include <CoreGraphics/CoreGraphics.h>
-#include <stdbool.h>
 
 typedef unsigned long NSUInteger;
 typedef long NSInteger;
-typedef bool BOOL;
 
 #ifndef YES
 #define YES ((BOOL)1)
@@ -53,6 +51,10 @@ SEL ObjC_selRegisterName(const char* selName) {
     return sel_registerName(selName);
 }
 
+static void ObjC_release(id object) {
+    ((void (*)(id, SEL))objc_msgSend)(object, sel_registerName("release"));
+}
+
 id NSAutoreleasePool_new(void) {
     return ((id (*)(id, SEL))objc_msgSend)((id)objc_getClass("NSAutoreleasePool"), sel_registerName("new"));
 }
@@ -75,7 +77,7 @@ void NSApplication_run(id app) {
 }
 
 BOOL NSApplication_setActivationPolicy(id app, NSApplicationActivationPolicy policy) {
-    return ((BOOL (*)(id, SEL, NSApplicationActivationPolicy))objc_msgSend)(app, sel_registerName("setActivationPolicy:"), policy);
+    return ((BOOL (*)(id, SEL, NSInteger))objc_msgSend)(app, sel_registerName("setActivationPolicy:"), policy);
 }
 
 void NSApplication_activateIgnoringOtherApps(id app, BOOL flag) {
@@ -97,7 +99,7 @@ id NSWindow_alloc(void) {
 }
 
 id NSWindow_initWithContentRect(id window, CGRect contentRect, NSUInteger styleMask, NSInteger backing, BOOL defer) {
-    return ((id (*)(id, SEL, CGRect, NSUInteger, NSInteger, BOOL))objc_msgSend)(window, sel_registerName("initWithContentRect:styleMask:backing:defer:"), contentRect, styleMask, backing, defer);
+    return ((id (*)(id, SEL, CGRect, NSUInteger, NSUInteger, BOOL))objc_msgSend)(window, sel_registerName("initWithContentRect:styleMask:backing:defer:"), contentRect, styleMask, (NSUInteger)backing, defer);
 }
 
 void NSWindow_setTitle(id window, id title) {
@@ -155,11 +157,15 @@ id NSMenu_createApplicationMenu(const char* appName) {
     NSMenu_addItem(appMenu, quitMenuItem);
     NSMenuItem_setSubmenu(appMenuItem, appMenu);
     NSMenu_addItem(menuBar, appMenuItem);
-    
+
+    ObjC_release(quitMenuItem);
+    ObjC_release(appMenu);
+    ObjC_release(appMenuItem);
+
     return menuBar;
 }
 
-int main() {
+int main(void) {
     id pool = NSAutoreleasePool_new();
     
     id app = NSApplication_sharedApplication();
@@ -167,6 +173,7 @@ int main() {
     
     id mainMenu = NSMenu_createApplicationMenu("Standalone Window");
     NSApplication_setMainMenu(app, mainMenu);
+    ObjC_release(mainMenu);
     
     NSApplication_finishLaunching(app);
     

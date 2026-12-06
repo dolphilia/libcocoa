@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(StandaloneWindow)
+project(StandaloneWindow LANGUAGES C)
 
 set(SOURCES standalone_window.c)
 
