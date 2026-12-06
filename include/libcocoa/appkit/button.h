@@ -7,7 +7,9 @@
 extern "C" {
 #endif
 
-typedef enum {
+#ifndef __OBJC__
+typedef NSUInteger NSBezelStyle;
+enum {
     NSBezelStyleRounded          = 1,
     NSBezelStyleRegularSquare    = 2,
     NSBezelStyleDisclosure       = 5,
@@ -20,7 +22,8 @@ typedef enum {
     NSBezelStyleRoundRect        = 12,
     NSBezelStyleRecessed         = 13,
     NSBezelStyleRoundedDisclosure = 14
-} NSBezelStyle;
+};
+#endif
 
 /* The caller owns the initialized button. */
 id NSButton_alloc(void);

@@ -5,12 +5,20 @@ libcocoa は、AppKit など、主に Objective-C や Swift での利用を前�
 ## 実装方針
 
 - **C で実装できる機能は C でバインドします。** Objective-C の公開メソッドは、原則として `objc_msgSend` などのランタイム API で呼び出し、バインディングを C のソースだけで実装します。
-- **C から呼び出せる公開の経路がない場合に限り、Objective-C または Swift と連携します。** 新しい macOS の機能にも同じ判断を適用します。必要な処理だけをブリッジに置き、利用側には C API を提供します。
-- **macOS がすでに C で公開している API は、ラップの優先度を下げます。** Core Foundation や Core Graphics の C API はそのまま利用できます。libcocoa と組み合わせたときに、型変換や繰り返しの処理が簡単になる場合は、利便性のための C ラッパーを追加できます。
+- **ネイティブの寿命や呼び出し規約を扱う接続には、必要な範囲で Objective-C または Swift を使います。** ブロック、弱参照、デリゲート、入力プロトコルとの接続はライブラリ内部に置き、利用側には C API を提供します。
+- **macOS 固有の C API も、利用側が必要とする分をバインドします。** CoreGraphics の描画や Darwin のファイル操作は C で接続します。
 
 ## 現在の対応範囲と計画
 
-現在は初期開発段階で、AppKit のアプリケーション、ウィンドウ、ビュー、ボタン、アラート、メニューの基本操作の一部を提供しています。既存の公開 API は変更される可能性があります。
+AppKitの起動・ウィンドウ・ビュー・コントロール、ペーストボード、非同期Open／Saveシート、テキスト入力とレイアウト、描画とアクセシビリティ、Darwinのファイル操作を提供します。新しいCの利用側では用途別のヘッダーから不透明ハンドルとCコールバックを使えます。
+
+| 用途 | ヘッダー |
+| --- | --- |
+| 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
+| ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
+| カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
+| 描画・アクセシビリティ | `canvas.h`、`drawing.h` |
+| ファイル記述子と排他的リネーム | `darwin_files.h` |
 
 今後は、対象となる macOS API を棚卸しし、C アプリケーションでの用途と C からの呼び出し可否を確認したうえで、優先度の高いものから実装します。候補と実装順は [API の棚卸しとロードマップ](docs/api-roadmap.md) を参照してください。
 
@@ -83,6 +91,8 @@ find_package(libcocoa CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE libcocoa::libcocoa)
 ```
 
+AppKitを使わずDarwin固有のファイル操作だけを使う場合は、`libcocoa::darwin_files` にリンクし、`<libcocoa/darwin_files.h>` をインクルードします。どちらのターゲットも `add_subdirectory` から同じ名前で使えます。サブプロジェクトのデモとテストは `LIBCOCOA_BUILD_EXAMPLES` と `LIBCOCOA_BUILD_TESTS` で設定します。
+
 ## プロジェクト構造
 
 ```text
@@ -126,7 +136,7 @@ libcocoa/
 ファイルパネルの生成テストは、macOS のファイルダイアログ用サービスへ接続できるデスクトップセッションで実行します。
 
 ```bash
-cmake -S . -B build -DBUILD_TESTS=ON
+cmake -S . -B build -DLIBCOCOA_BUILD_TESTS=ON
 cmake --build build
 cd build
 ctest --output-on-failure

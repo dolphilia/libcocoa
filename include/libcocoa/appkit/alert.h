@@ -7,17 +7,20 @@
 extern "C" {
 #endif
 
-typedef enum {
+#ifndef __OBJC__
+typedef NSUInteger NSAlertStyle;
+enum {
     NSAlertStyleWarning       = 0,
     NSAlertStyleInformational = 1,
     NSAlertStyleCritical      = 2
-} NSAlertStyle;
+};
 
 enum {
     NSAlertFirstButtonReturn  = 1000,
     NSAlertSecondButtonReturn = 1001,
     NSAlertThirdButtonReturn  = 1002
 };
+#endif
 
 /* The caller owns the initialized alert and releases it with NSAlert_release. */
 id NSAlert_alloc(void);

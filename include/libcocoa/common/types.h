@@ -8,12 +8,18 @@
 #include <CoreGraphics/CoreGraphics.h>
 #include <stdbool.h>
 
+#ifdef __OBJC__
+#import <AppKit/AppKit.h>
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+#ifndef __OBJC__
 typedef unsigned long NSUInteger;
 typedef long NSInteger;
+#endif
 
 #ifndef YES
 #define YES ((BOOL)1)

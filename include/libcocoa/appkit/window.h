@@ -7,7 +7,9 @@
 extern "C" {
 #endif
 
-typedef enum {
+#ifndef __OBJC__
+typedef NSUInteger NSWindowStyleMask;
+enum {
     NSWindowStyleMaskBorderless          = 0,
     NSWindowStyleMaskTitled              = (1 << 0),
     NSWindowStyleMaskClosable            = (1 << 1),
@@ -20,13 +22,15 @@ typedef enum {
     NSWindowStyleMaskUtilityWindow       = (1 << 4),
     NSWindowStyleMaskDocModalWindow      = (1 << 6),
     NSWindowStyleMaskHUDWindow           = (1 << 13)
-} NSWindowStyleMask;
+};
 
-typedef enum {
+typedef NSUInteger NSBackingStoreType;
+enum {
     NSBackingStoreRetained    = 0,
     NSBackingStoreNonretained = 1,
     NSBackingStoreBuffered    = 2
-} NSBackingStoreType;
+};
+#endif
 
 typedef void (*NSWindowWillCloseCallback)(id window, void* context);
 

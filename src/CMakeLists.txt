@@ -1,20 +1,40 @@
 set(LIBCOCOA_SOURCES
     common/objc_utils.c
+    common/native.c
     appkit/application.c
+    appkit/interface.m
+    appkit/canvas.m
     appkit/lifecycle.c
     appkit/window.c
+    appkit/windows.m
     appkit/view.c
     appkit/control.c
+    appkit/drawing.c
+    appkit/drawing_text.m
+    appkit/editor_view.m
     appkit/text_field.c
+    appkit/text_input_client.m
+    appkit/text_layout.m
     appkit/button.c
     appkit/alert.c
     appkit/menu.c
     appkit/open_panel.c
+    appkit/pasteboard.c
+    appkit/panels.m
     appkit/save_panel.c
     foundation/url.c
 )
 
 add_library(libcocoa STATIC ${LIBCOCOA_SOURCES})
+add_library(libcocoa::libcocoa ALIAS libcocoa)
+
+add_library(darwin_files STATIC darwin/files.c)
+add_library(libcocoa::darwin_files ALIAS darwin_files)
+set_target_properties(darwin_files PROPERTIES OUTPUT_NAME cocoa_darwin_files)
+target_include_directories(darwin_files PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
+    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+)
 
 target_include_directories(libcocoa
     PUBLIC
@@ -24,8 +44,10 @@ target_include_directories(libcocoa
 
 target_link_libraries(libcocoa PUBLIC
     "-framework Cocoa"
+    "-weak_framework UniformTypeIdentifiers"
     "-lobjc"
 )
+target_compile_options(libcocoa PRIVATE "$<$<COMPILE_LANGUAGE:OBJC>:-fobjc-arc>")
 
 set_target_properties(libcocoa PROPERTIES
     OUTPUT_NAME "cocoa"

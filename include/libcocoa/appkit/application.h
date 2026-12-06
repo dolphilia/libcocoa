@@ -7,11 +7,14 @@
 extern "C" {
 #endif
 
-typedef enum {
+#ifndef __OBJC__
+typedef NSInteger NSApplicationActivationPolicy;
+enum {
     NSApplicationActivationPolicyRegular    = 0,
     NSApplicationActivationPolicyAccessory  = 1,
     NSApplicationActivationPolicyProhibited = 2
-} NSApplicationActivationPolicy;
+};
+#endif
 
 typedef void (*NSApplicationDidFinishLaunchingCallback)(id app, void* context);
 

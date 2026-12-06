@@ -1,0 +1,59 @@
+#ifndef LIBCOCOA_INTERFACE_H
+#define LIBCOCOA_INTERFACE_H
+
+#include "panels.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef bool (*libcocoa_enabled_callback)(void *context);
+typedef void (*libcocoa_confirm_callback)(void *context, bool confirmed);
+
+typedef struct {
+    const char *quit_title;
+    bool quit_after_last_window;
+    libcocoa_callback start;
+    libcocoa_callback quit;
+    libcocoa_callback shutdown;
+    void *context;
+} libcocoa_application_callbacks;
+
+/* Use on the main thread. Callback contexts must outlive their native owner. */
+void libcocoa_application_run(const libcocoa_application_callbacks *callbacks);
+void libcocoa_application_activate(void);
+void libcocoa_application_terminate(void *unused);
+void libcocoa_menu_command(const char *menu, const char *title, const char *key,
+                           libcocoa_callback invoke, libcocoa_enabled_callback enabled, void *context);
+void libcocoa_menu_install_window_list(void);
+/* Stop consumes the owned timer reference. */
+libcocoa_ref libcocoa_timer_start(double interval, libcocoa_callback tick, void *context);
+void libcocoa_timer_stop(libcocoa_ref timer);
+
+/* Constructors return owned references. The editor is borrowed from its scroll view. */
+libcocoa_ref libcocoa_control_label(const char *value);
+libcocoa_ref libcocoa_control_entry(const char *placeholder, double width);
+libcocoa_ref libcocoa_control_button(const char *title, libcocoa_callback invoke, void *context);
+void libcocoa_control_text(libcocoa_ref control, const char *value);
+libcocoa_ref libcocoa_text_log(const char *label, double font_size, double inset, libcocoa_ref *editor);
+void libcocoa_text_log_write(libcocoa_ref editor, const char *value, bool append);
+libcocoa_ref libcocoa_stack_create(bool vertical, double spacing, const libcocoa_ref *items, size_t count);
+void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
+void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
+                            double margin, double spacing);
+void libcocoa_window_minimum(libcocoa_ref window, double width, double height);
+void libcocoa_window_center(libcocoa_ref window);
+void libcocoa_window_place(libcocoa_ref window, libcocoa_ref relative, double x, double y);
+void libcocoa_window_place_from_left(libcocoa_ref window, libcocoa_ref relative, double x, double y);
+bool libcocoa_window_focus_view(libcocoa_ref window, libcocoa_ref view);
+/* The responder is borrowed. If editing field, returns field. */
+libcocoa_ref libcocoa_window_responder(libcocoa_ref window, libcocoa_ref field);
+void libcocoa_window_confirm(libcocoa_ref window, const char *title, const char *detail,
+                             const char *cancel, const char *confirm,
+                             libcocoa_confirm_callback completed, void *context);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

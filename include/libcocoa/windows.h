@@ -1,0 +1,66 @@
+#ifndef LIBCOCOA_WINDOWS_H
+#define LIBCOCOA_WINDOWS_H
+
+#include "native.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum {
+    LIBCOCOA_WINDOW_STANDARD,
+    LIBCOCOA_WINDOW_PALETTE,
+    LIBCOCOA_WINDOW_BORDERLESS_PALETTE
+} libcocoa_window_kind;
+
+typedef enum {
+    LIBCOCOA_WINDOW_METRICS,
+    LIBCOCOA_WINDOW_FOCUS_GAINED,
+    LIBCOCOA_WINDOW_FOCUS_LOST,
+    LIBCOCOA_WINDOW_MINIMIZED,
+    LIBCOCOA_WINDOW_RESTORED,
+    LIBCOCOA_WINDOW_WILL_CLOSE
+} libcocoa_window_event;
+
+typedef struct {
+    double width, height, pixel_width, pixel_height, scale;
+} libcocoa_window_metrics;
+
+typedef void (*libcocoa_window_callback)(void *context, libcocoa_window_event event);
+typedef bool (*libcocoa_close_request)(void *context);
+
+/* Main-thread functions. The caller owns created windows and clears a
+ * delegate or observers before releasing their callback context. */
+bool libcocoa_application_initialize(void);
+bool libcocoa_application_ready(void);
+libcocoa_ref libcocoa_window_create(libcocoa_window_kind kind, double width, double height, const char *title);
+libcocoa_ref libcocoa_window_delegate(libcocoa_ref window, libcocoa_close_request close_request,
+                                     libcocoa_window_callback callback, void *context);
+void libcocoa_window_clear_delegate(libcocoa_ref window, libcocoa_ref delegate);
+libcocoa_ref libcocoa_window_observe(libcocoa_ref window, libcocoa_window_callback callback, void *context);
+void libcocoa_window_unobserve(libcocoa_ref observers);
+bool libcocoa_window_minimized(libcocoa_ref window);
+bool libcocoa_window_visible(libcocoa_ref window);
+bool libcocoa_window_is_key(libcocoa_ref window);
+bool libcocoa_window_attachable(libcocoa_ref window);
+void libcocoa_window_set_opacity(libcocoa_ref window, double opacity);
+void libcocoa_window_present(libcocoa_ref window, libcocoa_ref parent, bool shown);
+void libcocoa_window_detach(libcocoa_ref window);
+/* Requests a close via the same delegate path as the window's close button. */
+void libcocoa_window_request_close(libcocoa_ref window);
+void libcocoa_window_close(libcocoa_ref window);
+void libcocoa_window_focus(libcocoa_ref window);
+void libcocoa_window_offset(libcocoa_ref window, double x, double y);
+long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
+void libcocoa_window_size(libcocoa_ref window, double width, double height);
+void libcocoa_window_content_origin(libcocoa_ref window, double x, double y);
+libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
+/* The parent window and content view are borrowed. */
+libcocoa_ref libcocoa_window_parent(libcocoa_ref window);
+libcocoa_ref libcocoa_window_content(libcocoa_ref window);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
