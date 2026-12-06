@@ -13,9 +13,14 @@ void ObjC_registerClassPair(Class cls);
 void ObjC_classAddMethod(Class cls, SEL sel, IMP imp, const char* types);
 SEL ObjC_selRegisterName(const char* selName);
 
+/* Balances an owning reference, such as one from alloc or new. */
+void ObjC_release(id object);
+
+/* Balance each new pool with NSAutoreleasePool_drain. */
 id NSAutoreleasePool_new(void);
 void NSAutoreleasePool_drain(id pool);
 
+/* Returns an autoreleased string. */
 id NSString_stringWithUTF8String(const char* str);
 
 #ifdef __cplusplus

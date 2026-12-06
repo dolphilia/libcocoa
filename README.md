@@ -1,35 +1,42 @@
 # libcocoa
 
-macOS Cocoa フレームワーク用のCラッパーライブラリです。`objc_msgSend`を使ってCプログラムからSwift/Objective-Cの機能を呼び出すことができます。
+libcocoa は、AppKit など、主に Objective-C や Swift での利用を前提に提供されている macOS の公開 API を、C のアプリケーションから使えるようにするライブラリです。
 
-## 概要
+## 実装方針
 
-libcocoaは、macOS Cocoaフレームワーク用のC言語バインディングを提供し、開発者がC言語を使ってネイティブmacOSアプリケーションを作成できるようにします。CoreFoundation、CoreGraphics、AppKitの機能をクリーンなC APIでラップしています。
+- **C で実装できる機能は C でバインドします。** Objective-C の公開メソッドは、原則として `objc_msgSend` などのランタイム API で呼び出し、バインディングを C のソースだけで実装します。
+- **C から呼び出せる公開の経路がない場合に限り、Objective-C または Swift と連携します。** 新しい macOS の機能にも同じ判断を適用します。必要な処理だけをブリッジに置き、利用側には C API を提供します。
+- **macOS がすでに C で公開している API は、ラップの優先度を下げます。** Core Foundation や Core Graphics の C API はそのまま利用できます。libcocoa と組み合わせたときに、型変換や繰り返しの処理が簡単になる場合は、利便性のための C ラッパーを追加できます。
 
-## ステータス
+## 現在の対応範囲と計画
 
-🚧 **初期開発段階** - 基本機能は実装済み、APIは変更される可能性があります。
+現在は初期開発段階で、AppKit のアプリケーション、ウィンドウ、ビュー、ボタン、アラート、メニューの基本操作の一部を提供しています。既存の公開 API は変更される可能性があります。
+
+今後は、対象となる macOS API を棚卸しし、C アプリケーションでの用途と C からの呼び出し可否を確認したうえで、優先度の高いものから実装します。候補と実装順は [API の棚卸しとロードマップ](docs/api-roadmap.md) を参照してください。
+
+候補の補充、調査、実装、検証を繰り返す手順と初回の作業範囲は、[C バインディングの継続開発計画](docs/binding-development-plan.md) にまとめています。
 
 ## システム要件
 
-- macOS（CocoaフレームワークはmacOS専用）  
-- CMake 3.10以降
-- C99対応コンパイラ
+- macOS と macOS SDK
+- CMake 3.16 以降
+- C99 対応コンパイラ
 
 ## ビルド方法
 
 ```bash
-mkdir build && cd build
-cmake ..
-make
+cmake -S . -B build
+cmake --build build
 ```
+
+Apple Silicon と Intel の両方を含むユニバーサルバイナリを作るには、構成時に `-DCMAKE_OSX_ARCHITECTURES='arm64;x86_64'` を指定します。
 
 ## 使用方法
 
 ```c
 #include <libcocoa/libcocoa.h>
 
-int main() {
+int main(void) {
     id pool = NSAutoreleasePool_new();
     
     id app = NSApplication_sharedApplication();
@@ -37,6 +44,7 @@ int main() {
     
     id mainMenu = NSMenu_createApplicationMenu("My App");
     NSApplication_setMainMenu(app, mainMenu);
+    ObjC_release(mainMenu);
     NSApplication_finishLaunching(app);
     
     CGRect rect = CGRectMake(300, 300, 400, 200);
@@ -56,28 +64,57 @@ int main() {
 }
 ```
 
+AppKit の操作はメインスレッドで行います。`alloc` と `init` で生成したオブジェクトは呼び出し側が所有します。たとえばアプリケーションにメニューを設定した後は、上の例のように `ObjC_release` で呼び出し側の所有分を解放できます。`NSWindow` は既定で閉じたときに AppKit が解放します。ボタンのターゲットは、ボタンがアクションを送る間は呼び出し側で保持します。
+
+`NSAlert_runModal` は選択されたボタンに対応する `NSModalResponse` を返します。最初に追加したボタンの応答は `NSAlertFirstButtonReturn` です。`NSAlert_release` でアラートを解放できます。
+
+### 別の CMake プロジェクトから利用する
+
+```bash
+cmake --install build --prefix "$PWD/install"
+```
+
+利用側の CMake 構成時に `CMAKE_PREFIX_PATH` へインストール先を指定し、対象の実行ファイルを `libcocoa::libcocoa` にリンクします。
+
+```cmake
+find_package(libcocoa CONFIG REQUIRED)
+target_link_libraries(my_app PRIVATE libcocoa::libcocoa)
+```
+
 ## プロジェクト構造
 
 ```text
 libcocoa/
 ├── include/libcocoa/     # パブリックヘッダー
 │   ├── common/          # 共通型とユーティリティ
-│   ├── corefoundation/  # CoreFoundationラッパー
-│   ├── coregraphics/    # CoreGraphicsラッパー
 │   └── appkit/          # AppKitラッパー
 ├── src/                 # 実装ファイル
 ├── examples/            # サンプルアプリケーション
-└── tests/               # ユニットテスト
+├── docs/                # API の棚卸しと継続開発計画
+├── standalone/          # 単独でビルドできるウィンドウの例
+├── reference/           # Objective-C ランタイムの参考実装
+└── tests/               # 基本動作のテスト
 ```
 
 ## サンプル
 
-ビルド後、以下のコマンドでサンプルを実行できます：
+リポジトリのルートからサンプルを実行できます。
 
 ```bash
-./examples/minimal_window
-./examples/simple_window
-./examples/button_example
+./build/examples/minimal_window
+./build/examples/simple_window
+./build/examples/button_example
+```
+
+## テスト
+
+テストを有効にしてビルドすると、メニュー、ウィンドウ、ボタンの生成、ボタンのアクション、アラートの戻り値をウィンドウを表示せずに確認できます。
+
+```bash
+cmake -S . -B build -DBUILD_TESTS=ON
+cmake --build build
+cd build
+ctest --output-on-failure
 ```
 
 ## ライセンス

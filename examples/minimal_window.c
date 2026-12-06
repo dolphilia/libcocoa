@@ -1,6 +1,6 @@
 #include <libcocoa/libcocoa.h>
 
-int main() {
+int main(void) {
     id pool = NSAutoreleasePool_new();
     
     id app = NSApplication_sharedApplication();
@@ -8,6 +8,7 @@ int main() {
     
     id mainMenu = NSMenu_createApplicationMenu("Minimal Window");
     NSApplication_setMainMenu(app, mainMenu);
+    ObjC_release(mainMenu);
     
     NSApplication_finishLaunching(app);
     

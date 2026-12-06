@@ -29,9 +29,11 @@ typedef enum {
 } NSBackingStoreType;
 
 id NSWindow_alloc(void);
+/* By default, AppKit releases this window when it closes. */
 id NSWindow_initWithContentRect(id window, CGRect contentRect, NSUInteger styleMask, NSInteger backing, BOOL defer);
 void NSWindow_setTitle(id window, id title);
 void NSWindow_makeKeyAndOrderFront(id window, id sender);
+/* Returns a view owned by the window. */
 id NSWindow_contentView(id window);
 
 #ifdef __cplusplus

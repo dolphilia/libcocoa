@@ -13,14 +13,25 @@ typedef enum {
     NSAlertStyleCritical      = 2
 } NSAlertStyle;
 
+typedef NSInteger NSModalResponse;
+
+enum {
+    NSAlertFirstButtonReturn  = 1000,
+    NSAlertSecondButtonReturn = 1001,
+    NSAlertThirdButtonReturn  = 1002
+};
+
+/* The caller owns the initialized alert and releases it with NSAlert_release. */
 id NSAlert_alloc(void);
 id NSAlert_init(id alert);
 void NSAlert_setAlertStyle(id alert, NSInteger style);
 void NSAlert_setMessageText(id alert, id text);
 void NSAlert_setInformativeText(id alert, id text);
-void NSAlert_addButtonWithTitle(id alert, id title);
-void NSAlert_runModal(id alert);
-id NSAlert_release(id alert);
+/* The alert owns the returned button. */
+id NSAlert_addButtonWithTitle(id alert, id title);
+/* Returns the AppKit modal response, such as NSAlertFirstButtonReturn. */
+NSModalResponse NSAlert_runModal(id alert);
+void NSAlert_release(id alert);
 
 #ifdef __cplusplus
 }

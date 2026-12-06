@@ -7,7 +7,7 @@ id NSWindow_alloc(void) {
 }
 
 id NSWindow_initWithContentRect(id window, CGRect contentRect, NSUInteger styleMask, NSInteger backing, BOOL defer) {
-    return ((id (*)(id, SEL, CGRect, NSUInteger, NSInteger, BOOL))objc_msgSend)(window, sel_registerName("initWithContentRect:styleMask:backing:defer:"), contentRect, styleMask, backing, defer);
+    return ((id (*)(id, SEL, CGRect, NSUInteger, NSUInteger, BOOL))objc_msgSend)(window, sel_registerName("initWithContentRect:styleMask:backing:defer:"), contentRect, styleMask, (NSUInteger)backing, defer);
 }
 
 void NSWindow_setTitle(id window, id title) {

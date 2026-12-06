@@ -10,7 +10,7 @@ void NSApplication_run(id app) {
 }
 
 BOOL NSApplication_setActivationPolicy(id app, NSApplicationActivationPolicy policy) {
-    return ((BOOL (*)(id, SEL, NSApplicationActivationPolicy))objc_msgSend)(app, sel_registerName("setActivationPolicy:"), policy);
+    return ((BOOL (*)(id, SEL, NSInteger))objc_msgSend)(app, sel_registerName("setActivationPolicy:"), policy);
 }
 
 void NSApplication_activateIgnoringOtherApps(id app, BOOL flag) {

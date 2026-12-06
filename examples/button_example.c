@@ -1,6 +1,10 @@
 #include <libcocoa/libcocoa.h>
 
-void buttonClicked(id self, SEL _cmd, id sender) {
+static void buttonClicked(id self, SEL command, id sender) {
+    (void)self;
+    (void)command;
+    (void)sender;
+
     id pool = NSAutoreleasePool_new();
     
     id alert = NSAlert_init(NSAlert_alloc());
@@ -17,7 +21,7 @@ void buttonClicked(id self, SEL _cmd, id sender) {
     NSAutoreleasePool_drain(pool);
 }
 
-int main() {
+int main(void) {
     id pool = NSAutoreleasePool_new();
     
     id app = NSApplication_sharedApplication();
@@ -25,6 +29,7 @@ int main() {
     
     id mainMenu = NSMenu_createApplicationMenu("Button Example");
     NSApplication_setMainMenu(app, mainMenu);
+    ObjC_release(mainMenu);
     
     NSApplication_finishLaunching(app);
     
@@ -49,19 +54,21 @@ int main() {
     NSButton_setTitle(button, buttonTitle);
     NSButton_setBezelStyle(button, NSBezelStyleRounded);
     
-    Class NSObject = ObjC_getClass("NSObject");
-    Class MyButtonHandler = ObjC_allocateClassPair(NSObject, "MyButtonHandler", 0);
-    ObjC_classAddMethod(MyButtonHandler, ObjC_selRegisterName("buttonClicked:"), (IMP)buttonClicked, "v@:@");
-    ObjC_registerClassPair(MyButtonHandler);
-    id delegate = ((id (*)(id, SEL)) objc_msgSend)((id)MyButtonHandler, ObjC_selRegisterName("new"));
-    NSButton_setTarget(button, delegate);
-    NSButton_setAction(button, ObjC_selRegisterName("buttonClicked:"));
+    Class handlerClass = ObjC_allocateClassPair(ObjC_getClass("NSObject"), "MyButtonHandler", 0);
+    SEL action = ObjC_selRegisterName("buttonClicked:");
+    ObjC_classAddMethod(handlerClass, action, (IMP)buttonClicked, "v@:@");
+    ObjC_registerClassPair(handlerClass);
+    id handler = ((id (*)(id, SEL))objc_msgSend)((id)handlerClass, ObjC_selRegisterName("new"));
+    NSButton_setTarget(button, handler);
+    NSButton_setAction(button, action);
     
     id contentView = NSWindow_contentView(window);
     NSView_addSubview(contentView, button);
+    ObjC_release(button);
     
     NSApplication_run(app);
-    
+
+    ObjC_release(handler);
     NSAutoreleasePool_drain(pool);
     return 0;
 }

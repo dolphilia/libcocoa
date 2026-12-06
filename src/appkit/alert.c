@@ -11,7 +11,7 @@ id NSAlert_init(id alert) {
 }
 
 void NSAlert_setAlertStyle(id alert, NSInteger style) {
-    ((void (*)(id, SEL, NSInteger))objc_msgSend)(alert, sel_registerName("setAlertStyle:"), style);
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(alert, sel_registerName("setAlertStyle:"), (NSUInteger)style);
 }
 
 void NSAlert_setMessageText(id alert, id text) {
@@ -22,14 +22,14 @@ void NSAlert_setInformativeText(id alert, id text) {
     ((void (*)(id, SEL, id))objc_msgSend)(alert, sel_registerName("setInformativeText:"), text);
 }
 
-void NSAlert_addButtonWithTitle(id alert, id title) {
-    ((void (*)(id, SEL, id))objc_msgSend)(alert, sel_registerName("addButtonWithTitle:"), title);
+id NSAlert_addButtonWithTitle(id alert, id title) {
+    return ((id (*)(id, SEL, id))objc_msgSend)(alert, sel_registerName("addButtonWithTitle:"), title);
 }
 
-void NSAlert_runModal(id alert) {
-    ((void (*)(id, SEL))objc_msgSend)(alert, sel_registerName("runModal"));
+NSModalResponse NSAlert_runModal(id alert) {
+    return ((NSModalResponse (*)(id, SEL))objc_msgSend)(alert, sel_registerName("runModal"));
 }
 
-id NSAlert_release(id alert) {
-    return ((id (*)(id, SEL))objc_msgSend)(alert, sel_registerName("release"));
+void NSAlert_release(id alert) {
+    ObjC_release(alert);
 }

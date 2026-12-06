@@ -22,10 +22,12 @@ typedef enum {
     NSBezelStyleRoundedDisclosure = 14
 } NSBezelStyle;
 
+/* The caller owns the initialized button. */
 id NSButton_alloc(void);
 id NSButton_initWithFrame(id button, CGRect frame);
 void NSButton_setTitle(id button, id title);
 void NSButton_setBezelStyle(id button, NSInteger style);
+/* The caller keeps the target alive for as long as it receives actions. */
 void NSButton_setTarget(id button, id target);
 void NSButton_setAction(id button, SEL action);
 

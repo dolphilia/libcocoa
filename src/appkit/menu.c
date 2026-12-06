@@ -47,6 +47,10 @@ id NSMenu_createApplicationMenu(const char* appName) {
     NSMenu_addItem(appMenu, quitMenuItem);
     NSMenuItem_setSubmenu(appMenuItem, appMenu);
     NSMenu_addItem(menuBar, appMenuItem);
-    
+
+    ObjC_release(quitMenuItem);
+    ObjC_release(appMenu);
+    ObjC_release(appMenuItem);
+
     return menuBar;
 }

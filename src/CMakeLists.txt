@@ -13,10 +13,10 @@ add_library(libcocoa STATIC ${LIBCOCOA_SOURCES})
 target_include_directories(libcocoa
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>
-        $<INSTALL_INTERFACE:include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
-target_link_libraries(libcocoa
+target_link_libraries(libcocoa PUBLIC
     "-framework Cocoa"
     "-lobjc"
 )

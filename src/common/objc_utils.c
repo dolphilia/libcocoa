@@ -20,6 +20,10 @@ SEL ObjC_selRegisterName(const char* selName) {
     return sel_registerName(selName);
 }
 
+void ObjC_release(id object) {
+    ((void (*)(id, SEL))objc_msgSend)(object, sel_registerName("release"));
+}
+
 id NSAutoreleasePool_new(void) {
     return ((id (*)(id, SEL))objc_msgSend)((id)objc_getClass("NSAutoreleasePool"), sel_registerName("new"));
 }

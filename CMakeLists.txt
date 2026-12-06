@@ -19,8 +19,7 @@ endif()
 set(CMAKE_C_FLAGS_DEBUG "-g -O0 -Wall -Wextra")
 set(CMAKE_C_FLAGS_RELEASE "-O3 -DNDEBUG")
 
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)
-
+include(GNUInstallDirs)
 
 add_subdirectory(src)
 
@@ -31,25 +30,24 @@ endif()
 
 option(BUILD_TESTS "Build test programs" OFF)
 if(BUILD_TESTS)
-    add_subdirectory(tests)
     enable_testing()
+    add_subdirectory(tests)
 endif()
 
-set_target_properties(libcocoa PROPERTIES
-    PUBLIC_HEADER "include/libcocoa/libcocoa.h"
-)
-
-include(GNUInstallDirs)
-
 install(TARGETS libcocoa
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    EXPORT libcocoaTargets
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/libcocoa
 )
 
 install(DIRECTORY include/libcocoa
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
     FILES_MATCHING PATTERN "*.h"
+)
+
+install(EXPORT libcocoaTargets
+    FILE libcocoaConfig.cmake
+    NAMESPACE libcocoa::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libcocoa
 )
 
 set(CPACK_PROJECT_NAME ${PROJECT_NAME})

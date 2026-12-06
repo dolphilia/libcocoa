@@ -1,0 +1,47 @@
+# API の棚卸しとロードマップ
+
+libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供される macOS の公開 API を、C アプリケーションから使えるようにする。まず、既存の AppKit バインディングを使って組み立てられるアプリケーションの範囲を広げる。以下は初回の棚卸しで、候補と実装順は用途や SDK の調査結果に応じて更新する。
+
+候補の補充、状態の更新、検証の進め方は [C バインディングの継続開発計画](binding-development-plan.md) を参照する。
+
+## 現在の対応範囲
+
+| 公開 API | 利用できる主な操作 |
+| --- | --- |
+| [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、イベントループ、メインメニューの設定。ウィンドウの生成、表示、タイトル設定、コンテンツビューの取得。 |
+| [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
+| [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
+| [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
+
+## 実装方法の判断
+
+1. **公開の C API がある場合**は、まず SDK が提供する関数を使う。libcocoa を使う複数の箇所で同じ変換や手順が必要になり、共通化で呼び出し側が簡潔になる場合は、利便性のための C ラッパーを候補にする。
+2. **Objective-C の公開メソッドを呼べる場合**は、`objc_msgSend` などのランタイム API を使って C で実装する。SDK の宣言を参照し、引数・戻り値の型、構造体の受け渡し、`arm64` と `x86_64` の呼び出し規約を確認する。 [Apple の Objective-C Runtime リファレンス](https://developer.apple.com/documentation/objectivec/objective-c-runtime) · [関数ポインタの型に関する Apple のガイド](https://developer.apple.com/documentation/uikit/managing-functions-and-function-pointers?changes=_6_2)
+3. **C から利用できる公開の経路がない場合**に限り、必要な処理を Objective-C または Swift の小さなブリッジに切り出す。たとえば Swift 固有の型を受け取る API では、Swift 側でその値を扱い、C 側には C の関数と型で公開する。ブリッジを追加する機能には、ビルド要件と対応 macOS を記載する。新機能も同じ基準で判断する。
+
+## 候補 API と優先度
+
+| 優先度 | 候補 | 最初に扱う範囲 | 実装の見通し・資料 |
+| --- | --- | --- | --- |
+| 高 | AppKit のアプリ・ウィンドウ管理 | `NSApplicationDelegate` の起動・終了通知、`NSWindow` のサイズ変更とクローズ、`NSWindowDelegate` のクローズ通知。 | C からメソッドを呼び出し、通知を C のコールバックに渡す方法を確認する。 [NSApplicationDelegate](https://developer.apple.com/documentation/appkit/nsapplicationdelegate) · [NSWindowDelegate](https://developer.apple.com/documentation/appkit/nswindowdelegate) |
+| 高 | AppKit のテキスト入力と配置 | `NSTextField` のラベルと入力欄、`NSControl` の文字列値、`NSStackView` による縦横の配置。 | C から作成・設定する。 [NSTextField](https://developer.apple.com/documentation/appkit/nstextfield) · [View Layout](https://developer.apple.com/documentation/appkit/view-layout) |
+| 高 | AppKit のファイル選択と、そこで使う Foundation の型 | `NSOpenPanel`・`NSSavePanel` で開く／保存先を選ぶ。結果を扱うために `NSURL`、`NSArray`、`NSString` の最小限の取得・変換操作を追加する。 | まずモーダル表示と結果の読み取りを C から実装する。 [NSOpenPanel](https://developer.apple.com/documentation/appkit/nsopenpanel) · [NSSavePanel](https://developer.apple.com/documentation/appkit/nssavepanel) · [NSURL](https://developer.apple.com/documentation/foundation/nsurl) |
+| 中 | AppKit の表示と OS 連携 | `NSTableView` の行表示と選択、`NSLayoutConstraint` による詳細な配置、`NSPasteboard` のテキスト読み書き、`NSWorkspace` で URL を開く操作。 | ウィンドウ管理と基本コントロールを整えた後、用途ごとに C からの呼び出し方とコールバックを確認する。 [NSTableView](https://developer.apple.com/documentation/appkit/nstableview) · [NSLayoutConstraint](https://developer.apple.com/documentation/appkit/nslayoutconstraint) · [NSPasteboard](https://developer.apple.com/documentation/appkit/nspasteboard) · [NSWorkspace](https://developer.apple.com/documentation/appkit/nsworkspace) |
+| 調査 | SwiftUI の一部を AppKit に組み込む機能 | `NSHostingView<Content>` で特定の SwiftUI ビューを AppKit に組み込む。 | `Content` は Swift の `View` に準拠する型。具体的な用途が決まった時点で Swift ブリッジを試作する。 [NSHostingView](https://developer.apple.com/documentation/swiftui/nshostingview) |
+| 低 | Core Foundation・Core Graphics などの既存 C API | `CFStringGetCString` や `CGContextFillRect` など。 | SDK の関数を直接使い、既存バインディングとの型変換や共通処理を減らせる場合に利便用のラッパーを検討する。 [Core Foundation Design Concepts](https://developer.apple.com/library/archive/documentation/CoreFoundation/Conceptual/CFDesignConcepts/CFDesignConcepts.html) · [CGContextFillRect](https://developer.apple.com/documentation/coregraphics/cgcontext/fill%28_%3A%29-7a0rk?language=objc) |
+
+## 実装順と確認項目
+
+1. **アプリとウィンドウのライフサイクル。** 既存のウィンドウ例を起点に、起動とクローズの通知を C で受け取る。アプリが起動し、ウィンドウを閉じて、アプリを終了できることを確認する。
+2. **基本コントロールとファイル選択。** ラベル、入力欄、ボタンを配置し、「開く」と「保存」のパネルを表示するサンプルで使う API を揃える。選択時に URL またはパスを C で取得でき、キャンセルを区別できることを確認する。
+3. **用途に応じた拡張。** 一覧表示、詳細なレイアウト、ペーストボードなどを追加する。C から直接扱えない機能は、対象が決まった段階でブリッジの実現性を確認する。
+
+候補を実装する際は、対象となる型・セレクタ、最小対応 macOS、C からの呼び出し方法、必要なブリッジ、オブジェクトの所有権を確認する。公開ヘッダーと実装を追加し、利用例とテストで通常の呼び出し経路を確認する。GUI を伴う機能は、表示、操作、終了までを確認する。
+
+## 直近の作業キュー
+
+| 順番 | 用途と対象 API | 状態 | 次に確かめること |
+| --- | --- | --- | --- |
+| 1 | 起動とウィンドウのクローズを C に通知する。`NSApplicationDelegate` と `NSWindowDelegate` の該当メソッド。 | 候補 | 既存の Objective-C ランタイム補助関数で通知を受け取れるか。デリゲートとコールバックの管理方法も確認する。 |
+| 2 | C からラベルと入力欄を置き、入力値を読む。`NSTextField` と `NSControl` の文字列操作。 | 候補 | 既存のビューと文字列 API で足りるか。空文字列と日本語の入出力も確認する。 |
+| 3 | ファイルを一つ選び、結果を C で扱う。`NSOpenPanel` と選択結果に必要な Foundation の操作。 | 候補 | 選択とキャンセルを区別し、URL またはパスの有効期間を示せるか。保存先の選択は後続候補にする。 |

@@ -14,7 +14,6 @@ extern "C" {
 
 typedef unsigned long NSUInteger;
 typedef long NSInteger;
-typedef bool BOOL;
 
 #ifndef YES
 #define YES ((BOOL)1)

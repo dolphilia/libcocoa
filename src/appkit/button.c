@@ -15,7 +15,7 @@ void NSButton_setTitle(id button, id title) {
 }
 
 void NSButton_setBezelStyle(id button, NSInteger style) {
-    ((void (*)(id, SEL, NSInteger))objc_msgSend)(button, sel_registerName("setBezelStyle:"), style);
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(button, sel_registerName("setBezelStyle:"), (NSUInteger)style);
 }
 
 void NSButton_setTarget(id button, id target) {

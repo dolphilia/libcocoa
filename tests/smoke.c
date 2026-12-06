@@ -1,0 +1,82 @@
+#include <libcocoa/libcocoa.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+static id clickedButton;
+static const NSModalResponse expectedResponse = -(1L << 40);
+
+static void recordClick(id self, SEL command, id sender) {
+    (void)self;
+    (void)command;
+    clickedButton = sender;
+}
+
+static NSModalResponse respondToModal(id self, SEL command) {
+    (void)self;
+    (void)command;
+    return expectedResponse;
+}
+
+int main(void) {
+    id pool = NSAutoreleasePool_new();
+    CHECK(pool != nil);
+
+    id app = NSApplication_sharedApplication();
+    CHECK(app != nil);
+    id menu = NSMenu_createApplicationMenu("libcocoa smoke test");
+    CHECK(menu != nil);
+    NSApplication_setMainMenu(app, menu);
+    ObjC_release(menu);
+
+    id window = NSWindow_initWithContentRect(NSWindow_alloc(), CGRectMake(0, 0, 200, 120),
+        NSWindowStyleMaskTitled | NSWindowStyleMaskClosable, NSBackingStoreBuffered, NO);
+    CHECK(window != nil);
+    id contentView = NSWindow_contentView(window);
+    CHECK(contentView != nil);
+    id title = NSString_stringWithUTF8String("libcocoa smoke test");
+    CHECK(title != nil);
+    NSWindow_setTitle(window, title);
+
+    Class targetClass = ObjC_allocateClassPair(ObjC_getClass("NSObject"), "LibcocoaSmokeTarget", 0);
+    CHECK(targetClass != Nil);
+    SEL action = ObjC_selRegisterName("recordClick:");
+    ObjC_classAddMethod(targetClass, action, (IMP)recordClick, "v@:@");
+    // Exercise the full signed return width without opening a modal window.
+    ObjC_classAddMethod(targetClass, ObjC_selRegisterName("runModal"), (IMP)respondToModal, "q@:");
+    ObjC_registerClassPair(targetClass);
+    id target = ((id (*)(id, SEL))objc_msgSend)((id)targetClass, ObjC_selRegisterName("new"));
+    CHECK(target != nil);
+
+    id button = NSButton_initWithFrame(NSButton_alloc(), CGRectMake(10, 10, 100, 30));
+    CHECK(button != nil);
+    NSButton_setTitle(button, title);
+    NSButton_setBezelStyle(button, NSBezelStyleRounded);
+    NSButton_setTarget(button, target);
+    NSButton_setAction(button, action);
+    NSView_addSubview(contentView, button);
+    ObjC_release(button);
+    ((void (*)(id, SEL, id))objc_msgSend)(button, ObjC_selRegisterName("performClick:"), nil);
+    CHECK(clickedButton == button);
+
+    id alert = NSAlert_init(NSAlert_alloc());
+    CHECK(alert != nil);
+    NSAlert_setAlertStyle(alert, NSAlertStyleWarning);
+    NSAlert_setMessageText(alert, title);
+    CHECK(NSAlert_addButtonWithTitle(alert, NSString_stringWithUTF8String("OK")) != nil);
+    NSAlert_release(alert);
+    CHECK(NSAlert_runModal(target) == expectedResponse);
+
+    ObjC_release(window);
+    ObjC_release(target);
+    NSApplication_setMainMenu(app, nil);
+    NSAutoreleasePool_drain(pool);
+    return EXIT_SUCCESS;
+}
