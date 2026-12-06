@@ -17,7 +17,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
-| 描画・アクセシビリティ | `canvas.h`、`drawing.h` |
+| 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
 | ファイル記述子と排他的リネーム | `darwin_files.h` |
 
 今後は、対象となる macOS API を棚卸しし、C アプリケーションでの用途と C からの呼び出し可否を確認したうえで、優先度の高いものから実装します。候補と実装順は [API の棚卸しとロードマップ](docs/api-roadmap.md) を参照してください。
@@ -92,6 +92,8 @@ target_link_libraries(my_app PRIVATE libcocoa::libcocoa)
 ```
 
 AppKitを使わずDarwin固有のファイル操作だけを使う場合は、`libcocoa::darwin_files` にリンクし、`<libcocoa/darwin_files.h>` をインクルードします。どちらのターゲットも `add_subdirectory` から同じ名前で使えます。サブプロジェクトのデモとテストは `LIBCOCOA_BUILD_EXAMPLES` と `LIBCOCOA_BUILD_TESTS` で設定します。
+
+`raster_view.h` は既存ビューの背面に、不透明で入力を透過する描画ビューを追加します。コールバックは左上原点の論理寸法、バッキング倍率、無効矩形をメインスレッドで受け取ります。コールバックのコンテキストと親ビューが有効な間に描画ビューを取り外してください。`libcocoa_drawing_rgba8` は上から下へ並ぶsRGB・乗算済みRGBA8を呼び出し中にコピーし、指定した矩形へ提示します。
 
 ## プロジェクト構造
 

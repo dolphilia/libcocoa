@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -22,6 +23,10 @@ void libcocoa_drawing_line(libcocoa_drawing_ref drawing, libcocoa_drawing_rect l
 void libcocoa_drawing_start_polyline(libcocoa_drawing_ref drawing, double x, double y);
 void libcocoa_drawing_line_to(libcocoa_drawing_ref drawing, double x, double y);
 void libcocoa_drawing_stroke_path(libcocoa_drawing_ref drawing);
+/* Draws top-down sRGB premultiplied RGBA8 into a flipped destination.
+ * Copies the supplied tile so the drawing system can retain it safely. */
+bool libcocoa_drawing_rgba8(libcocoa_drawing_ref drawing, libcocoa_drawing_rect destination,
+                           const void *bytes, size_t stride, size_t width, size_t height);
 void libcocoa_drawing_text(libcocoa_drawing_rect rect, const char *text, const char *font_family,
                            double size, uint32_t argb, bool centered);
 
