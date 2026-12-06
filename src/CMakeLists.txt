@@ -9,6 +9,9 @@ set(LIBCOCOA_SOURCES
     appkit/button.c
     appkit/alert.c
     appkit/menu.c
+    appkit/open_panel.c
+    appkit/save_panel.c
+    foundation/url.c
 )
 
 add_library(libcocoa STATIC ${LIBCOCOA_SOURCES})

@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_APPKIT_ALERT_H
 #define LIBCOCOA_APPKIT_ALERT_H
 
-#include "../common/types.h"
+#include "modal.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -12,8 +12,6 @@ typedef enum {
     NSAlertStyleInformational = 1,
     NSAlertStyleCritical      = 2
 } NSAlertStyle;
-
-typedef NSInteger NSModalResponse;
 
 enum {
     NSAlertFirstButtonReturn  = 1000,

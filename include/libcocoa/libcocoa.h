@@ -11,5 +11,7 @@
 #include "appkit/button.h"
 #include "appkit/alert.h"
 #include "appkit/menu.h"
+#include "appkit/open_panel.h"
+#include "foundation/url.h"
 
 #endif
