@@ -68,6 +68,8 @@ AppKit の操作はメインスレッドで行います。`alloc` と `init` で
 
 `NSAlert_runModal` は選択されたボタンに対応する `NSModalResponse` を返します。最初に追加したボタンの応答は `NSAlertFirstButtonReturn` です。`NSAlert_release` でアラートを解放できます。
 
+起動完了の通知は `NSApplication_setDidFinishLaunchingCallback` で `NSApplication_finishLaunching` や `NSApplication_run` より前に登録します。ウィンドウが閉じる直前の通知は `NSWindow_setWillCloseCallback` で登録できます。コールバックと一緒に渡すコンテキストは登録中有効に保ち、解除する場合はコールバック引数に `NULL` を渡します。別のデリゲートが設定されているアプリやウィンドウへの登録は `NO` を返します。
+
 ### 別の CMake プロジェクトから利用する
 
 ```bash
@@ -106,9 +108,11 @@ libcocoa/
 ./build/examples/button_example
 ```
 
+`minimal_window` は、アプリの起動完了時とウィンドウのクローズ時に端末へメッセージを出力します。ウィンドウを閉じた後は、アプリケーションメニューの Quit で終了できます。
+
 ## テスト
 
-テストを有効にしてビルドすると、メニュー、ウィンドウ、ボタンの生成、ボタンのアクション、アラートの戻り値をウィンドウを表示せずに確認できます。
+テストを有効にしてビルドすると、メニュー、ウィンドウ、ボタンの生成、ボタンのアクション、アラートの戻り値をウィンドウを表示せずに確認できます。アプリとウィンドウのライフサイクルについては、コールバックへの通知、登録の入れ替えと解除、既存デリゲートの保持を確認します。
 
 ```bash
 cmake -S . -B build -DBUILD_TESTS=ON

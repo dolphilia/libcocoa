@@ -8,7 +8,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 
 | 公開 API | 利用できる主な操作 |
 | --- | --- |
-| [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、イベントループ、メインメニューの設定。ウィンドウの生成、表示、タイトル設定、コンテンツビューの取得。 |
+| [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
@@ -23,7 +23,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 
 | 優先度 | 候補 | 最初に扱う範囲 | 実装の見通し・資料 |
 | --- | --- | --- | --- |
-| 高 | AppKit のアプリ・ウィンドウ管理 | `NSApplicationDelegate` の起動・終了通知、`NSWindow` のサイズ変更とクローズ、`NSWindowDelegate` のクローズ通知。 | C からメソッドを呼び出し、通知を C のコールバックに渡す方法を確認する。 [NSApplicationDelegate](https://developer.apple.com/documentation/appkit/nsapplicationdelegate) · [NSWindowDelegate](https://developer.apple.com/documentation/appkit/nswindowdelegate) |
+| 高 | AppKit のアプリ・ウィンドウ管理 | アプリの終了通知と `NSWindow` のサイズ変更。 | 初回に実装した起動完了とクローズの通知を基に、残りの用途を調べる。 [NSApplicationDelegate](https://developer.apple.com/documentation/appkit/nsapplicationdelegate) · [NSWindow](https://developer.apple.com/documentation/appkit/nswindow) |
 | 高 | AppKit のテキスト入力と配置 | `NSTextField` のラベルと入力欄、`NSControl` の文字列値、`NSStackView` による縦横の配置。 | C から作成・設定する。 [NSTextField](https://developer.apple.com/documentation/appkit/nstextfield) · [View Layout](https://developer.apple.com/documentation/appkit/view-layout) |
 | 高 | AppKit のファイル選択と、そこで使う Foundation の型 | `NSOpenPanel`・`NSSavePanel` で開く／保存先を選ぶ。結果を扱うために `NSURL`、`NSArray`、`NSString` の最小限の取得・変換操作を追加する。 | まずモーダル表示と結果の読み取りを C から実装する。 [NSOpenPanel](https://developer.apple.com/documentation/appkit/nsopenpanel) · [NSSavePanel](https://developer.apple.com/documentation/appkit/nssavepanel) · [NSURL](https://developer.apple.com/documentation/foundation/nsurl) |
 | 中 | AppKit の表示と OS 連携 | `NSTableView` の行表示と選択、`NSLayoutConstraint` による詳細な配置、`NSPasteboard` のテキスト読み書き、`NSWorkspace` で URL を開く操作。 | ウィンドウ管理と基本コントロールを整えた後、用途ごとに C からの呼び出し方とコールバックを確認する。 [NSTableView](https://developer.apple.com/documentation/appkit/nstableview) · [NSLayoutConstraint](https://developer.apple.com/documentation/appkit/nslayoutconstraint) · [NSPasteboard](https://developer.apple.com/documentation/appkit/nspasteboard) · [NSWorkspace](https://developer.apple.com/documentation/appkit/nsworkspace) |
@@ -42,6 +42,15 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 
 | 順番 | 用途と対象 API | 状態 | 次に確かめること |
 | --- | --- | --- | --- |
-| 1 | 起動とウィンドウのクローズを C に通知する。`NSApplicationDelegate` と `NSWindowDelegate` の該当メソッド。 | 候補 | 既存の Objective-C ランタイム補助関数で通知を受け取れるか。デリゲートとコールバックの管理方法も確認する。 |
-| 2 | C からラベルと入力欄を置き、入力値を読む。`NSTextField` と `NSControl` の文字列操作。 | 候補 | 既存のビューと文字列 API で足りるか。空文字列と日本語の入出力も確認する。 |
+| 1 | 起動とウィンドウのクローズを C に通知する。`NSApplicationDelegate` と `NSWindowDelegate` の該当メソッド。 | 完了 | [初回サイクルの結果](#初回サイクルの結果)を参照。 |
+| 2 | C からラベルと入力欄を置き、入力値を読む。`NSTextField` と `NSControl` の文字列操作。 | 候補 | 次回は SDK の `labelWithString:` と `stringValue` の宣言と所有権を確認し、既存のビューと文字列 API で試作する。空文字列と日本語の入出力も確認する。 |
 | 3 | ファイルを一つ選び、結果を C で扱う。`NSOpenPanel` と選択結果に必要な Foundation の操作。 | 候補 | 選択とキャンセルを区別し、URL またはパスの有効期間を示せるか。保存先の選択は後続候補にする。 |
+| 後続 | 独自のデリゲートを持つアプリやウィンドウからも C でライフサイクル通知を受け取る。 | 候補 | `NSNotificationCenter` による購読と、購読を解除するタイミングを調べる。 |
+
+## 初回サイクルの結果
+
+`NSApplication_setDidFinishLaunchingCallback`、`NSWindow_setWillCloseCallback`、`NSWindow_close` を追加した。起動完了とクローズの通知は、Objective-C ランタイムで C から登録したデリゲートが受け取り、通知元とコンテキストを C のコールバックへ渡す。コールバックの登録はアプリまたはウィンドウに保持され、明示的に解除できる。利用側は登録中、コンテキストを有効に保つ。内部で使う関連オブジェクトのランタイム API は、SDK の宣言上 macOS 10.6 以降で利用できる。実行を確認した環境は以下のとおり。 [利用例](../examples/minimal_window.c) · [テスト](../tests/lifecycle.c)
+
+- macOS 15.8.3 で macOS 15.5 SDK を使い、`arm64;x86_64` のユニバーサルビルドを `-Wall -Wextra -Werror` 付きで確認した。CTest は 2 件とも通過し、両テストを Rosetta 上の `x86_64` でも実行した。macOS 14.5 SDK でも Debug ビルドと CTest を確認した。
+- インストールしたライブラリを別の CMake プロジェクトの `find_package(libcocoa)` から利用し、`arm64` と Rosetta 上の `x86_64` でライフサイクルのテストを実行した。同じライブラリで `minimal_window` を起動し、実際の起動完了通知、ウィンドウ表示、クローズ通知、Quit メニューでの終了を両方で確認した。実行検証には Apple Silicon の実機を使用した。
+- CTest では起動完了通知をテストから送出し、デリゲートを経由した受け渡し、入れ替え、解除を確認する。クローズ通知は AppKit の `close` を実際に呼び出して確認する。

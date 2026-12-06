@@ -1,6 +1,7 @@
 set(LIBCOCOA_SOURCES
     common/objc_utils.c
     appkit/application.c
+    appkit/lifecycle.c
     appkit/window.c
     appkit/view.c
     appkit/button.c

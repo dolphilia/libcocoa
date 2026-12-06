@@ -18,6 +18,10 @@ void NSWindow_makeKeyAndOrderFront(id window, id sender) {
     ((void (*)(id, SEL, id))objc_msgSend)(window, sel_registerName("makeKeyAndOrderFront:"), sender);
 }
 
+void NSWindow_close(id window) {
+    ((void (*)(id, SEL))objc_msgSend)(window, sel_registerName("close"));
+}
+
 id NSWindow_contentView(id window) {
     return ((id (*)(id, SEL))objc_msgSend)(window, sel_registerName("contentView"));
 }
