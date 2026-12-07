@@ -96,7 +96,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 38 | ローカル時刻で日時を編集し、C で絶対時刻として取得する。 `NSDatePicker` と `CFDate`。 | 完了 | [第38サイクルの結果](#第38サイクルの結果)を参照。 |
 | 39 | ファイルパスを階層ごとに表示し、クリックした構成要素の URL を C に渡す。 `NSPathControl` と `clickedPathItem`。 | 完了 | [第39サイクルの結果](#第39サイクルの結果)を参照。 |
 | 40 | 設定が未保存かをウィンドウの標準インジケータに反映する。 `NSWindow.documentEdited`。 | 完了 | [第40サイクルの結果](#第40サイクルの結果)を参照。 |
-| 41 | 最近開いたファイルをアプリから開き直せるようにする。 `NSDocumentController.noteNewRecentDocumentURL:` と `recentDocumentURLs`。 | 候補 | 次回は登録するファイル URL の検証と一覧の所有権を確認し、画像プレビューから最近のファイルを再選択できるかを調べる。 |
+| 41 | 最近開いたファイルをアプリから開き直せるようにする。 `NSDocumentController.noteNewRecentDocumentURL:` と `recentDocumentURLs`。 | 完了 | [第41サイクルの結果](#第41サイクルの結果)を参照。 |
+| 42 | ファイルの種類とバイト数を C の画面で確認する。 `CFURLCopyResourcePropertiesForKeys` とファイルのリソースキー。 | 候補 | 次回は通常ファイルとフォルダを区別し、同じ URL から変更後のサイズを再取得できるかを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -375,3 +376,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全34件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全34件が通過した。表示中の設定画面で数量を変えると未保存状態になり、Save で解除された。別プロセスで起動して保存済みの数量が復元されることと、入力ドメインが無効で保存要求を拒否した場合に未保存状態が維持されることを、両アーキテクチャで確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第41サイクルの結果
+
+`libcocoa_recent_documents_note_file` はメインスレッドで開いたファイル URL を AppKit に通知する。`libcocoa_recent_documents_copy` は AppKit 順の所有配列を返す。履歴はアプリのバンドルに対応し、件数はシステム設定に従う。 [Apple の履歴登録リファレンス](https://developer.apple.com/documentation/appkit/nsdocumentcontroller/notenewrecentdocumenturl(_:)) · [Apple の履歴取得リファレンス](https://developer.apple.com/documentation/appkit/nsdocumentcontroller/recentdocumenturls) · [利用例](../examples/recent_preview.c) · [テスト](../tests/recent_documents.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全35件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。アドホック署名した一時アプリで画像を別々の起動で登録し、引数なしで再起動して古いほうの日本語名の画像を選び直した。未署名の x86_64 実行では AppKit の履歴が空になることを確認したため、Rosetta の利用手順を README に記録した。 旧版 macOS と Intel 実機は実行未確認。

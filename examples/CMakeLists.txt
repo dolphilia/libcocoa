@@ -19,6 +19,10 @@ target_link_libraries(color_sample PRIVATE libcocoa)
 add_executable(image_preview image_preview.c)
 target_link_libraries(image_preview PRIVATE libcocoa)
 
+add_executable(recent_preview MACOSX_BUNDLE recent_preview.c)
+target_link_libraries(recent_preview PRIVATE libcocoa)
+set_target_properties(recent_preview PROPERTIES MACOSX_BUNDLE_GUI_IDENTIFIER org.libcocoa.recent-preview)
+
 add_executable(file_icon file_icon.c)
 target_link_libraries(file_icon PRIVATE libcocoa)
 

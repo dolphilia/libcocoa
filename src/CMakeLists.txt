@@ -7,6 +7,7 @@ set(LIBCOCOA_SOURCES
     appkit/lifecycle.c
     appkit/window.c
     appkit/workspace.c
+    appkit/recent_documents.c
     appkit/workspace_open.m
     appkit/windows.m
     appkit/view.c

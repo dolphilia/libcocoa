@@ -150,6 +150,11 @@ target_link_libraries(libcocoa_workspace_reveal PRIVATE libcocoa)
 add_test(NAME libcocoa_workspace_reveal COMMAND libcocoa_workspace_reveal)
 set_tests_properties(libcocoa_workspace_reveal PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_recent_documents recent_documents.c)
+target_link_libraries(libcocoa_recent_documents PRIVATE libcocoa)
+add_test(NAME libcocoa_recent_documents COMMAND libcocoa_recent_documents)
+set_tests_properties(libcocoa_recent_documents PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_file_icon file_icon.c)
 target_link_libraries(libcocoa_file_icon PRIVATE libcocoa)
 add_test(NAME libcocoa_file_icon COMMAND libcocoa_file_icon)
