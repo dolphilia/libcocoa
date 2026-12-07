@@ -158,7 +158,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 95 | 色見本の操作で選ばれた色を C に通知する。対象は `NSColorWell` のターゲット・アクション。 | 完了 | [第95サイクルの結果](#第95サイクルの結果)を参照。 |
 | 96 | スピナーを止めたときに表示を残せるようにする。対象は `NSProgressIndicator.displayedWhenStopped`。 | 完了 | [第96サイクルの結果](#第96サイクルの結果)を参照。 |
 | 97 | 容量表示の利用中に警告と危険のしきい値を更新する。対象は `NSLevelIndicator.warningValue` と `criticalValue`。 | 完了 | [第97サイクルの結果](#第97サイクルの結果)を参照。 |
-| 98 | ポップオーバーの自動終了方法を用途に合わせて選べるようにする。対象は `NSPopover.behavior`。 | 候補 | 次回は一時表示とアプリが明示的に閉じる方式を切り替えて確認する。 |
+| 98 | ポップオーバーの自動終了方法を用途に合わせて選べるようにする。対象は `NSPopover.behavior`。 | 完了 | [第98サイクルの結果](#第98サイクルの結果)を参照。 |
+| 99 | ポップオーバーを表示する基準ビューの辺を指定する。対象は `showRelativeToRect:ofView:preferredEdge:`。 | 候補 | 次回は同じボタンの右側と下側にポップオーバーを開き、実際のウィンドウ位置を比較する。 |
 
 ## 初回サイクルの結果
 
@@ -836,3 +837,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Earlier Warnings でしきい値を55%と75%に下げ、同じ使用量が警告の区間に入ることを確かめた。元のしきい値への復帰と、不正な順序を拒否することを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第98サイクルの結果
+
+`libcocoa_popover_set_behavior` はポップオーバーの閉じ方を、一時表示、半一時表示、アプリによる明示的な終了から選ぶ。 [NSPopover の動作](https://developer.apple.com/documentation/appkit/nspopover/behavior-swift.property) · [利用例](../examples/window_details.c) · [テスト](../tests/popover.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Details で一時表示のポップオーバーを開き、Keep Details Open の選択後はアプリが終了を管理するモードで開くことを確認した。両方で Close Details が機能し、半一時表示の設定と無効な値の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。

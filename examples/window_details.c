@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref anchor;
     libcocoa_ref panel;
     libcocoa_ref message;
+    libcocoa_ref keep_open;
 } Example;
 
 static void hide_details(void *context)
@@ -30,11 +31,19 @@ static void show_details(void *context)
     libcocoa_popover_show(example->panel, example->anchor);
 }
 
+static void change_dismissal(void *context)
+{
+    Example *example = context;
+    libcocoa_popover_set_behavior(example->panel, libcocoa_checkbox_checked(example->keep_open)
+        ? LIBCOCOA_POPOVER_APPLICATION_DEFINED : LIBCOCOA_POPOVER_TRANSIENT);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 150, "Window Details");
     example->anchor = libcocoa_control_button("Details", show_details, example);
+    example->keep_open = libcocoa_control_checkbox("Keep Details Open", false, change_dismissal, example);
     example->message = libcocoa_control_label("");
     libcocoa_ref content = libcocoa_view_create(0, 0, 250, 90);
     libcocoa_ref close = libcocoa_control_button("Close Details", hide_details, example);
@@ -45,12 +54,15 @@ static void start(void *context)
     example->panel = libcocoa_popover_create(content, 250, 90);
     libcocoa_release(close);
     libcocoa_release(content);
-    if (!example->window || !example->anchor || !example->panel) {
+    if (!example->window || !example->anchor || !example->panel || !example->keep_open) {
         fputs("Could not create the details popover.\n", stderr);
         exit(EXIT_FAILURE);
     }
 
-    libcocoa_window_layout(example->window, example->anchor, NULL, 12, 8);
+    const libcocoa_ref controls[] = {example->anchor, example->keep_open};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
+    libcocoa_window_layout(example->window, toolbar, NULL, 12, 8);
+    libcocoa_release(toolbar);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -63,6 +75,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->anchor);
     libcocoa_release(example->message);
+    libcocoa_release(example->keep_open);
 }
 
 int main(void)

@@ -213,7 +213,7 @@ libcocoa/
 
 `checkbox_options` は Preview Options の枠内に関連するコントロールをまとめ、Show Details のオン・オフに合わせて説明欄を更新します。
 
-`window_details` は Details ボタンに付随するポップオーバーに、ウィンドウのコンテンツサイズを表示します。
+`window_details` は Details ボタンに付随するポップオーバーに、ウィンドウのコンテンツサイズを表示します。Keep Details Open を選ぶと、Close Details で閉じるまでポップオーバーを表示します。
 
 `popup_choices` はポップアップで項目を選ぶと、番号とタイトルを表示します。同じタイトルの項目も番号で区別できます。Coffee Available で Coffee を選択できるかを切り替えます。
 

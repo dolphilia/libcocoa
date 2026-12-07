@@ -33,10 +33,20 @@ libcocoa_ref libcocoa_popover_create(libcocoa_ref content, double width, double 
     ((void (*)(id, SEL, id))objc_msgSend)(popover, sel_registerName("setContentViewController:"), controller);
     libcocoa_release((libcocoa_ref)controller);
 
-    const NSInteger transient = 1; /* NSPopoverBehaviorTransient */
-    ((void (*)(id, SEL, NSInteger))objc_msgSend)(popover, sel_registerName("setBehavior:"), transient);
+    libcocoa_popover_set_behavior((libcocoa_ref)popover, LIBCOCOA_POPOVER_TRANSIENT);
     ((void (*)(id, SEL, CGSize))objc_msgSend)(popover, sel_registerName("setContentSize:"), CGSizeMake(width, height));
     return (libcocoa_ref)popover;
+}
+
+bool libcocoa_popover_set_behavior(libcocoa_ref popover, libcocoa_popover_behavior behavior)
+{
+    if (!is_kind_of(popover, "NSPopover") || behavior < LIBCOCOA_POPOVER_APPLICATION_DEFINED ||
+        behavior > LIBCOCOA_POPOVER_SEMITRANSIENT) {
+        return false;
+    }
+    /* libcocoa_popover_behavior values match NSPopoverBehavior. */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)popover, sel_registerName("setBehavior:"), (NSInteger)behavior);
+    return true;
 }
 
 bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor)

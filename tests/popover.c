@@ -28,6 +28,13 @@ int main(void)
 
     libcocoa_ref popover = libcocoa_popover_create(content, 200, 95);
     CHECK(popover && !libcocoa_popover_is_shown(popover));
+    SEL behavior = sel_registerName("behavior");
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)popover, behavior) == 1);
+    CHECK(libcocoa_popover_set_behavior(popover, LIBCOCOA_POPOVER_SEMITRANSIENT));
+    CHECK(!libcocoa_popover_set_behavior(popover, (libcocoa_popover_behavior)99));
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)popover, behavior) == 2);
+    CHECK(libcocoa_popover_set_behavior(popover, LIBCOCOA_POPOVER_APPLICATION_DEFINED));
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)popover, behavior) == 0);
     libcocoa_release(content);
     id controller = ((id (*)(id, SEL))objc_msgSend)((id)popover, ObjC_selRegisterName("contentViewController"));
     CHECK(controller);
