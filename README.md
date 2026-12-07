@@ -125,6 +125,7 @@ libcocoa/
 ./build/examples/minimal_window
 ./build/examples/simple_window
 ./build/examples/button_example
+./build/examples/checkbox_options
 ./build/examples/popup_choices
 ./build/examples/progress_meter
 ./build/examples/slider_progress
@@ -151,6 +152,8 @@ libcocoa/
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
 
 `split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。 区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
+
+`checkbox_options` は Show Details のオン・オフに合わせて説明欄を更新します。
 
 `popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。
 

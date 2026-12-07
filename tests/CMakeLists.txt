@@ -60,6 +60,11 @@ target_link_libraries(libcocoa_preferences PRIVATE libcocoa)
 add_test(NAME libcocoa_preferences COMMAND libcocoa_preferences)
 set_tests_properties(libcocoa_preferences PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_checkbox checkbox.c)
+target_link_libraries(libcocoa_checkbox PRIVATE libcocoa)
+add_test(NAME libcocoa_checkbox COMMAND libcocoa_checkbox)
+set_tests_properties(libcocoa_checkbox PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)

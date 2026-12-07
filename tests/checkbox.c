@@ -1,0 +1,61 @@
+#include <libcocoa/interface.h>
+#include <libcocoa/libcocoa.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+typedef struct {
+    libcocoa_ref button;
+    unsigned calls;
+    bool checked;
+} Click;
+
+static void changed(void *context)
+{
+    Click *state = context;
+    state->checked = libcocoa_checkbox_checked(state->button);
+    ++state->calls;
+}
+
+static void click(libcocoa_ref checkbox)
+{
+    ((void (*)(id, SEL, id))objc_msgSend)((id)checkbox, ObjC_selRegisterName("performClick:"), nil);
+}
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    CHECK(!libcocoa_checkbox_checked(NULL));
+    CHECK(!libcocoa_control_checkbox(NULL, true, NULL, NULL));
+    CHECK(!libcocoa_control_checkbox("\xff", true, NULL, NULL));
+
+    Click state = {0};
+    state.button = libcocoa_control_checkbox("詳細", true, changed, &state);
+    CHECK(state.button && libcocoa_checkbox_checked(state.button));
+    libcocoa_checkbox_set_checked(state.button, false);
+    CHECK(!libcocoa_checkbox_checked(state.button) && state.calls == 0);
+    click(state.button);
+    CHECK(state.calls == 1 && state.checked);
+    click(state.button);
+    CHECK(state.calls == 2 && !state.checked);
+    libcocoa_checkbox_clear_callback(state.button);
+    click(state.button);
+    CHECK(libcocoa_checkbox_checked(state.button) && state.calls == 2);
+    libcocoa_release(state.button);
+
+    libcocoa_ref passive = libcocoa_control_checkbox("Passive", false, NULL, NULL);
+    CHECK(passive);
+    click(passive);
+    CHECK(libcocoa_checkbox_checked(passive));
+    libcocoa_release(passive);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

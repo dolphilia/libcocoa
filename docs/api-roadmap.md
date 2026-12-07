@@ -74,7 +74,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 21 | 分割ビューの区切り位置を次回起動時に復元する。`NSSplitView.autosaveName`。 | 完了 | [第21サイクルの結果](#第21サイクルの結果)を参照。 |
 | 22 | ウィンドウの位置と大きさを次回起動時に復元する。`NSWindow.setFrameAutosaveName:`。 | 完了 | [第22サイクルの結果](#第22サイクルの結果)を参照。 |
 | 23 | アプリの名前付き設定に UTF-8 文字列を保存し、次回起動時に読み出す。`CFPreferences`。 | 完了 | [第23サイクルの結果](#第23サイクルの結果)を参照。 |
-| 24 | チェックボックスの状態を C で読み書きし、ユーザーの切り替えで表示を更新する。`NSButton` のチェックボックスタイプと `state`。 | 候補 | 次回はオン・オフの値とターゲット・アクションを確認し、クリックによる変更と C から設定した状態の両方を検証する。 |
+| 24 | チェックボックスの状態を C で読み書きし、ユーザーの切り替えで表示を更新する。`NSButton` のチェックボックスタイプと `state`。 | 完了 | [第24サイクルの結果](#第24サイクルの結果)を参照。 |
+| 25 | 複数の子ビューをラベル付きタブで切り替え、選択を C から扱う。`NSTabView` と `NSTabViewItem`。 | 候補 | 次回は子ビューの所有権とタブ番号を確認し、表示された二つのタブを切り替えて内容と選択番号を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -234,3 +235,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全18件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一時的な設定領域に日本語、改行、絵文字を保存し、別プロセスで一致する値を取得した。空文字列と削除の違い、既存の他の型、無効な UTF-8 による保存失敗も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第24サイクルの結果
+
+`libcocoa_control_checkbox` は macOS 10.12 以降で、既存のボタンのターゲット・アクションを再利用したチェックボックスを所有参照として返す。メインスレッドでオン・オフを読み書きでき、ユーザー操作時に C のコールバックが呼ばれる。コンテキストはコールバックの解除またはコントロールの破棄まで有効にする。 [Apple の NSButton リファレンス](https://developer.apple.com/documentation/appkit/nsbutton) · [利用例](../examples/checkbox_options.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全19件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のチェックボックスをクリックし、オン・オフに応じて別の説明欄が更新された。プログラムからの状態変更、コールバックの解除、コールバックを指定しない場合も確認した。 旧版 macOS と Intel 実機は実行未確認。

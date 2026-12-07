@@ -34,6 +34,14 @@ void libcocoa_timer_stop(libcocoa_ref timer);
 libcocoa_ref libcocoa_control_label(const char *value);
 libcocoa_ref libcocoa_control_entry(const char *placeholder, double width);
 libcocoa_ref libcocoa_control_button(const char *title, libcocoa_callback invoke, void *context);
+/* macOS 10.12+. Owned checkbox with a copied UTF-8 title. When supplied,
+ * invoke runs on user action. Keep context alive until the callback is
+ * cleared or the control is destroyed. */
+libcocoa_ref libcocoa_control_checkbox(const char *title, bool checked, libcocoa_callback invoke, void *context);
+bool libcocoa_checkbox_checked(libcocoa_ref checkbox);
+/* Setting the checked state programmatically does not invoke the action. */
+void libcocoa_checkbox_set_checked(libcocoa_ref checkbox, bool checked);
+void libcocoa_checkbox_clear_callback(libcocoa_ref checkbox);
 void libcocoa_control_text(libcocoa_ref control, const char *value);
 libcocoa_ref libcocoa_text_log(const char *label, double font_size, double inset, libcocoa_ref *editor);
 void libcocoa_text_log_write(libcocoa_ref editor, const char *value, bool append);

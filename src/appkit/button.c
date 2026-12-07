@@ -1,4 +1,5 @@
 #include "libcocoa/appkit/button.h"
+#include "libcocoa/interface.h"
 #include "libcocoa/common/objc_utils.h"
 
 id NSButton_alloc(void) {
@@ -24,4 +25,40 @@ void NSButton_setTarget(id button, id target) {
 
 void NSButton_setAction(id button, SEL action) {
     ((void (*)(id, SEL, SEL))objc_msgSend)(button, sel_registerName("setAction:"), action);
+}
+
+static void ignore_check(void *context)
+{
+    (void)context;
+}
+
+libcocoa_ref libcocoa_control_checkbox(const char *title, bool checked, libcocoa_callback invoke, void *context)
+{
+    SEL create_button = sel_registerName("buttonWithTitle:target:action:");
+    if (!class_getClassMethod(objc_getClass("NSButton"), create_button) ||
+        !title || !libcocoa_string_from_utf8(title)) {
+        return NULL;
+    }
+    libcocoa_ref button = libcocoa_control_button(title, invoke ? invoke : ignore_check, context);
+    const NSUInteger switch_type = 3; /* NSButtonTypeSwitch */
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)button, sel_registerName("setButtonType:"), switch_type);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)button, sel_registerName("setAllowsMixedState:"), NO);
+    libcocoa_checkbox_set_checked(button, checked);
+    return button;
+}
+
+bool libcocoa_checkbox_checked(libcocoa_ref checkbox)
+{
+    return ((NSInteger (*)(id, SEL))objc_msgSend)((id)checkbox, sel_registerName("state")) == 1;
+}
+
+void libcocoa_checkbox_set_checked(libcocoa_ref checkbox, bool checked)
+{
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)checkbox, sel_registerName("setState:"), checked ? 1 : 0);
+}
+
+void libcocoa_checkbox_clear_callback(libcocoa_ref checkbox)
+{
+    NSButton_setAction((id)checkbox, NULL);
+    NSButton_setTarget((id)checkbox, nil);
 }
