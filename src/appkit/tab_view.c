@@ -4,6 +4,46 @@
 
 #include <limits.h>
 
+static char selection_key;
+
+typedef struct {
+    libcocoa_tab_selection_callback callback;
+    void *context;
+    ptrdiff_t last_index;
+} TabSelection;
+
+static bool is_tab_view(libcocoa_ref tabs)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)tabs, sel_registerName("isKindOfClass:"),
+        objc_getClass("NSTabView"));
+}
+
+static void did_select_tab(id delegate, SEL command, id tabs, id item)
+{
+    (void)command;
+    TabSelection *selection = object_getIndexedIvars(delegate);
+    NSInteger index = ((NSInteger (*)(id, SEL, id))objc_msgSend)(tabs, sel_registerName("indexOfTabViewItem:"), item);
+    if (index >= 0 && index != selection->last_index) {
+        selection->last_index = index;
+        selection->callback(selection->context, (size_t)index);
+    }
+}
+
+static Class selection_delegate_class(void)
+{
+    static Class cls;
+    if (cls) return cls;
+    Class candidate = objc_allocateClassPair(objc_getClass("NSObject"), "LibcocoaTabSelectionDelegate", 0);
+    if (!candidate) return Nil;
+    if (!class_addMethod(candidate, sel_registerName("tabView:didSelectTabViewItem:"), (IMP)did_select_tab, "v@:@@")) {
+        objc_disposeClassPair(candidate);
+        return Nil;
+    }
+    objc_registerClassPair(candidate);
+    cls = candidate;
+    return cls;
+}
+
 static id make_items(const libcocoa_tab *tabs, size_t count)
 {
     id items = ((id (*)(Class, SEL, NSUInteger))objc_msgSend)(objc_getClass("NSMutableArray"),
@@ -82,5 +122,34 @@ bool libcocoa_tab_view_select(libcocoa_ref tabs, size_t index)
         return false;
     }
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)tabs, sel_registerName("selectTabViewItemAtIndex:"), (NSInteger)index);
+    return true;
+}
+
+bool libcocoa_tab_view_set_selection_callback(libcocoa_ref tabs, libcocoa_tab_selection_callback callback,
+                                             void *context)
+{
+    if (!is_tab_view(tabs)) return false;
+    id view = (id)tabs;
+    id owner = objc_getAssociatedObject(view, &selection_key);
+    id delegate = ((id (*)(id, SEL))objc_msgSend)(view, sel_registerName("delegate"));
+    SEL set_delegate = sel_registerName("setDelegate:");
+    if (!callback) {
+        if (owner && delegate == owner) {
+            ((void (*)(id, SEL, id))objc_msgSend)(view, set_delegate, nil);
+        }
+        objc_setAssociatedObject(view, &selection_key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        return true;
+    }
+    if (delegate && delegate != owner) return false;
+    if (!owner) {
+        Class cls = selection_delegate_class();
+        owner = cls ? class_createInstance(cls, sizeof(TabSelection)) : nil;
+        if (!owner) return false;
+        objc_setAssociatedObject(view, &selection_key, owner, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        libcocoa_release((libcocoa_ref)owner);
+    }
+    TabSelection *selection = object_getIndexedIvars(owner);
+    *selection = (TabSelection){callback, context, libcocoa_tab_view_selected_index(tabs)};
+    ((void (*)(id, SEL, id))objc_msgSend)(view, set_delegate, owner);
     return true;
 }

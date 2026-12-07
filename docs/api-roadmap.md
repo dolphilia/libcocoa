@@ -151,7 +151,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 88 | 文書のどこが見えているかを座標と寸法で読み出す。対象は `NSScrollView.documentVisibleRect`。 | 完了 | [第88サイクルの結果](#第88サイクルの結果)を参照。 |
 | 89 | 分割ビューの区切りの太さを切り替える。対象は `NSSplitView.dividerStyle`。 | 完了 | [第89サイクルの結果](#第89サイクルの結果)を参照。 |
 | 90 | レイアウト済みの区切りの位置を割合で読み出す。対象は分割ビューの許容範囲とペインのフレーム。 | 完了 | [第90サイクルの結果](#第90サイクルの結果)を参照。 |
-| 91 | タブの選択変更を C へ伝える。対象は `NSTabViewDelegate.tabView:didSelectTabViewItem:`。 | 候補 | 次回はタブのクリックとプログラムからの切り替え、同じタブの再選択、登録解除を確認する。 |
+| 91 | タブの選択変更を C へ伝える。対象は `NSTabViewDelegate.tabView:didSelectTabViewItem:`。 | 完了 | [第91サイクルの結果](#第91サイクルの結果)を参照。 |
+| 92 | 内容や状態に合わせて開いているタブのタイトルを変更する。対象は `NSTabViewItem.label`。 | 候補 | 次回はタイトル変更後も表示中のタブと内容ビューが維持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -780,3 +781,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ネイティブの区切りを動かすと Read Divider が30%と表示し、Center Divider で50%に戻った。左右と上下の両配置で読み書きを照合し、片方のペインを外した場合を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第91サイクルの結果
+
+`libcocoa_tab_view_set_selection_callback` は、タブが切り替わったときに新しいタブの番号を C に伝える。既存のネイティブデリゲートが登録されている場合は登録を拒否する。 [タブビューのデリゲート](https://developer.apple.com/documentation/appkit/nstabviewdelegate) · [利用例](../examples/tabbed_views.c) · [テスト](../tests/tab_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Notes をクリックすると C コールバックが画面の状態表示を更新し、登録を解除すると Items を選んでも表示は更新されなかった。C からの選択変更、同じ番号を再指定した場合、コールバック内での解除もテストした。 旧版 macOS と Intel 実機は実行未確認。

@@ -9,13 +9,13 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref tabs;
+    libcocoa_ref status;
 } Example;
 
-static void print_tab(void *context)
+static void show_tab(void *context, size_t index)
 {
     Example *example = context;
-    printf("Active tab: %td\n", libcocoa_tab_view_selected_index(example->tabs));
-    fflush(stdout);
+    libcocoa_control_text(example->status, index == 0 ? "Items selected" : "Notes selected");
 }
 
 static void start(void *context)
@@ -28,16 +28,17 @@ static void start(void *context)
     libcocoa_ref notes = libcocoa_text_log("Notes", 14, 10, &editor);
     const libcocoa_tab tabs[] = {{"Items", rows}, {"Notes", notes}};
     example->tabs = libcocoa_tab_view_create(tabs, sizeof(tabs) / sizeof(tabs[0]));
+    example->status = libcocoa_control_label("");
     libcocoa_release(rows);
     libcocoa_release(notes);
-    if (!example->window || !example->tabs) {
+    if (!example->window || !example->tabs || !example->status ||
+        !libcocoa_tab_view_set_selection_callback(example->tabs, show_tab, example)) {
         fputs("Could not create the tabbed window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_text_log_write(editor, "Notes are retained when switching tabs.", false);
-    libcocoa_ref button = libcocoa_control_button("Print Active Tab", print_tab, example);
-    libcocoa_window_layout(example->window, button, example->tabs, 12, 8);
-    libcocoa_release(button);
+    show_tab(example, 0);
+    libcocoa_window_layout(example->window, example->status, example->tabs, 12, 8);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -45,8 +46,10 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_tab_view_set_selection_callback(example->tabs, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->tabs);
+    libcocoa_release(example->status);
 }
 
 int main(void)

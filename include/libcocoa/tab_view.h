@@ -20,6 +20,12 @@ libcocoa_ref libcocoa_tab_view_create(const libcocoa_tab *tabs, size_t count);
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs);
 /* An out-of-range index returns false and leaves selection unchanged. */
 bool libcocoa_tab_view_select(libcocoa_ref tabs, size_t index);
+typedef void (*libcocoa_tab_selection_callback)(void *context, size_t index);
+/* Reports selection changes made by the user or from C. Keep context alive
+ * while registered. Pass NULL to clear, including from the callback.
+ * Returns false if an existing native delegate owns the tab view. */
+bool libcocoa_tab_view_set_selection_callback(libcocoa_ref tabs, libcocoa_tab_selection_callback callback,
+                                             void *context);
 
 #ifdef __cplusplus
 }

@@ -18,6 +18,21 @@ static id property(id object, const char *selector)
     return ((id (*)(id, SEL))objc_msgSend)(object, sel_registerName(selector));
 }
 
+typedef struct {
+    libcocoa_ref tabs;
+    size_t index;
+    unsigned calls;
+    bool cleared;
+} Selection;
+
+static void record_selection(void *context, size_t index)
+{
+    Selection *selection = context;
+    ++selection->calls;
+    selection->index = index;
+    if (index == 0) selection->cleared = libcocoa_tab_view_set_selection_callback(selection->tabs, NULL, NULL);
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -46,10 +61,18 @@ int main(void)
     id selected = property((id)tabs, "selectedTabViewItem");
     CHECK((libcocoa_ref)property(selected, "view") == first);
     CHECK(strcmp(NSString_UTF8String(property(selected, "label")), "日本語") == 0);
+    Selection selection = {.tabs = tabs};
+    CHECK(!libcocoa_tab_view_set_selection_callback(NULL, record_selection, &selection));
+    CHECK(libcocoa_tab_view_set_selection_callback(tabs, record_selection, &selection));
     CHECK(libcocoa_tab_view_select(tabs, 1));
+    CHECK(selection.calls == 1 && selection.index == 1);
+    CHECK(libcocoa_tab_view_select(tabs, 1) && selection.calls == 1);
     CHECK(!libcocoa_tab_view_select(tabs, 2));
     CHECK(libcocoa_tab_view_selected_index(tabs) == 1);
     CHECK((libcocoa_ref)property(property((id)tabs, "selectedTabViewItem"), "view") == second);
+    CHECK(libcocoa_tab_view_select(tabs, 0));
+    CHECK(selection.calls == 2 && selection.index == 0 && selection.cleared);
+    CHECK(libcocoa_tab_view_select(tabs, 1) && selection.calls == 2);
     libcocoa_release(tabs);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
