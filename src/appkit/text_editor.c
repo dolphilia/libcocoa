@@ -4,6 +4,7 @@
 #include "libcocoa/appkit/menu.h"
 
 #include <float.h>
+#include <math.h>
 
 static const NSUInteger utf8_encoding = 4; /* NSUTF8StringEncoding */
 
@@ -250,4 +251,40 @@ bool libcocoa_text_editor_set_editable(libcocoa_ref editor, bool editable)
 bool libcocoa_text_editor_editable(libcocoa_ref editor)
 {
     return is_text_view(editor) && is_editable(editor);
+}
+
+static id editor_font(libcocoa_ref editor)
+{
+    return is_text_view(editor)
+        ? ((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("font")) : nil;
+}
+
+static CGFloat font_point_size(id font)
+{
+    return ((CGFloat (*)(id, SEL))objc_msgSend)(font, sel_registerName("pointSize"));
+}
+
+double libcocoa_text_editor_font_size(libcocoa_ref editor)
+{
+    id font = editor_font(editor);
+    return font ? font_point_size(font) : NAN;
+}
+
+bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points)
+{
+    id font = editor_font(editor);
+    if (!font || !isfinite(points) || points <= 0) {
+        return false;
+    }
+    id manager = ((id (*)(Class, SEL))objc_msgSend)(
+        objc_getClass("NSFontManager"), sel_registerName("sharedFontManager"));
+    id resized = ((id (*)(id, SEL, id, CGFloat))objc_msgSend)(
+        manager, sel_registerName("convertFont:toSize:"), font, points);
+    if (!resized || font_point_size(resized) != points) {
+        return false;
+    }
+    if (resized != font) {
+        ((void (*)(id, SEL, id))objc_msgSend)((id)editor, sel_registerName("setFont:"), resized);
+    }
+    return true;
 }

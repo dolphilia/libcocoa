@@ -2,6 +2,7 @@
 #include <libcocoa/interface.h>
 #include <libcocoa/text_editor.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -62,6 +63,11 @@ int main(void)
     CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){0, 1}));
     CHECK(libcocoa_text_editor_set_editable(editor, true));
     CHECK(libcocoa_text_editor_replace_selection(editor, "a"));
+    CHECK(isnan(libcocoa_text_editor_font_size(NULL)));
+    CHECK(libcocoa_text_editor_set_font_size(editor, 19.5));
+    CHECK(!libcocoa_text_editor_set_font_size(editor, INFINITY));
+    CHECK(!libcocoa_text_editor_set_font_size(editor, 0));
+    CHECK(libcocoa_text_editor_font_size(editor) == 19.5);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

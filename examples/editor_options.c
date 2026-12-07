@@ -1,4 +1,5 @@
 #include <libcocoa/interface.h>
+#include <libcocoa/stepper.h>
 #include <libcocoa/text_editor.h>
 #include <libcocoa/windows.h>
 
@@ -11,6 +12,8 @@ typedef struct {
     libcocoa_ref editor;
     libcocoa_ref wrap;
     libcocoa_ref read_only;
+    libcocoa_ref size_stepper;
+    libcocoa_ref size_label;
 } Example;
 
 static void set_wrap(void *context)
@@ -25,6 +28,17 @@ static void set_read_only(void *context)
     libcocoa_text_editor_set_editable(example->editor, !libcocoa_checkbox_checked(example->read_only));
 }
 
+static void set_size(void *context)
+{
+    Example *example = context;
+    double points = libcocoa_stepper_value(example->size_stepper);
+    if (libcocoa_text_editor_set_font_size(example->editor, points)) {
+        char label[32];
+        snprintf(label, sizeof(label), "Text Size: %.0f pt", points);
+        libcocoa_control_text(example->size_label, label);
+    }
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -32,19 +46,23 @@ static void start(void *context)
     example->scroll = libcocoa_text_editor_create(&example->editor);
     example->wrap = libcocoa_control_checkbox("Wrap Lines", true, set_wrap, example);
     example->read_only = libcocoa_control_checkbox("Read Only", false, set_read_only, example);
-    if (!example->window || !example->scroll || !example->wrap || !example->read_only) {
+    example->size_stepper = libcocoa_stepper_create(9, 32, libcocoa_text_editor_font_size(example->editor), 1);
+    example->size_label = libcocoa_control_label("");
+    if (!example->window || !example->scroll || !example->wrap || !example->read_only || !example->size_label ||
+        !libcocoa_stepper_set_callback(example->size_stepper, set_size, example)) {
         fputs("Could not create the editor options window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {example->wrap, example->read_only};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 2);
+    const libcocoa_ref controls[] = {example->wrap, example->read_only, example->size_label, example->size_stepper};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 4);
     libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
     libcocoa_release(toolbar);
-    libcocoa_window_minimum(example->window, 240, 160);
+    libcocoa_window_minimum(example->window, 360, 160);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->editor);
     set_wrap(example);
+    set_size(example);
 }
 
 static void shutdown(void *context)
@@ -52,10 +70,13 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_checkbox_clear_callback(example->wrap);
     libcocoa_checkbox_clear_callback(example->read_only);
+    libcocoa_stepper_set_callback(example->size_stepper, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
     libcocoa_release(example->wrap);
     libcocoa_release(example->read_only);
+    libcocoa_release(example->size_stepper);
+    libcocoa_release(example->size_label);
 }
 
 int main(void)

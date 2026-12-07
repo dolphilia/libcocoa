@@ -116,7 +116,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 55 | エディタのプレーンテキストを UTF-8 ファイルへ保存する。 `NSString.writeToURL:atomically:encoding:error:`。 | 完了 | [第55サイクルの結果](#第55サイクルの結果)を参照。 |
 | 56 | 長いテキスト行を折り返す表示と、横スクロールで読む表示を切り替える。 `NSTextContainer.widthTracksTextView` と `NSTextView.isHorizontallyResizable`。 | 完了 | [第56サイクルの結果](#第56サイクルの結果)を参照。 |
 | 57 | テキストを選択できる閲覧モードと編集モードを切り替える。 `NSTextView.isEditable`。 | 完了 | [第57サイクルの結果](#第57サイクルの結果)を参照。 |
-| 58 | フォントの種類を保ったままエディタの文字サイズをポイント単位で変える。 `NSFontManager.convertFont:toSize:` と `NSFont.pointSize`。 | 候補 | 次回は表示済みのテキストと続けて入力するテキストに新しいサイズが反映されるかを確認する。 |
+| 58 | フォントの種類を保ったままエディタの文字サイズをポイント単位で変える。 `NSFontManager.convertFont:toSize:` と `NSFont.pointSize`。 | 完了 | [第58サイクルの結果](#第58サイクルの結果)を参照。 |
+| 59 | ユーザーの選択が確定したときに C アプリへ通知する。 `NSTextViewDidChangeSelectionNotification`。 | 候補 | 次回は選択の表示が自動で更新されることと、購読の置換・解除を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -514,3 +515,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全43件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Read Only をオンにして文字を選択し、入力による変更は拒否されることを確認した。オフに戻すと同じエディタに再び入力できた。C からの置換要求も閲覧モードでは拒否されることをテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第58サイクルの結果
+
+`libcocoa_text_editor_font_size` と `libcocoa_text_editor_set_font_size` は、メインスレッドでプレーンテキストのフォントサイズをポイント単位で読み書きする。変更には `NSFontManager` を使い、今のフォントの種類と特性を保持する。 [Apple のフォント変換リファレンス](https://developer.apple.com/documentation/appkit/nsfontmanager/convert(_:tosize:)) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全43件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Text Size の矢印で13ポイントから14ポイントに変更し、表示済みの文字と続けて入力した文字の両方に反映されることを確認した。フォントの種類の保持、小数のポイントサイズ、不正なサイズの拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
