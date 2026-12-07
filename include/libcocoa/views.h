@@ -23,6 +23,9 @@ bool libcocoa_view_attach_inset(libcocoa_ref view, libcocoa_ref parent,
                                double top, double right, double bottom, double left);
 void libcocoa_view_detach(libcocoa_ref view);
 libcocoa_ref libcocoa_view_parent(libcocoa_ref view);
+/* Copies a UTF-8 tool tip onto an AppKit view. Pass NULL to remove it.
+ * Invalid input leaves any existing tool tip in place. */
+bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip);
 
 #ifdef __cplusplus
 }

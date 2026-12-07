@@ -1,6 +1,7 @@
 #include <libcocoa/entry.h>
 #include <libcocoa/grid_view.h>
 #include <libcocoa/interface.h>
+#include <libcocoa/views.h>
 #include <libcocoa/windows.h>
 
 #include <stdio.h>
@@ -59,6 +60,7 @@ static void change_placeholder(void *context)
     Example *example = context;
     bool work = libcocoa_checkbox_checked(example->work);
     libcocoa_entry_set_placeholder(example->email, work ? "name@company.example" : "name@example.com");
+    libcocoa_view_set_tooltip(example->email, work ? "Use your company email address." : "Return previews the address.");
 }
 
 static void start(void *context)
@@ -85,6 +87,7 @@ static void start(void *context)
         exit(EXIT_FAILURE);
     }
     mark_email_edit(example);
+    change_placeholder(example);
     const libcocoa_ref buttons[] = {example->preview, example->clear};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 2);
     const libcocoa_ref choices[] = {example->review, example->work};

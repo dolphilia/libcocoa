@@ -172,7 +172,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 106 | 入力欄で Return を押して確定した操作を C に通知する。対象は `NSTextField` のターゲット・アクションと `sendsActionOnEndEditing`。 | 完了 | [第106サイクルの結果](#第106サイクルの結果)を参照。 |
 | 107 | フォームを内容が選択できる読み取り専用の状態に切り替える。対象は `NSTextField.editable` と `selectable`。 | 完了 | [第107サイクルの結果](#第107サイクルの結果)を参照。 |
 | 108 | フォームの用途に合わせて空欄の入力例を切り替える。対象は `NSTextField.placeholderString`。 | 完了 | [第108サイクルの結果](#第108サイクルの結果)を参照。 |
-| 109 | フォームの欄に用途に合わせたツールチップを付ける。対象は `NSView.toolTip`。 | 候補 | 次回はメール欄だけの説明を設定・更新・解除し、他の欄に影響しないことを確認する。 |
+| 109 | フォームの欄に用途に合わせたツールチップを付ける。対象は `NSView.toolTip`。 | 完了 | [第109サイクルの結果](#第109サイクルの結果)を参照。 |
+| 110 | フォームの指定欄の文字列全体を C から選択する。対象は `NSTextField.selectText:`。 | 候補 | 次回は日本語と絵文字を含む文字列を、編集可能と読み取り専用の両方で選択する。 |
 
 ## 初回サイクルの結果
 
@@ -927,3 +928,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄を編集中に Work Address を切り替えても値とフォーカスが維持された。消去後も切り替えた入力例が設定されており、不正な UTF-8 の拒否と解除を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第109サイクルの結果
+
+`libcocoa_view_set_tooltip` は AppKit のビューに UTF-8 のツールチップを設定する。文字列をコピーし、`NULL` で解除できる。 [NSView.toolTip](https://developer.apple.com/documentation/appkit/nsview/tooltip) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Work Address でメール欄のツールチップが切り替わり、解除してから再設定できた。氏名欄には影響せず、日本語のコピーと不正な UTF-8 の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。

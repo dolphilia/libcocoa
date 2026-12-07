@@ -2,6 +2,7 @@
 #include <libcocoa/common/types.h>
 #include <libcocoa/interface.h>
 #include <libcocoa/secure_entry.h>
+#include <libcocoa/views.h>
 #include <libcocoa/windows.h>
 
 #include <stdio.h>
@@ -50,6 +51,16 @@ int main(void)
     libcocoa_ref field = libcocoa_control_entry("Email", 150);
     libcocoa_ref secure = libcocoa_secure_entry_create("Password", 150);
     CHECK(field && secure && !libcocoa_entry_copy_text(NULL) && !libcocoa_entry_copy_text(secure));
+    CHECK(!libcocoa_view_set_tooltip(NULL, "Help"));
+    char tip[] = "メール欄";
+    CHECK(libcocoa_view_set_tooltip(field, tip));
+    memset(tip, 'x', sizeof(tip) - 1);
+    CHECK(!libcocoa_view_set_tooltip(field, "\xff"));
+    SEL tooltip = sel_registerName("toolTip");
+    id text = ((id (*)(id, SEL))objc_msgSend)((id)field, tooltip);
+    CHECK(text && strcmp(libcocoa_string_utf8((libcocoa_ref)text), "メール欄") == 0);
+    CHECK(libcocoa_view_set_tooltip(field, NULL));
+    CHECK(!((id (*)(id, SEL))objc_msgSend)((id)field, tooltip));
     CHECK(!libcocoa_control_set_enabled(NULL, true));
     CHECK(libcocoa_control_set_enabled(field, false));
     BOOL (*enabled)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;

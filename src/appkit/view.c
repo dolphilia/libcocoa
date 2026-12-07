@@ -70,3 +70,15 @@ libcocoa_ref libcocoa_view_parent(libcocoa_ref view)
 {
     return (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("superview"));
 }
+
+bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip)
+{
+    id native = (id)view;
+    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"), objc_getClass("NSView"))) {
+        return false;
+    }
+    libcocoa_ref text = tooltip ? libcocoa_string_from_utf8(tooltip) : NULL;
+    if (tooltip && !text) return false;
+    ((void (*)(id, SEL, id))objc_msgSend)(native, sel_registerName("setToolTip:"), (id)text);
+    return true;
+}
