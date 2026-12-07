@@ -47,6 +47,21 @@ bool libcocoa_window_set_represented_file(libcocoa_ref window, libcocoa_ref file
     return true;
 }
 
+bool libcocoa_window_document_edited(libcocoa_ref window)
+{
+    return is_kind_of(window, "NSWindow") &&
+        ((BOOL (*)(id, SEL))objc_msgSend)((id)window, sel_registerName("isDocumentEdited"));
+}
+
+bool libcocoa_window_set_document_edited(libcocoa_ref window, bool edited)
+{
+    if (!is_kind_of(window, "NSWindow")) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, sel_registerName("setDocumentEdited:"), edited);
+    return true;
+}
+
 id NSWindow_alloc(void) {
     id windowClass = (id)objc_getClass("NSWindow");
     return ((id (*)(id, SEL))objc_msgSend)(windowClass, sel_registerName("alloc"));

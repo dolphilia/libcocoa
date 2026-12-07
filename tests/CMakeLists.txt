@@ -85,6 +85,11 @@ target_link_libraries(libcocoa_represented_file PRIVATE libcocoa)
 add_test(NAME libcocoa_represented_file COMMAND libcocoa_represented_file)
 set_tests_properties(libcocoa_represented_file PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_document_edited document_edited.c)
+target_link_libraries(libcocoa_document_edited PRIVATE libcocoa)
+add_test(NAME libcocoa_document_edited COMMAND libcocoa_document_edited)
+set_tests_properties(libcocoa_document_edited PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_preferences preferences.c)
 target_link_libraries(libcocoa_preferences PRIVATE libcocoa)
 add_test(NAME libcocoa_preferences COMMAND libcocoa_preferences)

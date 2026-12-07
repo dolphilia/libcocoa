@@ -12,17 +12,18 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [分割ビュー](../include/libcocoa/split_view.h) | 二つのビューを横または縦に並べ、区切り位置を割合で指定する。区切り位置を次回起動時に復元できる。 |
-| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウのフレームを復元し、名前付きの設定に UTF-8 文字列を保存する。 |
+| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | フレームの復元、対応ファイルと未保存状態の表示、名前付き設定への UTF-8 文字列の保存。 |
 | [タブ](../include/libcocoa/tab_view.h)、[スクロール](../include/libcocoa/scroll_view.h)、[ポップオーバー](../include/libcocoa/popover.h) | 子ビューの切り替え、指定領域の表示、基準ビューに付随する詳細の表示と終了。 |
 | [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示・差し替えし、単一行の選択と選択解除を C に通知する。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 編集中の検索文字列の通知、選択肢の登録、選択番号とタイトルの取得。 |
-| [スライダー](../include/libcocoa/slider.h)と[進捗バー](../include/libcocoa/progress_indicator.h) | 指定した範囲の数値や進捗割合の読み書き。 |
+| [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値の調整、進捗割合とスピナーの表示、警告と危険のしきい値付きの容量表示。 |
+| [ステッパー](../include/libcocoa/stepper.h)、[セグメント](../include/libcocoa/segmented_control.h)、[日時](../include/libcocoa/date_picker.h) | 数値の増減、ラベル付きの単一選択、ローカル表示の日時と C の絶対時刻の変換。 |
 | [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態を読み書きして変更を C に通知する。選んだ色を sRGB RGBA で読み書きする。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
 | [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ドロップのファイル URL を C に通知し、ローカル画像を縦横比を保って表示する。 |
-| [ワークスペース](../include/libcocoa/workspace.h) | URL の既定アプリを調べる。既定のアプリで開くか、アプリを指定して複数の URL を開き、結果を C に通知する。 |
+| [ワークスペース](../include/libcocoa/workspace.h)と[パス表示](../include/libcocoa/path_control.h) | URL の既定アプリの取得と起動、ファイルのアイコン取得と Finder での選択、パスの構成要素の選択。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
 
@@ -94,7 +95,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 37 | 使用量を通常・警告・危険のしきい値付きで表示する。 `NSLevelIndicator` の連続容量スタイル。 | 完了 | [第37サイクルの結果](#第37サイクルの結果)を参照。 |
 | 38 | ローカル時刻で日時を編集し、C で絶対時刻として取得する。 `NSDatePicker` と `CFDate`。 | 完了 | [第38サイクルの結果](#第38サイクルの結果)を参照。 |
 | 39 | ファイルパスを階層ごとに表示し、クリックした構成要素の URL を C に渡す。 `NSPathControl` と `clickedPathItem`。 | 完了 | [第39サイクルの結果](#第39サイクルの結果)を参照。 |
-| 40 | 設定が未保存かをウィンドウの標準インジケータに反映する。 `NSWindow.documentEdited`。 | 候補 | 次回は C の設定画面で値を変更し、保存が成功した時だけウィンドウの未保存状態が解除されることを確認する。 |
+| 40 | 設定が未保存かをウィンドウの標準インジケータに反映する。 `NSWindow.documentEdited`。 | 完了 | [第40サイクルの結果](#第40サイクルの結果)を参照。 |
+| 41 | 最近開いたファイルをアプリから開き直せるようにする。 `NSDocumentController.noteNewRecentDocumentURL:` と `recentDocumentURLs`。 | 候補 | 次回は登録するファイル URL の検証と一覧の所有権を確認し、画像プレビューから最近のファイルを再選択できるかを調べる。 |
 
 ## 初回サイクルの結果
 
@@ -366,3 +368,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全33件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示した `/Applications` の親階層と末尾をマウスイベントでクリックし、対応するパスが C のコールバックを経由して画面に表示され、Quit で終了することを確認した。ファイル URL の設定と消去、無効な URL の拒否、コールバック解除もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第40サイクルの結果
+
+`libcocoa_window_document_edited` と `libcocoa_window_set_document_edited` は、メインスレッドでウィンドウの未保存状態を読み書きする。サンプルは数量と最後に保存した値を比較し、設定の保存に成功した後で表示を解除する。 [Apple の未保存状態リファレンス](https://developer.apple.com/documentation/appkit/nswindow/isdocumentedited) · [利用例](../examples/quantity_settings.c) · [テスト](../tests/document_edited.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全34件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全34件が通過した。表示中の設定画面で数量を変えると未保存状態になり、Save で解除された。別プロセスで起動して保存済みの数量が復元されることと、入力ドメインが無効で保存要求を拒否した場合に未保存状態が維持されることを、両アーキテクチャで確認した。 旧版 macOS と Intel 実機は実行未確認。

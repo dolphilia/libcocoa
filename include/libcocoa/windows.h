@@ -64,6 +64,10 @@ bool libcocoa_window_set_frame_autosave_name(libcocoa_ref window, const char *na
  * menu with a file NSURL retained by AppKit. NULL clears the association.
  * Invalid input returns false without changing the association. */
 bool libcocoa_window_set_represented_file(libcocoa_ref window, libcocoa_ref file_url);
+/* Main thread. Reads or updates AppKit's unsaved-document indication.
+ * The setter returns false for an invalid window. */
+bool libcocoa_window_document_edited(libcocoa_ref window);
+bool libcocoa_window_set_document_edited(libcocoa_ref window, bool edited);
 void libcocoa_window_content_origin(libcocoa_ref window, double x, double y);
 libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
 /* The parent window and content view are borrowed. */

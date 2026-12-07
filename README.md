@@ -17,12 +17,14 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
 | 二つのビューの分割配置と区切り位置の復元 | `split_view.h` |
-| ウィンドウ位置・サイズの復元、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
+| ウィンドウの復元・対応するファイル・未保存状態、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
 | タブ表示、スクロール領域、ポップオーバー | `tab_view.h`、`scroll_view.h`、`popover.h` |
 | 文字列一覧の表示、差し替え、行選択の通知 | `table_view.h` |
-| 検索欄・チェックボックス・ポップアップ・スライダー・進捗バー・色見本 | `search_field.h`、`interface.h`、`popup_button.h`、`slider.h`、`progress_indicator.h`、`color_well.h` |
+| 検索欄・チェックボックス・ポップアップ・色見本 | `search_field.h`、`interface.h`、`popup_button.h`、`color_well.h` |
+| スライダー・進捗バー・スピナー・容量の警告表示 | `slider.h`、`progress_indicator.h`、`level_indicator.h` |
+| ステッパー・セグメント選択・日時ピッカー | `stepper.h`、`segmented_control.h`、`date_picker.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
-| 画像のプレビューとファイルのドロップ | `image_view.h`、`file_drop.h` |
+| 画像のプレビュー・ファイルのドロップ・パスの階層表示 | `image_view.h`、`file_drop.h`、`path_control.h` |
 | URL の既定アプリを調べる・指定アプリで開く・ファイルを Finder で選択する | `workspace.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
@@ -138,6 +140,7 @@ libcocoa/
 ./build/examples/path_components PATH
 ./build/examples/slider_progress
 ./build/examples/stepper_quantity
+./build/examples/quantity_settings [PREFERENCES_DOMAIN]
 ./build/examples/segment_units
 ./build/examples/color_sample
 ./build/examples/image_preview IMAGE_PATH
@@ -192,6 +195,8 @@ libcocoa/
 `slider_progress` はスライダーで選んだ値を Apply で進捗バーに反映します。
 
 `stepper_quantity` は上下の矢印で数量を増減します。数量は 1 から 5 の範囲に収まります。
+
+`quantity_settings` は数量を変更するとウィンドウに未保存状態を表示し、Save で設定を保存するとその表示を解除します。
 
 `segment_units` は横並びの cm と in を選んで、同じ長さの表示単位を切り替えます。
 

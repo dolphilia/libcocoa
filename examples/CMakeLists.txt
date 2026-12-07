@@ -49,6 +49,9 @@ target_link_libraries(slider_progress PRIVATE libcocoa)
 add_executable(stepper_quantity stepper_quantity.c)
 target_link_libraries(stepper_quantity PRIVATE libcocoa)
 
+add_executable(quantity_settings quantity_settings.c)
+target_link_libraries(quantity_settings PRIVATE libcocoa)
+
 add_executable(segment_units segment_units.c)
 target_link_libraries(segment_units PRIVATE libcocoa)
 
