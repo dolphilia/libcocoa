@@ -21,6 +21,9 @@ bool libcocoa_popup_button_select(libcocoa_ref button, ptrdiff_t index);
 /* Controls whether the user can choose the item at the zero-based index.
  * Invalid indexes leave the menu unchanged. Does not select another item. */
 bool libcocoa_popup_button_set_item_enabled(libcocoa_ref button, size_t index, bool enabled);
+/* Copies an item's UTF-8 title without changing its identity, enabled
+ * state, or selection. Renaming does not send the control's action. */
+bool libcocoa_popup_button_set_item_title(libcocoa_ref button, size_t index, const char *title);
 /* Invokes a C callback for the pop-up button's user action. Keep context
  * alive while registered. Pass NULL to clear. Selecting an index from C
  * does not invoke the callback. */

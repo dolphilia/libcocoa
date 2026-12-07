@@ -50,6 +50,14 @@ int main(void)
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)(third, enabled));
     unsigned calls = 0;
     CHECK(libcocoa_popup_button_set_callback(popup, count_action, &calls));
+    char new_title[] = "珈琲";
+    CHECK(libcocoa_popup_button_set_item_title(popup, 0, new_title));
+    memset(new_title, 'x', sizeof(new_title) - 1);
+    CHECK(!libcocoa_popup_button_set_item_title(popup, 3, "Bad index"));
+    CHECK(!libcocoa_popup_button_set_item_title(popup, 0, "\xff"));
+    CHECK(strcmp(libcocoa_popup_button_selected_title(popup), "珈琲") == 0);
+    CHECK(libcocoa_popup_button_selected_index(popup) == 0 && calls == 0);
+    CHECK(libcocoa_popup_button_set_item_title(popup, 0, "抹茶"));
     CHECK(libcocoa_popup_button_select(popup, 2) && calls == 0);
     id target = ((id (*)(id, SEL))objc_msgSend)((id)popup, sel_registerName("target"));
     SEL get_action = sel_registerName("action");

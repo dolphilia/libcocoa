@@ -204,7 +204,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 137 | コントロールをコンパクトな表示に切り替える。対象は `NSControl.controlSize`。 | 完了 | [第137サイクルの結果](#第137サイクルの結果)を参照。 |
 | 138 | ボタンのタイトルを UTF-8 文字列で更新する。対象は `NSButton.title`。 | 完了 | [第138サイクルの結果](#第138サイクルの結果)を参照。 |
 | 139 | ボタンのキーボードショートカットを設定する。対象は `NSButton.keyEquivalent`。 | 完了 | [第139サイクルの結果](#第139サイクルの結果)を参照。 |
-| 140 | ポップアップの項目名を選択中でも変更する。対象は `NSMenuItem.title` と選択ラベルの同期。 | 候補 | 同名項目を別の番号のまま保持し、選択中のラベルも更新する。 |
+| 140 | ポップアップの項目名を選択中でも変更する。対象は `NSMenuItem.title` と選択ラベルの同期。 | 完了 | [第140サイクルの結果](#第140サイクルの結果)を参照。 |
+| 141 | 選択肢を末尾へ追加する。対象は `NSMenu.addItem:`。 | 候補 | 同名の項目を保持しながら、現在の選択を変更せず新しい項目を追加する。 |
 
 ## 初回サイクルの結果
 
@@ -1176,3 +1177,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Command–R をウィンドウに送り、スピナーの開始・停止とボタンのタイトルがマウス操作と同様に切り替わることを確認した。無効な文字やフラグは現在の設定を保持する。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第140サイクルの結果
+
+`libcocoa_popup_button_set_item_title` は UTF-8 タイトルをコピーして選んだ番号を更新し、AppKit の選択表示を同期する。 [AppKit のポップアップ](https://developer.apple.com/documentation/appkit/nspopupbutton) · [利用例](../examples/popup_choices.c) · [テスト](../tests/popup_button.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Coffee を選択した状態で Long Coffee Title を切り替え、同じ項目のタイトルとボタン上の表示が更新されることを確認した。同名の抹茶は別々の項目として残る。 旧版 macOS と Intel 実機は実行未確認。

@@ -217,7 +217,7 @@ libcocoa/
 
 `window_details` はポップオーバーにウィンドウのコンテンツサイズを表示します。Show Below で配置を Details ボタンの右側から下側へ切り替えます。Keep Details Open を選ぶと、Close Details で閉じるまで表示します。 Animate Details で開閉時などのアニメーションを指定できます。
 
-`popup_choices` はポップアップで項目を選ぶと、番号とタイトルを表示します。同じタイトルの項目も番号で区別できます。Coffee Available で Coffee を選択できるかを切り替えます。
+`popup_choices` はポップアップで項目を選ぶと、番号とタイトルを表示します。同じタイトルの項目も番号で区別できます。Coffee Available で Coffee を選択できるかを切り替えます。 Long Coffee Title で Coffee のタイトルを切り替えます。
 
 `progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
 

@@ -10,6 +10,7 @@ typedef struct {
     libcocoa_ref popup;
     libcocoa_ref coffee;
     libcocoa_ref status;
+    libcocoa_ref long_title;
 } Example;
 
 static void show_choice(void *context)
@@ -36,6 +37,14 @@ static void change_coffee(void *context)
     libcocoa_popup_button_set_item_enabled(example->popup, 1, available);
 }
 
+static void rename_coffee(void *context)
+{
+    Example *example = context;
+    libcocoa_popup_button_set_item_title(example->popup, 1,
+        libcocoa_checkbox_checked(example->long_title) ? "Freshly Brewed Coffee" : "Coffee");
+    show_choice(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -43,8 +52,10 @@ static void start(void *context)
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 130, "Pop-up Choices");
     example->popup = libcocoa_popup_button_create(titles, sizeof(titles) / sizeof(titles[0]));
     example->coffee = libcocoa_control_checkbox("Coffee Available", true, change_coffee, example);
+    example->long_title = libcocoa_control_checkbox("Long Coffee Title", false, rename_coffee, example);
     example->status = libcocoa_control_label("");
     if (!example->window || !example->popup || !example->coffee || !example->status ||
+        !example->long_title ||
         !libcocoa_popup_button_set_callback(example->popup, show_choice, example)) {
         fputs("Could not create the pop-up window.\n", stderr);
         exit(EXIT_FAILURE);
@@ -52,7 +63,10 @@ static void start(void *context)
     show_choice(example);
     const libcocoa_ref items[] = {example->popup, example->coffee};
     libcocoa_ref row = libcocoa_stack_create(false, 8, items, 2);
-    libcocoa_window_layout(example->window, row, example->status, 12, 8);
+    const libcocoa_ref header_items[] = {row, example->long_title};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    libcocoa_window_layout(example->window, header, example->status, 12, 8);
+    libcocoa_release(header);
     libcocoa_release(row);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -65,6 +79,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->popup);
     libcocoa_release(example->coffee);
+    libcocoa_release(example->long_title);
     libcocoa_release(example->status);
 }
 
