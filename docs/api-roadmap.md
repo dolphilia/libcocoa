@@ -140,7 +140,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 77 | 日時をグラフィカルなカレンダーから選ぶ。対象は `NSDatePicker.datePickerStyle`。 | 完了 | [第77サイクルの結果](#第77サイクルの結果)を参照。 |
 | 78 | 日時が確定されたときに C の処理を呼び出す。対象は `NSDatePicker` のターゲット・アクション。 | 完了 | [第78サイクルの結果](#第78サイクルの結果)を参照。 |
 | 79 | スライダーを操作している間に C の表示を更新する。対象は `NSSlider` のターゲット・アクションと `continuous`。 | 完了 | [第79サイクルの結果](#第79サイクルの結果)を参照。 |
-| 80 | ステッパーで範囲の端から反対側へ回り込めるようにする。対象は `NSStepper.valueWraps`。 | 候補 | 次回は上下の矢印での回り込みと、無効時に端で止まることを確認する。 |
+| 80 | ステッパーで範囲の端から反対側へ回り込めるようにする。対象は `NSStepper.valueWraps`。 | 完了 | [第80サイクルの結果](#第80サイクルの結果)を参照。 |
+| 81 | ステッパーの矢印を押し続けたときの自動反復を選べるようにする。対象は `NSStepper.autorepeat`。 | 候補 | 次回は長押しでの一回の変更と連続変更を比較する。 |
 
 ## 初回サイクルの結果
 
@@ -692,3 +693,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。スライダーを75に動かすと進捗バーが75%へ更新された。解除すると次の操作でスライダーだけが動いた。両方の通知モードを設定でき、C からの直接設定で通知しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第80サイクルの結果
+
+`libcocoa_stepper_set_wraps` はステッパーの操作で範囲の端を越えた際に反対側へ回り込むかを設定する。 [NSStepper.valueWraps](https://developer.apple.com/documentation/appkit/nsstepper/valuewraps) · [利用例](../examples/stepper_quantity.c) · [テスト](../tests/stepper.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。上限で上矢印を押すと初期設定では上限に止まり、Wrap at Limits をオンにすると下限へ移動した。下限での下矢印でも上限へ戻り、C の直接設定は範囲外を拒否した。 旧版 macOS と Intel 実機は実行未確認。

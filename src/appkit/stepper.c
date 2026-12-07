@@ -34,7 +34,7 @@ libcocoa_ref libcocoa_stepper_create(double minimum, double maximum, double valu
     set_value(stepper, "setMaxValue:", maximum);
     set_value(stepper, "setIncrement:", increment);
     set_value(stepper, "setDoubleValue:", value);
-    ((void (*)(id, SEL, BOOL))objc_msgSend)(stepper, sel_registerName("setValueWraps:"), NO);
+    libcocoa_stepper_set_wraps((libcocoa_ref)stepper, false);
     return (libcocoa_ref)stepper;
 }
 
@@ -56,4 +56,11 @@ bool libcocoa_stepper_set_value(libcocoa_ref stepper, double value)
 bool libcocoa_stepper_set_callback(libcocoa_ref stepper, libcocoa_callback callback, void *context)
 {
     return is_stepper(stepper) && libcocoa_control_bind_action(stepper, callback, context);
+}
+
+bool libcocoa_stepper_set_wraps(libcocoa_ref stepper, bool wraps)
+{
+    if (!is_stepper(stepper)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)stepper, sel_registerName("setValueWraps:"), wraps);
+    return true;
 }

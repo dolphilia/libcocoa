@@ -25,6 +25,14 @@ int main(void)
     CHECK(!libcocoa_stepper_create(0, 1, NAN, 1));
     libcocoa_ref stepper = libcocoa_stepper_create(120, 130, 122, 0.5);
     CHECK(stepper && libcocoa_stepper_value(stepper) == 122);
+    SEL wraps = sel_registerName("valueWraps");
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)stepper, wraps));
+    CHECK(!libcocoa_stepper_set_wraps(NULL, true));
+    CHECK(libcocoa_stepper_set_wraps(stepper, true));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)stepper, wraps));
+    CHECK(!libcocoa_stepper_set_value(stepper, 131));
+    CHECK(libcocoa_stepper_set_wraps(stepper, false));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)stepper, wraps));
     unsigned calls = 0;
     CHECK(libcocoa_stepper_set_callback(stepper, count_action, &calls));
     CHECK(!libcocoa_stepper_set_value(stepper, 131));
