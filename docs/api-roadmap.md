@@ -14,6 +14,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示し、単一行の選択と選択解除を C から扱う。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
+| [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストをコピーして読み戻す。項目、型、バイナリデータも扱える。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
 
@@ -54,7 +55,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 6 | 独自のデリゲートを持つアプリでも、終了を C に通知する。`NSApplicationWillTerminateNotification`。 | 完了 | [第6サイクルの結果](#第6サイクルの結果)を参照。 |
 | 7 | C の文字列一覧を表示し、選択した行の番号を取得する。`NSTableView`、`NSTableViewDataSource`、`NSTableViewDelegate`。 | 完了 | [第7サイクルの結果](#第7サイクルの結果)を参照。 |
 | 8 | 親ビューの四辺から指定した余白を保って子ビューを配置する。`NSLayoutAnchor` と `NSLayoutConstraint`。 | 完了 | [第8サイクルの結果](#第8サイクルの結果)を参照。 |
-| 9 | C からプレーンテキストをコピーして読み戻す。`NSPasteboardTypeString` と `stringForType:`。 | 候補 | 次回はテキスト型の読み書きと空文字・型なしの違いを SDK で確認し、専用ペーストボードで往復を検証する。 |
+| 9 | C からプレーンテキストをコピーして読み戻す。`NSPasteboardTypeString` と `stringForType:`。 | 完了 | [第9サイクルの結果](#第9サイクルの結果)を参照。 |
+| 10 | C から既定のアプリで URL を開く。`NSWorkspace` の `sharedWorkspace` と `openURL:`。 | 候補 | 次回は SDK で引数と戻り値を確認し、一時的なローカルアプリの起動と開けない URL の失敗を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -109,3 +111,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全9件が通過し、同じ9本を `arch -x86_64` でも実行した。テストではウィンドウの拡大と縮小、取り外しと再配置、無効な値、座標原点が左上で右から左に配置する親ビューでの余白を確認した。
 - `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の両方で一覧を表示し、ウィンドウを拡大・縮小しても四辺の余白が保たれることを確認して Quit した。macOS 10.11 と Intel 実機は実行未確認。
+
+## 第9サイクルの結果
+
+`libcocoa_pasteboard_write_text` と `libcocoa_pasteboard_read_text` を追加した。メインスレッドから macOS 10.6 以降の `NSPasteboardTypeString` を使う。書き込みは新しい項目を準備してからボードを置き換える。読み取りは借用の `NSString` を返し、空の文字列とプレーンテキストがない場合を区別する。複数のテキスト項目は AppKit が改行で連結する。 [Apple の文字列読み取りリファレンス](https://developer.apple.com/documentation/appkit/nspasteboard/string(fortype:)) · [利用例](../examples/pasteboard_text.c) · [テスト](../tests/pasteboard_text.c)
+
+- macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全10件が通過し、同じ10本を `arch -x86_64` でも実行した。専用ペーストボードで空文字、プレーンテキストのない項目、複数項目、無効な UTF-8 を渡した際の既存内容の保持を確認した。
+- `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の両方で専用ペーストボードに日本語、絵文字、改行を含むテキストを書き、読み戻した全バイトと終了コード 0 を確認した。旧版 macOS と Intel 実機は実行未確認。
