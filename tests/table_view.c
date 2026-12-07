@@ -87,6 +87,15 @@ int main(void) {
     CHECK(!libcocoa_table_set_row_height(table, 0));
     CHECK(!libcocoa_table_set_row_height(NULL, 32));
     CHECK(((CGFloat (*)(id, SEL))objc_msgSend)(document, sel_registerName("rowHeight")) == 32);
+    CGSize (*get_spacing)(id, SEL) = (CGSize (*)(id, SEL))objc_msgSend;
+    SEL intercell = sel_registerName("intercellSpacing");
+    CGFloat horizontal = get_spacing(document, intercell).width;
+    CHECK(libcocoa_table_set_row_spacing(table, 6));
+    CHECK(!libcocoa_table_set_row_spacing(table, -1));
+    CHECK(!libcocoa_table_set_row_spacing(table, INFINITY));
+    CHECK(CGSizeEqualToSize(get_spacing(document, intercell), CGSizeMake(horizontal, 6)));
+    CHECK(libcocoa_table_set_row_spacing(table, 0));
+    CHECK(CGSizeEqualToSize(get_spacing(document, intercell), CGSizeMake(horizontal, 0)));
     SEL alternating = sel_registerName("usesAlternatingRowBackgroundColors");
     CHECK(!libcocoa_table_set_alternating_rows(NULL, true));
     CHECK(libcocoa_table_set_alternating_rows(table, true));

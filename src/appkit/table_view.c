@@ -261,6 +261,15 @@ bool libcocoa_table_set_row_height(libcocoa_ref table, double height) {
     return true;
 }
 
+bool libcocoa_table_set_row_spacing(libcocoa_ref table, double spacing) {
+    id document = tableDocument(table);
+    if (!document || !isfinite(spacing) || spacing < 0) return false;
+    CGSize size = ((CGSize (*)(id, SEL))objc_msgSend)(document, sel_registerName("intercellSpacing"));
+    size.height = spacing;
+    ((void (*)(id, SEL, CGSize))objc_msgSend)(document, sel_registerName("setIntercellSpacing:"), size);
+    return true;
+}
+
 bool libcocoa_table_set_alternating_rows(libcocoa_ref table, bool enabled) {
     id document = tableDocument(table);
     if (!document) {

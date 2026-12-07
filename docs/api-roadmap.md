@@ -210,7 +210,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 143 | スライダーを作り直さず値の範囲を変える。対象は `NSSlider.minValue` と `maxValue`。 | 完了 | [第143サイクルの結果](#第143サイクルの結果)を参照。 |
 | 144 | ステッパーの増減幅を変更する。対象は `NSStepper.increment`。 | 完了 | [第144サイクルの結果](#第144サイクルの結果)を参照。 |
 | 145 | 表の指定行の文字列を C で所有して取得する。対象はテーブルデータソースの UTF-8 行。 | 完了 | [第145サイクルの結果](#第145サイクルの結果)を参照。 |
-| 146 | 表の行の間隔を設定する。対象は `NSTableView.intercellSpacing`。 | 候補 | 行の高さや選択を維持して、行と行の間だけを広げる。 |
+| 146 | 表の行の間隔を設定する。対象は `NSTableView.intercellSpacing`。 | 完了 | [第146サイクルの結果](#第146サイクルの結果)を参照。 |
+| 147 | 日時ピッカーの表示タイムゾーンを明示する。対象は `NSDatePicker.timeZone`。 | 候補 | 指定のタイムゾーンとローカル表示を切り替え、日時と選択可能範囲が維持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1224,3 +1225,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Print Selection で絵文字を含む行を取得し、Replace Rows の後は置換後のデータを出力した。 C テストは置換前に取得した文字列の寿命も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第146サイクルの結果
+
+`libcocoa_table_set_row_spacing` は行間の余白をポイントで設定する。すでに設定してある行の高さと横間隔は保持する。 [AppKit のセル間隔](https://developer.apple.com/documentation/appkit/nstableview/intercellspacing) · [利用例](../examples/table_style.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Row Gaps で実際の行の間隔が広がり、選択行と行の高さを保持することを確認した。解除すると元の間隔へ戻る。 旧版 macOS と Intel 実機は実行未確認。
