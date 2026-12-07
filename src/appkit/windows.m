@@ -170,6 +170,24 @@ void libcocoa_window_set_minimized(libcocoa_ref window, bool minimized)
     else [native deminiaturize:nil];
 }
 
+bool libcocoa_window_zoomed(libcocoa_ref window)
+{
+    id native = (__bridge id)window;
+    return [native isKindOfClass:NSWindow.class] && [native isZoomed];
+}
+
+bool libcocoa_window_set_zoomed(libcocoa_ref window, bool zoomed)
+{
+    NSWindow *native = (__bridge NSWindow *)window;
+    if (![native isKindOfClass:NSWindow.class] || !native.visible || native.miniaturized ||
+        native.attachedSheet || !(native.styleMask & NSWindowStyleMaskResizable) ||
+        (native.styleMask & NSWindowStyleMaskFullScreen)) {
+        return false;
+    }
+    if (native.zoomed != zoomed) [native zoom:nil];
+    return native.zoomed == zoomed;
+}
+
 bool libcocoa_window_visible(libcocoa_ref window) { return ((__bridge NSWindow *)window).visible; }
 bool libcocoa_window_is_key(libcocoa_ref window) { return ((__bridge NSWindow *)window).isKeyWindow; }
 

@@ -136,6 +136,7 @@ libcocoa/
 ./build/examples/button_example
 ./build/examples/checkbox_options
 ./build/examples/window_details
+./build/examples/window_zoom
 ./build/examples/popup_choices
 ./build/examples/progress_meter
 ./build/examples/spinner_status
@@ -190,6 +191,8 @@ libcocoa/
 `edit_history` は Undo・Redo とネイティブの検索バーを備えたプレーンテキストエディタです。Replace Selection は選択箇所を Replacement Text で置き換えます。
 
 `text_selection` は選択が変わるたびに位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。
+
+`window_zoom` は Toggle Zoom でウィンドウを AppKit の標準サイズに広げ、もう一度押すと元のサイズと位置に戻します。
 
 `text_file` は UTF-8 ファイルを編集します。Save で保存し、Reload で読み直せます。未保存の変更があるときは、ウィンドウを閉じる場合とアプリを終了する場合に、保存・破棄・キャンセルを選べます。
 

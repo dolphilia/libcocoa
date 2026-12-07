@@ -26,6 +26,15 @@ int main(void)
     libcocoa_ref first = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "First");
     libcocoa_ref second = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "Second");
     CHECK(first && second);
+    CHECK(!libcocoa_window_zoomed(NULL));
+    CHECK(!libcocoa_window_set_zoomed(NULL, true));
+    CHECK(!libcocoa_window_set_zoomed(first, true));
+    libcocoa_ref fixed = libcocoa_window_create(LIBCOCOA_WINDOW_BORDERLESS_PALETTE, 240, 120, "Fixed");
+    CHECK(fixed);
+    libcocoa_window_focus(fixed);
+    CHECK(!libcocoa_window_set_zoomed(fixed, true));
+    libcocoa_window_close(fixed);
+    libcocoa_release(fixed);
     char name[64];
     snprintf(name, sizeof(name), "libcocoa-frame-test-%ld", (long)getpid());
     CHECK(!libcocoa_window_set_frame_autosave_name(NULL, name));

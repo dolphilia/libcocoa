@@ -121,7 +121,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 60 | 本文の変更を C に通知し、保存済みの本文との違いをウィンドウに表示する。 `NSTextDidChangeNotification` と `NSWindow.documentEdited`。 | 完了 | [第60サイクルの結果](#第60サイクルの結果)を参照。 |
 | 61 | 未保存の本文があるウィンドウを閉じる前に、保存・破棄・キャンセルを選ぶ。 `NSWindowDelegate.windowShouldClose:` と `NSAlert` のシート応答。 | 完了 | [第61サイクルの結果](#第61サイクルの結果)を参照。 |
 | 62 | アプリ全体を終了するときにも未保存文書の確認ができるようにする。対象は `applicationShouldTerminate:` と `replyToApplicationShouldTerminate:`。 | 完了 | [第62サイクルの結果](#第62サイクルの結果)を参照。 |
-| 63 | アプリの操作からウィンドウを標準サイズに広げ、元の配置とサイズに戻せるようにする。対象は `NSWindow.zoom:` と `isZoomed`。 | 候補 | 次回は C サンプルを操作し、画面の標準フレームと利用者のフレームを切り替える。 |
+| 63 | アプリの操作からウィンドウを標準サイズに広げ、元の配置とサイズに戻せるようにする。対象は `NSWindow.zoom:` と `isZoomed`。 | 完了 | [第63サイクルの結果](#第63サイクルの結果)を参照。 |
+| 64 | 長さが異なるラベルと入力欄をそろえるフォームを C から組み立てる。対象は `NSGridView`。 | 候補 | 次回は行優先のビュー配列からグリッドを作り、列の整列、行間、列間、ビューの保持を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -554,3 +555,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全46件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。AppKit の標準終了を呼び出して、キャンセル後にアプリと未保存の本文が維持されること、保存または破棄で終了できること、選択に応じたファイル内容を確認した。第61サイクルのウィンドウ操作も両アーキテクチャで再検証した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第63サイクルの結果
+
+`libcocoa_window_zoomed` と `libcocoa_window_set_zoomed` は AppKit の標準フレームへの切り替えと元のサイズ・位置の復元を C から利用できるようにする。 [NSWindow のズーム](https://developer.apple.com/documentation/appkit/nswindow/zoom(_:)) · [利用例](../examples/window_zoom.c) · [テスト](../tests/window_frame.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全46件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Toggle Zoom でウィンドウが広がり、もう一度押すと寸法と座標が元に戻ることを確認した。同じ状態を再度要求してもフレームが変わらず、非表示のウィンドウとサイズ変更不可のウィンドウを拒否することもテストした。 旧版 macOS と Intel 実機は実行未確認。

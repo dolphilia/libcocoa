@@ -42,6 +42,12 @@ void libcocoa_window_unobserve(libcocoa_ref observers);
 bool libcocoa_window_minimized(libcocoa_ref window);
 /* Requests miniaturization or restoration. Observe the window event for completion. */
 void libcocoa_window_set_minimized(libcocoa_ref window, bool minimized);
+/* Reads AppKit's standard zoom state. Invalid windows return false. */
+bool libcocoa_window_zoomed(libcocoa_ref window);
+/* Switches a visible, resizable window between its standard and user frames.
+ * Returns whether the requested state was reached. Full-screen and minimized
+ * windows and windows with an attached sheet are ineligible. */
+bool libcocoa_window_set_zoomed(libcocoa_ref window, bool zoomed);
 bool libcocoa_window_visible(libcocoa_ref window);
 bool libcocoa_window_is_key(libcocoa_ref window);
 bool libcocoa_window_attachable(libcocoa_ref window);
