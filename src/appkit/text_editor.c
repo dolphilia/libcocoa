@@ -1,6 +1,13 @@
 #include "libcocoa/text_editor.h"
 #include "libcocoa/common/types.h"
 #include "libcocoa/interface.h"
+#include "libcocoa/appkit/menu.h"
+
+static bool is_text_view(libcocoa_ref editor)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)editor,
+        sel_registerName("isKindOfClass:"), objc_getClass("NSTextView"));
+}
 
 libcocoa_ref libcocoa_text_editor_create(libcocoa_ref *editor)
 {
@@ -27,8 +34,7 @@ libcocoa_ref libcocoa_text_editor_create(libcocoa_ref *editor)
 
 static bool perform_history_action(libcocoa_ref editor, bool redo)
 {
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)((id)editor,
-        sel_registerName("isKindOfClass:"), objc_getClass("NSTextView"))) {
+    if (!is_text_view(editor)) {
         return false;
     }
     id manager = ((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("undoManager"));
@@ -52,4 +58,33 @@ bool libcocoa_text_editor_undo(libcocoa_ref editor)
 bool libcocoa_text_editor_redo(libcocoa_ref editor)
 {
     return perform_history_action(editor, true);
+}
+
+bool libcocoa_text_editor_show_find_bar(libcocoa_ref editor)
+{
+    SEL use_bar = sel_registerName("setUsesFindBar:");
+    SEL find = sel_registerName("performTextFinderAction:");
+    Class cls = objc_getClass("NSTextView");
+    if (!is_text_view(editor) || !class_getInstanceMethod(cls, use_bar) ||
+        !class_getInstanceMethod(cls, find)) {
+        return false;
+    }
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id scroll = get_object((id)editor, sel_registerName("enclosingScrollView"));
+    if (!scroll || !get_object(scroll, sel_registerName("window"))) {
+        return false;
+    }
+
+    id empty = (id)CFSTR("");
+    id sender = NSMenuItem_initWithTitle(NSMenuItem_alloc(), empty, find, empty);
+    if (!sender) {
+        return false;
+    }
+    const NSInteger show_find_interface = 1; /* NSTextFinderActionShowFindInterface */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(
+        sender, sel_registerName("setTag:"), show_find_interface);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)editor, use_bar, YES);
+    ((void (*)(id, SEL, id))objc_msgSend)((id)editor, find, sender);
+    libcocoa_release((libcocoa_ref)sender);
+    return true;
 }

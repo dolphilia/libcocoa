@@ -17,6 +17,10 @@ libcocoa_ref libcocoa_text_editor_create(libcocoa_ref *editor);
 bool libcocoa_text_editor_undo(libcocoa_ref editor);
 bool libcocoa_text_editor_redo(libcocoa_ref editor);
 
+/* Main thread, macOS 10.7+. Requests the find bar for an editor in a
+ * window's scroll view. Returns false when the editor cannot host it. */
+bool libcocoa_text_editor_show_find_bar(libcocoa_ref editor);
+
 #ifdef __cplusplus
 }
 #endif

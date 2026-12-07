@@ -183,7 +183,7 @@ libcocoa/
 
 `window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。
 
-`edit_history` はプレーンテキストを編集し、Undo と Redo で直前の編集を取り消し・やり直しできます。
+`edit_history` はプレーンテキストを編集し、Undo と Redo で直前の編集を取り消し・やり直しできます。Find でネイティブの検索バーを開けます。
 
 `split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。 区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
 

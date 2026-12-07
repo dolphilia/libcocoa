@@ -28,6 +28,9 @@ int main(void)
     CHECK(!flag((id)editor, sel_registerName("isRichText")));
     CHECK(!libcocoa_text_editor_undo(editor));
     CHECK(!libcocoa_text_editor_redo(editor));
+    CHECK(!libcocoa_text_editor_show_find_bar(NULL));
+    CHECK(!libcocoa_text_editor_show_find_bar(libcocoa_string_from_utf8("Not an editor")));
+    CHECK(!libcocoa_text_editor_show_find_bar(editor));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

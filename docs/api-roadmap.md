@@ -109,7 +109,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 48 | ウィンドウごとにシステム設定・ライト・ダークの外観を選ぶ。 `NSWindow.appearance` と `NSAppearance`。 | 完了 | [第48サイクルの結果](#第48サイクルの結果)を参照。 |
 | 49 | プレーンテキストの編集を C アプリのボタンで取り消し、やり直す。 `NSTextView.allowsUndo` と `NSUndoManager`。 | 完了 | [第49サイクルの結果](#第49サイクルの結果)を参照。 |
 | 50 | ファイルの状態をウィンドウの副題に表示し、再読み込みで更新する。 `NSWindow.subtitle`。 | 完了 | [第50サイクルの結果](#第50サイクルの結果)を参照。 |
-| 51 | プレーンテキスト編集欄でネイティブの検索バーを開く。 `NSTextView.usesFindBar` と `NSTextFinder` の検索アクション。 | 候補 | 次回は編集ビューに検索バーが表示され、ユーザーが検索結果へ移動できるかを確認する。 |
+| 51 | プレーンテキスト編集欄でネイティブの検索バーを開く。 `NSTextView.usesFindBar` と `NSTextFinder` の検索アクション。 | 完了 | [第51サイクルの結果](#第51サイクルの結果)を参照。 |
+| 52 | C からテキストの選択範囲を読み、カーソルや選択範囲を移動する。 `NSTextView.selectedRange`。 | 候補 | 次回は UTF-16 の範囲を往復し、絵文字と結合文字の途中を指定した場合を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -458,3 +459,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全42件が通過した。Refresh で 4 バイトから 11 バイトに副題を更新し、削除後は取得できない旨が副題に表示されることを確認した。元のタイトルの保持、UTF-8 のコピー、不正な入力の拒否、NULL での消去もテストした。旧版向けの本文表示は実機未確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第51サイクルの結果
+
+`libcocoa_text_editor_show_find_bar` は macOS 10.7 以降で、ウィンドウのスクロールビューにある `NSTextView` に検索バーの表示を要求する。メインスレッドから呼び出す。 [Apple の検索バーリファレンス](https://developer.apple.com/documentation/appkit/nstextview/usesfindbar) · [利用例](../examples/edit_history.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Find を押してネイティブ検索バーを表示し、検索語を入力して一致箇所が選択されることを確認した。検証には専用の検索ペーストボードを使用した。ウィンドウに接続していないエディタを拒否することもテストした。 旧版 macOS と Intel 実機は実行未確認。

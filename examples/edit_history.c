@@ -23,6 +23,12 @@ static void redo(void *context)
     libcocoa_text_editor_redo(example->editor);
 }
 
+static void find_text(void *context)
+{
+    Example *example = context;
+    libcocoa_text_editor_show_find_bar(example->editor);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -30,16 +36,18 @@ static void start(void *context)
     example->scroll = libcocoa_text_editor_create(&example->editor);
     libcocoa_ref undo_button = libcocoa_control_button("Undo", undo, example);
     libcocoa_ref redo_button = libcocoa_control_button("Redo", redo, example);
-    if (!example->window || !example->scroll || !undo_button || !redo_button) {
+    libcocoa_ref find_button = libcocoa_control_button("Find", find_text, example);
+    if (!example->window || !example->scroll || !undo_button || !redo_button || !find_button) {
         fputs("Could not create the text editor.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref buttons[] = {undo_button, redo_button};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, buttons, 2);
+    const libcocoa_ref buttons[] = {undo_button, redo_button, find_button};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, buttons, 3);
     libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_release(undo_button);
     libcocoa_release(redo_button);
+    libcocoa_release(find_button);
     libcocoa_window_minimum(example->window, 220, 140);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
