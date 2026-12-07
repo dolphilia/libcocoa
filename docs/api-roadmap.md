@@ -179,7 +179,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 112 | 通常の入力欄の任意の範囲を C から選択する。対象は `NSText.selectedRange` と UTF-16 の文字境界。 | 完了 | [第112サイクルの結果](#第112サイクルの結果)を参照。 |
 | 113 | 通常の入力欄の選択部分を書き換える。対象はアクティブなフィールドエディタの `insertText:replacementRange:`。 | 完了 | [第113サイクルの結果](#第113サイクルの結果)を参照。 |
 | 114 | 通常の入力欄の文字の配置を切り替える。対象は `NSControl.alignment`。 | 完了 | [第114サイクルの結果](#第114サイクルの結果)を参照。 |
-| 115 | 表示済みの補足ビューを必要なときだけ見せる。対象は `NSView.hidden`。 | 候補 | 次回は詳細を非表示にした後、同じビューが再表示されることを確認する。 |
+| 115 | 表示済みの補足ビューを必要なときだけ見せる。対象は `NSView.hidden`。 | 完了 | [第115サイクルの結果](#第115サイクルの結果)を参照。 |
+| 116 | 同じウィンドウ内で補足ビューの濃さを調整する。対象は `NSView.alphaValue`。 | 候補 | 次回は詳細ビューだけを半透明にし、ボタンと表示内容が保たれることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -976,3 +977,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。編集中のメール欄を右寄せにし、入力値を保ったまま自然配置に戻した。両アーキテクチャでの右寄せと中央配置、不正値の拒否を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第115サイクルの結果
+
+`libcocoa_view_set_hidden` は AppKit ビューの表示を切り替える。 [NSView の表示状態](https://developer.apple.com/documentation/appkit/nsview/ishidden) · [利用例](../examples/checkbox_options.c) · [テスト](../tests/inset_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Details を切り替えると同じ詳細ビューが再表示された。親が非表示の場合に子が入力を受けない状態になることも確認した。 旧版 macOS と Intel 実機は実行未確認。

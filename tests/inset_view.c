@@ -55,6 +55,14 @@ int main(void) {
     libcocoa_ref child = libcocoa_view_create(1, 2, 3, 4);
     libcocoa_ref descendant = libcocoa_view_create(0, 0, 1, 1);
     CHECK(window && parent && child && descendant);
+    BOOL (*flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL effective = sel_registerName("isHiddenOrHasHiddenAncestor");
+    libcocoa_view_attach(descendant, child);
+    CHECK(!libcocoa_view_set_hidden(NULL, true));
+    CHECK(libcocoa_view_set_hidden(child, true));
+    CHECK(flag((id)descendant, effective) && libcocoa_view_parent(descendant) == child);
+    CHECK(libcocoa_view_set_hidden(child, false) && !flag((id)descendant, effective));
+    libcocoa_view_detach(descendant);
 
     CHECK(!libcocoa_view_attach_inset(NULL, parent, 0, 0, 0, 0));
     CHECK(!libcocoa_view_attach_inset(child, NULL, 0, 0, 0, 0));

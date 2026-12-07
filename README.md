@@ -212,7 +212,7 @@ libcocoa/
 
 `scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。
 
-`checkbox_options` は Preview Options の枠内に関連するコントロールをまとめ、Show Details のオン・オフに合わせて説明欄を更新します。
+`checkbox_options` は Show Details で詳細ラベルを表示・非表示にします。
 
 `window_details` はポップオーバーにウィンドウのコンテンツサイズを表示します。Show Below で配置を Details ボタンの右側から下側へ切り替えます。Keep Details Open を選ぶと、Close Details で閉じるまで表示します。
 

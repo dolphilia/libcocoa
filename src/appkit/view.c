@@ -71,14 +71,24 @@ libcocoa_ref libcocoa_view_parent(libcocoa_ref view)
     return (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("superview"));
 }
 
+static bool is_view(libcocoa_ref view)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)view, sel_registerName("isKindOfClass:"),
+        objc_getClass("NSView"));
+}
+
+bool libcocoa_view_set_hidden(libcocoa_ref view, bool hidden)
+{
+    if (!is_view(view)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)view, sel_registerName("setHidden:"), hidden);
+    return true;
+}
+
 bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip)
 {
-    id native = (id)view;
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"), objc_getClass("NSView"))) {
-        return false;
-    }
+    if (!is_view(view)) return false;
     libcocoa_ref text = tooltip ? libcocoa_string_from_utf8(tooltip) : NULL;
     if (tooltip && !text) return false;
-    ((void (*)(id, SEL, id))objc_msgSend)(native, sel_registerName("setToolTip:"), (id)text);
+    ((void (*)(id, SEL, id))objc_msgSend)((id)view, sel_registerName("setToolTip:"), (id)text);
     return true;
 }

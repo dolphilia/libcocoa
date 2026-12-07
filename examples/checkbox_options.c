@@ -15,8 +15,7 @@ typedef struct {
 static void update_details(void *context)
 {
     Example *example = context;
-    libcocoa_control_text(example->message,
-        libcocoa_checkbox_checked(example->checkbox) ? "Details enabled" : "Details disabled");
+    libcocoa_view_set_hidden(example->message, !libcocoa_checkbox_checked(example->checkbox));
 }
 
 static void start(void *context)
@@ -24,12 +23,13 @@ static void start(void *context)
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 140, "Checkbox Options");
     example->checkbox = libcocoa_control_checkbox("Show Details", false, update_details, example);
-    example->message = libcocoa_control_label("Details disabled");
+    example->message = libcocoa_control_label("Page layout: Portrait");
     if (!example->window || !example->checkbox || !example->message) {
         fputs("Could not create the checkbox window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     const libcocoa_ref controls[] = {example->checkbox, example->message};
+    update_details(example);
     libcocoa_ref stack = libcocoa_stack_create(true, 8, controls, 2);
     libcocoa_ref box = libcocoa_box_create("Preview Options", NULL);
     if (!libcocoa_view_attach_inset(stack, libcocoa_box_content(box), 8, 8, 8, 8) ||
