@@ -135,7 +135,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 72 | 表の行に用途に合った高さを指定する。対象は `NSTableView.rowHeight` と `rowSizeStyle`。 | 完了 | [第72サイクルの結果](#第72サイクルの結果)を参照。 |
 | 73 | 行の横方向を追いやすくするため、テーブルの背景色を交互に表示する。対象は `NSTableView.usesAlternatingRowBackgroundColors`。 | 完了 | [第73サイクルの結果](#第73サイクルの結果)を参照。 |
 | 74 | 必要な表だけに行の区切り線を表示する。対象は `NSTableView.gridStyleMask`。 | 完了 | [第74サイクルの結果](#第74サイクルの結果)を参照。 |
-| 75 | スクロール領域に見えている行番号の範囲を C で読み出す。対象は `NSView.visibleRect` と `NSTableView.rowsInRect:`。 | 候補 | 次回は末尾への移動前後で C の行番号と AppKit の表示範囲を照合する。 |
+| 75 | スクロール領域に見えている行番号の範囲を C で読み出す。対象は `NSView.visibleRect` と `NSTableView.rowsInRect:`。 | 完了 | [第75サイクルの結果](#第75サイクルの結果)を参照。 |
+| 76 | 日付のみ、時刻のみ、両方の表示を使い分ける。対象は `NSDatePicker.datePickerElements`。 | 候補 | 次回は表示項目を切り替え、既存の値と上下限が保持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -652,3 +653,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Row Separators で実線を表示・非表示にしても背景の交互色と行数が維持された。破線の設定と無効な値を渡したときの既存設定の維持をテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第75サイクルの結果
+
+`libcocoa_table_visible_rows` は表示領域に一部でも入っている行の範囲を 0 始まりで返す。`table_rows` は Last Row で移動した直後の範囲を画面に示す。 [表示矩形](https://developer.apple.com/documentation/appkit/nsview/visiblerect) · [矩形内の行](https://developer.apple.com/documentation/appkit/nstableview/rows(in:)) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。先頭から末尾までスクロールした前後の表示範囲を AppKit の値と照合し、画面の行番号が C API の結果と一致することを確認した。空の表と無効な参照は空範囲を返した。 旧版 macOS と Intel 実機は実行未確認。

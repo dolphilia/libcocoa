@@ -67,6 +67,10 @@ int main(void) {
     CHECK(!libcocoa_table_select_row(empty, 0));
     CHECK(!libcocoa_table_reveal_row(empty, 0));
     CHECK(!libcocoa_table_reveal_row(NULL, 0));
+    libcocoa_table_row_range emptyRange = libcocoa_table_visible_rows(empty);
+    CHECK(emptyRange.first == 0 && emptyRange.count == 0);
+    emptyRange = libcocoa_table_visible_rows(NULL);
+    CHECK(emptyRange.first == 0 && emptyRange.count == 0);
     libcocoa_release(empty);
 
     char first[] = "かな 🍐";

@@ -18,6 +18,7 @@ typedef enum { ORIGINAL_ORDER, ASCENDING, DESCENDING } RowOrder;
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref table;
+    libcocoa_ref visibleLabel;
     bool showingReplacement;
     RowOrder order;
     size_t count;
@@ -45,6 +46,7 @@ static bool showRows(Example *example, bool replaced, RowOrder order) {
     example->count = count;
     example->order = order;
     example->showingReplacement = replaced;
+    if (example->visibleLabel) libcocoa_control_text(example->visibleLabel, "");
     return true;
 }
 
@@ -88,6 +90,14 @@ static void replaceRows(void *context) {
 static void revealLastRow(void *context) {
     Example *example = context;
     libcocoa_table_reveal_row(example->table, (ptrdiff_t)example->count - 1);
+    libcocoa_table_row_range range = libcocoa_table_visible_rows(example->table);
+    char status[80];
+    if (range.count) {
+        snprintf(status, sizeof(status), "Rows %zu to %zu", range.first + 1, range.first + range.count);
+    } else {
+        snprintf(status, sizeof(status), "No visible rows");
+    }
+    libcocoa_control_text(example->visibleLabel, status);
 }
 
 static void start(void *context) {
@@ -103,13 +113,17 @@ static void start(void *context) {
     libcocoa_table_set_selection_callback(example->table, selectionChanged, NULL);
     libcocoa_table_set_activation_callback(example->table, activateRow, example);
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 220, "Table Rows");
+    example->visibleLabel = libcocoa_control_label("");
     const libcocoa_ref buttons[] = {
         libcocoa_control_button("Print Selection", printSelection, example),
         libcocoa_control_button("Replace Rows", replaceRows, example),
         libcocoa_control_button("Last Row", revealLastRow, example),
     };
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, buttons, sizeof(buttons) / sizeof(buttons[0]));
-    libcocoa_window_layout(example->window, toolbar, example->table, 12, 8);
+    const libcocoa_ref header_items[] = {toolbar, example->visibleLabel};
+    libcocoa_ref header = libcocoa_stack_create(true, 6, header_items, 2);
+    libcocoa_window_layout(example->window, header, example->table, 12, 8);
+    libcocoa_release(header);
     libcocoa_release(toolbar);
     for (size_t i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
         libcocoa_release(buttons[i]);
@@ -125,6 +139,7 @@ static void shutdown(void *context) {
     libcocoa_table_set_sort_callback(example->table, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->table);
+    libcocoa_release(example->visibleLabel);
 }
 
 int main(void) {

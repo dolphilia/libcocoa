@@ -433,3 +433,21 @@ bool libcocoa_table_reveal_row(libcocoa_ref table, ptrdiff_t row) {
     ((void (*)(id, SEL, NSInteger))objc_msgSend)(document, sel_registerName("scrollRowToVisible:"), row);
     return true;
 }
+
+libcocoa_table_row_range libcocoa_table_visible_rows(libcocoa_ref table) {
+    id document = tableDocument(table);
+    if (!document) return (libcocoa_table_row_range){0, 0};
+    SEL visibleRect = sel_registerName("visibleRect");
+#if defined(__x86_64__)
+    CGRect rect = ((CGRect (*)(id, SEL))objc_msgSend_stret)(document, visibleRect);
+#else
+    CGRect rect = ((CGRect (*)(id, SEL))objc_msgSend)(document, visibleRect);
+#endif
+    typedef struct { NSUInteger location, length; } NativeRange;
+    NativeRange range = ((NativeRange (*)(id, SEL, CGRect))objc_msgSend)(
+        document, sel_registerName("rowsInRect:"), rect);
+    size_t limit = (size_t)numberOfRows(nil, NULL, document);
+    if (range.length == 0 || range.location >= limit) return (libcocoa_table_row_range){0, 0};
+    size_t available = limit - range.location;
+    return (libcocoa_table_row_range){range.location, range.length < available ? range.length : available};
+}
