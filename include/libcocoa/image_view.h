@@ -30,6 +30,20 @@ typedef enum {
 /* Sets the native frame around the image while keeping its content. */
 bool libcocoa_image_view_set_frame_style(libcocoa_ref view, libcocoa_image_frame frame);
 
+typedef enum {
+    LIBCOCOA_IMAGE_ALIGN_CENTER,
+    LIBCOCOA_IMAGE_ALIGN_TOP,
+    LIBCOCOA_IMAGE_ALIGN_TOP_LEFT,
+    LIBCOCOA_IMAGE_ALIGN_TOP_RIGHT,
+    LIBCOCOA_IMAGE_ALIGN_LEFT,
+    LIBCOCOA_IMAGE_ALIGN_BOTTOM,
+    LIBCOCOA_IMAGE_ALIGN_BOTTOM_LEFT,
+    LIBCOCOA_IMAGE_ALIGN_BOTTOM_RIGHT,
+    LIBCOCOA_IMAGE_ALIGN_RIGHT
+} libcocoa_image_alignment;
+/* Positions the image within its view without changing its scaling. */
+bool libcocoa_image_view_set_alignment(libcocoa_ref view, libcocoa_image_alignment alignment);
+
 /* Main thread. Displays a borrowed NSImage, which the view retains.
  * Pass NULL to clear. Invalid objects leave the current image unchanged. */
 bool libcocoa_image_view_set_image(libcocoa_ref view, libcocoa_ref image);

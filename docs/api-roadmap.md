@@ -154,7 +154,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 91 | タブの選択変更を C へ伝える。対象は `NSTabViewDelegate.tabView:didSelectTabViewItem:`。 | 完了 | [第91サイクルの結果](#第91サイクルの結果)を参照。 |
 | 92 | 内容や状態に合わせて開いているタブのタイトルを変更する。対象は `NSTabViewItem.label`。 | 完了 | [第92サイクルの結果](#第92サイクルの結果)を参照。 |
 | 93 | プレビュー画像のネイティブ枠を切り替える。対象は `NSImageView.imageFrameStyle`。 | 完了 | [第93サイクルの結果](#第93サイクルの結果)を参照。 |
-| 94 | 拡大縮小を変えずに画像をビューの中央や端に配置する。対象は `NSImageView.imageAlignment`。 | 候補 | 次回は等倍画像を中央から左上へ移動し、描画矩形の寸法と元画像を確認する。 |
+| 94 | 拡大縮小を変えずに画像をビューの中央や端に配置する。対象は `NSImageView.imageAlignment`。 | 完了 | [第94サイクルの結果](#第94サイクルの結果)を参照。 |
+| 95 | 色見本の操作で選ばれた色を C に通知する。対象は `NSColorWell` のターゲット・アクション。 | 候補 | 次回はカラーパネルの色を C の表示に反映し、解除後に更新されないことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -804,3 +805,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Photo Frame で枠を表示・解除し、同じ PNG と拡大縮小モードが維持された。不正な枠の指定で現在の設定が変わらないことも確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第94サイクルの結果
+
+`libcocoa_image_view_set_alignment` は画像ビュー内の配置を中央・辺・隅から選ぶ。 [画像ビューの配置](https://developer.apple.com/documentation/appkit/nsimageview/imagealignment) · [利用例](../examples/image_preview.c) · [テスト](../tests/image_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Actual Size の画像を中央から左上へ移動した。描画ピクセルから画像の幅が変わらず位置が移動したことを確認し、設定を戻すと同じ中央の位置に復帰した。 旧版 macOS と Intel 実機は実行未確認。

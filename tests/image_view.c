@@ -59,6 +59,12 @@ int main(void)
     CHECK(get_scaling((id)view, frame) == 1 && current_image(view) == image);
     CHECK(libcocoa_image_view_set_frame_style(view, LIBCOCOA_IMAGE_FRAME_NONE));
     CHECK(get_scaling((id)view, frame) == 0 && current_image(view) == image);
+    SEL alignment = sel_registerName("imageAlignment");
+    CHECK(libcocoa_image_view_set_alignment(view, LIBCOCOA_IMAGE_ALIGN_BOTTOM_RIGHT));
+    CHECK(!libcocoa_image_view_set_alignment(view, (libcocoa_image_alignment)99));
+    CHECK(get_scaling((id)view, alignment) == 7 && current_image(view) == image);
+    CHECK(libcocoa_image_view_set_alignment(view, LIBCOCOA_IMAGE_ALIGN_CENTER));
+    CHECK(get_scaling((id)view, alignment) == 0);
     CHECK(libcocoa_image_view_set_scaling(view, LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE));
     CHECK(!libcocoa_image_view_set_scaling(view, (libcocoa_image_scaling)99));
     CHECK(get_scaling((id)view, scaling) == 2 && current_image(view) == image);

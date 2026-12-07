@@ -39,6 +39,18 @@ bool libcocoa_image_view_set_frame_style(libcocoa_ref view, libcocoa_image_frame
     return true;
 }
 
+bool libcocoa_image_view_set_alignment(libcocoa_ref view, libcocoa_image_alignment alignment)
+{
+    if (!is_kind_of(view, "NSImageView") || alignment < LIBCOCOA_IMAGE_ALIGN_CENTER ||
+        alignment > LIBCOCOA_IMAGE_ALIGN_RIGHT) {
+        return false;
+    }
+    /* libcocoa_image_alignment values match NSImageAlignment. */
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)view, sel_registerName("setImageAlignment:"),
+        (NSUInteger)alignment);
+    return true;
+}
+
 bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url)
 {
     if (!is_kind_of(view, "NSImageView")) {
