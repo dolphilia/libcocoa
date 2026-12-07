@@ -32,6 +32,7 @@ set(LIBCOCOA_SOURCES
     appkit/file_drop.c
     appkit/progress_indicator.c
     appkit/level_indicator.c
+    appkit/date_picker.c
     appkit/slider.c
     appkit/stepper.c
     appkit/segmented_control.c

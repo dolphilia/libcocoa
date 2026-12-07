@@ -92,7 +92,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 35 | 上・下の矢印で数値を一段ずつ調整する。 `NSStepper`。 | 完了 | [第35サイクルの結果](#第35サイクルの結果)を参照。 |
 | 36 | 横並びのセグメントから表示単位を切り替える。 `NSSegmentedControl`。 | 完了 | [第36サイクルの結果](#第36サイクルの結果)を参照。 |
 | 37 | 使用量を通常・警告・危険のしきい値付きで表示する。 `NSLevelIndicator` の連続容量スタイル。 | 完了 | [第37サイクルの結果](#第37サイクルの結果)を参照。 |
-| 38 | ローカル時刻で日時を編集し、C で絶対時刻として取得する。 `NSDatePicker` と `CFDate`。 | 候補 | 次回は日時の往復、基準日より前の日時、UTC 表示への変換を確認する。 |
+| 38 | ローカル時刻で日時を編集し、C で絶対時刻として取得する。 `NSDatePicker` と `CFDate`。 | 完了 | [第38サイクルの結果](#第38サイクルの結果)を参照。 |
+| 39 | ファイルパスを階層ごとに表示し、クリックした構成要素の URL を C に渡す。 `NSPathControl` と `clickedPathItem`。 | 候補 | 次回はファイル URL の設定と解除、階層をクリックしたときの C コールバックを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -350,3 +351,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全31件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。通常域の 45% から Apply Usage で 80%、続いて 95% に更新し、表示中のネイティブコントロールが警告と危険の各しきい値を超えたことを確認した。無効なしきい値と範囲外の値の拒否、Quit での終了も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第38サイクルの結果
+
+`libcocoa_date_picker_create` はローカル時刻で日付と時刻を編集する所有参照の `NSDatePicker` を返す。C との受け渡しには 2001 年 1 月 1 日 00:00 UTC からの秒数 `CFAbsoluteTime` を使う。メインスレッドで読み書きする。 [Apple の日時ピッカーリファレンス](https://developer.apple.com/documentation/appkit/nsdatepicker) · [利用例](../examples/date_choice.c) · [テスト](../tests/date_picker.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全32件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。画面のピッカーに既知の日時を設定し、Read UTC を押すと `2001-01-02 02:03:04 UTC` と表示され、Quit で終了した。基準日より前の値、小数秒、非有限値の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
