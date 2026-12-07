@@ -11,6 +11,16 @@ static bool is_popup_button(libcocoa_ref button)
         (id)button, sel_registerName("isKindOfClass:"), objc_getClass("NSPopUpButton"));
 }
 
+static bool append_choice(id menu, const char *title)
+{
+    id text = title ? NSString_stringWithUTF8String(title) : nil;
+    id item = text ? NSMenuItem_initWithTitle(NSMenuItem_alloc(), text, NULL, (id)CFSTR("")) : nil;
+    if (!item) return false;
+    NSMenu_addItem(menu, item);
+    ObjC_release(item);
+    return true;
+}
+
 libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t count)
 {
     if ((!titles && count) || count > LONG_MAX) {
@@ -26,19 +36,28 @@ libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t coun
     id menu = ((id (*)(id, SEL))objc_msgSend)(button, sel_registerName("menu"));
     ((void (*)(id, SEL, BOOL))objc_msgSend)(button, sel_registerName("setAutoenablesItems:"), NO);
     for (size_t index = 0; index < count; ++index) {
-        id title = titles[index] ? NSString_stringWithUTF8String(titles[index]) : nil;
-        id item = title ? NSMenuItem_initWithTitle(NSMenuItem_alloc(), title, NULL, (id)CFSTR("")) : nil;
-        if (!item) {
+        if (!append_choice(menu, titles[index])) {
             ObjC_release(button);
             return NULL;
         }
-        NSMenu_addItem(menu, item);
-        ObjC_release(item);
     }
     if (count > 0) {
         libcocoa_popup_button_select((libcocoa_ref)button, 0);
     }
     return (libcocoa_ref)button;
+}
+
+bool libcocoa_popup_button_append(libcocoa_ref button, const char *title)
+{
+    if (!is_popup_button(button)) return false;
+    id native = (id)button;
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("numberOfItems"));
+    ptrdiff_t selected = libcocoa_popup_button_selected_index(button);
+    id menu = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("menu"));
+    if (!menu || !append_choice(menu, title)) return false;
+    ptrdiff_t desired = count ? selected : 0;
+    if (libcocoa_popup_button_selected_index(button) != desired) libcocoa_popup_button_select(button, desired);
+    return true;
 }
 
 ptrdiff_t libcocoa_popup_button_selected_index(libcocoa_ref button)

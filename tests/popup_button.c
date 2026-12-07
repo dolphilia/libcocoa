@@ -28,6 +28,11 @@ int main(void)
     CHECK(empty && libcocoa_popup_button_selected_index(empty) == -1);
     CHECK(!libcocoa_popup_button_selected_title(empty));
     CHECK(!libcocoa_popup_button_select(empty, 0));
+    CHECK(!libcocoa_popup_button_append(empty, "\xff"));
+    CHECK(libcocoa_popup_button_selected_index(empty) == -1);
+    CHECK(libcocoa_popup_button_append(empty, "初めて"));
+    CHECK(libcocoa_popup_button_selected_index(empty) == 0);
+    CHECK(strcmp(libcocoa_popup_button_selected_title(empty), "初めて") == 0);
     libcocoa_release(empty);
 
     char text[] = "抹茶";
@@ -59,6 +64,10 @@ int main(void)
     CHECK(libcocoa_popup_button_selected_index(popup) == 0 && calls == 0);
     CHECK(libcocoa_popup_button_set_item_title(popup, 0, "抹茶"));
     CHECK(libcocoa_popup_button_select(popup, 2) && calls == 0);
+    CHECK(libcocoa_popup_button_append(popup, "抹茶"));
+    CHECK(libcocoa_popup_button_selected_index(popup) == 2 && calls == 0);
+    id fourth = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)popup, at, 3);
+    CHECK(fourth && fourth != third);
     id target = ((id (*)(id, SEL))objc_msgSend)((id)popup, sel_registerName("target"));
     SEL get_action = sel_registerName("action");
     SEL action = ((SEL (*)(id, SEL))objc_msgSend)((id)popup, get_action);
@@ -74,7 +83,7 @@ int main(void)
     title = libcocoa_popup_button_selected_title(popup);
     CHECK(title && title[0] == '\0');
     CHECK(libcocoa_popup_button_select(popup, 2));
-    CHECK(!libcocoa_popup_button_select(popup, 3));
+    CHECK(!libcocoa_popup_button_select(popup, 4));
     CHECK(!libcocoa_popup_button_select(popup, -2));
     CHECK(libcocoa_popup_button_selected_index(popup) == 2);
     title = libcocoa_popup_button_selected_title(popup);
@@ -82,6 +91,8 @@ int main(void)
     CHECK(libcocoa_popup_button_select(popup, -1));
     CHECK(libcocoa_popup_button_selected_index(popup) == -1);
     CHECK(!libcocoa_popup_button_selected_title(popup));
+    CHECK(libcocoa_popup_button_append(popup, "No selection"));
+    CHECK(libcocoa_popup_button_selected_index(popup) == -1);
     libcocoa_release(popup);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

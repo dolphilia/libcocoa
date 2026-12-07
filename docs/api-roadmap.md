@@ -205,7 +205,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 138 | ボタンのタイトルを UTF-8 文字列で更新する。対象は `NSButton.title`。 | 完了 | [第138サイクルの結果](#第138サイクルの結果)を参照。 |
 | 139 | ボタンのキーボードショートカットを設定する。対象は `NSButton.keyEquivalent`。 | 完了 | [第139サイクルの結果](#第139サイクルの結果)を参照。 |
 | 140 | ポップアップの項目名を選択中でも変更する。対象は `NSMenuItem.title` と選択ラベルの同期。 | 完了 | [第140サイクルの結果](#第140サイクルの結果)を参照。 |
-| 141 | 選択肢を末尾へ追加する。対象は `NSMenu.addItem:`。 | 候補 | 同名の項目を保持しながら、現在の選択を変更せず新しい項目を追加する。 |
+| 141 | 選択肢を末尾へ追加する。対象は `NSMenu.addItem:`。 | 完了 | [第141サイクルの結果](#第141サイクルの結果)を参照。 |
+| 142 | 選択肢を番号で削除する。対象は `NSPopUpButton.removeItemAtIndex:`。 | 候補 | 削除対象と同名の項目を残し、現在の選択がどう移るかを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1184,3 +1185,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Coffee を選択した状態で Long Coffee Title を切り替え、同じ項目のタイトルとボタン上の表示が更新されることを確認した。同名の抹茶は別々の項目として残る。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第141サイクルの結果
+
+`libcocoa_popup_button_append` は同じタイトルを含め、項目を末尾に追加して UTF-8 文字列をコピーする。空のボタンには最初の選択を設定する。 [NSMenu](https://developer.apple.com/documentation/appkit/nsmenu) · [利用例](../examples/popup_choices.c) · [テスト](../tests/popup_button.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Add Tea を押して Herbal Tea を追加し、選択中の抹茶が維持されることを確認した。テストは同名の項目、空の場合と選択なしの場合を確認した。 旧版 macOS と Intel 実機は実行未確認。

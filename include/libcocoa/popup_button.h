@@ -11,6 +11,9 @@ extern "C" {
  * in order, including duplicates. The first item starts selected.
  * A zero count creates an empty button, and invalid UTF-8 returns NULL. */
 libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t count);
+/* Appends a copied UTF-8 choice, allowing duplicate titles. Selects the
+ * first choice on an empty button and otherwise preserves the selection. */
+bool libcocoa_popup_button_append(libcocoa_ref button, const char *title);
 
 ptrdiff_t libcocoa_popup_button_selected_index(libcocoa_ref button);
 /* Returns borrowed UTF-8 bytes for the current choice, or NULL if unselected. */
