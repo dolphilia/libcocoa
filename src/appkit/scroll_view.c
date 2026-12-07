@@ -49,6 +49,14 @@ bool libcocoa_scroll_view_set_autohides_scrollers(libcocoa_ref scroll, bool auto
     return true;
 }
 
+bool libcocoa_scroll_view_set_draws_background(libcocoa_ref scroll, bool draws_background)
+{
+    if (!is_kind_of(scroll, "NSScrollView")) return false;
+    SEL set = sel_registerName("setDrawsBackground:");
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, set, draws_background);
+    return true;
+}
+
 bool libcocoa_scroll_view_get_visible_rect(libcocoa_ref scroll, libcocoa_scroll_rect *visible)
 {
     if (!visible || !is_kind_of(scroll, "NSScrollView") ||

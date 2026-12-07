@@ -25,6 +25,9 @@ bool libcocoa_scroll_view_set_border(libcocoa_ref scroll, libcocoa_scroll_border
 /* Allows legacy-style scrollers to hide when the document fits. AppKit
  * ignores this setting for overlay scrollers (macOS 10.3+). */
 bool libcocoa_scroll_view_set_autohides_scrollers(libcocoa_ref scroll, bool autohide);
+/* Enables the scroll view's own background fill. Disable it to show the
+ * view behind the scroll area. The document can still fill its own background. */
+bool libcocoa_scroll_view_set_draws_background(libcocoa_ref scroll, bool draws_background);
 typedef struct {
     double x, y, width, height;
 } libcocoa_scroll_rect;

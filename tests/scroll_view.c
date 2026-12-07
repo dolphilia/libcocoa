@@ -53,6 +53,12 @@ int main(void)
     CHECK(get_flag((id)scroll, hides_bars));
     CHECK(libcocoa_scroll_view_set_autohides_scrollers(scroll, false));
     CHECK(!get_flag((id)scroll, hides_bars));
+    id clip = ((id (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("contentView"));
+    CHECK(!libcocoa_scroll_view_set_draws_background(document, true));
+    CHECK(libcocoa_scroll_view_set_draws_background(scroll, false));
+    CHECK(!get_flag(clip, sel_registerName("drawsBackground")));
+    CHECK(libcocoa_scroll_view_set_draws_background(scroll, true));
+    CHECK(get_flag(clip, sel_registerName("drawsBackground")));
     libcocoa_release(document);
 
     CGRect first = CGRectMake(10, 10, 20, 20);
