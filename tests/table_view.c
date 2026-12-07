@@ -39,6 +39,8 @@ int main(void) {
     CHECK(empty != NULL);
     CHECK(libcocoa_table_selected_row(empty) == -1);
     CHECK(!libcocoa_table_select_row(empty, 0));
+    CHECK(!libcocoa_table_reveal_row(empty, 0));
+    CHECK(!libcocoa_table_reveal_row(NULL, 0));
     libcocoa_release(empty);
 
     char first[] = "かな 🍐";
@@ -66,6 +68,9 @@ int main(void) {
     CHECK(selection.calls == 1 && selection.row == 0);
     CHECK(libcocoa_table_selected_row(table) == 0);
     CHECK(libcocoa_table_select_row(table, 2));
+    CHECK(libcocoa_table_reveal_row(table, 0));
+    CHECK(!libcocoa_table_reveal_row(table, -1));
+    CHECK(!libcocoa_table_reveal_row(table, 3));
     CHECK(!libcocoa_table_select_row(table, 3));
     CHECK(!libcocoa_table_select_row(table, -2));
     CHECK(libcocoa_table_selected_row(table) == 2);

@@ -21,6 +21,9 @@ ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table);
 /* Pass -1 to clear selection. An out-of-range row returns false and
  * leaves the selection unchanged. */
 bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row);
+/* Scrolls the zero-based row into view while preserving the selection.
+ * Returns false for an invalid table or row. */
+bool libcocoa_table_reveal_row(libcocoa_ref table, ptrdiff_t row);
 
 typedef void (*libcocoa_table_selection_callback)(void *context, ptrdiff_t row);
 /* Sets one main-thread callback for selection changes. The row is -1 when

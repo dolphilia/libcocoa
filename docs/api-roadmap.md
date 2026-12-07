@@ -125,7 +125,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 64 | 長さが異なるラベルと入力欄をそろえるフォームを C から組み立てる。対象は `NSGridView`。 | 完了 | [第64サイクルの結果](#第64サイクルの結果)を参照。 |
 | 65 | 日時ピッカーで予約や受付の期間を制限する。対象は `NSDatePicker.minDate` と `maxDate`。 | 完了 | [第65サイクルの結果](#第65サイクルの結果)を参照。 |
 | 66 | スライダーで連続値と段階値を選べるようにする。対象は `NSSlider.numberOfTickMarks` と `allowsTickMarkValuesOnly`。 | 完了 | [第66サイクルの結果](#第66サイクルの結果)を参照。 |
-| 67 | 長い一覧の目的行を選択を変えずに表示する。対象は `NSTableView.scrollRowToVisible:`。 | 候補 | 次回は末尾の行が表示範囲に入り、同じ行の選択を維持できることを確認する。 |
+| 67 | 長い一覧の目的行を選択を変えずに表示する。対象は `NSTableView.scrollRowToVisible:`。 | 完了 | [第67サイクルの結果](#第67サイクルの結果)を参照。 |
+| 68 | 一覧の離れた複数行を選択し、C へ選択番号を読み出す。対象は `allowsMultipleSelection`、`selectRowIndexes:byExtendingSelection:` と `selectedRowIndexes`。 | 候補 | 次回は修飾キーを使った選択、一覧の置換による選択解除、無効な選択要求時の状態を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -586,3 +587,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。5つの目盛りを表示したスライダーの中間位置をクリックすると75が選ばれ、Apply で進捗バーに75%が反映された。目盛りだけの表示、解除、無効な目盛り数で設定が維持されることをテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第67サイクルの結果
+
+`libcocoa_table_reveal_row` は 0 から始まる行番号を受け取り、テーブルの選択を維持したまま、その行までスクロールする。 [NSTableView の行スクロール](https://developer.apple.com/documentation/appkit/nstableview/scrollrowtovisible(_:)) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。先頭行を選んだまま Last Row を押すと、20行目が表示領域に入った。選択と選択通知が変わらないこと、空の一覧や範囲外の行番号を受け付けないことも確認した。 旧版 macOS と Intel 実機は実行未確認。

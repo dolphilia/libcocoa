@@ -26,6 +26,16 @@ static void setBoolProperty(id object, const char *selector, BOOL value) {
     ((void (*)(id, SEL, BOOL))objc_msgSend)(object, sel_registerName(selector), value);
 }
 
+static id tableDocument(libcocoa_ref table) {
+    id scroll = (id)table;
+    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(scroll, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSScrollView"))) {
+        return nil;
+    }
+    id document = objectProperty(scroll, "documentView");
+    return objc_getAssociatedObject(document, &delegateKey) ? document : nil;
+}
+
 static NSInteger numberOfRows(id self, SEL command, id table) {
     (void)self;
     (void)command;
@@ -229,5 +239,14 @@ bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row) {
         ((void (*)(id, SEL, id, BOOL))objc_msgSend)(document, sel_registerName("selectRowIndexes:byExtendingSelection:"),
             indexes, NO);
     }
+    return true;
+}
+
+bool libcocoa_table_reveal_row(libcocoa_ref table, ptrdiff_t row) {
+    id document = tableDocument(table);
+    if (!document || row < 0 || row >= numberOfRows(nil, NULL, document)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(document, sel_registerName("scrollRowToVisible:"), row);
     return true;
 }

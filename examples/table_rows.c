@@ -11,8 +11,16 @@ typedef struct {
     bool showingReplacement;
 } Example;
 
-static const char *const rows[] = {"りんご", "Pear 🍐", "Orange", "Peach"};
+static const char *const rows[] = {
+    "りんご", "Pear 🍐", "Orange", "Peach", "Plum", "Cherry", "Lemon", "Lime",
+    "Grapefruit", "Mandarin", "Banana", "Pineapple", "Papaya", "Pomegranate",
+    "Cantaloupe", "Watermelon", "Blueberry", "Strawberry", "Raspberry", "Blackberry",
+};
 static const char *const replacement[] = {"Kiwi", "Mango"};
+
+static size_t rowCount(bool replaced) {
+    return replaced ? sizeof(replacement) / sizeof(replacement[0]) : sizeof(rows) / sizeof(rows[0]);
+}
 
 static void selectionChanged(void *context, ptrdiff_t row) {
     (void)context;
@@ -35,31 +43,37 @@ static void printSelection(void *context) {
 static void replaceRows(void *context) {
     Example *example = context;
     const char *const *next = example->showingReplacement ? rows : replacement;
-    size_t count = example->showingReplacement ? sizeof(rows) / sizeof(rows[0])
-                                                : sizeof(replacement) / sizeof(replacement[0]);
+    size_t count = rowCount(!example->showingReplacement);
     if (libcocoa_table_replace_rows(example->table, next, count)) {
         example->showingReplacement = !example->showingReplacement;
     }
 }
 
+static void revealLastRow(void *context) {
+    Example *example = context;
+    libcocoa_table_reveal_row(example->table, (ptrdiff_t)rowCount(example->showingReplacement) - 1);
+}
+
 static void start(void *context) {
     Example *example = context;
-    example->table = libcocoa_table_create(rows, sizeof(rows) / sizeof(rows[0]));
+    example->table = libcocoa_table_create(rows, rowCount(false));
     if (example->table == NULL) {
         fputs("Could not create the table. macOS 10.12 or later is required.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_table_set_selection_callback(example->table, selectionChanged, NULL);
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 360, 220, "Table Rows");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 220, "Table Rows");
     const libcocoa_ref buttons[] = {
         libcocoa_control_button("Print Selection", printSelection, example),
         libcocoa_control_button("Replace Rows", replaceRows, example),
+        libcocoa_control_button("Last Row", revealLastRow, example),
     };
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, buttons, 2);
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, buttons, sizeof(buttons) / sizeof(buttons[0]));
     libcocoa_window_layout(example->window, toolbar, example->table, 12, 8);
     libcocoa_release(toolbar);
-    libcocoa_release(buttons[0]);
-    libcocoa_release(buttons[1]);
+    for (size_t i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
+        libcocoa_release(buttons[i]);
+    }
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
