@@ -29,6 +29,15 @@ typedef enum {
  * Changing the display leaves the date value and limits in place. */
 bool libcocoa_date_picker_set_components(libcocoa_ref picker, libcocoa_date_picker_components components);
 
+typedef enum {
+    LIBCOCOA_DATE_PICKER_FIELD,
+    LIBCOCOA_DATE_PICKER_CALENDAR
+} libcocoa_date_picker_style;
+/* Changes the native presentation without changing the date or limits.
+ * The field style includes a stepper. The calendar style uses a calendar
+ * for enabled date components and a clock for enabled time components. */
+bool libcocoa_date_picker_set_style(libcocoa_ref picker, libcocoa_date_picker_style style);
+
 #ifdef __cplusplus
 }
 #endif

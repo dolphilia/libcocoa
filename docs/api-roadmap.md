@@ -137,7 +137,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 74 | 必要な表だけに行の区切り線を表示する。対象は `NSTableView.gridStyleMask`。 | 完了 | [第74サイクルの結果](#第74サイクルの結果)を参照。 |
 | 75 | スクロール領域に見えている行番号の範囲を C で読み出す。対象は `NSView.visibleRect` と `NSTableView.rowsInRect:`。 | 完了 | [第75サイクルの結果](#第75サイクルの結果)を参照。 |
 | 76 | 日付のみ、時刻のみ、両方の表示を使い分ける。対象は `NSDatePicker.datePickerElements`。 | 完了 | [第76サイクルの結果](#第76サイクルの結果)を参照。 |
-| 77 | 日時をグラフィカルなカレンダーから選ぶ。対象は `NSDatePicker.datePickerStyle`。 | 候補 | 次回はフィールドとカレンダーを切り替え、選択日時・上下限・表示項目が維持されることを確認する。 |
+| 77 | 日時をグラフィカルなカレンダーから選ぶ。対象は `NSDatePicker.datePickerStyle`。 | 完了 | [第77サイクルの結果](#第77サイクルの結果)を参照。 |
+| 78 | 日時が確定されたときに C の処理を呼び出す。対象は `NSDatePicker` のターゲット・アクション。 | 候補 | 次回は確定アクションで UTC 表示を更新し、プログラムによる値の更新とコールバックの解除も確認する。 |
 
 ## 初回サイクルの結果
 
@@ -668,3 +669,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Date Only を切り替えると時刻部分が非表示になり、解除すると戻った。日時の値と範囲が保持され、時刻のみの設定と無効な値の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第77サイクルの結果
+
+`libcocoa_date_picker_set_style` は日時ピッカーをステッパー付きフィールドとグラフィカルなカレンダー・時計で切り替える。 [日時ピッカーのスタイル](https://developer.apple.com/documentation/appkit/nsdatepicker/datepickerstyle) · [利用例](../examples/date_choice.c) · [テスト](../tests/date_picker.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Calendar でピッカーが拡大し、日付のみの設定と選択値と上限が保持された。フィールドに戻した場合と無効な表示形式を指定した場合も確認した。 旧版 macOS と Intel 実機は実行未確認。

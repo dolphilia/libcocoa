@@ -47,6 +47,14 @@ int main(void)
     CHECK(libcocoa_date_picker_set_components(picker, LIBCOCOA_DATE_PICKER_DATE_ONLY));
     CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)picker, elements) == 0x00e0);
     CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
+    SEL style = sel_registerName("datePickerStyle");
+    CHECK(libcocoa_date_picker_set_style(picker, LIBCOCOA_DATE_PICKER_CALENDAR));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)picker, style) == 1);
+    CHECK(!libcocoa_date_picker_set_style(picker, (libcocoa_date_picker_style)99));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)picker, style) == 1);
+    CHECK(libcocoa_date_picker_set_style(picker, LIBCOCOA_DATE_PICKER_FIELD));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)picker, style) == 0);
+    CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
     libcocoa_release(picker);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

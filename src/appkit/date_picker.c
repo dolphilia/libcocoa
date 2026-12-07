@@ -3,7 +3,7 @@
 
 #include <math.h>
 
-enum { TextFieldAndStepper = 0, YearMonthDay = 0x00e0, HourMinuteSecond = 0x000e };
+enum { TextFieldAndStepper = 0, ClockAndCalendar = 1, YearMonthDay = 0x00e0, HourMinuteSecond = 0x000e };
 
 static bool is_date_picker(libcocoa_ref picker)
 {
@@ -30,8 +30,7 @@ libcocoa_ref libcocoa_date_picker_create(double date)
     id picker = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSDatePicker"), sel_registerName("alloc"));
     picker = ((id (*)(id, SEL, CGRect))objc_msgSend)(picker, sel_registerName("initWithFrame:"),
         CGRectMake(0, 0, 240, 24));
-    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
-        picker, sel_registerName("setDatePickerStyle:"), TextFieldAndStepper);
+    libcocoa_date_picker_set_style((libcocoa_ref)picker, LIBCOCOA_DATE_PICKER_FIELD);
     libcocoa_date_picker_set_components((libcocoa_ref)picker, LIBCOCOA_DATE_PICKER_DATE_AND_TIME);
     if (!libcocoa_date_picker_set_date((libcocoa_ref)picker, date)) {
         libcocoa_release((libcocoa_ref)picker);
@@ -96,6 +95,17 @@ bool libcocoa_date_picker_set_components(libcocoa_ref picker, libcocoa_date_pick
     }
     if (!is_date_picker(picker)) return false;
     ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)picker, sel_registerName("setDatePickerElements:"), elements);
+    ((void (*)(id, SEL))objc_msgSend)((id)picker, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
+bool libcocoa_date_picker_set_style(libcocoa_ref picker, libcocoa_date_picker_style style)
+{
+    if (!is_date_picker(picker) || (style != LIBCOCOA_DATE_PICKER_FIELD && style != LIBCOCOA_DATE_PICKER_CALENDAR)) {
+        return false;
+    }
+    NSUInteger native = style == LIBCOCOA_DATE_PICKER_CALENDAR ? ClockAndCalendar : TextFieldAndStepper;
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)picker, sel_registerName("setDatePickerStyle:"), native);
     ((void (*)(id, SEL))objc_msgSend)((id)picker, sel_registerName("invalidateIntrinsicContentSize"));
     return true;
 }

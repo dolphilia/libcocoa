@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref picker;
     libcocoa_ref label;
     libcocoa_ref date_only;
+    libcocoa_ref calendar;
 } Example;
 
 static void read_date(void *context)
@@ -40,32 +41,40 @@ static void change_components(void *context)
         ? LIBCOCOA_DATE_PICKER_DATE_ONLY : LIBCOCOA_DATE_PICKER_DATE_AND_TIME);
 }
 
+static void change_style(void *context)
+{
+    Example *example = context;
+    libcocoa_date_picker_set_style(example->picker, libcocoa_checkbox_checked(example->calendar)
+        ? LIBCOCOA_DATE_PICKER_CALENDAR : LIBCOCOA_DATE_PICKER_FIELD);
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 400, 155, "Date and Time");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 450, 330, "Date and Time");
     double now = floor(CFAbsoluteTimeGetCurrent());
     example->picker = libcocoa_date_picker_create(now);
     example->label = libcocoa_control_label("");
     libcocoa_ref button = libcocoa_control_button("Read UTC", read_date, example);
     example->date_only = libcocoa_control_checkbox("Date Only", false, change_components, example);
-    if (!example->window || !example->label || !example->picker || !button || !example->date_only ||
+    example->calendar = libcocoa_control_checkbox("Calendar", false, change_style, example);
+    if (!example->window || !example->label || !example->picker || !button || !example->date_only || !example->calendar ||
         !libcocoa_date_picker_set_limits(example->picker, now, now + 7 * 86400)) {
         fputs("Could not create the date and time controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
     read_date(example);
     libcocoa_ref range = libcocoa_control_label("Choose a time within the next seven days");
-    const libcocoa_ref inputs[] = {example->picker, button};
-    libcocoa_ref row = libcocoa_stack_create(false, 8, inputs, 2);
-    const libcocoa_ref header_items[] = {range, row, example->date_only};
+    const libcocoa_ref inputs[] = {example->date_only, example->calendar, button};
+    libcocoa_ref row = libcocoa_stack_create(false, 8, inputs, 3);
+    const libcocoa_ref header_items[] = {range, row, example->picker};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 3);
     libcocoa_window_layout(example->window, header, example->label, 12, 8);
     libcocoa_release(header);
     libcocoa_release(range);
     libcocoa_release(row);
     libcocoa_release(button);
-    libcocoa_window_minimum(example->window, 330, 140);
+    libcocoa_window_minimum(example->window, 430, 300);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -77,6 +86,7 @@ static void shutdown(void *context)
     libcocoa_release(example->picker);
     libcocoa_release(example->label);
     libcocoa_release(example->date_only);
+    libcocoa_release(example->calendar);
 }
 
 int main(void)
