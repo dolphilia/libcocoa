@@ -69,3 +69,15 @@ bool libcocoa_segmented_control_set_callback(libcocoa_ref control, libcocoa_call
 {
     return is_segmented_control(control) && libcocoa_control_bind_action(control, callback, context);
 }
+
+bool libcocoa_segmented_control_set_tooltip(libcocoa_ref control, size_t index, const char *tooltip)
+{
+    SEL setter = sel_registerName("setToolTip:forSegment:");
+    if (!has_segment(control, index) || !class_getInstanceMethod(objc_getClass("NSSegmentedControl"), setter)) {
+        return false;
+    }
+    libcocoa_ref text = tooltip ? libcocoa_string_from_utf8(tooltip) : NULL;
+    if (tooltip && !text) return false;
+    ((void (*)(id, SEL, id, NSInteger))objc_msgSend)((id)control, setter, (id)text, (NSInteger)index);
+    return true;
+}

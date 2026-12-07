@@ -143,7 +143,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 80 | ステッパーで範囲の端から反対側へ回り込めるようにする。対象は `NSStepper.valueWraps`。 | 完了 | [第80サイクルの結果](#第80サイクルの結果)を参照。 |
 | 81 | ステッパーの矢印を押し続けたときの自動反復を選べるようにする。対象は `NSStepper.autorepeat`。 | 完了 | [第81サイクルの結果](#第81サイクルの結果)を参照。 |
 | 82 | セグメントの一部だけを選択可能にする。対象は `NSSegmentedControl.setEnabled:forSegment:`。 | 完了 | [第82サイクルの結果](#第82サイクルの結果)を参照。 |
-| 83 | 短いラベルの補足をセグメントごとに表示する。対象は `NSSegmentedControl.setToolTip:forSegment:`。 | 候補 | 次回は異なるツールチップを保持し、個別に解除できることを確認する。 |
+| 83 | 短いラベルの補足をセグメントごとに表示する。対象は `NSSegmentedControl.setToolTip:forSegment:`。 | 完了 | [第83サイクルの結果](#第83サイクルの結果)を参照。 |
+| 84 | ポップアップ内の選択肢を個別に無効化する。対象は `NSMenuItem.enabled` と `NSPopUpButton.autoenablesItems`。 | 候補 | 次回は同名の項目を番号で区別したまま選択肢の有効状態を切り替える。 |
 
 ## 初回サイクルの結果
 
@@ -716,3 +717,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Metric Only を選ぶと in が選択不可になり、in をクリックしても cm の選択が維持された。チェックを戻すと再選択できた。無効な番号で他の項目が変わらず、操作可否の変更が通知を送らないことも確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第83サイクルの結果
+
+`libcocoa_segmented_control_set_tooltip` は macOS 10.13 以降でセグメントごとに UTF-8 の補足を設定する。`NULL` は指定した項目の補足を解除する。 [セグメントのツールチップ](https://developer.apple.com/documentation/appkit/nssegmentedcontrol/settooltip(_:forsegment:)?language=objc) · [利用例](../examples/segment_units.c) · [テスト](../tests/segmented_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。cm と in に別々のネイティブツールチップが設定され、in を操作・解除した後も cm の内容が保持された。渡した文字列を変更してもコピーが残り、不正な UTF-8 や項目番号が拒否された。 旧版 macOS と Intel 実機は実行未確認。

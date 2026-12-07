@@ -44,6 +44,8 @@ static void start(void *context)
         exit(EXIT_FAILURE);
     }
     update(example);
+    libcocoa_segmented_control_set_tooltip(example->units, 0, "Centimeters");
+    libcocoa_segmented_control_set_tooltip(example->units, 1, "Inches");
     const libcocoa_ref items[] = {example->units, example->label, example->metric_only};
     libcocoa_ref row = libcocoa_stack_create(false, 12, items, 3);
     libcocoa_window_layout(example->window, row, NULL, 12, 8);

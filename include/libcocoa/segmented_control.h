@@ -17,6 +17,9 @@ bool libcocoa_segmented_control_select(libcocoa_ref control, size_t index);
 /* Controls whether the user can choose a segment. Invalid indexes leave
  * all segments unchanged. Changing availability does not send an action. */
 bool libcocoa_segmented_control_set_enabled(libcocoa_ref control, size_t index, bool enabled);
+/* macOS 10.13+. Copies a UTF-8 tooltip onto the segment. Pass NULL to
+ * remove it. Invalid text or index leaves existing tooltips in place. */
+bool libcocoa_segmented_control_set_tooltip(libcocoa_ref control, size_t index, const char *tooltip);
 /* The callback runs on user action. NULL clears it. Keep context alive
  * while registered and until any current callback returns. */
 bool libcocoa_segmented_control_set_callback(libcocoa_ref control, libcocoa_callback callback, void *context);

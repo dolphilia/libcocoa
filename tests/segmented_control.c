@@ -47,6 +47,18 @@ int main(void)
     CHECK(libcocoa_segmented_control_selection(control) == 1 && calls == 0);
     CHECK(libcocoa_segmented_control_set_callback(control, NULL, NULL));
     CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action")));
+    SEL tooltip = sel_registerName("toolTipForSegment:");
+    if (class_getInstanceMethod(objc_getClass("NSSegmentedControl"), tooltip)) {
+        char tip[] = "インチ";
+        CHECK(libcocoa_segmented_control_set_tooltip(control, 1, tip));
+        memset(tip, 'x', sizeof(tip) - 1);
+        CHECK(!libcocoa_segmented_control_set_tooltip(control, 1, "\xff"));
+        CHECK(!libcocoa_segmented_control_set_tooltip(control, 2, "Outside"));
+        id value = ((id (*)(id, SEL, NSInteger))objc_msgSend)(native, tooltip, 1);
+        CHECK(value && strcmp(NSString_UTF8String(value), "インチ") == 0);
+        CHECK(libcocoa_segmented_control_set_tooltip(control, 1, NULL));
+        CHECK(!((id (*)(id, SEL, NSInteger))objc_msgSend)(native, tooltip, 1));
+    }
     libcocoa_release(control);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
