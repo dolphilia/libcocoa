@@ -11,6 +11,17 @@ static bool is_date_picker(libcocoa_ref picker)
         (id)picker, sel_registerName("isKindOfClass:"), objc_getClass("NSDatePicker"));
 }
 
+static double date_property(id picker, const char *name)
+{
+    CFDateRef value = (CFDateRef)((id (*)(id, SEL))objc_msgSend)(picker, sel_registerName(name));
+    return value ? CFDateGetAbsoluteTime(value) : NAN;
+}
+
+static void set_date_property(id picker, const char *name, CFDateRef value)
+{
+    ((void (*)(id, SEL, id))objc_msgSend)(picker, sel_registerName(name), (id)value);
+}
+
 libcocoa_ref libcocoa_date_picker_create(double date)
 {
     if (!isfinite(date)) {
@@ -33,23 +44,44 @@ libcocoa_ref libcocoa_date_picker_create(double date)
 
 double libcocoa_date_picker_date(libcocoa_ref picker)
 {
-    if (!is_date_picker(picker)) {
-        return NAN;
-    }
-    CFDateRef date = (CFDateRef)((id (*)(id, SEL))objc_msgSend)((id)picker, sel_registerName("dateValue"));
-    return date ? CFDateGetAbsoluteTime(date) : NAN;
+    return is_date_picker(picker) ? date_property((id)picker, "dateValue") : NAN;
 }
 
 bool libcocoa_date_picker_set_date(libcocoa_ref picker, double date)
 {
-    if (!isfinite(date) || !is_date_picker(picker)) {
+    if (!isfinite(date) || !is_date_picker(picker) ||
+        date < date_property((id)picker, "minDate") || date > date_property((id)picker, "maxDate")) {
         return false;
     }
     CFDateRef value = CFDateCreate(kCFAllocatorDefault, date);
     if (!value) {
         return false;
     }
-    ((void (*)(id, SEL, id))objc_msgSend)((id)picker, sel_registerName("setDateValue:"), (id)value);
+    set_date_property((id)picker, "setDateValue:", value);
     CFRelease(value);
+    return true;
+}
+
+bool libcocoa_date_picker_set_limits(libcocoa_ref picker, double minimum, double maximum)
+{
+    if (!is_date_picker(picker) || !isfinite(minimum) || !isfinite(maximum) || minimum > maximum) {
+        return false;
+    }
+    CFDateRef low = CFDateCreate(kCFAllocatorDefault, minimum);
+    CFDateRef high = CFDateCreate(kCFAllocatorDefault, maximum);
+    if (!low || !high) {
+        if (low) CFRelease(low);
+        if (high) CFRelease(high);
+        return false;
+    }
+    id native = (id)picker;
+    double current = date_property(native, "dateValue");
+    set_date_property(native, "setMinDate:", NULL);
+    set_date_property(native, "setMaxDate:", high);
+    set_date_property(native, "setMinDate:", low);
+    if (current < minimum) set_date_property(native, "setDateValue:", low);
+    if (current > maximum) set_date_property(native, "setDateValue:", high);
+    CFRelease(high);
+    CFRelease(low);
     return true;
 }

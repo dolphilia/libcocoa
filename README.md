@@ -220,7 +220,7 @@ libcocoa/
 
 `capacity_level` はスライダーで選んだ使用量を Apply Usage で反映します。70% と 90% が警告と危険のしきい値です。
 
-`date_choice` はローカル時刻で日時を選び、Read UTC で UTC に換算して表示します。
+`date_choice` は起動時から7日間の範囲でローカル時刻の日時を選び、Read UTC で UTC に換算して表示します。
 
 `path_components` はファイルパスを階層ごとに表示します。任意の階層をクリックすると、その構成要素のパスを表示します。
 
