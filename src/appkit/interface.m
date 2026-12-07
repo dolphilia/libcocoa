@@ -278,3 +278,39 @@ void libcocoa_window_confirm(libcocoa_ref window, const char *title, const char 
         completed(context, response == NSAlertSecondButtonReturn);
     }];
 }
+
+bool libcocoa_window_confirm_save(libcocoa_ref window, const char *title, const char *detail,
+                                  const char *const buttons[3], libcocoa_save_decision_callback completed,
+                                  void *context)
+{
+    NSWindow *parent = (__bridge NSWindow *)window;
+    if (![parent isKindOfClass:NSWindow.class] || !parent.visible || parent.attachedSheet ||
+        !title || !detail || !buttons || !completed) {
+        return false;
+    }
+    NSString *message = [NSString stringWithUTF8String:title];
+    NSString *information = [NSString stringWithUTF8String:detail];
+    if (!message || !information) {
+        return false;
+    }
+    NSAlert *alert = [NSAlert new];
+    alert.messageText = message;
+    alert.informativeText = information;
+    for (size_t index = 0; index < 3; ++index) {
+        NSString *label = buttons[index] ? [NSString stringWithUTF8String:buttons[index]] : nil;
+        if (!label.length) {
+            return false;
+        }
+        [alert addButtonWithTitle:label].keyEquivalent = index == 0 ? @"\r" : index == 2 ? @"\033" : @"";
+    }
+    [alert beginSheetModalForWindow:parent completionHandler:^(NSModalResponse response) {
+        libcocoa_save_decision decision = LIBCOCOA_SAVE_CANCEL;
+        if (response == NSAlertFirstButtonReturn) {
+            decision = LIBCOCOA_SAVE_WRITE;
+        } else if (response == NSAlertSecondButtonReturn) {
+            decision = LIBCOCOA_SAVE_DISCARD;
+        }
+        completed(context, decision);
+    }];
+    return true;
+}

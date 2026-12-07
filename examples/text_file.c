@@ -13,6 +13,8 @@ typedef struct {
     libcocoa_ref file;
     libcocoa_ref feedback;
     libcocoa_ref saved_text;
+    libcocoa_ref delegate;
+    bool close_pending;
 } Example;
 
 static void mark_saved(Example *example)
@@ -45,14 +47,63 @@ static void reload(void *context)
     }
 }
 
-static void save(void *context)
+static bool save_file(Example *example)
 {
-    Example *example = context;
     bool saved = libcocoa_text_editor_save_utf8_file(example->editor, example->file);
     if (saved) {
         mark_saved(example);
     }
     libcocoa_control_text(example->feedback, saved ? "Saved" : "Could not save the file");
+    return saved;
+}
+
+static void save(void *context)
+{
+    save_file(context);
+}
+
+static void close_window(void *context)
+{
+    Example *example = context;
+    libcocoa_window_close(example->window);
+}
+
+static void resolve_close(void *context, libcocoa_save_decision decision)
+{
+    Example *example = context;
+    if (decision == LIBCOCOA_SAVE_DISCARD ||
+        (decision == LIBCOCOA_SAVE_WRITE && save_file(example))) {
+        libcocoa_enqueue_main(close_window, example);
+    } else {
+        example->close_pending = false;
+    }
+}
+
+static bool request_close(void *context)
+{
+    Example *example = context;
+    if (example->close_pending) {
+        return false;
+    }
+    if (!libcocoa_window_document_edited(example->window)) {
+        return true;
+    }
+    const char *buttons[] = {"Save", "Discard Changes", "Cancel"};
+    example->close_pending = libcocoa_window_confirm_save(example->window, "Save changes before closing?",
+        "Discarding changes will leave the file as it was last saved.", buttons, resolve_close, example);
+    return false;
+}
+
+static void window_event(void *context, libcocoa_window_event event)
+{
+    (void)context;
+    (void)event;
+}
+
+static void quit(void *context)
+{
+    Example *example = context;
+    libcocoa_window_request_close(example->window);
 }
 
 static void start(void *context)
@@ -67,6 +118,11 @@ static void start(void *context)
     libcocoa_ref save_button = libcocoa_control_button("Save", save, example);
     if (!example->file || !example->window || !example->scroll || !example->feedback || !button || !save_button) {
         fputs("Could not create the text file window.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    example->delegate = libcocoa_window_delegate(example->window, request_close, window_event, example);
+    if (!example->delegate) {
+        fputs("Could not monitor close requests.\n", stderr);
         exit(EXIT_FAILURE);
     }
     mark_saved(example);
@@ -92,6 +148,7 @@ static void shutdown(void *context)
 {
     Example *example = context;
     libcocoa_text_editor_set_change_callback(example->editor, NULL, NULL);
+    libcocoa_window_clear_delegate(example->window, example->delegate);
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
     libcocoa_release(example->feedback);
@@ -108,7 +165,7 @@ int main(int argc, char **argv)
     Example example = {.path = argv[1]};
     const libcocoa_application_callbacks callbacks = {
         .quit_title = "Quit Text File", .quit_after_last_window = true,
-        .start = start, .shutdown = shutdown, .context = &example,
+        .start = start, .quit = quit, .shutdown = shutdown, .context = &example,
     };
     libcocoa_application_run(&callbacks);
     return EXIT_SUCCESS;

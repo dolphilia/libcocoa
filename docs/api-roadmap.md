@@ -119,7 +119,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 58 | フォントの種類を保ったままエディタの文字サイズをポイント単位で変える。 `NSFontManager.convertFont:toSize:` と `NSFont.pointSize`。 | 完了 | [第58サイクルの結果](#第58サイクルの結果)を参照。 |
 | 59 | ユーザーの選択が確定したときに C アプリへ通知する。 `NSTextViewDidChangeSelectionNotification`。 | 完了 | [第59サイクルの結果](#第59サイクルの結果)を参照。 |
 | 60 | 本文の変更を C に通知し、保存済みの本文との違いをウィンドウに表示する。 `NSTextDidChangeNotification` と `NSWindow.documentEdited`。 | 完了 | [第60サイクルの結果](#第60サイクルの結果)を参照。 |
-| 61 | 未保存の本文があるウィンドウを閉じる前に、保存・破棄・キャンセルを選ぶ。 `NSWindowDelegate.windowShouldClose:` と `NSAlert` のシート応答。 | 候補 | 次回は各応答がウィンドウの終了とファイルの保存にどう反映されるか、失敗を含めて確認する。 |
+| 61 | 未保存の本文があるウィンドウを閉じる前に、保存・破棄・キャンセルを選ぶ。 `NSWindowDelegate.windowShouldClose:` と `NSAlert` のシート応答。 | 完了 | [第61サイクルの結果](#第61サイクルの結果)を参照。 |
+| 62 | アプリ全体を終了するときにも未保存文書の確認ができるようにする。対象は `applicationShouldTerminate:` と `replyToApplicationShouldTerminate:`。 | 候補 | 次回は AppKit の標準終了経路を通し、ユーザーの選択によって終了を継続または中止できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -538,3 +539,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全44件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全44件が通過した。選択だけでは未保存状態にならず、編集で未保存表示が付き、保存の成功または保存済み本文への復帰で消えることを確認した。保存や読み込みが失敗した場合は表示を維持した。通知の独立した解除とスナップショットの保持もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第61サイクルの結果
+
+`libcocoa_window_confirm_save` は、表示中の親ウィンドウに保存・破棄・キャンセルの選択肢を持つシートを表示し、選択結果を C コールバックへ返す。`text_file` は `windowShouldClose:` で本文の未保存状態を調べ、保存が成功したときと、利用者が明示的に破棄したときにウィンドウを閉じる。[NSAlert のシート](https://developer.apple.com/documentation/appkit/nsalert/beginsheetmodal(for:completionhandler:)) · [windowShouldClose](https://developer.apple.com/documentation/appkit/nswindowdelegate/windowshouldclose(_:)) · [利用例](../examples/text_file.c) · [テスト](../tests/save_confirmation.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全45件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。インストール先の C サンプルを両アーキテクチャで起動した。キャンセル後も未保存の本文が残ること、保存から閉じるまでにファイルへ反映されること、保存に失敗した場合は閉じずに再試行できること、破棄時に元のファイルが維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。

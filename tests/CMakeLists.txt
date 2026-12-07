@@ -35,6 +35,11 @@ target_link_libraries(libcocoa_text_file PRIVATE libcocoa)
 add_test(NAME libcocoa_text_file COMMAND libcocoa_text_file)
 set_tests_properties(libcocoa_text_file PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_save_confirmation save_confirmation.c)
+target_link_libraries(libcocoa_save_confirmation PRIVATE libcocoa)
+add_test(NAME libcocoa_save_confirmation COMMAND libcocoa_save_confirmation)
+set_tests_properties(libcocoa_save_confirmation PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_stack_view stack_view.c)
 target_link_libraries(libcocoa_stack_view PRIVATE libcocoa)
 add_test(NAME libcocoa_stack_view COMMAND libcocoa_stack_view)

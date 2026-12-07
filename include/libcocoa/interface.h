@@ -60,6 +60,20 @@ void libcocoa_window_confirm(libcocoa_ref window, const char *title, const char 
                              const char *cancel, const char *confirm,
                              libcocoa_confirm_callback completed, void *context);
 
+typedef enum {
+    LIBCOCOA_SAVE_CANCEL,
+    LIBCOCOA_SAVE_WRITE,
+    LIBCOCOA_SAVE_DISCARD,
+} libcocoa_save_decision;
+typedef void (*libcocoa_save_decision_callback)(void *context, libcocoa_save_decision decision);
+/* Main thread, macOS 10.9+. Presents a sheet on a visible window without
+ * another attached sheet. Copies the UTF-8 title, detail and the three
+ * button labels in Save, Discard, Cancel order. Keep context alive until
+ * the callback returns. A false return means no callback was installed. */
+bool libcocoa_window_confirm_save(libcocoa_ref window, const char *title, const char *detail,
+                                  const char *const buttons[3], libcocoa_save_decision_callback completed,
+                                  void *context);
+
 #ifdef __cplusplus
 }
 #endif
