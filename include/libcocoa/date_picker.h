@@ -20,6 +20,15 @@ bool libcocoa_date_picker_set_date(libcocoa_ref picker, double date);
  * On failure the limits and current value stay unchanged. */
 bool libcocoa_date_picker_set_limits(libcocoa_ref picker, double minimum, double maximum);
 
+typedef enum {
+    LIBCOCOA_DATE_PICKER_DATE_AND_TIME,
+    LIBCOCOA_DATE_PICKER_DATE_ONLY,
+    LIBCOCOA_DATE_PICKER_TIME_ONLY
+} libcocoa_date_picker_components;
+/* Chooses which parts of a date the picker displays and lets the user edit.
+ * Changing the display leaves the date value and limits in place. */
+bool libcocoa_date_picker_set_components(libcocoa_ref picker, libcocoa_date_picker_components components);
+
 #ifdef __cplusplus
 }
 #endif

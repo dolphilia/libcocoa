@@ -136,7 +136,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 73 | 行の横方向を追いやすくするため、テーブルの背景色を交互に表示する。対象は `NSTableView.usesAlternatingRowBackgroundColors`。 | 完了 | [第73サイクルの結果](#第73サイクルの結果)を参照。 |
 | 74 | 必要な表だけに行の区切り線を表示する。対象は `NSTableView.gridStyleMask`。 | 完了 | [第74サイクルの結果](#第74サイクルの結果)を参照。 |
 | 75 | スクロール領域に見えている行番号の範囲を C で読み出す。対象は `NSView.visibleRect` と `NSTableView.rowsInRect:`。 | 完了 | [第75サイクルの結果](#第75サイクルの結果)を参照。 |
-| 76 | 日付のみ、時刻のみ、両方の表示を使い分ける。対象は `NSDatePicker.datePickerElements`。 | 候補 | 次回は表示項目を切り替え、既存の値と上下限が保持されることを確認する。 |
+| 76 | 日付のみ、時刻のみ、両方の表示を使い分ける。対象は `NSDatePicker.datePickerElements`。 | 完了 | [第76サイクルの結果](#第76サイクルの結果)を参照。 |
+| 77 | 日時をグラフィカルなカレンダーから選ぶ。対象は `NSDatePicker.datePickerStyle`。 | 候補 | 次回はフィールドとカレンダーを切り替え、選択日時・上下限・表示項目が維持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -660,3 +661,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。先頭から末尾までスクロールした前後の表示範囲を AppKit の値と照合し、画面の行番号が C API の結果と一致することを確認した。空の表と無効な参照は空範囲を返した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第76サイクルの結果
+
+`libcocoa_date_picker_set_components` は日付・時刻・両方のいずれを表示して編集できるようにするかを指定する。 [日時ピッカーの表示項目](https://developer.apple.com/documentation/appkit/nsdatepicker/datepickerelements?changes=_6) · [利用例](../examples/date_choice.c) · [テスト](../tests/date_picker.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Date Only を切り替えると時刻部分が非表示になり、解除すると戻った。日時の値と範囲が保持され、時刻のみの設定と無効な値の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。

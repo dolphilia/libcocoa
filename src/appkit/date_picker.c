@@ -32,8 +32,7 @@ libcocoa_ref libcocoa_date_picker_create(double date)
         CGRectMake(0, 0, 240, 24));
     ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
         picker, sel_registerName("setDatePickerStyle:"), TextFieldAndStepper);
-    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
-        picker, sel_registerName("setDatePickerElements:"), YearMonthDay | HourMinuteSecond);
+    libcocoa_date_picker_set_components((libcocoa_ref)picker, LIBCOCOA_DATE_PICKER_DATE_AND_TIME);
     if (!libcocoa_date_picker_set_date((libcocoa_ref)picker, date)) {
         libcocoa_release((libcocoa_ref)picker);
         return NULL;
@@ -83,5 +82,20 @@ bool libcocoa_date_picker_set_limits(libcocoa_ref picker, double minimum, double
     if (current > maximum) set_date_property(native, "setDateValue:", high);
     CFRelease(high);
     CFRelease(low);
+    return true;
+}
+
+bool libcocoa_date_picker_set_components(libcocoa_ref picker, libcocoa_date_picker_components components)
+{
+    NSUInteger elements;
+    switch (components) {
+        case LIBCOCOA_DATE_PICKER_DATE_AND_TIME: elements = YearMonthDay | HourMinuteSecond; break;
+        case LIBCOCOA_DATE_PICKER_DATE_ONLY: elements = YearMonthDay; break;
+        case LIBCOCOA_DATE_PICKER_TIME_ONLY: elements = HourMinuteSecond; break;
+        default: return false;
+    }
+    if (!is_date_picker(picker)) return false;
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)picker, sel_registerName("setDatePickerElements:"), elements);
+    ((void (*)(id, SEL))objc_msgSend)((id)picker, sel_registerName("invalidateIntrinsicContentSize"));
     return true;
 }
