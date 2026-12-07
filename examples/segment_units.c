@@ -9,6 +9,7 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref units;
     libcocoa_ref label;
+    libcocoa_ref metric_only;
 } Example;
 
 static void update(void *context)
@@ -18,6 +19,17 @@ static void update(void *context)
     libcocoa_control_text(example->label, selected == 1 ? "10.0 in" : "25.4 cm");
 }
 
+static void change_available_units(void *context)
+{
+    Example *example = context;
+    bool metric_only = libcocoa_checkbox_checked(example->metric_only);
+    if (metric_only) {
+        libcocoa_segmented_control_select(example->units, 0);
+        update(example);
+    }
+    libcocoa_segmented_control_set_enabled(example->units, 1, !metric_only);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -25,17 +37,18 @@ static void start(void *context)
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 100, "Length");
     example->units = libcocoa_segmented_control_create(labels, 2);
     example->label = libcocoa_control_label("");
-    if (!example->window || !example->label ||
+    example->metric_only = libcocoa_control_checkbox("Metric Only", false, change_available_units, example);
+    if (!example->window || !example->label || !example->metric_only ||
         !libcocoa_segmented_control_set_callback(example->units, update, example)) {
         fputs("Could not create the length controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
     update(example);
-    const libcocoa_ref items[] = {example->units, example->label};
-    libcocoa_ref row = libcocoa_stack_create(false, 12, items, 2);
+    const libcocoa_ref items[] = {example->units, example->label, example->metric_only};
+    libcocoa_ref row = libcocoa_stack_create(false, 12, items, 3);
     libcocoa_window_layout(example->window, row, NULL, 12, 8);
     libcocoa_release(row);
-    libcocoa_window_minimum(example->window, 170, 80);
+    libcocoa_window_minimum(example->window, 235, 80);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -47,6 +60,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->units);
     libcocoa_release(example->label);
+    libcocoa_release(example->metric_only);
 }
 
 int main(void)

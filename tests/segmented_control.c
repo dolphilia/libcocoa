@@ -36,6 +36,12 @@ int main(void)
     CHECK(text && strcmp(NSString_UTF8String(text), "cm") == 0);
     unsigned calls = 0;
     CHECK(libcocoa_segmented_control_set_callback(control, update, &calls));
+    SEL enabled = sel_registerName("isEnabledForSegment:");
+    CHECK(!libcocoa_segmented_control_set_enabled(control, 2, false));
+    CHECK(libcocoa_segmented_control_set_enabled(control, 1, false));
+    CHECK(!((BOOL (*)(id, SEL, NSInteger))objc_msgSend)(native, enabled, 1));
+    CHECK(((BOOL (*)(id, SEL, NSInteger))objc_msgSend)(native, enabled, 0) && calls == 0);
+    CHECK(libcocoa_segmented_control_set_enabled(control, 1, true));
     CHECK(libcocoa_segmented_control_select(control, 1));
     CHECK(!libcocoa_segmented_control_select(control, 2));
     CHECK(libcocoa_segmented_control_selection(control) == 1 && calls == 0);
