@@ -22,6 +22,9 @@ bool libcocoa_split_view_set_divider_style(libcocoa_ref split_view, libcocoa_spl
  * AppKit applies any pane constraints. Returns false for invalid input or
  * if there is no movable divider. */
 bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fraction);
+/* Reads the laid-out divider in the same 0 through 1 coordinate as the
+ * setter. Returns NaN for an invalid view or an unavailable range. */
+double libcocoa_split_view_divider_fraction(libcocoa_ref split_view);
 
 /* Main thread. Enables AppKit's automatic saving and restoration of pane
  * sizes under a stable UTF-8 name in the app's preferences. Set it once the

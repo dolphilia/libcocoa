@@ -52,28 +52,53 @@ bool libcocoa_split_view_set_divider_style(libcocoa_ref split_view, libcocoa_spl
     return true;
 }
 
-bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fraction)
+static bool divider_range(id split, CGFloat *minimum, CGFloat *maximum)
 {
-    if (!split_view || !isfinite(fraction) || fraction < 0 || fraction > 1) {
-        return false;
-    }
-    id split = (id)split_view;
     id panes = ((id (*)(id, SEL))objc_msgSend)(split, sel_registerName("arrangedSubviews"));
     if (libcocoa_array_count((libcocoa_ref)panes) != 2) {
         return false;
     }
     ((void (*)(id, SEL))objc_msgSend)(split, sel_registerName("adjustSubviews"));
-    CGFloat minimum = ((CGFloat (*)(id, SEL, NSInteger))objc_msgSend)(
+    *minimum = ((CGFloat (*)(id, SEL, NSInteger))objc_msgSend)(
         split, sel_registerName("minPossiblePositionOfDividerAtIndex:"), 0);
-    CGFloat maximum = ((CGFloat (*)(id, SEL, NSInteger))objc_msgSend)(
+    *maximum = ((CGFloat (*)(id, SEL, NSInteger))objc_msgSend)(
         split, sel_registerName("maxPossiblePositionOfDividerAtIndex:"), 0);
-    if (!isfinite(minimum) || !isfinite(maximum) || maximum <= minimum) {
+    return isfinite(*minimum) && isfinite(*maximum) && *maximum > *minimum;
+}
+
+bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fraction)
+{
+    if (!is_split_view(split_view) || !isfinite(fraction) || fraction < 0 || fraction > 1) {
+        return false;
+    }
+    id split = (id)split_view;
+    CGFloat minimum, maximum;
+    if (!divider_range(split, &minimum, &maximum)) {
         return false;
     }
     CGFloat position = minimum + fraction * (maximum - minimum);
     ((void (*)(id, SEL, CGFloat, NSInteger))objc_msgSend)(
         split, sel_registerName("setPosition:ofDividerAtIndex:"), position, 0);
     return true;
+}
+
+double libcocoa_split_view_divider_fraction(libcocoa_ref split_view)
+{
+    if (!is_split_view(split_view)) return NAN;
+    id split = (id)split_view;
+    CGFloat minimum, maximum;
+    if (!divider_range(split, &minimum, &maximum)) return NAN;
+    id panes = ((id (*)(id, SEL))objc_msgSend)(split, sel_registerName("arrangedSubviews"));
+    id first = (id)libcocoa_array_at((libcocoa_ref)panes, 0);
+    SEL frame = sel_registerName("frame");
+#if defined(__x86_64__)
+    CGRect area = ((CGRect (*)(id, SEL))objc_msgSend_stret)(first, frame);
+#else
+    CGRect area = ((CGRect (*)(id, SEL))objc_msgSend)(first, frame);
+#endif
+    BOOL vertical = ((BOOL (*)(id, SEL))objc_msgSend)(split, sel_registerName("isVertical"));
+    CGFloat position = vertical ? CGRectGetMaxX(area) : CGRectGetMaxY(area);
+    return fmin(1, fmax(0, (position - minimum) / (maximum - minimum)));
 }
 
 bool libcocoa_split_view_set_autosave_name(libcocoa_ref split_view, const char *name)

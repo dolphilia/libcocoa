@@ -63,6 +63,7 @@ static int check_split(bool side_by_side)
     double first_quarter = extent(first, side_by_side);
     double second_three_quarters = extent(second, side_by_side);
     CHECK(first_quarter > 0 && fabs(first_quarter / (first_quarter + second_three_quarters) - 0.25) < 0.01);
+    CHECK(fabs(libcocoa_split_view_divider_fraction(split) - 0.25) < 0.01);
     CHECK(!libcocoa_split_view_set_divider_fraction(split, -0.1));
     CHECK(!libcocoa_split_view_set_divider_fraction(split, NAN));
     CHECK(!libcocoa_split_view_set_divider_fraction(split, 1.1));
@@ -72,6 +73,7 @@ static int check_split(bool side_by_side)
     double lead = extent(first, side_by_side);
     double trail = extent(second, side_by_side);
     CHECK(lead > first_quarter && trail > 0 && fabs(lead / (lead + trail) - 0.65) < 0.01);
+    CHECK(fabs(libcocoa_split_view_divider_fraction(split) - 0.65) < 0.01);
 
     char name[64];
     snprintf(name, sizeof(name), "libcocoa-split-test-%ld", (long)getpid());
@@ -85,6 +87,7 @@ static int check_split(bool side_by_side)
     CHECK(((id (*)(id, SEL))objc_msgSend)((id)split, autosave) == nil);
 
     libcocoa_view_detach(second);
+    CHECK(isnan(libcocoa_split_view_divider_fraction(split)));
     CHECK(!libcocoa_split_view_set_divider_fraction(split, 0.5));
     libcocoa_release(split);
     libcocoa_release(window);

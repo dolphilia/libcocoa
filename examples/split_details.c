@@ -4,6 +4,7 @@
 #include <libcocoa/windows.h>
 
 #include <stdio.h>
+#include <math.h>
 #include <stdlib.h>
 
 typedef struct {
@@ -12,6 +13,7 @@ typedef struct {
     libcocoa_ref table;
     libcocoa_ref editor;
     libcocoa_ref wide;
+    libcocoa_ref position;
 } Example;
 
 static const char *const rows[] = {"りんご", "梨", "Orange"};
@@ -28,10 +30,24 @@ static void show_details(void *context, ptrdiff_t row)
     libcocoa_text_log_write(example->editor, text, false);
 }
 
+static void show_position(void *context)
+{
+    Example *example = context;
+    double fraction = libcocoa_split_view_divider_fraction(example->split);
+    char text[64];
+    if (isfinite(fraction)) {
+        snprintf(text, sizeof(text), "Divider at %.0f%%", fraction * 100);
+    } else {
+        snprintf(text, sizeof(text), "Divider unavailable");
+    }
+    libcocoa_control_text(example->position, text);
+}
+
 static void center_divider(void *context)
 {
     Example *example = context;
     libcocoa_split_view_set_divider_fraction(example->split, 0.5);
+    show_position(context);
 }
 
 static void change_divider_style(void *context)
@@ -39,6 +55,7 @@ static void change_divider_style(void *context)
     Example *example = context;
     libcocoa_split_view_set_divider_style(example->split, libcocoa_checkbox_checked(example->wide)
         ? LIBCOCOA_SPLIT_DIVIDER_THICK : LIBCOCOA_SPLIT_DIVIDER_THIN);
+    show_position(context);
 }
 
 static void start(void *context)
@@ -49,19 +66,22 @@ static void start(void *context)
     libcocoa_ref log = libcocoa_text_log("Item Details", 14, 10, &example->editor);
     example->split = libcocoa_split_view_create(example->table, log, true);
     example->wide = libcocoa_control_checkbox("Wide Divider", false, change_divider_style, example);
+    example->position = libcocoa_control_label("");
     libcocoa_release(log);
-    if (!example->window || !example->split || !example->wide) {
+    if (!example->window || !example->split || !example->wide || !example->position) {
         fputs("Could not create the split window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_table_set_selection_callback(example->table, show_details, example);
     show_details(example, -1);
     libcocoa_ref button = libcocoa_control_button("Center Divider", center_divider, example);
-    const libcocoa_ref controls[] = {button, example->wide};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
+    libcocoa_ref read = libcocoa_control_button("Read Divider", show_position, example);
+    const libcocoa_ref controls[] = {button, example->wide, read, example->position};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 4);
     libcocoa_window_layout(example->window, toolbar, example->split, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_release(button);
+    libcocoa_release(read);
     libcocoa_window_center(example->window);
     libcocoa_window_set_frame_autosave_name(example->window, "SplitDetailsWindow");
     libcocoa_window_focus(example->window);
@@ -76,6 +96,7 @@ static void shutdown(void *context)
     libcocoa_release(example->split);
     libcocoa_release(example->table);
     libcocoa_release(example->wide);
+    libcocoa_release(example->position);
 }
 
 int main(void)

@@ -205,7 +205,7 @@ libcocoa/
 
 `editor_options` は折り返し・閲覧モードを切り替え、Text Size の矢印でフォントサイズを調整します。
 
-`split_details` は一覧と選択行の詳細を左右に並べます。Center Divider で区切りを中央に戻し、Wide Divider で太い区切りに切り替えられます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
+`split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
 
 `tabbed_views` は一覧とノートをタブで切り替え、Print Active Tab でその番号を出力します。
 

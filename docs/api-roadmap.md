@@ -150,7 +150,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 87 | 表示中のスクロールビューで縦横のスクロールバーを個別に切り替える。対象は `hasHorizontalScroller` と `hasVerticalScroller`。 | 完了 | [第87サイクルの結果](#第87サイクルの結果)を参照。 |
 | 88 | 文書のどこが見えているかを座標と寸法で読み出す。対象は `NSScrollView.documentVisibleRect`。 | 完了 | [第88サイクルの結果](#第88サイクルの結果)を参照。 |
 | 89 | 分割ビューの区切りの太さを切り替える。対象は `NSSplitView.dividerStyle`。 | 完了 | [第89サイクルの結果](#第89サイクルの結果)を参照。 |
-| 90 | レイアウト済みの区切りの位置を割合で読み出す。対象は分割ビューの許容範囲とペインのフレーム。 | 候補 | 次回は位置の変更と中央への復帰後に、読み取った割合を確認する。 |
+| 90 | レイアウト済みの区切りの位置を割合で読み出す。対象は分割ビューの許容範囲とペインのフレーム。 | 完了 | [第90サイクルの結果](#第90サイクルの結果)を参照。 |
+| 91 | タブの選択変更を C へ伝える。対象は `NSTabViewDelegate.tabView:didSelectTabViewItem:`。 | 候補 | 次回はタブのクリックとプログラムからの切り替え、同じタブの再選択、登録解除を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -772,3 +773,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Wide Divider でネイティブの区切りの厚さが増え、解除すると戻った。左右のビューが維持され、パネル区切りの設定と無効な値の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第90サイクルの結果
+
+`libcocoa_split_view_divider_fraction` はレイアウト済みの区切り位置を、分割ビューで可能な移動範囲に対する 0 から 1 の割合で返す。 [区切りの移動範囲](https://developer.apple.com/documentation/appkit/nssplitview/minpossiblepositionofdivider(at:)) · [利用例](../examples/split_details.c) · [テスト](../tests/split_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ネイティブの区切りを動かすと Read Divider が30%と表示し、Center Divider で50%に戻った。左右と上下の両配置で読み書きを照合し、片方のペインを外した場合を確認した。 旧版 macOS と Intel 実機は実行未確認。
