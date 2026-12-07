@@ -1,6 +1,7 @@
 #include "libcocoa/slider.h"
 #include "libcocoa/appkit/view.h"
 
+#include <limits.h>
 #include <math.h>
 
 static double get_value(id slider, const char *selector)
@@ -39,5 +40,18 @@ bool libcocoa_slider_set_value(libcocoa_ref slider, double value)
         return false;
     }
     ((void (*)(id, SEL, double))objc_msgSend)((id)slider, sel_registerName("setDoubleValue:"), value);
+    return true;
+}
+
+bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap)
+{
+    id native = (id)slider;
+    if (count == 1 || count > LONG_MAX ||
+        !((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSSlider"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("setNumberOfTickMarks:"), (NSInteger)count);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(native, sel_registerName("setAllowsTickMarkValuesOnly:"), snap && count);
     return true;
 }

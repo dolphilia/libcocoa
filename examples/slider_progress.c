@@ -22,9 +22,10 @@ static void start(void *context)
 {
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 360, 130, "Slider Progress");
-    example->slider = libcocoa_slider_create(0, 100, 35);
+    example->slider = libcocoa_slider_create(0, 100, 25);
     example->progress = libcocoa_progress_indicator_create();
-    if (!example->window || !example->slider || !example->progress) {
+    if (!example->window || !example->slider || !example->progress ||
+        !libcocoa_slider_set_ticks(example->slider, 5, true)) {
         fputs("Could not create the slider window.\n", stderr);
         exit(EXIT_FAILURE);
     }

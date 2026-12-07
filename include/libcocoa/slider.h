@@ -14,6 +14,11 @@ libcocoa_ref libcocoa_slider_create(double minimum, double maximum, double value
 double libcocoa_slider_value(libcocoa_ref slider);
 /* Rejects non-finite and out-of-range values without moving the slider. */
 bool libcocoa_slider_set_value(libcocoa_ref slider, double value);
+/* Sets the number of tick marks, including both endpoints. Use zero to
+ * remove the marks and disable snapping, or at least two to show marks.
+ * When snap is true, AppKit restricts the slider to the marked values.
+ * Invalid input leaves the slider unchanged. */
+bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap);
 
 #ifdef __cplusplus
 }

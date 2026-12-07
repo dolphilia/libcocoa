@@ -124,7 +124,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 63 | アプリの操作からウィンドウを標準サイズに広げ、元の配置とサイズに戻せるようにする。対象は `NSWindow.zoom:` と `isZoomed`。 | 完了 | [第63サイクルの結果](#第63サイクルの結果)を参照。 |
 | 64 | 長さが異なるラベルと入力欄をそろえるフォームを C から組み立てる。対象は `NSGridView`。 | 完了 | [第64サイクルの結果](#第64サイクルの結果)を参照。 |
 | 65 | 日時ピッカーで予約や受付の期間を制限する。対象は `NSDatePicker.minDate` と `maxDate`。 | 完了 | [第65サイクルの結果](#第65サイクルの結果)を参照。 |
-| 66 | スライダーで連続値と段階値を選べるようにする。対象は `NSSlider.numberOfTickMarks` と `allowsTickMarkValuesOnly`。 | 候補 | 次回は目盛りの間を操作しても有効な値にそろい、進捗表示へ反映されることを確認する。 |
+| 66 | スライダーで連続値と段階値を選べるようにする。対象は `NSSlider.numberOfTickMarks` と `allowsTickMarkValuesOnly`。 | 完了 | [第66サイクルの結果](#第66サイクルの結果)を参照。 |
+| 67 | 長い一覧の目的行を選択を変えずに表示する。対象は `NSTableView.scrollRowToVisible:`。 | 候補 | 次回は末尾の行が表示範囲に入り、同じ行の選択を維持できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -578,3 +579,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。起動時刻から7日間の上下限が日時ピッカーに入り、上限を選んで Read UTC を押すと、その日時が UTC で表示された。C からの範囲外の変更や無効な上下限の拒否、重ならない範囲への変更、同じ日時を両端にする設定をテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第66サイクルの結果
+
+`libcocoa_slider_set_ticks` は目盛りの数と、目盛りの値だけを選べるようにするかを指定する。目盛りには範囲の両端が含まれ、0を指定すると目盛りとスナップを解除する。 [目盛り数](https://developer.apple.com/documentation/appkit/nsslider/numberoftickmarks) · [目盛りへのスナップ](https://developer.apple.com/documentation/appkit/nsslider/allowstickmarkvaluesonly) · [利用例](../examples/slider_progress.c) · [テスト](../tests/slider.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。5つの目盛りを表示したスライダーの中間位置をクリックすると75が選ばれ、Apply で進捗バーに75%が反映された。目盛りだけの表示、解除、無効な目盛り数で設定が維持されることをテストした。 旧版 macOS と Intel 実機は実行未確認。

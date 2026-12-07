@@ -3,6 +3,7 @@
 
 #include <float.h>
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -36,6 +37,20 @@ int main(void)
     CHECK(libcocoa_slider_value(slider) == -20);
     CHECK(libcocoa_slider_set_value(slider, -5));
     CHECK(libcocoa_slider_value(slider) == -5);
+    SEL count = sel_registerName("numberOfTickMarks");
+    SEL snaps = sel_registerName("allowsTickMarkValuesOnly");
+    CHECK(!libcocoa_slider_set_ticks(NULL, 5, true));
+    CHECK(libcocoa_slider_set_ticks(slider, 4, true));
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 4);
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
+    CHECK(!libcocoa_slider_set_ticks(slider, 1, false));
+    CHECK(!libcocoa_slider_set_ticks(slider, SIZE_MAX, false));
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 4);
+    CHECK(libcocoa_slider_set_ticks(slider, 4, false));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
+    CHECK(libcocoa_slider_set_ticks(slider, 0, true));
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 0);
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
     libcocoa_release(slider);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
