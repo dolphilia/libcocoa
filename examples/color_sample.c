@@ -31,17 +31,13 @@ static void start(void *context)
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 370, 120, "Color Sample");
     example->well = libcocoa_color_well_create((libcocoa_rgba){0.15, 0.4, 0.8, 1});
     example->label = libcocoa_control_label("");
-    if (!example->window || !example->well || !example->label) {
+    if (!example->window || !example->well || !example->label ||
+        !libcocoa_color_well_set_callback(example->well, read_color, example)) {
         fputs("Could not create the color window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     read_color(example);
-    libcocoa_ref read = libcocoa_control_button("Read Color", read_color, example);
-    const libcocoa_ref items[] = {example->well, read};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 10, items, 2);
-    libcocoa_window_layout(example->window, toolbar, example->label, 12, 8);
-    libcocoa_release(toolbar);
-    libcocoa_release(read);
+    libcocoa_window_layout(example->window, example->well, example->label, 12, 8);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -49,6 +45,7 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_color_well_set_callback(example->well, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->well);
     libcocoa_release(example->label);

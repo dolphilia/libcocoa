@@ -12,6 +12,11 @@
     } \
 } while (0)
 
+static void count_action(void *context)
+{
+    ++*(unsigned *)context;
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -26,7 +31,18 @@ int main(void)
     CHECK(fabs(color.red - 0.125) < 0.001 && fabs(color.green - 0.375) < 0.001 &&
         fabs(color.blue - 0.75) < 0.001 && fabs(color.alpha - 0.5) < 0.001);
 
-    CHECK(libcocoa_color_well_set_rgba(well, (libcocoa_rgba){1, 0, 0.5, 0.25}));
+    unsigned calls = 0;
+    CHECK(!libcocoa_color_well_set_callback(NULL, count_action, &calls));
+    CHECK(libcocoa_color_well_set_callback(well, count_action, &calls));
+    CHECK(libcocoa_color_well_set_rgba(well, (libcocoa_rgba){1, 0, 0.5, 0.25}) && calls == 0);
+    id target = ((id (*)(id, SEL))objc_msgSend)((id)well, sel_registerName("target"));
+    SEL get_action = sel_registerName("action");
+    SEL action = ((SEL (*)(id, SEL))objc_msgSend)((id)well, get_action);
+    CHECK(target && action);
+    ((void (*)(id, SEL, id))objc_msgSend)(target, action, (id)well);
+    CHECK(calls == 1);
+    CHECK(libcocoa_color_well_set_callback(well, NULL, NULL));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)((id)well, get_action));
     CHECK(libcocoa_color_well_get_rgba(well, &color));
     CHECK(fabs(color.red - 1) < 0.001 && fabs(color.alpha - 0.25) < 0.001);
     id gray = ((id (*)(Class, SEL, CGFloat, CGFloat))objc_msgSend)(

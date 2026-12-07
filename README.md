@@ -235,7 +235,7 @@ libcocoa/
 
 `segment_units` は cm と in で同じ長さを表示します。Metric Only をオンにすると cm が選ばれ、in を選べなくなります。macOS 10.13 以降ではポインターを各項目に重ねると単位の正式名が表示されます。
 
-`color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
+`color_sample` は色見本からカラーパネルを開き、選んだ色の sRGB RGBA 成分をその場で表示します。
 
 `image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。画像の右クリックメニューでも切り替えられます。Photo Frame は画像の枠を切り替え、Align Top Left は画像を左上に寄せます。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
 

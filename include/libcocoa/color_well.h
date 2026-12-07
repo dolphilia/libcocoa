@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_COLOR_WELL_H
 #define LIBCOCOA_COLOR_WELL_H
 
-#include "native.h"
+#include "panels.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -18,6 +18,9 @@ bool libcocoa_color_well_set_rgba(libcocoa_ref well, libcocoa_rgba color);
 /* Converts the current color to sRGB. Returns false and leaves the output
  * untouched if the current color cannot be represented in that space. */
 bool libcocoa_color_well_get_rgba(libcocoa_ref well, libcocoa_rgba *color);
+/* Sends the color well's user action to C. Keep context alive while
+ * registered. Pass NULL to clear. Setting a color directly sends no action. */
+bool libcocoa_color_well_set_callback(libcocoa_ref well, libcocoa_callback callback, void *context);
 
 #ifdef __cplusplus
 }

@@ -155,7 +155,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 92 | 内容や状態に合わせて開いているタブのタイトルを変更する。対象は `NSTabViewItem.label`。 | 完了 | [第92サイクルの結果](#第92サイクルの結果)を参照。 |
 | 93 | プレビュー画像のネイティブ枠を切り替える。対象は `NSImageView.imageFrameStyle`。 | 完了 | [第93サイクルの結果](#第93サイクルの結果)を参照。 |
 | 94 | 拡大縮小を変えずに画像をビューの中央や端に配置する。対象は `NSImageView.imageAlignment`。 | 完了 | [第94サイクルの結果](#第94サイクルの結果)を参照。 |
-| 95 | 色見本の操作で選ばれた色を C に通知する。対象は `NSColorWell` のターゲット・アクション。 | 候補 | 次回はカラーパネルの色を C の表示に反映し、解除後に更新されないことを確認する。 |
+| 95 | 色見本の操作で選ばれた色を C に通知する。対象は `NSColorWell` のターゲット・アクション。 | 完了 | [第95サイクルの結果](#第95サイクルの結果)を参照。 |
+| 96 | スピナーを止めたときに表示を残せるようにする。対象は `NSProgressIndicator.displayedWhenStopped`。 | 候補 | 次回は停止中の表示を切り替え、回転中の表示と開始・停止を維持することを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -812,3 +813,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Actual Size の画像を中央から左上へ移動した。描画ピクセルから画像の幅が変わらず位置が移動したことを確認し、設定を戻すと同じ中央の位置に復帰した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第95サイクルの結果
+
+`libcocoa_color_well_set_callback` は色見本のユーザーアクションを C に渡す。`color_sample` は選んだ色を sRGB の RGBA に変換して表示する。 [NSColorWell](https://developer.apple.com/documentation/appkit/nscolorwell) · [利用例](../examples/color_sample.c) · [テスト](../tests/color_well.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ネイティブのカラーパネルで色を変更すると成分表示が更新され、コールバックを解除した後はラベルが変わらなかった。C の色設定からは通知しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。

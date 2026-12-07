@@ -1,5 +1,6 @@
 #include "libcocoa/color_well.h"
 #include "libcocoa/common/types.h"
+#include "control_action.h"
 
 #include <math.h>
 
@@ -76,4 +77,9 @@ bool libcocoa_color_well_get_rgba(libcocoa_ref well, libcocoa_rgba *color)
         native, sel_registerName("getRed:green:blue:alpha:"), &red, &green, &blue, &alpha);
     *color = (libcocoa_rgba){red, green, blue, alpha};
     return true;
+}
+
+bool libcocoa_color_well_set_callback(libcocoa_ref well, libcocoa_callback callback, void *context)
+{
+    return is_color_well(well) && libcocoa_control_bind_action(well, callback, context);
 }
