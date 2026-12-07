@@ -31,6 +31,13 @@ int main(void)
     CHECK(!libcocoa_capacity_indicator_set_fraction(indicator, 1.1));
     CHECK(!libcocoa_capacity_indicator_set_fraction(indicator, NAN));
     CHECK(value((id)indicator, current) == 0.8);
+    CHECK(!libcocoa_capacity_indicator_set_thresholds(indicator, 0.8, 0.7));
+    CHECK(value((id)indicator, sel_registerName("warningValue")) == 0.75);
+    CHECK(libcocoa_capacity_indicator_set_thresholds(indicator, 0.95, 1));
+    CHECK(libcocoa_capacity_indicator_set_thresholds(indicator, 0.1, 0.3));
+    CHECK(value((id)indicator, sel_registerName("warningValue")) == 0.1);
+    CHECK(value((id)indicator, sel_registerName("criticalValue")) == 0.3);
+    CHECK(value((id)indicator, current) == 0.8);
     CHECK(libcocoa_capacity_indicator_set_fraction(indicator, 1));
     CHECK(value((id)indicator, current) == 1);
     libcocoa_release(indicator);

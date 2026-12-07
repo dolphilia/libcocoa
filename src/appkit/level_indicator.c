@@ -15,6 +15,12 @@ static void set_value(id indicator, const char *selector, double value)
     ((void (*)(id, SEL, double))objc_msgSend)(indicator, sel_registerName(selector), value);
 }
 
+static bool is_level_indicator(libcocoa_ref indicator)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)indicator, sel_registerName("isKindOfClass:"),
+        objc_getClass("NSLevelIndicator"));
+}
+
 libcocoa_ref libcocoa_capacity_indicator_create(double warning, double critical)
 {
     if (!valid_fraction(warning) || !valid_fraction(critical) || warning > critical) {
@@ -36,18 +42,33 @@ libcocoa_ref libcocoa_capacity_indicator_create(double warning, double critical)
     set_value(level, "setMinValue:", 0);
     set_value(level, "setMaxValue:", 1);
     set_value(level, "setDoubleValue:", 0);
-    set_value(level, "setWarningValue:", warning);
-    set_value(level, "setCriticalValue:", critical);
+    libcocoa_capacity_indicator_set_thresholds((libcocoa_ref)level, warning, critical);
     return (libcocoa_ref)level;
 }
 
 bool libcocoa_capacity_indicator_set_fraction(libcocoa_ref indicator, double fraction)
 {
     id level = (id)indicator;
-    if (!valid_fraction(fraction) || !((BOOL (*)(id, SEL, Class))objc_msgSend)(
-        level, sel_registerName("isKindOfClass:"), objc_getClass("NSLevelIndicator"))) {
+    if (!valid_fraction(fraction) || !is_level_indicator(indicator)) {
         return false;
     }
     set_value(level, "setDoubleValue:", fraction);
+    return true;
+}
+
+bool libcocoa_capacity_indicator_set_thresholds(libcocoa_ref indicator, double warning, double critical)
+{
+    if (!is_level_indicator(indicator) || !valid_fraction(warning) || !valid_fraction(critical) || warning > critical) {
+        return false;
+    }
+    id level = (id)indicator;
+    double current_critical = ((double (*)(id, SEL))objc_msgSend)(level, sel_registerName("criticalValue"));
+    if (warning > current_critical) {
+        set_value(level, "setCriticalValue:", critical);
+        set_value(level, "setWarningValue:", warning);
+    } else {
+        set_value(level, "setWarningValue:", warning);
+        set_value(level, "setCriticalValue:", critical);
+    }
     return true;
 }

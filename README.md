@@ -221,7 +221,7 @@ libcocoa/
 
 `spinner_status` は Start でスピナーを回転させ、Stop で停止します。Show When Stopped で停止中も表示するかを切り替えます。
 
-`capacity_level` はスライダーで選んだ使用量を Apply Usage で反映します。70% と 90% が警告と危険のしきい値です。
+`capacity_level` は Apply Usage で使用量を反映します。Earlier Warnings は警告と危険のしきい値を70%・90%から55%・75%に下げます。
 
 `date_choice` は起動時から7日間の範囲で日時を選べます。日時を確定すると、対応する UTC を表示します。Date Only で日付だけの編集に切り替え、Calendar でカレンダー表示に切り替えられます。
 

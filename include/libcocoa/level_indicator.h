@@ -12,6 +12,9 @@ extern "C" {
 libcocoa_ref libcocoa_capacity_indicator_create(double warning, double critical);
 /* Accepts finite fractions from 0 through 1. Returns false on invalid input. */
 bool libcocoa_capacity_indicator_set_fraction(libcocoa_ref indicator, double fraction);
+/* Updates the warning and critical thresholds from 0 through 1, in
+ * nondecreasing order, while keeping the current usage value. */
+bool libcocoa_capacity_indicator_set_thresholds(libcocoa_ref indicator, double warning, double critical);
 
 #ifdef __cplusplus
 }

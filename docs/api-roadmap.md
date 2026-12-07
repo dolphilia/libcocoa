@@ -157,7 +157,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 94 | 拡大縮小を変えずに画像をビューの中央や端に配置する。対象は `NSImageView.imageAlignment`。 | 完了 | [第94サイクルの結果](#第94サイクルの結果)を参照。 |
 | 95 | 色見本の操作で選ばれた色を C に通知する。対象は `NSColorWell` のターゲット・アクション。 | 完了 | [第95サイクルの結果](#第95サイクルの結果)を参照。 |
 | 96 | スピナーを止めたときに表示を残せるようにする。対象は `NSProgressIndicator.displayedWhenStopped`。 | 完了 | [第96サイクルの結果](#第96サイクルの結果)を参照。 |
-| 97 | 容量表示の利用中に警告と危険のしきい値を更新する。対象は `NSLevelIndicator.warningValue` と `criticalValue`。 | 候補 | 次回は使用量を保持したまま両方のしきい値が切り替わることを確認する。 |
+| 97 | 容量表示の利用中に警告と危険のしきい値を更新する。対象は `NSLevelIndicator.warningValue` と `criticalValue`。 | 完了 | [第97サイクルの結果](#第97サイクルの結果)を参照。 |
+| 98 | ポップオーバーの自動終了方法を用途に合わせて選べるようにする。対象は `NSPopover.behavior`。 | 候補 | 次回は一時表示とアプリが明示的に閉じる方式を切り替えて確認する。 |
 
 ## 初回サイクルの結果
 
@@ -828,3 +829,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show When Stopped をオンにした状態では Stop の後も表示され、回転中にオフにしても表示を保って次の Stop で隠れた。通常の進捗バーはこの設定を拒否した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第97サイクルの結果
+
+`libcocoa_capacity_indicator_set_thresholds` は、容量表示の警告と危険のしきい値を使用量の表示中に変更する。 [NSLevelIndicator](https://developer.apple.com/documentation/appkit/nslevelindicator) · [利用例](../examples/capacity_level.c) · [テスト](../tests/level_indicator.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Earlier Warnings でしきい値を55%と75%に下げ、同じ使用量が警告の区間に入ることを確かめた。元のしきい値への復帰と、不正な順序を拒否することを確認した。 旧版 macOS と Intel 実機は実行未確認。
