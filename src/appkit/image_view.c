@@ -51,6 +51,13 @@ bool libcocoa_image_view_set_alignment(libcocoa_ref view, libcocoa_image_alignme
     return true;
 }
 
+bool libcocoa_image_view_set_animates(libcocoa_ref view, bool animates)
+{
+    if (!is_kind_of(view, "NSImageView")) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)view, sel_registerName("setAnimates:"), animates);
+    return true;
+}
+
 bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url)
 {
     if (!is_kind_of(view, "NSImageView")) {

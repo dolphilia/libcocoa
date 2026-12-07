@@ -18,6 +18,7 @@ typedef struct {
     libcocoa_ref top_left;
     libcocoa_ref menu;
     libcocoa_ref descriptive_menu;
+    libcocoa_ref animate;
 } Example;
 
 static void reveal(void *context)
@@ -75,6 +76,12 @@ static void rename_menu(void *context)
     libcocoa_context_menu_set_item_title(example->menu, 1, detailed ? "Show Original Size" : "Actual Size");
 }
 
+static void change_animation(void *context)
+{
+    Example *example = context;
+    libcocoa_image_view_set_animates(example->preview, libcocoa_checkbox_checked(example->animate));
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -94,7 +101,9 @@ static void start(void *context)
     example->frame = libcocoa_control_checkbox("Photo Frame", false, change_frame, example);
     example->top_left = libcocoa_control_checkbox("Align Top Left", false, change_alignment, example);
     example->descriptive_menu = libcocoa_control_checkbox("Descriptive Menu", false, rename_menu, example);
+    example->animate = libcocoa_control_checkbox("Animate GIF", true, change_animation, example);
     if (!button || !example->frame || !example->top_left || !example->descriptive_menu ||
+        !example->animate ||
         !libcocoa_window_set_represented_file(example->window, url) ||
         !libcocoa_segmented_control_set_callback(example->scaling, change_scaling, example)) {
         fputs("Could not create the image window.\n", stderr);
@@ -115,14 +124,14 @@ static void start(void *context)
     libcocoa_ref toolbar = libcocoa_stack_create(false, 10, actions, 2);
     const libcocoa_ref options[] = {example->frame, example->top_left, example->descriptive_menu};
     libcocoa_ref display_options = libcocoa_stack_create(false, 10, options, 3);
-    const libcocoa_ref header_items[] = {toolbar, display_options};
-    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    const libcocoa_ref header_items[] = {toolbar, display_options, example->animate};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 3);
     libcocoa_window_layout(example->window, header, example->preview, 12, 8);
     libcocoa_release(display_options);
     libcocoa_release(header);
     libcocoa_release(toolbar);
     libcocoa_release(button);
-    libcocoa_window_minimum(example->window, 385, 145);
+    libcocoa_window_minimum(example->window, 385, 175);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -140,6 +149,7 @@ static void shutdown(void *context)
     libcocoa_release(example->frame);
     libcocoa_release(example->top_left);
     libcocoa_release(example->descriptive_menu);
+    libcocoa_release(example->animate);
 }
 
 int main(int argc, char **argv)

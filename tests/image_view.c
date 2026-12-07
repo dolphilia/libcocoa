@@ -48,6 +48,13 @@ int main(void)
     CHECK(url && libcocoa_image_view_set_file(view, url));
     id image = current_image(view);
     CHECK(image);
+    BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL animates = sel_registerName("animates");
+    CHECK(!libcocoa_image_view_set_animates(NULL, true));
+    CHECK(libcocoa_image_view_set_animates(view, false));
+    CHECK(!get_flag((id)view, animates) && current_image(view) == image);
+    CHECK(libcocoa_image_view_set_animates(view, true));
+    CHECK(get_flag((id)view, animates) && current_image(view) == image);
     CGSize size = ((CGSize (*)(id, SEL))objc_msgSend)(image, sel_registerName("size"));
     CHECK(size.width == 2 && size.height == 1);
     NSUInteger (*get_scaling)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;

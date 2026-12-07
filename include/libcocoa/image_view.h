@@ -43,6 +43,9 @@ typedef enum {
 } libcocoa_image_alignment;
 /* Positions the image within its view without changing its scaling. */
 bool libcocoa_image_view_set_alignment(libcocoa_ref view, libcocoa_image_alignment alignment);
+/* Controls automatic playback of animated GIFs. Static images and the
+ * currently loaded image are retained. */
+bool libcocoa_image_view_set_animates(libcocoa_ref view, bool animates);
 
 /* Main thread. Displays a borrowed NSImage, which the view retains.
  * Pass NULL to clear. Invalid objects leave the current image unchanged. */
