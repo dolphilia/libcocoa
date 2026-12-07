@@ -55,6 +55,17 @@ int main(void)
     CHECK(!libcocoa_window_set_title(first, "\xff"));
     id title = ((id (*)(id, SEL))objc_msgSend)((id)first, sel_registerName("title"));
     CHECK(title && strcmp(NSString_UTF8String(title), "連絡先") == 0);
+    SEL visibility = sel_registerName("titleVisibility");
+    long (*get_visibility)(id, SEL) = (long (*)(id, SEL))objc_msgSend;
+    if (class_getInstanceMethod(object_getClass((id)first), visibility)) {
+        CHECK(libcocoa_window_set_title_visible(first, false));
+        CHECK(get_visibility((id)first, visibility) == 1);
+        CHECK(get_object((id)first, sel_registerName("title")) == title);
+        CHECK(libcocoa_window_set_title_visible(first, true));
+        CHECK(get_visibility((id)first, visibility) == 0);
+    } else {
+        CHECK(!libcocoa_window_set_title_visible(first, false));
+    }
     libcocoa_ref entry = libcocoa_control_entry("Email", 120);
     CHECK(entry && !libcocoa_window_set_initial_focus(first, entry));
     libcocoa_view_attach(entry, libcocoa_window_content(first));

@@ -72,6 +72,8 @@ bool libcocoa_window_set_shadow(libcocoa_ref window, bool has_shadow);
 /* Copies an sRGB background color (macOS 10.7+). Components must be
  * finite and in [0, 1]. Pass NULL to restore AppKit's default background. */
 bool libcocoa_window_set_background_color(libcocoa_ref window, const libcocoa_rgba *color);
+/* Shows or hides the title without changing its text (macOS 10.10+). */
+bool libcocoa_window_set_title_visible(libcocoa_ref window, bool visible);
 void libcocoa_window_offset(libcocoa_ref window, double x, double y);
 long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
 void libcocoa_window_size(libcocoa_ref window, double width, double height);

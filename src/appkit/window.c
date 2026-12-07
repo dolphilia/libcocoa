@@ -67,6 +67,16 @@ bool libcocoa_window_set_background_color(libcocoa_ref window, const libcocoa_rg
     return true;
 }
 
+bool libcocoa_window_set_title_visible(libcocoa_ref window, bool visible)
+{
+    if (!is_kind_of(window, "NSWindow")) return false;
+    SEL set = sel_registerName("setTitleVisibility:");
+    if (!class_getInstanceMethod(object_getClass((id)window), set)) return false;
+    enum { title_visible = 0, title_hidden = 1 };
+    ((void (*)(id, SEL, long))objc_msgSend)((id)window, set, visible ? title_visible : title_hidden);
+    return true;
+}
+
 bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height)
 {
     if (!is_kind_of(window, "NSWindow")) return false;
