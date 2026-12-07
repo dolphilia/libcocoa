@@ -12,6 +12,23 @@
     } \
 } while (0)
 
+typedef struct {
+    libcocoa_ref table;
+    unsigned calls;
+    ptrdiff_t row;
+    bool removeOnCall;
+    bool removed;
+} Selection;
+
+static void recordSelection(void *context, ptrdiff_t row) {
+    Selection *state = context;
+    ++state->calls;
+    state->row = row;
+    if (state->removeOnCall) {
+        state->removed = libcocoa_table_set_selection_callback(state->table, NULL, NULL);
+    }
+}
+
 int main(void) {
     id pool = NSAutoreleasePool_new();
     CHECK(NSApplication_sharedApplication() != nil);
@@ -42,26 +59,35 @@ int main(void) {
     CHECK(value != NULL && strcmp(value, "") == 0);
 
     CHECK(libcocoa_table_selected_row(table) == -1);
+    Selection selection = {.table = table};
+    CHECK(!libcocoa_table_set_selection_callback(NULL, recordSelection, &selection));
+    CHECK(libcocoa_table_set_selection_callback(table, recordSelection, &selection));
     CHECK(libcocoa_table_select_row(table, 0));
+    CHECK(selection.calls == 1 && selection.row == 0);
     CHECK(libcocoa_table_selected_row(table) == 0);
     CHECK(libcocoa_table_select_row(table, 2));
     CHECK(!libcocoa_table_select_row(table, 3));
     CHECK(!libcocoa_table_select_row(table, -2));
     CHECK(libcocoa_table_selected_row(table) == 2);
+    CHECK(selection.calls == 2 && selection.row == 2);
     CHECK(!libcocoa_table_replace_rows(NULL, rows, 3));
     CHECK(!libcocoa_table_replace_rows(table, invalid, 2));
     CHECK(libcocoa_table_selected_row(table) == 2);
     char changed[] = "新しい行";
     const char *const next[] = {changed};
     CHECK(libcocoa_table_replace_rows(table, next, 1));
+    CHECK(selection.calls == 3 && selection.row == -1);
     memset(changed, 'x', sizeof(changed) - 1);
     CHECK(libcocoa_table_selected_row(table) == -1);
     CHECK(!libcocoa_table_select_row(table, 1));
     view = ((id (*)(id, SEL, NSInteger, NSInteger, BOOL))objc_msgSend)(document, viewAt, 0, 0, YES);
     value = NSString_UTF8String(NSControl_stringValue(view));
     CHECK(value && strcmp(value, "新しい行") == 0);
+    selection.removeOnCall = true;
     CHECK(libcocoa_table_select_row(table, 0));
+    CHECK(selection.calls == 4 && selection.row == 0 && selection.removed);
     CHECK(libcocoa_table_select_row(table, -1));
+    CHECK(selection.calls == 4);
     CHECK(libcocoa_table_replace_rows(table, NULL, 0));
     CHECK(libcocoa_table_selected_row(table) == -1);
     CHECK(!libcocoa_table_select_row(table, 0));

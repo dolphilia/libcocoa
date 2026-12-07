@@ -62,7 +62,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 12 | URL を開く既定のアプリを起動前に調べる。`URLForApplicationToOpenURL:`。 | 完了 | [第12サイクルの結果](#第12サイクルの結果)を参照。 |
 | 13 | 一つ以上のファイル URL をペーストボードから受け渡す。`readObjectsForClasses:options:` と `NSPasteboardURLReadingFileURLsOnlyKey`。 | 完了 | [第13サイクルの結果](#第13サイクルの結果)を参照。 |
 | 14 | 表示中のテーブルの文字列行をまとめて入れ替える。`NSTableView.reloadData` と `deselectAll:`。 | 完了 | [第14サイクルの結果](#第14サイクルの結果)を参照。 |
-| 15 | テーブルの行選択・選択解除を C コールバックで通知する。`tableViewSelectionDidChange:`。 | 候補 | 次回はデリゲートの通知条件を調べ、ユーザー操作と C API による選択、購読解除を確認する。 |
+| 15 | テーブルの行選択・選択解除を C コールバックで通知する。`tableViewSelectionDidChange:`。 | 完了 | [第15サイクルの結果](#第15サイクルの結果)を参照。 |
+| 16 | 検索欄の入力を C で受け取り、文字列一覧を絞り込む。`NSSearchField` のターゲット・アクション。 | 候補 | 次回は入力直後にアクションを送る設定を確認し、日本語の入力、全消去、購読解除を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -159,3 +160,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。選択中の一覧を短い一覧に差し替え、同じビューで新しいセルを表示し、選択が解除されたことを確認した。C のテストでは入力バッファのコピー、空の一覧、無効な UTF-8 の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第15サイクルの結果
+
+`libcocoa_table_set_selection_callback` を追加した。macOS 10.12 以降のテーブルで、AppKit デリゲートの選択通知をメインスレッドの C コールバックに渡す。行番号は0始まりで、選択解除は `-1`。仕組みは選択通知用デリゲートを再利用し、コンテキストは登録中だけ呼び出し側が保持する。`NULL` で解除できる。 [Apple の選択変更通知](https://developer.apple.com/documentation/appkit/nstableviewdelegate/tableviewselectiondidchange(_:)) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中の行をマウスで選択し、選択解除と行差し替えで各1回通知された。C から選択した場合と、コールバック内で購読を解除した場合もテストした。 旧版 macOS と Intel 実機は実行未確認。

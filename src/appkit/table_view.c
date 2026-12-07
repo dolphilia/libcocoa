@@ -8,6 +8,12 @@
 static char rowsKey;
 static char delegateKey;
 
+typedef struct {
+    libcocoa_table_selection_callback callback;
+    void *context;
+    bool replacingRows;
+} SelectionRegistration;
+
 static id objectProperty(id object, const char *selector) {
     return ((id (*)(id, SEL))objc_msgSend)(object, sel_registerName(selector));
 }
@@ -46,6 +52,22 @@ static id viewForRow(id self, SEL command, id table, id column, NSInteger row) {
     return cell;
 }
 
+static NSInteger selectedRow(id table) {
+    return ((NSInteger (*)(id, SEL))objc_msgSend)(table, sel_registerName("selectedRow"));
+}
+
+static void notifySelection(id delegate, id table) {
+    SelectionRegistration registration = *(SelectionRegistration *)object_getIndexedIvars(delegate);
+    if (registration.callback && !registration.replacingRows) {
+        registration.callback(registration.context, selectedRow(table));
+    }
+}
+
+static void selectionDidChange(id self, SEL command, id notification) {
+    (void)command;
+    notifySelection(self, objectProperty(notification, "object"));
+}
+
 static Class tableDelegateClass(void) {
     static Class cls;
     if (cls != Nil) {
@@ -56,7 +78,8 @@ static Class tableDelegateClass(void) {
         return Nil;
     }
     if (!class_addMethod(candidate, sel_registerName("numberOfRowsInTableView:"), (IMP)numberOfRows, "q@:@") ||
-        !class_addMethod(candidate, sel_registerName("tableView:viewForTableColumn:row:"), (IMP)viewForRow, "@@:@@q")) {
+        !class_addMethod(candidate, sel_registerName("tableView:viewForTableColumn:row:"), (IMP)viewForRow, "@@:@@q") ||
+        !class_addMethod(candidate, sel_registerName("tableViewSelectionDidChange:"), (IMP)selectionDidChange, "v@:@")) {
         objc_disposeClassPair(candidate);
         return Nil;
     }
@@ -110,7 +133,7 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
     CGRect frame = CGRectMake(0, 0, 200, 120);
     id scroll = createView("NSScrollView", frame);
     id table = createView("NSTableView", frame);
-    id delegate = objectProperty((id)cls, "new");
+    id delegate = class_createInstance(cls, sizeof(SelectionRegistration));
     id identifier = (id)CFSTR("Text");
     id column = objectProperty((id)objc_getClass("NSTableColumn"), "alloc");
     column = ((id (*)(id, SEL, id))objc_msgSend)(column, sel_registerName("initWithIdentifier:"), identifier);
@@ -146,18 +169,26 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
 }
 
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count) {
-    if (!table) {
+    id document = objectProperty((id)table, "documentView");
+    id delegate = objc_getAssociatedObject(document, &delegateKey);
+    SelectionRegistration *registration = object_getIndexedIvars(delegate);
+    if (!registration || registration->replacingRows) {
         return false;
     }
     CFArrayRef values = copyRows(rows, count);
     if (!values) {
         return false;
     }
-    id document = objectProperty((id)table, "documentView");
+    bool cleared = selectedRow(document) != -1;
+    registration->replacingRows = true;
     setObjectProperty(document, "deselectAll:", nil);
     setRows(document, values);
     CFRelease(values);
     ((void (*)(id, SEL))objc_msgSend)(document, sel_registerName("reloadData"));
+    registration->replacingRows = false;
+    if (cleared) {
+        notifySelection(delegate, document);
+    }
     return true;
 }
 
@@ -165,8 +196,20 @@ ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table) {
     if (table == NULL) {
         return -1;
     }
-    return ((NSInteger (*)(id, SEL))objc_msgSend)(objectProperty((id)table, "documentView"),
-        sel_registerName("selectedRow"));
+    return selectedRow(objectProperty((id)table, "documentView"));
+}
+
+bool libcocoa_table_set_selection_callback(libcocoa_ref table,
+                                          libcocoa_table_selection_callback callback, void *context) {
+    id document = objectProperty((id)table, "documentView");
+    id delegate = objc_getAssociatedObject(document, &delegateKey);
+    SelectionRegistration *registration = object_getIndexedIvars(delegate);
+    if (!registration) {
+        return false;
+    }
+    registration->callback = callback;
+    registration->context = callback ? context : NULL;
+    return true;
 }
 
 bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row) {

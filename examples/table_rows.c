@@ -14,6 +14,12 @@ typedef struct {
 static const char *const rows[] = {"りんご", "Pear 🍐", "Orange", "Peach"};
 static const char *const replacement[] = {"Kiwi", "Mango"};
 
+static void selectionChanged(void *context, ptrdiff_t row) {
+    (void)context;
+    printf("Selection changed: %td\n", row);
+    fflush(stdout);
+}
+
 static void printSelection(void *context) {
     Example *example = context;
     ptrdiff_t row = libcocoa_table_selected_row(example->table);
@@ -43,6 +49,7 @@ static void start(void *context) {
         fputs("Could not create the table. macOS 10.12 or later is required.\n", stderr);
         exit(EXIT_FAILURE);
     }
+    libcocoa_table_set_selection_callback(example->table, selectionChanged, NULL);
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 360, 220, "Table Rows");
     const libcocoa_ref buttons[] = {
         libcocoa_control_button("Print Selection", printSelection, example),
@@ -59,6 +66,7 @@ static void start(void *context) {
 
 static void shutdown(void *context) {
     Example *example = context;
+    libcocoa_table_set_selection_callback(example->table, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->table);
 }

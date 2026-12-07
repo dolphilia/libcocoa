@@ -22,6 +22,13 @@ ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table);
  * leaves the selection unchanged. */
 bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row);
 
+typedef void (*libcocoa_table_selection_callback)(void *context, ptrdiff_t row);
+/* Sets one main-thread callback for selection changes. The row is -1 when
+ * cleared. Keep context alive while registered. A NULL callback removes
+ * the registration, including from inside the callback. */
+bool libcocoa_table_set_selection_callback(libcocoa_ref table,
+                                          libcocoa_table_selection_callback callback, void *context);
+
 #ifdef __cplusplus
 }
 #endif
