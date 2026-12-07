@@ -51,6 +51,7 @@ int main(void)
     libcocoa_ref field = libcocoa_control_entry("Email", 150);
     libcocoa_ref secure = libcocoa_secure_entry_create("Password", 150);
     CHECK(field && secure && !libcocoa_entry_copy_text(NULL) && !libcocoa_entry_copy_text(secure));
+    CHECK(!libcocoa_entry_copy_selected_text(NULL) && !libcocoa_entry_copy_selected_text(secure));
     CHECK(!libcocoa_entry_select_all(NULL) && !libcocoa_entry_select_all(secure));
     CHECK(!libcocoa_entry_select_all(field));
     CHECK(!libcocoa_view_set_tooltip(NULL, "Help"));
@@ -84,6 +85,9 @@ int main(void)
     libcocoa_release(secure);
     CHECK(!libcocoa_entry_set_text(NULL, "Text"));
     CHECK(libcocoa_entry_set_text(field, "日本語 🍐"));
+    libcocoa_ref selection = libcocoa_entry_copy_selected_text(field);
+    CHECK(selection && strcmp(libcocoa_string_utf8(selection), "") == 0);
+    libcocoa_release(selection);
     CHECK(libcocoa_entry_set_placeholder(field, "新しい例"));
     CHECK(!libcocoa_entry_set_placeholder(field, "\xff"));
     id value = ((id (*)(id, SEL))objc_msgSend)((id)field, sel_registerName("placeholderString"));

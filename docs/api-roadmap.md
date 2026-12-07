@@ -175,7 +175,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 108 | フォームの用途に合わせて空欄の入力例を切り替える。対象は `NSTextField.placeholderString`。 | 完了 | [第108サイクルの結果](#第108サイクルの結果)を参照。 |
 | 109 | フォームの欄に用途に合わせたツールチップを付ける。対象は `NSView.toolTip`。 | 完了 | [第109サイクルの結果](#第109サイクルの結果)を参照。 |
 | 110 | フォームの指定欄の文字列全体を C から選択する。対象は `NSTextField.selectText:`。 | 完了 | [第110サイクルの結果](#第110サイクルの結果)を参照。 |
-| 111 | 通常の入力欄から選択された部分だけを C で取得する。対象はフィールドエディタの `selectedRange` と `NSString.substringWithRange:`。 | 候補 | 次回は一部選択・全選択・空選択を扱い、日本語と絵文字を含む値で結果を確認する。 |
+| 111 | 通常の入力欄から選択された部分だけを C で取得する。対象はフィールドエディタの `selectedRange` と `NSString.substringWithRange:`。 | 完了 | [第111サイクルの結果](#第111サイクルの結果)を参照。 |
+| 112 | 通常の入力欄の任意の範囲を C から選択する。対象は `NSText.selectedRange` と UTF-16 の文字境界。 | 候補 | 次回はメール欄のドメインだけを選択し、絵文字の途中を指定する無効な範囲を拒否することを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -944,3 +945,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Select Email で日本語と絵文字を含むメール欄の文字列全体を選択した。Review Only でも同じ範囲が選択され、無効な欄では選択要求を拒否した。Rosetta でも全48件のテストが通過した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第111サイクルの結果
+
+`libcocoa_entry_copy_selected_text` は通常の入力欄で選択中の部分を所有参照の文字列として返す。選択が空または欄が非アクティブな場合は空文字列を返す。 [選択範囲](https://developer.apple.com/documentation/appkit/nstext/selectedrange) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と絵文字を含む値で一部選択・全選択・空選択を操作した。選択を切り替えても先に取得した部分文字列が維持された。 旧版 macOS と Intel 実機は実行未確認。

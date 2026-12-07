@@ -1,6 +1,7 @@
 #include "libcocoa/appkit/text_field.h"
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/entry.h"
+#include "libcocoa/text_input.h"
 #include "libcocoa/windows.h"
 #include "control_action.h"
 #include "text_observer.h"
@@ -26,6 +27,23 @@ libcocoa_ref libcocoa_entry_copy_text(libcocoa_ref field)
     id editor = get(native, sel_registerName("currentEditor"));
     id text = editor ? get(editor, sel_registerName("string")) : NSControl_stringValue(native);
     return (libcocoa_ref)get(text, sel_registerName("copy"));
+}
+
+libcocoa_ref libcocoa_entry_copy_selected_text(libcocoa_ref field)
+{
+    if (!is_entry(field)) return NULL;
+    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id editor = get((id)field, sel_registerName("currentEditor"));
+    if (!editor) return libcocoa_retain((libcocoa_ref)CFSTR(""));
+    libcocoa_text_range range = ((libcocoa_text_range (*)(id, SEL))objc_msgSend)(
+        editor, sel_registerName("selectedRange"));
+    if (!range.length) return libcocoa_retain((libcocoa_ref)CFSTR(""));
+    CFStringRef text = (CFStringRef)get(editor, sel_registerName("string"));
+    if (!text) return NULL;
+    size_t length = (size_t)CFStringGetLength(text);
+    if (range.location > length || range.length > length - range.location) return NULL;
+    return (libcocoa_ref)CFStringCreateWithSubstring(NULL, text,
+        CFRangeMake((CFIndex)range.location, (CFIndex)range.length));
 }
 
 bool libcocoa_entry_set_text(libcocoa_ref field, const char *text)
