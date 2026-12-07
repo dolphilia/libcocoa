@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref preview;
     libcocoa_ref clear;
     libcocoa_ref review;
+    libcocoa_ref work;
 } Example;
 
 static void preview_email(void *context)
@@ -53,6 +54,13 @@ static void change_review_mode(void *context)
     libcocoa_control_set_enabled(example->clear, !reviewing);
 }
 
+static void change_placeholder(void *context)
+{
+    Example *example = context;
+    bool work = libcocoa_checkbox_checked(example->work);
+    libcocoa_entry_set_placeholder(example->email, work ? "name@company.example" : "name@example.com");
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -68,7 +76,9 @@ static void start(void *context)
     example->preview = libcocoa_control_button("Preview Email", preview_email, example);
     example->clear = libcocoa_control_button("Clear Form", clear_form, example);
     example->review = libcocoa_control_checkbox("Review Only", false, change_review_mode, example);
-    if (!example->window || !grid || !example->preview || !example->clear || !example->review || !example->status ||
+    example->work = libcocoa_control_checkbox("Work Address", false, change_placeholder, example);
+    if (!example->window || !grid || !example->preview || !example->clear || !example->review ||
+        !example->work || !example->status ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example) ||
         !libcocoa_entry_set_submit_callback(example->email, preview_email, example)) {
         fputs("Could not create the contact form.\n", stderr);
@@ -77,11 +87,14 @@ static void start(void *context)
     mark_email_edit(example);
     const libcocoa_ref buttons[] = {example->preview, example->clear};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 2);
-    const libcocoa_ref items[] = {grid, actions, example->review, example->status};
+    const libcocoa_ref choices[] = {example->review, example->work};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 2);
+    const libcocoa_ref items[] = {grid, actions, options, example->status};
     libcocoa_ref body = libcocoa_stack_create(true, 8, items, 4);
     libcocoa_window_layout(example->window, body, NULL, 12, 0);
     libcocoa_release(body);
     libcocoa_release(actions);
+    libcocoa_release(options);
     libcocoa_release(cells[0]);
     libcocoa_release(cells[2]);
     libcocoa_release(grid);
@@ -102,6 +115,7 @@ static void shutdown(void *context)
     libcocoa_release(example->preview);
     libcocoa_release(example->clear);
     libcocoa_release(example->review);
+    libcocoa_release(example->work);
 }
 
 int main(void)

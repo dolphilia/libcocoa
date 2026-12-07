@@ -71,6 +71,12 @@ int main(void)
     libcocoa_release(secure);
     CHECK(!libcocoa_entry_set_text(NULL, "Text"));
     CHECK(libcocoa_entry_set_text(field, "日本語 🍐"));
+    CHECK(libcocoa_entry_set_placeholder(field, "新しい例"));
+    CHECK(!libcocoa_entry_set_placeholder(field, "\xff"));
+    id value = ((id (*)(id, SEL))objc_msgSend)((id)field, sel_registerName("placeholderString"));
+    CHECK(strcmp(libcocoa_string_utf8((libcocoa_ref)value), "新しい例") == 0);
+    CHECK(libcocoa_entry_set_placeholder(field, NULL));
+    CHECK(!((id (*)(id, SEL))objc_msgSend)((id)field, sel_registerName("placeholderString")));
     CHECK(change.calls == 0);
     post_change(field);
     post_change(field);

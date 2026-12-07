@@ -200,7 +200,7 @@ libcocoa/
 
 `window_zoom` は Toggle Zoom でウィンドウを AppKit の標準サイズに広げ、もう一度押すと元のサイズと位置に戻します。
 
-`grid_form` は macOS 10.12 以降で、氏名とメールアドレスを入力するフォームです。Preview Email または Return で値を表示し、Clear Form で消去します。Review Only では値を編集せずに選択できます。
+`grid_form` は macOS 10.12 以降で、氏名とメールアドレスを入力するフォームです。Preview Email または Return で値を表示し、Clear Form で消去します。Review Only では値を編集せずに選択できます。Work Address では空欄に表示する入力例が変わります。
 
 `text_file` は UTF-8 ファイルを編集します。Save で保存し、Reload で読み直せます。未保存の変更があるときは、ウィンドウを閉じる場合とアプリを終了する場合に、保存・破棄・キャンセルを選べます。
 

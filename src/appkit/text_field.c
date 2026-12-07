@@ -68,6 +68,16 @@ bool libcocoa_entry_set_read_only(libcocoa_ref field, bool read_only)
     return true;
 }
 
+bool libcocoa_entry_set_placeholder(libcocoa_ref field, const char *placeholder)
+{
+    SEL setter = sel_registerName("setPlaceholderString:");
+    if (!is_entry(field) || !class_getInstanceMethod(objc_getClass("NSTextField"), setter)) return false;
+    libcocoa_ref string = placeholder ? libcocoa_string_from_utf8(placeholder) : NULL;
+    if (placeholder && !string) return false;
+    ((void (*)(id, SEL, id))objc_msgSend)((id)field, setter, (id)string);
+    return true;
+}
+
 static id createTextField(SEL selector, id value) {
     id cls = (id)objc_getClass("NSTextField");
     SEL responds = sel_registerName("respondsToSelector:");

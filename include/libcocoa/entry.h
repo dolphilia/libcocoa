@@ -28,6 +28,9 @@ bool libcocoa_entry_set_submit_callback(libcocoa_ref field, libcocoa_callback ca
  * Switching to read-only ends a current edit and returns false if AppKit
  * refuses to end it. Programmatic writes remain available. */
 bool libcocoa_entry_set_read_only(libcocoa_ref field, bool read_only);
+/* macOS 10.10+. Copies a UTF-8 hint displayed when the field is empty.
+ * Pass NULL to remove the hint. Leaves the current text in place. */
+bool libcocoa_entry_set_placeholder(libcocoa_ref field, const char *placeholder);
 
 #ifdef __cplusplus
 }
