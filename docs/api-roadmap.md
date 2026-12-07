@@ -9,16 +9,18 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 公開 API | 利用できる主な操作 |
 | --- | --- |
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
+| [アプリとウィンドウの終了制御](../include/libcocoa/interface.h) | 保存・破棄・キャンセルを確認するシート、アプリ終了要求の決定・保留・応答。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
+| [グリッドビュー](../include/libcocoa/grid_view.h) | 行と列を指定してビューを整列し、行間と列間を設定する。 |
 | [分割ビュー](../include/libcocoa/split_view.h) | 二つのビューを横または縦に並べ、区切り位置を割合で指定する。区切り位置を次回起動時に復元できる。 |
-| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | フレームの復元、対応ファイルと未保存状態の表示、外観と副題、名前付き設定への UTF-8 文字列の保存。 |
+| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | 標準フレームへのズームと元のフレームへの復帰、対応ファイルと未保存状態の表示、外観と副題、名前付き設定への UTF-8 文字列の保存。 |
 | [タブ](../include/libcocoa/tab_view.h)、[スクロール](../include/libcocoa/scroll_view.h)、[ポップオーバー](../include/libcocoa/popover.h) | 子ビューの切り替え、指定領域の表示、基準ビューに付随する詳細の表示と終了。 |
-| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示・差し替えし、単一行の選択と選択解除を C に通知する。 |
+| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧の表示と差し替え、列見出し、指定行へのスクロール、複数行選択、選択変更とダブルクリックの通知。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 編集中の検索文字列の通知、選択肢の登録、選択番号とタイトルの取得。 |
-| [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値の調整、進捗割合とスピナーの表示、警告と危険のしきい値付きの容量表示。 |
-| [ステッパー](../include/libcocoa/stepper.h)、[セグメント](../include/libcocoa/segmented_control.h)、[日時](../include/libcocoa/date_picker.h) | 数値の増減、ラベル付きの単一選択、ローカル表示の日時と C の絶対時刻の変換。 |
+| [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値の調整と目盛りへのスナップ、進捗割合とスピナーの表示、警告と危険のしきい値付きの容量表示。 |
+| [ステッパー](../include/libcocoa/stepper.h)、[セグメント](../include/libcocoa/segmented_control.h)、[日時](../include/libcocoa/date_picker.h) | 数値の増減、ラベル付きの単一選択、ローカル表示の日時の読み書きと上下限の設定。 |
 | [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態を読み書きして変更を C に通知する。選んだ色を sRGB RGBA で読み書きする。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
@@ -128,7 +130,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 67 | 長い一覧の目的行を選択を変えずに表示する。対象は `NSTableView.scrollRowToVisible:`。 | 完了 | [第67サイクルの結果](#第67サイクルの結果)を参照。 |
 | 68 | 一覧の離れた複数行を選択し、C へ選択番号を読み出す。対象は `allowsMultipleSelection`、`selectRowIndexes:byExtendingSelection:` と `selectedRowIndexes`。 | 完了 | [第68サイクルの結果](#第68サイクルの結果)を参照。 |
 | 69 | 表の行をダブルクリックして C の処理を呼び出す。対象は `NSTableView.doubleAction` と `clickedRow`。 | 完了 | [第69サイクルの結果](#第69サイクルの結果)を参照。 |
-| 70 | 一覧の列の意味をネイティブの見出しで示す。対象は `NSTableColumn.title` と `NSTableView.headerView`。 | 候補 | 次回は UTF-8 の列名を表示し、見出しを表示・変更・非表示にしても一覧の内容と選択が維持されることを確認する。 |
+| 70 | 一覧の列の意味をネイティブの見出しで示す。対象は `NSTableColumn.title` と `NSTableView.headerView`。 | 完了 | [第70サイクルの結果](#第70サイクルの結果)を参照。 |
+| 71 | 列見出しをクリックして行の並び順を切り替える。対象は `NSTableColumn.sortDescriptorPrototype` と `tableView:sortDescriptorsDidChange:`。 | 候補 | 次回は見出しから昇順・降順を切り替え、並べ替え後の行番号と表示内容が一致することを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -550,10 +553,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 ## 第61サイクルの結果
 
-`libcocoa_window_confirm_save` は、表示中の親ウィンドウに保存・破棄・キャンセルの選択肢を持つシートを表示し、選択結果を C コールバックへ返す。`text_file` は `windowShouldClose:` で本文の未保存状態を調べ、保存が成功したときと、利用者が明示的に破棄したときにウィンドウを閉じる。[NSAlert のシート](https://developer.apple.com/documentation/appkit/nsalert/beginsheetmodal(for:completionhandler:)) · [windowShouldClose](https://developer.apple.com/documentation/appkit/nswindowdelegate/windowshouldclose(_:)) · [利用例](../examples/text_file.c) · [テスト](../tests/save_confirmation.c)
+`libcocoa_window_confirm_save` は、表示中の親ウィンドウに保存・破棄・キャンセルの選択肢を持つシートを表示し、選択結果を C コールバックへ返す。`text_file` は `windowShouldClose:` で本文の未保存状態を調べ、保存が成功したときと、利用者が明示的に破棄したときにウィンドウを閉じる。 [NSAlert のシート](https://developer.apple.com/documentation/appkit/nsalert/beginsheetmodal(for:completionhandler:)) · [windowShouldClose](https://developer.apple.com/documentation/appkit/nswindowdelegate/windowshouldclose(_:)) · [利用例](../examples/text_file.c) · [テスト](../tests/save_confirmation.c)
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全45件が通過した。
-- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。インストール先の C サンプルを両アーキテクチャで起動した。キャンセル後も未保存の本文が残ること、保存から閉じるまでにファイルへ反映されること、保存に失敗した場合は閉じずに再試行できること、破棄時に元のファイルが維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。キャンセル後も未保存の本文が残ること、保存から閉じるまでにファイルへ反映されること、保存に失敗した場合は閉じずに再試行できること、破棄時に元のファイルが維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
 
 ## 第62サイクルの結果
 
@@ -610,3 +613,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Pear の行をダブルクリックすると C サンプルが行番号と文字列を一度だけ出力した。登録を解除した後のダブルクリックと、行が特定できないアクションでは通知が出ないことを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第70サイクルの結果
+
+`libcocoa_table_set_column_title` は UTF-8 の列名をコピーして、AppKit のネイティブ見出しを表示する。空文字列または `NULL` で非表示にできる。 [列のタイトル](https://developer.apple.com/documentation/appkit/nstablecolumn/title) · [見出しビュー](https://developer.apple.com/documentation/appkit/nstableview/headerview) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Fruit 見出しの表示、日本語の列名への変更、非表示と再表示を確認した。見出しの切り替え後も選択と行数が維持され、末尾へのスクロール・複数選択・ダブルクリックが動作した。全47件のテストが Rosetta でも通過した。 旧版 macOS と Intel 実機は実行未確認。

@@ -7,6 +7,7 @@
 
 static char rowsKey;
 static char delegateKey;
+static char headerKey;
 
 typedef struct {
     libcocoa_table_selection_callback callback;
@@ -178,6 +179,7 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
     objc_setAssociatedObject(table, &delegateKey, delegate, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 
     setObjectProperty(table, "addTableColumn:", column);
+    objc_setAssociatedObject(table, &headerKey, objectProperty(table, "headerView"), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     setObjectProperty(table, "setHeaderView:", nil);
     setBoolProperty(table, "setAllowsEmptySelection:", YES);
     setBoolProperty(table, "setAllowsMultipleSelection:", NO);
@@ -193,6 +195,34 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
     ObjC_release(delegate);
     ObjC_release(table);
     return (libcocoa_ref)scroll;
+}
+
+bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title) {
+    id document = tableDocument(table);
+    if (!document) {
+        return false;
+    }
+    if (!title || !*title) {
+        setObjectProperty(document, "setHeaderView:", nil);
+        return true;
+    }
+    id column = objectProperty(objectProperty(document, "tableColumns"), "firstObject");
+    id header = objectProperty(document, "headerView");
+    if (!header) header = objc_getAssociatedObject(document, &headerKey);
+    if (!column || !header) {
+        return false;
+    }
+    CFStringRef name = CFStringCreateWithCString(NULL, title, kCFStringEncodingUTF8);
+    if (!name) {
+        return false;
+    }
+    setObjectProperty(column, "setTitle:", (id)name);
+    CFRelease(name);
+    if (!objectProperty(document, "headerView")) {
+        setObjectProperty(document, "setHeaderView:", header);
+    }
+    setBoolProperty(header, "setNeedsDisplay:", YES);
+    return true;
 }
 
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count) {

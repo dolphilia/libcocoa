@@ -68,7 +68,8 @@ static void revealLastRow(void *context) {
 static void start(void *context) {
     Example *example = context;
     example->table = libcocoa_table_create(rows, rowCount(false));
-    if (example->table == NULL || !libcocoa_table_set_multiple_selection(example->table, true)) {
+    if (example->table == NULL || !libcocoa_table_set_multiple_selection(example->table, true) ||
+        !libcocoa_table_set_column_title(example->table, "Fruit")) {
         fputs("Could not create the table. macOS 10.12 or later is required.\n", stderr);
         exit(EXIT_FAILURE);
     }

@@ -57,6 +57,27 @@ int main(void) {
     memset(first, 'x', sizeof(first) - 1);
 
     id document = ((id (*)(id, SEL))objc_msgSend)((id)table, ObjC_selRegisterName("documentView"));
+    id (*getObject)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL getHeader = sel_registerName("headerView");
+    CHECK(!getObject(document, getHeader));
+    CHECK(!libcocoa_table_set_column_title(NULL, "Rows"));
+    CHECK(!libcocoa_table_set_column_title(table, "\xff"));
+    CHECK(!getObject(document, getHeader));
+    char columnTitle[] = "果物";
+    CHECK(libcocoa_table_set_column_title(table, columnTitle));
+    memset(columnTitle, 'x', sizeof(columnTitle) - 1);
+    id header = getObject(document, getHeader);
+    id columns = getObject(document, sel_registerName("tableColumns"));
+    id column = getObject(columns, sel_registerName("firstObject"));
+    SEL getTitle = sel_registerName("title");
+    const char *name = NSString_UTF8String(getObject(column, getTitle));
+    CHECK(header && name && strcmp(name, "果物") == 0);
+    CHECK(libcocoa_table_set_column_title(table, ""));
+    CHECK(!getObject(document, getHeader));
+    CHECK(libcocoa_table_set_column_title(table, "Rows"));
+    CHECK(getObject(document, getHeader) == header);
+    CHECK(libcocoa_table_set_column_title(table, NULL));
+    CHECK(!getObject(document, getHeader));
     unsigned activations = 0;
     CHECK(!libcocoa_table_set_activation_callback(NULL, recordActivation, &activations));
     CHECK(libcocoa_table_set_activation_callback(table, recordActivation, &activations));

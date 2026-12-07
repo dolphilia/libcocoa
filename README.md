@@ -14,13 +14,13 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 
 | 用途 | ヘッダー |
 | --- | --- |
-| 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
+| 起動と終了の制御、保存確認、ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
 | ラベルと入力欄のグリッド配置 | `grid_view.h` |
 | 二つのビューの分割配置と区切り位置の復元 | `split_view.h` |
 | ウィンドウの復元・対応ファイル・未保存状態・外観・副題、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
 | タブ表示、スクロール領域、ポップオーバー | `tab_view.h`、`scroll_view.h`、`popover.h` |
-| 文字列一覧の表示、差し替え、行選択の通知 | `table_view.h` |
+| 見出し付きの文字列一覧、行へのスクロールと複数行選択、ダブルクリック通知 | `table_view.h` |
 | 検索欄・チェックボックス・ポップアップ・色見本 | `search_field.h`、`interface.h`、`popup_button.h`、`color_well.h` |
 | スライダー・進捗バー・スピナー・容量の警告表示 | `slider.h`、`progress_indicator.h`、`level_indicator.h` |
 | ステッパー・セグメント選択・日時ピッカー | `stepper.h`、`segmented_control.h`、`date_picker.h` |
@@ -182,7 +182,7 @@ libcocoa/
 
 `simple_window` は、Quit で終了すると、独自のアプリデリゲートと C の購読コールバックの両方から端末へメッセージを出力します。
 
-`table_rows` は macOS 10.12 以降で C の UTF-8 文字列を1列の一覧に表示します。Command を押しながらクリックすると離れた行を選べます。Print Selection は選択したすべての行の番号と文字列を端末に出力し、ダブルクリックはクリックした行の番号と文字列を出力します。Replace Rows は一覧を切り替えて選択を解除します。Last Row は選択を保ったまま末尾行を表示します。選択の変化も C コールバックから端末に出力します。
+`table_rows` は macOS 10.12 以降で C の UTF-8 文字列を Fruit の見出しが付いた1列の一覧に表示します。Command を押しながらクリックすると離れた行を選べます。Print Selection は選択したすべての行の番号と文字列を端末に出力し、ダブルクリックはクリックした行の番号と文字列を出力します。Replace Rows は一覧を切り替えて選択を解除します。Last Row は選択を保ったまま末尾行を表示します。選択の変化も C コールバックから端末に出力します。
 
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
 

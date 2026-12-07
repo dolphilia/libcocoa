@@ -12,6 +12,11 @@ extern "C" {
  * Returns NULL for invalid input or if the view cannot be created. */
 libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count);
 
+/* Copies a UTF-8 column title and displays the native header. Pass NULL or
+ * an empty title to hide it. The header is initially hidden. Invalid input
+ * leaves the header unchanged. */
+bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title);
+
 /* Copies the replacement rows and clears selection. NULL with count zero
  * empties the table. On failure the data and selection stay unchanged. */
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count);
