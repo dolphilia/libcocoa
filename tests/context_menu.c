@@ -1,0 +1,47 @@
+#include <libcocoa/context_menu.h>
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/views.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+static void call(void *context)
+{
+    ++*(int *)context;
+}
+
+static id view_menu(libcocoa_ref view)
+{
+    return ((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("menu"));
+}
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    int first = 0, second = 0;
+    libcocoa_context_menu_item items[] = {{"Fit", call, &first}, {"原寸", call, &second}};
+    CHECK(!libcocoa_context_menu_create(items, 0));
+    const libcocoa_context_menu_item invalid = {"Invalid", NULL, NULL};
+    CHECK(!libcocoa_context_menu_create(&invalid, 1));
+    libcocoa_ref view = libcocoa_view_create(0, 0, 100, 100);
+    libcocoa_ref menu = libcocoa_context_menu_create(items, 2);
+    CHECK(view && menu && libcocoa_view_set_context_menu(view, menu));
+    CHECK(!libcocoa_view_set_context_menu(view, view));
+    libcocoa_release(menu);
+    CHECK(view_menu(view));
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(view_menu(view), sel_registerName("performActionForItemAtIndex:"), 1);
+    CHECK(first == 0 && second == 1);
+    CHECK(libcocoa_view_set_context_menu(view, NULL));
+    CHECK(!view_menu(view));
+    libcocoa_release(view);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

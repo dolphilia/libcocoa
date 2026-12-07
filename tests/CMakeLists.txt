@@ -165,6 +165,11 @@ target_link_libraries(libcocoa_file_info PRIVATE libcocoa)
 add_test(NAME libcocoa_file_info COMMAND libcocoa_file_info)
 set_tests_properties(libcocoa_file_info PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_context_menu context_menu.c)
+target_link_libraries(libcocoa_context_menu PRIVATE libcocoa)
+add_test(NAME libcocoa_context_menu COMMAND libcocoa_context_menu)
+set_tests_properties(libcocoa_context_menu PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_text_layout text_layout.c)
 target_link_libraries(libcocoa_text_layout PRIVATE libcocoa)
 add_test(NAME libcocoa_text_layout COMMAND libcocoa_text_layout)

@@ -40,6 +40,7 @@ set(LIBCOCOA_SOURCES
     appkit/segmented_control.c
     appkit/alert.c
     appkit/menu.c
+    appkit/context_menu.c
     appkit/open_panel.c
     appkit/pasteboard.c
     appkit/panels.m

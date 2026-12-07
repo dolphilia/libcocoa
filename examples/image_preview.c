@@ -1,3 +1,4 @@
+#include <libcocoa/context_menu.h>
 #include <libcocoa/image_view.h>
 #include <libcocoa/interface.h>
 #include <libcocoa/segmented_control.h>
@@ -32,6 +33,20 @@ static void change_scaling(void *context)
         actual ? LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE : LIBCOCOA_IMAGE_SCALE_FIT);
 }
 
+static void fit_image(void *context)
+{
+    Example *example = context;
+    libcocoa_segmented_control_select(example->scaling, 0);
+    change_scaling(example);
+}
+
+static void show_actual_size(void *context)
+{
+    Example *example = context;
+    libcocoa_segmented_control_select(example->scaling, 1);
+    change_scaling(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -54,6 +69,15 @@ static void start(void *context)
         libcocoa_release(example->preview);
         exit(EXIT_FAILURE);
     }
+    const libcocoa_context_menu_item menu_items[] = {
+        {"Fit", fit_image, example}, {"Actual Size", show_actual_size, example},
+    };
+    libcocoa_ref menu = libcocoa_context_menu_create(menu_items, 2);
+    if (!menu || !libcocoa_view_set_context_menu(example->preview, menu)) {
+        fputs("Could not create the image menu.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    libcocoa_release(menu);
     example->file = libcocoa_retain(url);
     const libcocoa_ref actions[] = {button, example->scaling};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 10, actions, 2);
@@ -69,6 +93,7 @@ static void shutdown(void *context)
 {
     Example *example = context;
     libcocoa_segmented_control_set_callback(example->scaling, NULL, NULL);
+    libcocoa_view_set_context_menu(example->preview, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->file);
     libcocoa_release(example->preview);

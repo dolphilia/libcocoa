@@ -205,7 +205,7 @@ libcocoa/
 
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
 
-`image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
+`image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。画像の右クリックメニューでも切り替えられます。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
 
 `image_zoom` はスクロール領域内の画像を Zoom In で最大4倍まで拡大し、Reset Zoom で元の倍率に戻します。
 
