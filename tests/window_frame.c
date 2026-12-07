@@ -98,6 +98,13 @@ int main(void)
     CHECK(CGSizeEqualToSize(get_size((id)first, ratio), CGSizeMake(4, 3)));
     CHECK(libcocoa_window_set_content_aspect_ratio(first, 0, 0));
     CHECK(CGSizeEqualToSize(get_size((id)first, ratio), CGSizeZero));
+    SEL get_steps = sel_registerName("contentResizeIncrements");
+    CHECK(libcocoa_window_set_content_resize_increments(first, 16, 8));
+    CHECK(!libcocoa_window_set_content_resize_increments(first, 0, 8));
+    CHECK(!libcocoa_window_set_content_resize_increments(first, 16, INFINITY));
+    CHECK(CGSizeEqualToSize(get_size((id)first, get_steps), CGSizeMake(16, 8)));
+    CHECK(libcocoa_window_set_content_resize_increments(first, 1, 1));
+    CHECK(CGSizeEqualToSize(get_size((id)first, get_steps), CGSizeMake(1, 1)));
     SEL max_size = sel_registerName("contentMaxSize");
     CGSize defaults = get_size((id)first, max_size);
     libcocoa_window_minimum(first, 220, 100);

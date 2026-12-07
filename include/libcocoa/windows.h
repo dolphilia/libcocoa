@@ -74,6 +74,9 @@ bool libcocoa_window_set_shadow(libcocoa_ref window, bool has_shadow);
 bool libcocoa_window_set_background_color(libcocoa_ref window, const libcocoa_rgba *color);
 /* Shows or hides the title without changing its text (macOS 10.10+). */
 bool libcocoa_window_set_title_visible(libcocoa_ref window, bool visible);
+/* Sets the content size increments in points for live user resizing.
+ * Use finite positive values. Pass 1 and 1 for AppKit's default increments. */
+bool libcocoa_window_set_content_resize_increments(libcocoa_ref window, double width, double height);
 void libcocoa_window_offset(libcocoa_ref window, double x, double y);
 long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
 void libcocoa_window_size(libcocoa_ref window, double width, double height);

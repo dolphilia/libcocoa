@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref scroll;
     libcocoa_ref aspect;
     libcocoa_ref limit;
+    libcocoa_ref steps;
 } Example;
 
 static void zoom_in(void *context)
@@ -41,6 +42,13 @@ static void change_limit(void *context)
     Example *example = context;
     bool bounded = libcocoa_checkbox_checked(example->limit);
     libcocoa_window_set_content_maximum(example->window, bounded ? 640 : 0, bounded ? 480 : 0);
+}
+
+static void change_steps(void *context)
+{
+    Example *example = context;
+    double step = libcocoa_checkbox_checked(example->steps) ? 16 : 1;
+    libcocoa_window_set_content_resize_increments(example->window, step, step);
 }
 
 static void enlarge_window(void *context)
@@ -73,16 +81,17 @@ static void start(void *context)
     libcocoa_ref reset = libcocoa_control_button("Reset Zoom", reset_zoom, example);
     example->aspect = libcocoa_control_checkbox("Lock 4:3 Window", false, change_aspect, example);
     example->limit = libcocoa_control_checkbox("Limit Window Size", false, change_limit, example);
+    example->steps = libcocoa_control_checkbox("16 pt Resize Steps", false, change_steps, example);
     libcocoa_ref enlarge = libcocoa_control_button("Enlarge Window", enlarge_window, example);
-    if (!example->window || !zoom || !reset || !example->aspect || !example->limit || !enlarge ||
+    if (!example->window || !zoom || !reset || !example->aspect || !example->limit || !example->steps || !enlarge ||
         !libcocoa_scroll_view_enable_magnification(example->scroll, 0.5, 4)) {
         fputs("Could not create the zoom window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     const libcocoa_ref controls[] = {zoom, reset, enlarge};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
-    const libcocoa_ref toggles[] = {example->aspect, example->limit};
-    libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 2);
+    const libcocoa_ref toggles[] = {example->aspect, example->limit, example->steps};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 3);
     const libcocoa_ref rows[] = {toolbar, options};
     libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 2);
     libcocoa_window_layout(example->window, header, example->scroll, 12, 8);
@@ -92,7 +101,7 @@ static void start(void *context)
     libcocoa_release(zoom);
     libcocoa_release(reset);
     libcocoa_release(enlarge);
-    libcocoa_window_minimum(example->window, 330, 185);
+    libcocoa_window_minimum(example->window, 450, 185);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -104,6 +113,7 @@ static void shutdown(void *context)
     libcocoa_release(example->scroll);
     libcocoa_release(example->aspect);
     libcocoa_release(example->limit);
+    libcocoa_release(example->steps);
 }
 
 int main(int argc, char **argv)

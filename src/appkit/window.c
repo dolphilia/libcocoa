@@ -77,6 +77,16 @@ bool libcocoa_window_set_title_visible(libcocoa_ref window, bool visible)
     return true;
 }
 
+bool libcocoa_window_set_content_resize_increments(libcocoa_ref window, double width, double height)
+{
+    if (!is_kind_of(window, "NSWindow") || !isfinite(width) || !isfinite(height) || width <= 0 || height <= 0) {
+        return false;
+    }
+    ((void (*)(id, SEL, CGSize))objc_msgSend)((id)window, sel_registerName("setContentResizeIncrements:"),
+        CGSizeMake(width, height));
+    return true;
+}
+
 bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height)
 {
     if (!is_kind_of(window, "NSWindow")) return false;

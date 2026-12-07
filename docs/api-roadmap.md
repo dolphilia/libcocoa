@@ -189,7 +189,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 122 | ウィンドウの影を用途に応じて有効・無効にする。対象は `NSWindow.hasShadow`。 | 完了 | [第122サイクルの結果](#第122サイクルの結果)を参照。 |
 | 123 | ウィンドウの背景色を C の sRGB 値で設定する。対象は `NSWindow.backgroundColor`。 | 完了 | [第123サイクルの結果](#第123サイクルの結果)を参照。 |
 | 124 | ウィンドウのタイトル表示を切り替える。対象は `NSWindow.titleVisibility`。 | 完了 | [第124サイクルの結果](#第124サイクルの結果)を参照。 |
-| 125 | 手動でのウィンドウリサイズを指定の寸法刻みに揃える。対象は `NSWindow.contentResizeIncrements`。 | 候補 | 刻みを切り替え、C からの寸法指定への影響も確認する。 |
+| 125 | 手動でのウィンドウリサイズを指定の寸法刻みに揃える。対象は `NSWindow.contentResizeIncrements`。 | 完了 | [第125サイクルの結果](#第125サイクルの結果)を参照。 |
+| 126 | スクロール領域の境界線を切り替える。対象は `NSScrollView.borderType`。 | 候補 |  C サンプルで枠の有無を変更して、スクロール位置と内容を扱えることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1056,3 +1057,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Hide Title で非表示にしている間も Dark のタイトルへ変更でき、チェックを外すと新しいタイトルが表示される状態に戻った。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第125サイクルの結果
+
+`libcocoa_window_set_content_resize_increments` は手動でのサイズ変更に使うコンテンツ幅・高さの刻みを設定する。正の有限値を取り、`1, 1` で既定値に戻す。 [AppKit のリサイズ刻み](https://developer.apple.com/documentation/appkit/nswindow/contentresizeincrements) · [利用例](../examples/image_zoom.c) · [テスト](../tests/window_frame.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。16 pt Resize Steps の切り替えで AppKit の刻み設定が変わり、Enlarge Window による指定寸法と画像の拡大操作が維持されることを確認した。ウィンドウ枠をポインターでドラッグしたときの刻みは未確認。 旧版 macOS と Intel 実機は実行未確認。
