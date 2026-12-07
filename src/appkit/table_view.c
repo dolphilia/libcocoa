@@ -70,16 +70,10 @@ static id createView(const char *className, CGRect frame) {
     return ((id (*)(id, SEL, CGRect))objc_msgSend)(view, sel_registerName("initWithFrame:"), frame);
 }
 
-libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
-    if ((rows == NULL && count != 0) || count > LONG_MAX ||
-        class_getClassMethod(objc_getClass("NSTextField"), sel_registerName("labelWithString:")) == NULL) {
+static CFArrayRef copyRows(const char *const *rows, size_t count) {
+    if ((rows == NULL && count != 0) || count > LONG_MAX) {
         return NULL;
     }
-    Class cls = tableDelegateClass();
-    if (cls == Nil) {
-        return NULL;
-    }
-
     CFMutableArrayRef values = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
     if (values == NULL) {
         return NULL;
@@ -92,6 +86,25 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
         }
         CFArrayAppendValue(values, value);
         CFRelease(value);
+    }
+    return values;
+}
+
+static void setRows(id table, CFArrayRef values) {
+    objc_setAssociatedObject(table, &rowsKey, (id)values, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
+    if (class_getClassMethod(objc_getClass("NSTextField"), sel_registerName("labelWithString:")) == NULL) {
+        return NULL;
+    }
+    Class cls = tableDelegateClass();
+    if (cls == Nil) {
+        return NULL;
+    }
+    CFArrayRef values = copyRows(rows, count);
+    if (!values) {
+        return NULL;
     }
 
     CGRect frame = CGRectMake(0, 0, 200, 120);
@@ -110,7 +123,7 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
         return NULL;
     }
 
-    objc_setAssociatedObject(table, &rowsKey, (id)values, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    setRows(table, values);
     CFRelease(values);
     objc_setAssociatedObject(table, &delegateKey, delegate, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 
@@ -130,6 +143,22 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
     ObjC_release(delegate);
     ObjC_release(table);
     return (libcocoa_ref)scroll;
+}
+
+bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count) {
+    if (!table) {
+        return false;
+    }
+    CFArrayRef values = copyRows(rows, count);
+    if (!values) {
+        return false;
+    }
+    id document = objectProperty((id)table, "documentView");
+    setObjectProperty(document, "deselectAll:", nil);
+    setRows(document, values);
+    CFRelease(values);
+    ((void (*)(id, SEL))objc_msgSend)(document, sel_registerName("reloadData"));
+    return true;
 }
 
 ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table) {

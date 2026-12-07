@@ -8,9 +8,11 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref table;
+    bool showingReplacement;
 } Example;
 
 static const char *const rows[] = {"りんご", "Pear 🍐", "Orange", "Peach"};
+static const char *const replacement[] = {"Kiwi", "Mango"};
 
 static void printSelection(void *context) {
     Example *example = context;
@@ -18,9 +20,20 @@ static void printSelection(void *context) {
     if (row < 0) {
         puts("No selection");
     } else {
-        printf("Row %td: %s\n", row, rows[row]);
+        const char *const *visible = example->showingReplacement ? replacement : rows;
+        printf("Row %td: %s\n", row, visible[row]);
     }
     fflush(stdout);
+}
+
+static void replaceRows(void *context) {
+    Example *example = context;
+    const char *const *next = example->showingReplacement ? rows : replacement;
+    size_t count = example->showingReplacement ? sizeof(rows) / sizeof(rows[0])
+                                                : sizeof(replacement) / sizeof(replacement[0]);
+    if (libcocoa_table_replace_rows(example->table, next, count)) {
+        example->showingReplacement = !example->showingReplacement;
+    }
 }
 
 static void start(void *context) {
@@ -31,9 +44,15 @@ static void start(void *context) {
         exit(EXIT_FAILURE);
     }
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 360, 220, "Table Rows");
-    libcocoa_ref button = libcocoa_control_button("Print Selection", printSelection, example);
-    libcocoa_window_layout(example->window, button, example->table, 12, 8);
-    libcocoa_release(button);
+    const libcocoa_ref buttons[] = {
+        libcocoa_control_button("Print Selection", printSelection, example),
+        libcocoa_control_button("Replace Rows", replaceRows, example),
+    };
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, buttons, 2);
+    libcocoa_window_layout(example->window, toolbar, example->table, 12, 8);
+    libcocoa_release(toolbar);
+    libcocoa_release(buttons[0]);
+    libcocoa_release(buttons[1]);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }

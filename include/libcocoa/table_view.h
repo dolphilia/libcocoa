@@ -12,6 +12,10 @@ extern "C" {
  * Returns NULL for invalid input or if the view cannot be created. */
 libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count);
 
+/* Copies the replacement rows and clears selection. NULL with count zero
+ * empties the table. On failure the data and selection stay unchanged. */
+bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count);
+
 /* Zero-based row index, or -1 when there is no selection. */
 ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table);
 /* Pass -1 to clear selection. An out-of-range row returns false and

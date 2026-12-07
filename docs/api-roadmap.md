@@ -61,7 +61,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 11 | URL を開くアプリを指定し、処理結果を C で受け取る。`openURLs:withApplicationAtURL:configuration:completionHandler:`。 | 完了 | [第11サイクルの結果](#第11サイクルの結果)を参照。 |
 | 12 | URL を開く既定のアプリを起動前に調べる。`URLForApplicationToOpenURL:`。 | 完了 | [第12サイクルの結果](#第12サイクルの結果)を参照。 |
 | 13 | 一つ以上のファイル URL をペーストボードから受け渡す。`readObjectsForClasses:options:` と `NSPasteboardURLReadingFileURLsOnlyKey`。 | 完了 | [第13サイクルの結果](#第13サイクルの結果)を参照。 |
-| 14 | 表示中のテーブルの文字列行をまとめて入れ替える。`NSTableView.reloadData` と `deselectAll:`。 | 候補 | 次回はデータソースと選択状態の更新順序を確認し、行数が減る場合と空の一覧への切り替えを検証する。 |
+| 14 | 表示中のテーブルの文字列行をまとめて入れ替える。`NSTableView.reloadData` と `deselectAll:`。 | 完了 | [第14サイクルの結果](#第14サイクルの結果)を参照。 |
+| 15 | テーブルの行選択・選択解除を C コールバックで通知する。`tableViewSelectionDidChange:`。 | 候補 | 次回はデリゲートの通知条件を調べ、ユーザー操作と C API による選択、購読解除を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -151,3 +152,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。専用ペーストボードで、空白と日本語を含む二つのパスの往復、項目の順序、一般の URL が混在する場合の絞り込み、不正な書き込みが既存内容を保持することを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第14サイクルの結果
+
+`libcocoa_table_replace_rows` を追加した。macOS 10.12 以降で、すべての UTF-8 文字列をコピーしてから、メインスレッドで選択を解除し、同じビューを `reloadData` で更新する。無効な入力で失敗した場合は、表示中の行と選択が保持される。 [Apple の再読み込みリファレンス](https://developer.apple.com/documentation/appkit/nstableview/reloaddata()) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。選択中の一覧を短い一覧に差し替え、同じビューで新しいセルを表示し、選択が解除されたことを確認した。C のテストでは入力バッファのコピー、空の一覧、無効な UTF-8 の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。
