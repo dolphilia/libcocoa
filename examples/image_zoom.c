@@ -12,6 +12,7 @@ typedef struct {
     const char *path;
     libcocoa_ref window;
     libcocoa_ref scroll;
+    libcocoa_ref aspect;
 } Example;
 
 static void zoom_in(void *context)
@@ -25,6 +26,13 @@ static void reset_zoom(void *context)
 {
     Example *example = context;
     libcocoa_scroll_view_set_magnification(example->scroll, 1);
+}
+
+static void change_aspect(void *context)
+{
+    Example *example = context;
+    bool locked = libcocoa_checkbox_checked(example->aspect);
+    libcocoa_window_set_content_aspect_ratio(example->window, locked ? 4 : 0, locked ? 3 : 0);
 }
 
 static void start(void *context)
@@ -49,18 +57,19 @@ static void start(void *context)
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 510, 370, "Image Zoom");
     libcocoa_ref zoom = libcocoa_control_button("Zoom In", zoom_in, example);
     libcocoa_ref reset = libcocoa_control_button("Reset Zoom", reset_zoom, example);
-    if (!example->window || !zoom || !reset ||
+    example->aspect = libcocoa_control_checkbox("Lock 4:3 Window", false, change_aspect, example);
+    if (!example->window || !zoom || !reset || !example->aspect ||
         !libcocoa_scroll_view_enable_magnification(example->scroll, 0.5, 4)) {
         fputs("Could not create the zoom window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {zoom, reset};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
+    const libcocoa_ref controls[] = {zoom, reset, example->aspect};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
     libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_release(zoom);
     libcocoa_release(reset);
-    libcocoa_window_minimum(example->window, 240, 160);
+    libcocoa_window_minimum(example->window, 330, 160);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -70,6 +79,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
+    libcocoa_release(example->aspect);
 }
 
 int main(int argc, char **argv)

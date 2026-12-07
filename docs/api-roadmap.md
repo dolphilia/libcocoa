@@ -13,18 +13,21 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [グリッドビュー](../include/libcocoa/grid_view.h) | 行と列を指定してビューを整列し、行間と列間を設定する。 |
-| [分割ビュー](../include/libcocoa/split_view.h) | 二つのビューを横または縦に並べ、区切り位置を割合で指定する。区切り位置を次回起動時に復元できる。 |
-| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | 標準フレームへのズームと元のフレームへの復帰、対応ファイルと未保存状態の表示、外観と副題、名前付き設定への UTF-8 文字列の保存。 |
-| [タブ](../include/libcocoa/tab_view.h)、[スクロール](../include/libcocoa/scroll_view.h)、[ポップオーバー](../include/libcocoa/popover.h) | 子ビューの切り替え、指定領域の表示、基準ビューに付随する詳細の表示と終了。 |
-| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧の表示と差し替え、列見出し、指定行へのスクロール、複数行選択、選択変更とダブルクリックの通知。 |
+| [分割ビュー](../include/libcocoa/split_view.h) | 左右または上下の2ペイン、区切りのスタイル、位置の読み書きと復元。 |
+| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウのズームと復元、コンテンツの縦横比、対応ファイルと未保存状態、外観と副題、UTF-8 の設定保存。 |
+| [タブ](../include/libcocoa/tab_view.h) | 内容ビューの切り替え、タブの改名、選択変更の通知。 |
+| [スクロール](../include/libcocoa/scroll_view.h) | 指定領域への移動、拡大縮小、縦横のスクロールバー、文書に対する表示範囲の取得。 |
+| [ポップオーバー](../include/libcocoa/popover.h) | 基準ビューに付随する詳細の表示、表示に使う辺、閉じ方の指定。 |
+| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧、列見出しと並べ替え、行の高さ・背景・区切り線、指定行への移動と表示行範囲、複数行選択、選択とダブルクリックの通知。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
-| [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 編集中の検索文字列の通知、選択肢の登録、選択番号とタイトルの取得。 |
-| [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値の調整と目盛りへのスナップ、進捗割合とスピナーの表示、警告と危険のしきい値付きの容量表示。 |
-| [ステッパー](../include/libcocoa/stepper.h)、[セグメント](../include/libcocoa/segmented_control.h)、[日時](../include/libcocoa/date_picker.h) | 数値の増減、ラベル付きの単一選択、ローカル表示の日時の読み書きと上下限の設定。 |
-| [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態を読み書きして変更を C に通知する。選んだ色を sRGB RGBA で読み書きする。 |
+| [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 入力時・確定時の検索通知、ポップアップ項目の有効化と選択通知、選択番号とタイトルの取得。 |
+| [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値の調整と目盛りへのスナップ、操作中の通知、進捗と停止中のスピナー表示、警告と危険のしきい値の更新。 |
+| [ステッパー](../include/libcocoa/stepper.h)と[セグメント](../include/libcocoa/segmented_control.h) | 数値の増減・回り込み・自動反復、セグメントの選択・有効化・ツールチップ。 |
+| [日時](../include/libcocoa/date_picker.h) | 日時の上下限、日付・時刻の表示項目、フィールドとカレンダーの切り替え、確定通知。 |
+| [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態の読み書きと変更通知、色選択の通知と sRGB RGBA の読み書き。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
-| [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ドロップのファイル URL を C に通知し、ローカル画像を縦横比を保って表示する。 |
+| [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ファイル URL のドロップ通知、ローカル画像の拡大縮小・枠・配置の設定。 |
 | [ファイル履歴](../include/libcocoa/recent_documents.h)と[ファイル情報](../include/libcocoa/file_info.h) | 最近開いたファイルの登録と一覧取得、種類とバイト数の読み出し。 |
 | [グループ枠](../include/libcocoa/box.h)と[コンテキストメニュー](../include/libcocoa/context_menu.h) | コントロールのグループ化と、ビューのメニューから C アクションを実行。 |
 | [マスク入力](../include/libcocoa/secure_entry.h)と[テキスト編集](../include/libcocoa/text_editor.h) | マスク入力の読み出し・消去。プレーンテキストの Undo・Redo、検索、選択と置換、UTF-8 ファイル入出力、閲覧モードと表示設定、本文と選択の変更通知。 |
@@ -160,7 +163,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 97 | 容量表示の利用中に警告と危険のしきい値を更新する。対象は `NSLevelIndicator.warningValue` と `criticalValue`。 | 完了 | [第97サイクルの結果](#第97サイクルの結果)を参照。 |
 | 98 | ポップオーバーの自動終了方法を用途に合わせて選べるようにする。対象は `NSPopover.behavior`。 | 完了 | [第98サイクルの結果](#第98サイクルの結果)を参照。 |
 | 99 | ポップオーバーを表示する基準ビューの辺を指定する。対象は `showRelativeToRect:ofView:preferredEdge:`。 | 完了 | [第99サイクルの結果](#第99サイクルの結果)を参照。 |
-| 100 | 画像を見るウィンドウを指定の縦横比でリサイズできるようにする。対象は `NSWindow.contentAspectRatio`。 | 候補 | 次回はコンテンツの縦横比を設定・解除し、画像の拡大操作が独立して動くことを確認する。 |
+| 100 | 画像を見るウィンドウを指定の縦横比でリサイズできるようにする。対象は `NSWindow.contentAspectRatio`。 | 完了 | [第100サイクルの結果](#第100サイクルの結果)を参照。 |
+| 101 | プレビューのコンテンツを指定した最大寸法までに制限する。対象は `NSWindow.contentMaxSize`。 | 候補 | 次回は最大寸法を設定・解除し、既存の最小寸法と組み合わせたサイズ変更を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -841,10 +845,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 ## 第98サイクルの結果
 
-`libcocoa_popover_set_behavior` はポップオーバーの閉じ方を、一時表示、半一時表示、アプリによる明示的な終了から選ぶ。 [NSPopover の動作](https://developer.apple.com/documentation/appkit/nspopover/behavior-swift.property) · [利用例](../examples/window_details.c) · [テスト](../tests/popover.c)
+`libcocoa_popover_set_behavior` はポップオーバーの閉じ方を選ぶ。基準ウィンドウ内の操作で閉じる方式や、アプリが明示的に閉じる方式を指定できる。 [NSPopover の動作](https://developer.apple.com/documentation/appkit/nspopover/behavior-swift.property) · [利用例](../examples/window_details.c) · [テスト](../tests/popover.c)
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
-- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Details で一時表示のポップオーバーを開き、Keep Details Open の選択後はアプリが終了を管理するモードで開くことを確認した。両方で Close Details が機能し、半一時表示の設定と無効な値の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Details で一時表示のポップオーバーを開き、Keep Details Open の選択後はアプリが閉じ方を管理するモードで開くことを確認した。両方で Close Details が機能した。基準ウィンドウ内の操作で閉じるモードの設定と無効な値の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
 
 ## 第99サイクルの結果
 
@@ -852,3 +856,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ボタンの右側と下側にポップオーバーが表示され、座標方向が異なる通常のビューでは上側にも表示できた。基準ビューとポップオーバーの実際の画面位置を比較した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第100サイクルの結果
+
+`libcocoa_window_set_content_aspect_ratio` は、ユーザーがウィンドウをリサイズする際のコンテンツ幅と高さの比率を AppKit に設定する。幅と高さにともに 0 を渡すと解除する。 [NSWindow のコンテンツ縦横比](https://developer.apple.com/documentation/appkit/nswindow/contentaspectratio) · [利用例](../examples/image_zoom.c) · [テスト](../tests/window_frame.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Lock 4:3 Window でネイティブの縦横比が設定・解除され、切り替え自体でウィンドウのフレームが変わらず、画像のズームも独立して動作した。不正な入力で現在の比率を維持することをテストした。実マウスによるウィンドウ端のドラッグは未確認。Rosetta でも全47件のテストが通過した。 旧版 macOS と Intel 実機は実行未確認。

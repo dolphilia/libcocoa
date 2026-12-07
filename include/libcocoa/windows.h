@@ -61,6 +61,10 @@ void libcocoa_window_focus(libcocoa_ref window);
 void libcocoa_window_offset(libcocoa_ref window, double x, double y);
 long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
 void libcocoa_window_size(libcocoa_ref window, double width, double height);
+/* Constrains user resizing to the given content width-to-height ratio.
+ * Use finite positive dimensions, or two zeros to clear the constraint.
+ * Invalid input leaves the current constraint unchanged. */
+bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height);
 /* Main thread. Restores the stored frame and enables automatic frame saving
  * under a unique UTF-8 name in this app's preferences. Call after applying
  * initial positioning. NULL or an empty name disables automatic saving.

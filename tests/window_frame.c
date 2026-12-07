@@ -2,6 +2,7 @@
 #include <libcocoa/windows.h>
 
 #include <stdio.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -26,6 +27,16 @@ int main(void)
     libcocoa_ref first = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "First");
     libcocoa_ref second = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "Second");
     CHECK(first && second);
+    SEL ratio = sel_registerName("contentAspectRatio");
+    CGSize (*get_size)(id, SEL) = (CGSize (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_window_set_content_aspect_ratio(NULL, 4, 3));
+    CHECK(libcocoa_window_set_content_aspect_ratio(first, 4, 3));
+    CHECK(CGSizeEqualToSize(get_size((id)first, ratio), CGSizeMake(4, 3)));
+    CHECK(!libcocoa_window_set_content_aspect_ratio(first, NAN, 3));
+    CHECK(!libcocoa_window_set_content_aspect_ratio(first, 4, 0));
+    CHECK(CGSizeEqualToSize(get_size((id)first, ratio), CGSizeMake(4, 3)));
+    CHECK(libcocoa_window_set_content_aspect_ratio(first, 0, 0));
+    CHECK(CGSizeEqualToSize(get_size((id)first, ratio), CGSizeZero));
     CHECK(!libcocoa_window_zoomed(NULL));
     CHECK(!libcocoa_window_set_zoomed(NULL, true));
     CHECK(!libcocoa_window_set_zoomed(first, true));

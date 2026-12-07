@@ -2,6 +2,8 @@
 #include "libcocoa/windows.h"
 #include "libcocoa/common/objc_utils.h"
 
+#include <math.h>
+
 extern id const NSAppearanceNameAqua __attribute__((weak_import));
 extern id const NSAppearanceNameDarkAqua __attribute__((weak_import));
 
@@ -9,6 +11,19 @@ static bool is_kind_of(libcocoa_ref object, const char *class_name)
 {
     return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
         (id)object, sel_registerName("isKindOfClass:"), objc_getClass(class_name));
+}
+
+bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height)
+{
+    if (!is_kind_of(window, "NSWindow")) return false;
+    if (width != 0 || height != 0) {
+        if (!isfinite(width) || !isfinite(height) || width <= 0 || height <= 0) return false;
+        double ratio = width / height;
+        if (!isfinite(ratio) || ratio == 0) return false;
+    }
+    ((void (*)(id, SEL, CGSize))objc_msgSend)((id)window, sel_registerName("setContentAspectRatio:"),
+        CGSizeMake(width, height));
+    return true;
 }
 
 static bool frame_name_in_use(id window, libcocoa_ref name) {
