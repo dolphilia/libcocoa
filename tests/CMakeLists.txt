@@ -15,6 +15,11 @@ target_link_libraries(libcocoa_text_input PRIVATE libcocoa)
 add_test(NAME libcocoa_text_input COMMAND libcocoa_text_input)
 set_tests_properties(libcocoa_text_input PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_stack_view stack_view.c)
+target_link_libraries(libcocoa_stack_view PRIVATE libcocoa)
+add_test(NAME libcocoa_stack_view COMMAND libcocoa_stack_view)
+set_tests_properties(libcocoa_stack_view PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_text_layout text_layout.c)
 target_link_libraries(libcocoa_text_layout PRIVATE libcocoa)
 add_test(NAME libcocoa_text_layout COMMAND libcocoa_text_layout)

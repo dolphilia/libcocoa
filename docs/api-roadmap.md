@@ -10,6 +10,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | --- | --- |
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
+| [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
@@ -48,8 +49,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 2 | C からラベルと入力欄を置き、入力値を読む。`NSTextField` と `NSControl` の文字列操作。 | 完了 | [第2サイクルの結果](#第2サイクルの結果)を参照。 |
 | 3 | ファイルを一つ選び、結果を C で扱う。`NSOpenPanel` と選択結果に必要な Foundation の操作。 | 完了 | [第3サイクルの結果](#第3サイクルの結果)を参照。 |
 | 4 | 保存先を選ぶ。`NSSavePanel` の初期ファイル名と選択した URL。 | 完了 | [第4サイクルの結果](#第4サイクルの結果)を参照。 |
-| 5 | コントロールを縦横に並べる。`NSStackView`、並びの方向、間隔。 | 候補 | 次回は SDK で方向と間隔の型を確認し、テキスト入力例の固定配置をスタックで表現する。表示とサイズ変更を検証する。 |
-| 後続 | 独自のデリゲートを持つアプリやウィンドウからも C でライフサイクル通知を受け取る。 | 候補 | `NSNotificationCenter` による購読と、購読を解除するタイミングを調べる。 |
+| 5 | コントロールを縦横に並べる。`NSStackView`、並びの方向、間隔。 | 完了 | [第5サイクルの結果](#第5サイクルの結果)を参照。 |
+| 6 | 独自のデリゲートを持つアプリでも、終了を C に通知する。`NSApplicationWillTerminateNotification`。 | 候補 | 次回は SDK の終了通知の送出条件と既存のウィンドウ通知購読 API の解除処理を確認し、デリゲートとの併用と購読解除を C から検証する。 |
 
 ## 初回サイクルの結果
 
@@ -76,3 +77,10 @@ macOS 10.12 以降で、ラベルと編集欄を生成できるようにした�
 `NSSavePanel_savePanel` とファイル名欄の読み書きを追加した。ファイル名欄は macOS 10.6 以降で使え、パネルが `NSString` をコピーする。保存先を確定した後は、共通のモーダル API から返る借用 URL を C のバッファにコピーできる。 [Apple の NSSavePanel リファレンス](https://developer.apple.com/documentation/appkit/nssavepanel/namefieldstringvalue?language=objc) · [利用例](../examples/choose_save_path.c) · [テスト](../tests/save_panel.c)
 
 macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビルドと CTest 5 件を確認した。インストール済みライブラリからリンクしたテストと、実際のパネルでのキャンセルおよび正常終了は、Apple Silicon と Rosetta の両方で確認した。Apple Silicon では、実際の保存パネルで日本語と空白を含むファイル名を確定し、指定フォルダのパスと終了コード 0 を確認した。出力先フォルダが空のままであることも確認した。
+
+## 第5サイクルの結果
+
+`NSStackView_create`、方向と間隔の設定、`NSStackView_addArrangedSubview` を追加した。方向は `NSInteger` を基底とする列挙型、間隔は `CGFloat` で、C から型を合わせて `objc_msgSend` で送る。スタックの生成と子ビューの追加は macOS 10.11 以降で使える。メインスレッドで操作し、生成したスタックの所有分は `ObjC_release` で解放する。スタックは追加された子ビューを保持する。 [Apple の NSStackView リファレンス](https://developer.apple.com/documentation/appkit/nsstackview) · [利用例](../examples/text_input.c) · [テスト](../tests/stack_view.c)
+
+- macOS 15.8.3 と macOS 15.5 SDK で、`-DCMAKE_OSX_ARCHITECTURES='arm64;x86_64'` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全7件が通過し、同じ7本を `arch -x86_64` でも実行した。スタックのテストでは、子ビューの順番と保持、配置の間隔、縦横の切り替え、ウィンドウのサイズ変更への追従を検証した。
+- `cmake --install` でインストールし、別の CMake プロジェクトで `find_package(libcocoa CONFIG REQUIRED)` から C の利用例とテストをリンクした。Apple Silicon と Rosetta の両方でスタックのテストを実行した。同じインストール済みライブラリと `text_input` のソースを使った GUI 検証では、表示、横幅の拡大・縮小、日本語と絵文字および空欄の Print 出力、ウィンドウのクローズ、Quit による終了を両方で確認した。macOS 10.11 と Intel 実機は実行未確認。

@@ -2,6 +2,7 @@
 #import <objc/runtime.h>
 
 #include "libcocoa/interface.h"
+#include "libcocoa/appkit/stack_view.h"
 #include "libcocoa/views.h"
 
 @interface LibcocoaAction : NSObject <NSMenuItemValidation> {
@@ -182,9 +183,10 @@ libcocoa_ref libcocoa_stack_create(bool vertical, double spacing, const libcocoa
         [views addObject:(__bridge NSView *)items[i]];
     }
     NSStackView *stack = [NSStackView stackViewWithViews:views];
-    stack.orientation = vertical ? NSUserInterfaceLayoutOrientationVertical : NSUserInterfaceLayoutOrientationHorizontal;
+    NSStackView_setOrientation(stack, vertical ? NSUserInterfaceLayoutOrientationVertical
+                                                : NSUserInterfaceLayoutOrientationHorizontal);
     if (vertical) stack.alignment = NSLayoutAttributeLeading;
-    stack.spacing = spacing;
+    NSStackView_setSpacing(stack, spacing);
     return (__bridge_retained libcocoa_ref)stack;
 }
 

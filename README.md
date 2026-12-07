@@ -15,6 +15,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | 用途 | ヘッダー |
 | --- | --- |
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
+| スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
@@ -126,7 +127,7 @@ libcocoa/
 
 `minimal_window` は、アプリの起動完了時とウィンドウのクローズ時に端末へメッセージを出力します。ウィンドウを閉じた後は、アプリケーションメニューの Quit で終了できます。
 
-`text_input` は編集欄の値を Print ボタンで端末に出力します。ラベルと編集欄の生成には macOS 10.12 以降が必要です。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
+`text_input` は編集欄と Print ボタンを横向きの `NSStackView` に並べます。ウィンドウの幅を変えると編集欄も伸縮し、Print ボタンを押すと入力値を端末に出力します。スタックの生成と子ビューの追加は macOS 10.11 以降、ラベルと編集欄の生成は macOS 10.12 以降で使えます。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 
 `open_file` はファイルを一つ選び、選択したパスを端末へ出力します。最初の引数で開始フォルダを指定できます。`NSSavePanel_runModal` が `NSModalResponseOK` を返した場合に、`NSSavePanel_URL` から借用 URL を取得します。macOS 10.9 以降では `NSURL_getFileSystemRepresentation` でパスを呼び出し側のバッファへコピーできます。
 
