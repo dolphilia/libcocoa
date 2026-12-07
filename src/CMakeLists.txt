@@ -32,6 +32,7 @@ set(LIBCOCOA_SOURCES
     appkit/pasteboard.c
     appkit/panels.m
     appkit/save_panel.c
+    foundation/preferences.c
     foundation/url.c
 )
 
