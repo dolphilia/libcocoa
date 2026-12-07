@@ -56,3 +56,18 @@ bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fr
         split, sel_registerName("setPosition:ofDividerAtIndex:"), position, 0);
     return true;
 }
+
+bool libcocoa_split_view_set_autosave_name(libcocoa_ref split_view, const char *name)
+{
+    id split = (id)split_view;
+    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(split, sel_registerName("isKindOfClass:"),
+        objc_getClass("NSSplitView"))) {
+        return false;
+    }
+    libcocoa_ref value = name && *name ? libcocoa_string_from_utf8(name) : NULL;
+    if (name && *name && !value) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)(split, sel_registerName("setAutosaveName:"), (id)value);
+    return true;
+}

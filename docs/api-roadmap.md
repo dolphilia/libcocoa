@@ -71,7 +71,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 18 | C で進捗割合を設定してバーに反映する。`NSProgressIndicator` の `doubleValue`。 | 完了 | [第18サイクルの結果](#第18サイクルの結果)を参照。 |
 | 19 | C からスライダーの値を読み書きし、進捗バーに反映する。`NSSlider` の範囲と `doubleValue`。 | 完了 | [第19サイクルの結果](#第19サイクルの結果)を参照。 |
 | 20 | 二つの子ビューをサイズ変更可能な領域に並べ、区切り位置を C から変更する。`NSSplitView`。 | 完了 | [第20サイクルの結果](#第20サイクルの結果)を参照。 |
-| 21 | 分割ビューの区切り位置を次回起動時に復元する。`NSSplitView.autosaveName`。 | 候補 | 次回は保存名のスコープと復元時の制約を SDK で確認し、専用の一時設定に保存した区切り位置が再起動後に復元されるかを検証する。 |
+| 21 | 分割ビューの区切り位置を次回起動時に復元する。`NSSplitView.autosaveName`。 | 完了 | [第21サイクルの結果](#第21サイクルの結果)を参照。 |
+| 22 | ウィンドウの位置と大きさを次回起動時に復元する。`NSWindow.setFrameAutosaveName:`。 | 候補 | 次回は名前の重複時の戻り値とウィンドウ生成時の復元順序を確認し、移動とリサイズの両方を再起動後に検証する。 |
 
 ## 初回サイクルの結果
 
@@ -210,3 +211,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全16件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一覧の選択が詳細欄に反映され、区切りをマウスで動かせた。ウィンドウを広げてから Center Divider を押すと中央に戻った。横並びと縦積み、初期位置、範囲外の入力もテストした。全16テストを Rosetta 上の `arch -x86_64` でも実行した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第21サイクルの結果
+
+`libcocoa_split_view_set_autosave_name` を追加した。C から UTF-8 の保存名を渡すと、AppKit が分割位置をアプリの設定に保存・復元する。ペインの配置後にメインスレッドで設定し、別々に保存する分割ビューには異なる名前を付ける。空文字列または `NULL` で自動保存を無効にできる。 [Apple の分割ビュー自動保存リファレンス](https://developer.apple.com/documentation/appkit/nssplitview/autosavename-swift.property) · [利用例](../examples/split_details.c) · [テスト](../tests/split_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全16件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一時的なアプリ設定を使い、区切りを実際にドラッグした後に終了し、別プロセスで左ペインの幅が164.5ポイントに復元された。無効な UTF-8 と自動保存の解除もテストした。 旧版 macOS と Intel 実機は実行未確認。

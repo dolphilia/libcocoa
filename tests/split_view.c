@@ -6,6 +6,8 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -63,6 +65,17 @@ static int check_split(bool side_by_side)
     double lead = extent(first, side_by_side);
     double trail = extent(second, side_by_side);
     CHECK(lead > first_quarter && trail > 0 && fabs(lead / (lead + trail) - 0.65) < 0.01);
+
+    char name[64];
+    snprintf(name, sizeof(name), "libcocoa-split-test-%ld", (long)getpid());
+    CHECK(!libcocoa_split_view_set_autosave_name(first, name));
+    CHECK(libcocoa_split_view_set_autosave_name(split, name));
+    CHECK(!libcocoa_split_view_set_autosave_name(split, "\xff"));
+    SEL autosave = ObjC_selRegisterName("autosaveName");
+    id saved_name = ((id (*)(id, SEL))objc_msgSend)((id)split, autosave);
+    CHECK(saved_name && strcmp(NSString_UTF8String(saved_name), name) == 0);
+    CHECK(libcocoa_split_view_set_autosave_name(split, NULL));
+    CHECK(((id (*)(id, SEL))objc_msgSend)((id)split, autosave) == nil);
 
     libcocoa_view_detach(second);
     CHECK(!libcocoa_split_view_set_divider_fraction(split, 0.5));

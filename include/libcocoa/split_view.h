@@ -16,6 +16,12 @@ libcocoa_ref libcocoa_split_view_create(libcocoa_ref first, libcocoa_ref second,
  * if there is no movable divider. */
 bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fraction);
 
+/* Main thread. Enables AppKit's automatic saving and restoration of pane
+ * sizes under a stable UTF-8 name in the app's preferences. Set it once the
+ * panes are laid out. Use a distinct name for each independently saved
+ * split view. NULL or an empty string disables autosaving. */
+bool libcocoa_split_view_set_autosave_name(libcocoa_ref split_view, const char *name);
+
 #ifdef __cplusplus
 }
 #endif
