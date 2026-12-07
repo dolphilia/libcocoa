@@ -95,6 +95,9 @@ target_link_libraries(editor_options PRIVATE libcocoa)
 add_executable(table_rows table_rows.c)
 target_link_libraries(table_rows PRIVATE libcocoa)
 
+add_executable(table_style table_style.c)
+target_link_libraries(table_style PRIVATE libcocoa)
+
 add_executable(search_rows search_rows.c)
 target_link_libraries(search_rows PRIVATE libcocoa)
 

@@ -2,6 +2,7 @@
 #include <libcocoa/table_view.h>
 
 #include <stdio.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -77,6 +78,11 @@ int main(void) {
     memset(first, 'x', sizeof(first) - 1);
 
     id document = ((id (*)(id, SEL))objc_msgSend)((id)table, ObjC_selRegisterName("documentView"));
+    CHECK(libcocoa_table_set_row_height(table, 32));
+    CHECK(!libcocoa_table_set_row_height(table, NAN));
+    CHECK(!libcocoa_table_set_row_height(table, 0));
+    CHECK(!libcocoa_table_set_row_height(NULL, 32));
+    CHECK(((CGFloat (*)(id, SEL))objc_msgSend)(document, sel_registerName("rowHeight")) == 32);
     id (*getObject)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
     SEL getHeader = sel_registerName("headerView");
     CHECK(!getObject(document, getHeader));

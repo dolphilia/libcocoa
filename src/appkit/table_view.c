@@ -4,6 +4,7 @@
 #include "libcocoa/common/objc_utils.h"
 
 #include <limits.h>
+#include <math.h>
 
 static char rowsKey;
 static char delegateKey;
@@ -237,6 +238,17 @@ bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title) {
         setObjectProperty(document, "setHeaderView:", header);
     }
     setBoolProperty(header, "setNeedsDisplay:", YES);
+    return true;
+}
+
+bool libcocoa_table_set_row_height(libcocoa_ref table, double height) {
+    id document = tableDocument(table);
+    if (!document || !isfinite(height) || height < 1) {
+        return false;
+    }
+    const NSInteger custom = 0; /* NSTableViewRowSizeStyleCustom */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(document, sel_registerName("setRowSizeStyle:"), custom);
+    ((void (*)(id, SEL, CGFloat))objc_msgSend)(document, sel_registerName("setRowHeight:"), height);
     return true;
 }
 
