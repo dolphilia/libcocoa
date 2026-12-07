@@ -194,7 +194,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 127 | 不要なスクロールバーを自動で隠す。対象は `NSScrollView.autohidesScrollers`。 | 完了 | [第127サイクルの結果](#第127サイクルの結果)を参照。 |
 | 128 | スクロール領域の背景を描くか選ぶ。対象は `NSScrollView.drawsBackground`。 | 完了 | [第128サイクルの結果](#第128サイクルの結果)を参照。 |
 | 129 | 文書座標でビューポートの移動先を直接指示する。対象は `NSView.scrollPoint:`。 | 完了 | [第129サイクルの結果](#第129サイクルの結果)を参照。 |
-| 130 | 2ペインを左右と上下の間で切り替える。対象は `NSSplitView.vertical`。 | 候補 | 項目と詳細の選択を維持してペインだけを並べ替えることを確認する。 |
+| 130 | 2ペインを左右と上下の間で切り替える。対象は `NSSplitView.vertical`。 | 完了 | [第130サイクルの結果](#第130サイクルの結果)を参照。 |
+| 131 | タブの表示位置を指定する。対象は `NSTabView.tabPosition`。 | 候補 | ページや選択を維持してタブを上部から下部へ移動する。 |
 
 ## 初回サイクルの結果
 
@@ -1096,3 +1097,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Middle で文書座標の y=360 に移動し、前後のランドマークへ引き続き移動できることを確認した。テストは領域を外れた座標が上下左右の端で制限されることを確認する。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第130サイクルの結果
+
+`libcocoa_split_view_set_side_by_side` は macOS 10.11 以降でペインを左右、または上下に並べる。AppKit が両方向で位置を求められる場合は区切りの割合を維持する。 [AppKit の区切り方向](https://developer.apple.com/documentation/appkit/nssplitview/isvertical) · [利用例](../examples/split_details.c) · [テスト](../tests/split_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一覧の梨を選んで Stack Panes を切り替え、上下と左右の配置で同じ一覧、選択行、詳細が残ることを確認した。 C テストは中央以外の割合も比較した。 旧版 macOS と Intel 実機は実行未確認。

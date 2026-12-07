@@ -38,6 +38,23 @@ libcocoa_ref libcocoa_split_view_create(libcocoa_ref first, libcocoa_ref second,
     return (libcocoa_ref)split;
 }
 
+bool libcocoa_split_view_set_side_by_side(libcocoa_ref split_view, bool side_by_side)
+{
+    if (!is_split_view(split_view) ||
+        !class_getInstanceMethod(object_getClass((id)split_view), sel_registerName("arrangedSubviews"))) {
+        return false;
+    }
+    id split = (id)split_view;
+    BOOL vertical = ((BOOL (*)(id, SEL))objc_msgSend)(split, sel_registerName("isVertical"));
+    if ((bool)vertical == side_by_side) return true;
+
+    double fraction = libcocoa_split_view_divider_fraction(split_view);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(split, sel_registerName("setVertical:"), side_by_side);
+    ((void (*)(id, SEL))objc_msgSend)(split, sel_registerName("adjustSubviews"));
+    if (isfinite(fraction)) libcocoa_split_view_set_divider_fraction(split_view, fraction);
+    return true;
+}
+
 bool libcocoa_split_view_set_divider_style(libcocoa_ref split_view, libcocoa_split_divider_style style)
 {
     NSInteger native;

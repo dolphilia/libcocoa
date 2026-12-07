@@ -75,6 +75,14 @@ static int check_split(bool side_by_side)
     CHECK(lead > first_quarter && trail > 0 && fabs(lead / (lead + trail) - 0.65) < 0.01);
     CHECK(fabs(libcocoa_split_view_divider_fraction(split) - 0.65) < 0.01);
 
+    CHECK(!libcocoa_split_view_set_side_by_side(first, !side_by_side));
+    CHECK(libcocoa_split_view_set_side_by_side(split, !side_by_side));
+    CHECK(extent(first, !side_by_side) > 0 && extent(second, !side_by_side) > 0);
+    CHECK(fabs(libcocoa_split_view_divider_fraction(split) - 0.65) < 0.01);
+    CHECK(libcocoa_view_parent(first) == split && libcocoa_view_parent(second) == split);
+    CHECK(libcocoa_split_view_set_side_by_side(split, side_by_side));
+    CHECK(fabs(libcocoa_split_view_divider_fraction(split) - 0.65) < 0.01);
+
     char name[64];
     snprintf(name, sizeof(name), "libcocoa-split-test-%ld", (long)getpid());
     CHECK(!libcocoa_split_view_set_autosave_name(first, name));

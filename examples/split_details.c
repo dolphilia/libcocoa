@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref editor;
     libcocoa_ref wide;
     libcocoa_ref position;
+    libcocoa_ref stack_panes;
 } Example;
 
 static const char *const rows[] = {"りんご", "梨", "Orange"};
@@ -58,6 +59,13 @@ static void change_divider_style(void *context)
     show_position(context);
 }
 
+static void change_orientation(void *context)
+{
+    Example *example = context;
+    libcocoa_split_view_set_side_by_side(example->split, !libcocoa_checkbox_checked(example->stack_panes));
+    show_position(context);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -66,9 +74,10 @@ static void start(void *context)
     libcocoa_ref log = libcocoa_text_log("Item Details", 14, 10, &example->editor);
     example->split = libcocoa_split_view_create(example->table, log, true);
     example->wide = libcocoa_control_checkbox("Wide Divider", false, change_divider_style, example);
+    example->stack_panes = libcocoa_control_checkbox("Stack Panes", false, change_orientation, example);
     example->position = libcocoa_control_label("");
     libcocoa_release(log);
-    if (!example->window || !example->split || !example->wide || !example->position) {
+    if (!example->window || !example->split || !example->wide || !example->position || !example->stack_panes) {
         fputs("Could not create the split window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -76,9 +85,15 @@ static void start(void *context)
     show_details(example, -1);
     libcocoa_ref button = libcocoa_control_button("Center Divider", center_divider, example);
     libcocoa_ref read = libcocoa_control_button("Read Divider", show_position, example);
-    const libcocoa_ref controls[] = {button, example->wide, read, example->position};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 4);
-    libcocoa_window_layout(example->window, toolbar, example->split, 12, 8);
+    const libcocoa_ref controls[] = {button, read, example->position};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
+    const libcocoa_ref toggles[] = {example->wide, example->stack_panes};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 2);
+    const libcocoa_ref rows[] = {toolbar, options};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 2);
+    libcocoa_window_layout(example->window, header, example->split, 12, 8);
+    libcocoa_release(header);
+    libcocoa_release(options);
     libcocoa_release(toolbar);
     libcocoa_release(button);
     libcocoa_release(read);
@@ -96,6 +111,7 @@ static void shutdown(void *context)
     libcocoa_release(example->split);
     libcocoa_release(example->table);
     libcocoa_release(example->wide);
+    libcocoa_release(example->stack_panes);
     libcocoa_release(example->position);
 }
 
