@@ -83,6 +83,12 @@ int main(void) {
     CHECK(!libcocoa_table_set_row_height(table, 0));
     CHECK(!libcocoa_table_set_row_height(NULL, 32));
     CHECK(((CGFloat (*)(id, SEL))objc_msgSend)(document, sel_registerName("rowHeight")) == 32);
+    SEL alternating = sel_registerName("usesAlternatingRowBackgroundColors");
+    CHECK(!libcocoa_table_set_alternating_rows(NULL, true));
+    CHECK(libcocoa_table_set_alternating_rows(table, true));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)(document, alternating));
+    CHECK(libcocoa_table_set_alternating_rows(table, false));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)(document, alternating));
     id (*getObject)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
     SEL getHeader = sel_registerName("headerView");
     CHECK(!getObject(document, getHeader));

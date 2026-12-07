@@ -252,6 +252,15 @@ bool libcocoa_table_set_row_height(libcocoa_ref table, double height) {
     return true;
 }
 
+bool libcocoa_table_set_alternating_rows(libcocoa_ref table, bool enabled) {
+    id document = tableDocument(table);
+    if (!document) {
+        return false;
+    }
+    setBoolProperty(document, "setUsesAlternatingRowBackgroundColors:", enabled);
+    return true;
+}
+
 bool libcocoa_table_set_sort_callback(libcocoa_ref table, libcocoa_table_sort_callback callback, void *context) {
     id document = tableDocument(table);
     id column = objectProperty(objectProperty(document, "tableColumns"), "firstObject");

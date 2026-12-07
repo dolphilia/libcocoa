@@ -19,6 +19,8 @@ bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title);
 /* Sets a uniform row height in points. The height must be finite and at
  * least 1. AppKit may round the height for pixel alignment. */
 bool libcocoa_table_set_row_height(libcocoa_ref table, double height);
+/* Uses AppKit's alternating background colors when enabled. */
+bool libcocoa_table_set_alternating_rows(libcocoa_ref table, bool enabled);
 
 typedef void (*libcocoa_table_sort_callback)(void *context, bool ascending);
 /* Enables sorting requests from the column header when it is visible.
