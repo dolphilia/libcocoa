@@ -64,3 +64,10 @@ bool libcocoa_stepper_set_wraps(libcocoa_ref stepper, bool wraps)
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)stepper, sel_registerName("setValueWraps:"), wraps);
     return true;
 }
+
+bool libcocoa_stepper_set_autorepeat(libcocoa_ref stepper, bool enabled)
+{
+    if (!is_stepper(stepper)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)stepper, sel_registerName("setAutorepeat:"), enabled);
+    return true;
+}

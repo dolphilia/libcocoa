@@ -229,7 +229,7 @@ libcocoa/
 
 `slider_progress` はスライダーの目盛りで 0・25・50・75・100 を選ぶと、進捗バーと割合が更新されます。
 
-`stepper_quantity` は上下の矢印で数量を増減します。Wrap at Limits をオンにすると、1 と 5 の端を越えると反対側に回り込みます。
+`stepper_quantity` は上下の矢印で数量を増減します。Wrap at Limits は範囲の端を越えたときの回り込みを、Repeat While Held は矢印の長押しによる連続増減を切り替えます。
 
 `quantity_settings` は数量を変更するとウィンドウに未保存状態を表示し、Save で設定を保存するとその表示を解除します。
 

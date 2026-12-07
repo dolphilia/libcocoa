@@ -33,6 +33,12 @@ int main(void)
     CHECK(!libcocoa_stepper_set_value(stepper, 131));
     CHECK(libcocoa_stepper_set_wraps(stepper, false));
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)stepper, wraps));
+    SEL autorepeat = sel_registerName("autorepeat");
+    CHECK(!libcocoa_stepper_set_autorepeat(NULL, true));
+    CHECK(libcocoa_stepper_set_autorepeat(stepper, false));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)stepper, autorepeat));
+    CHECK(libcocoa_stepper_set_autorepeat(stepper, true));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)stepper, autorepeat));
     unsigned calls = 0;
     CHECK(libcocoa_stepper_set_callback(stepper, count_action, &calls));
     CHECK(!libcocoa_stepper_set_value(stepper, 131));

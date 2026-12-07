@@ -17,6 +17,9 @@ bool libcocoa_stepper_set_value(libcocoa_ref stepper, double value);
 /* Lets the arrows continue at the opposite end of the range. Directly
  * setting a value still requires a value inside the range. */
 bool libcocoa_stepper_set_wraps(libcocoa_ref stepper, bool wraps);
+/* Enables repeated steps while an arrow is held. When disabled, a press
+ * changes the value once, on release. */
+bool libcocoa_stepper_set_autorepeat(libcocoa_ref stepper, bool enabled);
 /* Registers a callback for user actions. NULL clears it. Keep context
  * alive while registered and until any current callback returns. */
 bool libcocoa_stepper_set_callback(libcocoa_ref stepper, libcocoa_callback callback, void *context);
