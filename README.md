@@ -131,6 +131,7 @@ libcocoa/
 ./build/examples/progress_meter
 ./build/examples/slider_progress
 ./build/examples/color_sample
+./build/examples/image_preview IMAGE_PATH
 ./build/examples/text_input
 ./build/examples/table_rows
 ./build/examples/search_rows
@@ -172,6 +173,8 @@ libcocoa/
 `slider_progress` はスライダーで選んだ値を Apply で進捗バーに反映します。
 
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
+
+`image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。
 
 `inset_view` は `libcocoa_view_attach_inset` で一覧をウィンドウの内側に配置します。ウィンドウをリサイズしても、上・右・下・左の余白はそれぞれ 24・32・40・16 ポイントです。関数自体は macOS 10.11 以降、一覧を使うサンプルは macOS 10.12 以降で実行できます。
 

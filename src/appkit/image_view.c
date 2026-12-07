@@ -1,0 +1,43 @@
+#include "libcocoa/image_view.h"
+#include "libcocoa/common/types.h"
+
+enum { ImageScaleProportionallyUpOrDown = 3 };
+
+static bool is_kind_of(libcocoa_ref object, const char *class_name)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)object, sel_registerName("isKindOfClass:"), objc_getClass(class_name));
+}
+
+libcocoa_ref libcocoa_image_view_create(void)
+{
+    id view = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSImageView"), sel_registerName("alloc"));
+    view = ((id (*)(id, SEL, CGRect))objc_msgSend)(view, sel_registerName("initWithFrame:"), CGRectZero);
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
+        view, sel_registerName("setImageScaling:"), ImageScaleProportionallyUpOrDown);
+    return (libcocoa_ref)view;
+}
+
+bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url)
+{
+    if (!is_kind_of(view, "NSImageView")) {
+        return false;
+    }
+
+    id image = nil;
+    if (file_url) {
+        if (!is_kind_of(file_url, "NSURL") || !libcocoa_url_is_file(file_url)) {
+            return false;
+        }
+        image = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSImage"), sel_registerName("alloc"));
+        image = ((id (*)(id, SEL, id))objc_msgSend)(image, sel_registerName("initWithContentsOfURL:"), (id)file_url);
+        if (!((BOOL (*)(id, SEL))objc_msgSend)(image, sel_registerName("isValid"))) {
+            libcocoa_release((libcocoa_ref)image);
+            return false;
+        }
+    }
+
+    ((void (*)(id, SEL, id))objc_msgSend)((id)view, sel_registerName("setImage:"), image);
+    libcocoa_release((libcocoa_ref)image);
+    return true;
+}

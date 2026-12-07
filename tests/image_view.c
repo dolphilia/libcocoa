@@ -1,0 +1,69 @@
+#include <libcocoa/image_view.h>
+#include <libcocoa/libcocoa.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+/* Two opaque pixels, red and green, in a 2 by 1 PNG. */
+static const unsigned char png[] = {
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+    0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x01,
+    0x08, 0x06, 0x00, 0x00, 0x00, 0xf4, 0x22, 0x7f, 0x8a, 0x00, 0x00, 0x00,
+    0x0e, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8, 0xcf, 0xc0, 0xf0,
+    0x1f, 0x04, 0x01, 0x10, 0xf8, 0x03, 0xfd, 0x4e, 0x95, 0xc1, 0x6f, 0x00,
+    0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+};
+
+static id current_image(libcocoa_ref view)
+{
+    return ((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("image"));
+}
+
+int main(void)
+{
+    char path[] = "/tmp/libcocoa-image.XXXXXX";
+    int file = mkstemp(path);
+    CHECK(file >= 0);
+    CHECK(write(file, png, sizeof(png)) == (ssize_t)sizeof(png));
+    CHECK(close(file) == 0);
+    char invalid_path[] = "/tmp/libcocoa-invalid-image.XXXXXX";
+    file = mkstemp(invalid_path);
+    CHECK(file >= 0);
+    CHECK(write(file, "invalid", 7) == 7);
+    CHECK(close(file) == 0);
+
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    libcocoa_ref view = libcocoa_image_view_create();
+    CHECK(view && !current_image(view));
+    libcocoa_ref url = libcocoa_url_from_path(libcocoa_string_from_utf8(path));
+    CHECK(url && libcocoa_image_view_set_file(view, url));
+    id image = current_image(view);
+    CHECK(image);
+    CGSize size = ((CGSize (*)(id, SEL))objc_msgSend)(image, sel_registerName("size"));
+    CHECK(size.width == 2 && size.height == 1);
+
+    CHECK(unlink(path) == 0);
+    CHECK(!libcocoa_image_view_set_file(view, url));
+    libcocoa_ref invalid = libcocoa_url_from_path(libcocoa_string_from_utf8(invalid_path));
+    CHECK(invalid && !libcocoa_image_view_set_file(view, invalid));
+    CHECK(unlink(invalid_path) == 0);
+    libcocoa_ref web = libcocoa_url_from_string(libcocoa_string_from_utf8("https://example.invalid/image.png"));
+    CHECK(web && !libcocoa_image_view_set_file(view, web));
+    CHECK(!libcocoa_image_view_set_file(view, libcocoa_string_from_utf8(path)));
+    CHECK(!libcocoa_image_view_set_file(NULL, url));
+    CHECK(current_image(view) == image);
+    CHECK(libcocoa_image_view_set_file(view, NULL));
+    CHECK(!current_image(view));
+    libcocoa_release(view);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

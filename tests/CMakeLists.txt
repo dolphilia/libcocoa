@@ -85,6 +85,11 @@ target_link_libraries(libcocoa_color_well PRIVATE libcocoa)
 add_test(NAME libcocoa_color_well COMMAND libcocoa_color_well)
 set_tests_properties(libcocoa_color_well PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_image_view image_view.c)
+target_link_libraries(libcocoa_image_view PRIVATE libcocoa)
+add_test(NAME libcocoa_image_view COMMAND libcocoa_image_view)
+set_tests_properties(libcocoa_image_view PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)

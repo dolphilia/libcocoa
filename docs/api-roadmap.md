@@ -79,7 +79,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 26 | 長い子ビューをスクロール領域に入れ、C から指定の領域を表示する。`NSScrollView` と `scrollRectToVisible:`。 | 完了 | [第26サイクルの結果](#第26サイクルの結果)を参照。 |
 | 27 | ボタンなどに付随する詳細をポップオーバーで表示する。`NSPopover` と `NSViewController`。 | 完了 | [第27サイクルの結果](#第27サイクルの結果)を参照。 |
 | 28 | 色見本で選んだ色を C の sRGB RGBA 成分として読み書きする。`NSColorWell` と `NSColor`。 | 完了 | [第28サイクルの結果](#第28サイクルの結果)を参照。 |
-| 29 | ローカル画像ファイルをアスペクト比を保って表示する。 `NSImageView` と `NSImage.initWithContentsOfURL:`。 | 候補 | 次回は画像の読み込みと表示倍率を確認し、読み込めないファイルで前の画像が維持されることを検証する。 |
+| 29 | ローカル画像ファイルをアスペクト比を保って表示する。 `NSImageView` と `NSImage.initWithContentsOfURL:`。 | 完了 | [第29サイクルの結果](#第29サイクルの結果)を参照。 |
+| 30 | ドロップされたファイル URL を C で受け取り、画像プレビューを更新する。 `NSView.registerForDraggedTypes:` と `NSDraggingDestination`。 | 候補 | 次回はファイル URL の登録、コピーを許可するドロップ、C コールバックの結果と登録解除を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -274,3 +275,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全23件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。カラーパネルを開いて色を変更し、Read Color で表示された変更前後の RGBA 値を確認した。範囲外の値が色を変更しないことと、グレースケールの色が等しい RGB 成分へ変換されることもテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第29サイクルの結果
+
+`libcocoa_image_view_create` は macOS 10.5 以降で、画像の縦横比を保って表示領域に収める所有参照の `NSImageView` を返す。メインスレッドで `libcocoa_image_view_set_file` に借用のファイル URL を渡す。読み込めない場合も表示中の画像を維持し、NULL を渡すと画像を消去する。 [Apple の画像読み込みリファレンス](https://developer.apple.com/documentation/appkit/nsimage/init(contentsof:)) · [Apple の画像倍率リファレンス](https://developer.apple.com/documentation/appkit/nsimagescaling/scaleproportionallyupordown) · [利用例](../examples/image_preview.c) · [テスト](../tests/image_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全24件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と空白を含むファイル名の PNG を表示し、リサイズ後に画像ビューがウィンドウの大きさに追従することを確認した。破損ファイルや存在しないファイル、ファイル以外の URL で前の画像が維持されることと消去、サンプルでの不正なパスと UTF-8 のエラー応答も検証した。 旧版 macOS と Intel 実機は実行未確認。
