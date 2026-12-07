@@ -1,0 +1,60 @@
+#include <libcocoa/interface.h>
+#include <libcocoa/segmented_control.h>
+#include <libcocoa/windows.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    libcocoa_ref window;
+    libcocoa_ref choices;
+} Example;
+
+static void change(void *context)
+{
+    Example *example = context;
+    const libcocoa_window_appearance modes[] = {
+        LIBCOCOA_APPEARANCE_SYSTEM, LIBCOCOA_APPEARANCE_LIGHT, LIBCOCOA_APPEARANCE_DARK,
+    };
+    long index = libcocoa_segmented_control_selection(example->choices);
+    if (index >= 0 && (size_t)index < sizeof(modes) / sizeof(modes[0]) &&
+        !libcocoa_window_set_appearance(example->window, modes[index])) {
+        fputs("The selected appearance is unavailable.\n", stderr);
+    }
+}
+
+static void start(void *context)
+{
+    Example *example = context;
+    const char *labels[] = {"System", "Light", "Dark"};
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 300, 100, "Window Appearance");
+    example->choices = libcocoa_segmented_control_create(labels, 3);
+    if (!example->window ||
+        !libcocoa_segmented_control_set_callback(example->choices, change, example)) {
+        fputs("Could not create the appearance window.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    libcocoa_window_layout(example->window, example->choices, NULL, 16, 8);
+    libcocoa_window_minimum(example->window, 220, 80);
+    libcocoa_window_center(example->window);
+    libcocoa_window_focus(example->window);
+}
+
+static void shutdown(void *context)
+{
+    Example *example = context;
+    libcocoa_segmented_control_set_callback(example->choices, NULL, NULL);
+    libcocoa_release(example->window);
+    libcocoa_release(example->choices);
+}
+
+int main(void)
+{
+    Example example = {0};
+    const libcocoa_application_callbacks callbacks = {
+        .quit_title = "Quit Window Appearance", .quit_after_last_window = true,
+        .start = start, .shutdown = shutdown, .context = &example,
+    };
+    libcocoa_application_run(&callbacks);
+    return EXIT_SUCCESS;
+}

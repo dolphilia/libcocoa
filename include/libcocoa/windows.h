@@ -68,6 +68,16 @@ bool libcocoa_window_set_represented_file(libcocoa_ref window, libcocoa_ref file
  * The setter returns false for an invalid window. */
 bool libcocoa_window_document_edited(libcocoa_ref window);
 bool libcocoa_window_set_document_edited(libcocoa_ref window, bool edited);
+typedef enum {
+    LIBCOCOA_APPEARANCE_SYSTEM,
+    LIBCOCOA_APPEARANCE_LIGHT,
+    LIBCOCOA_APPEARANCE_DARK,
+} libcocoa_window_appearance;
+
+/* Main thread, macOS 10.9+ for system and light, 10.14+ for dark.
+ * System clears the override so the window inherits its appearance.
+ * An unavailable mode leaves the current appearance in place. */
+bool libcocoa_window_set_appearance(libcocoa_ref window, libcocoa_window_appearance appearance);
 void libcocoa_window_content_origin(libcocoa_ref window, double x, double y);
 libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
 /* The parent window and content view are borrowed. */

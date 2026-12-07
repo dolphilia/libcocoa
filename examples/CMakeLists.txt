@@ -71,6 +71,9 @@ target_link_libraries(text_input PRIVATE libcocoa)
 add_executable(masked_entry masked_entry.c)
 target_link_libraries(masked_entry PRIVATE libcocoa)
 
+add_executable(window_appearance window_appearance.c)
+target_link_libraries(window_appearance PRIVATE libcocoa)
+
 add_executable(table_rows table_rows.c)
 target_link_libraries(table_rows PRIVATE libcocoa)
 

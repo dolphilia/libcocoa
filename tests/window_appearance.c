@@ -1,0 +1,41 @@
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/windows.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+static id appearance(libcocoa_ref window)
+{
+    return ((id (*)(id, SEL))objc_msgSend)((id)window, sel_registerName("appearance"));
+}
+
+static bool is_named(libcocoa_ref window, const char *name)
+{
+    id actual = ((id (*)(id, SEL))objc_msgSend)(appearance(window), sel_registerName("name"));
+    return libcocoa_string_equal((libcocoa_ref)actual, libcocoa_string_from_utf8(name));
+}
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    libcocoa_ref window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 260, 100, "Appearance");
+    CHECK(window && !appearance(window));
+    CHECK(!libcocoa_window_set_appearance(NULL, LIBCOCOA_APPEARANCE_LIGHT));
+    CHECK(libcocoa_window_set_appearance(window, LIBCOCOA_APPEARANCE_LIGHT));
+    CHECK(is_named(window, "NSAppearanceNameAqua"));
+    CHECK(!libcocoa_window_set_appearance(window, (libcocoa_window_appearance)42));
+    CHECK(is_named(window, "NSAppearanceNameAqua"));
+    CHECK(libcocoa_window_set_appearance(window, LIBCOCOA_APPEARANCE_SYSTEM));
+    CHECK(!appearance(window));
+    libcocoa_release(window);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

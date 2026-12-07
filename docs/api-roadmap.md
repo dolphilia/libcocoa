@@ -103,7 +103,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 45 | 画像プレビューの右クリックメニューから表示方法を選ぶ。 `NSView.menu` と `NSMenuItem` のターゲット・アクション。 | 完了 | [第45サイクルの結果](#第45サイクルの結果)を参照。 |
 | 46 | 関連するコントロールをタイトル付きの枠にまとめる。 `NSBox.title` と `contentView`。 | 完了 | [第46サイクルの結果](#第46サイクルの結果)を参照。 |
 | 47 | 入力をマスクするフォーム欄を作り、C で入力の有無を確認して消去する。 `NSSecureTextField`。 | 完了 | [第47サイクルの結果](#第47サイクルの結果)を参照。 |
-| 48 | ウィンドウごとにシステム設定・ライト・ダークの外観を選ぶ。 `NSWindow.appearance` と `NSAppearance`。 | 候補 | 次回は外観を切り替え、子コントロールへの反映とシステム設定への復帰を検証する。 |
+| 48 | ウィンドウごとにシステム設定・ライト・ダークの外観を選ぶ。 `NSWindow.appearance` と `NSAppearance`。 | 完了 | [第48サイクルの結果](#第48サイクルの結果)を参照。 |
+| 49 | プレーンテキストの編集を C アプリのボタンで取り消し、やり直す。 `NSTextView.allowsUndo` と `NSUndoManager`。 | 候補 | 次回はネイティブのテキスト編集を行い、Undo と Redo で内容が往復するかを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -431,3 +432,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全39件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。AppKit のマスク設定を確認し、表示中のフィールドエディタに検証用文字列を入力した。Check Entry が入力の有無を表示し、入力後は欄が空になることを確認した。不正な幅と UTF-8 の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第48サイクルの結果
+
+`libcocoa_window_set_appearance` はメインスレッドでウィンドウと子ビューの外観を変更する。ライトと継承への復帰は macOS 10.9 以降、ダークは macOS 10.14 以降。利用できない外観を指定した場合は現在の設定を保持する。 [Apple の外観リファレンス](https://developer.apple.com/documentation/appkit/nsappearancecustomization/appearance) · [利用例](../examples/window_appearance.c) · [テスト](../tests/window_appearance.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全40件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Dark、Light、System をクリックし、ウィンドウと内部のコントロールに外観が反映され、元の継承状態に戻ることを確認した。無効なモードで設定を保持することもテストした。 旧版 macOS と Intel 実機は実行未確認。

@@ -2,6 +2,9 @@
 #include "libcocoa/windows.h"
 #include "libcocoa/common/objc_utils.h"
 
+extern id const NSAppearanceNameAqua __attribute__((weak_import));
+extern id const NSAppearanceNameDarkAqua __attribute__((weak_import));
+
 static bool is_kind_of(libcocoa_ref object, const char *class_name)
 {
     return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
@@ -59,6 +62,33 @@ bool libcocoa_window_set_document_edited(libcocoa_ref window, bool edited)
         return false;
     }
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, sel_registerName("setDocumentEdited:"), edited);
+    return true;
+}
+
+bool libcocoa_window_set_appearance(libcocoa_ref window, libcocoa_window_appearance appearance)
+{
+    SEL setter = sel_registerName("setAppearance:");
+    if (!is_kind_of(window, "NSWindow") || !class_getInstanceMethod(objc_getClass("NSWindow"), setter)) {
+        return false;
+    }
+    id selected = nil;
+    if (appearance != LIBCOCOA_APPEARANCE_SYSTEM) {
+        id name = nil;
+        if (appearance == LIBCOCOA_APPEARANCE_LIGHT && &NSAppearanceNameAqua) {
+            name = NSAppearanceNameAqua;
+        } else if (appearance == LIBCOCOA_APPEARANCE_DARK && &NSAppearanceNameDarkAqua) {
+            name = NSAppearanceNameDarkAqua;
+        }
+        if (!name) {
+            return false;
+        }
+        selected = ((id (*)(Class, SEL, id))objc_msgSend)(
+            objc_getClass("NSAppearance"), sel_registerName("appearanceNamed:"), name);
+        if (!selected) {
+            return false;
+        }
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)window, setter, selected);
     return true;
 }
 
