@@ -144,7 +144,7 @@ libcocoa/
 
 `pasteboard_text` は引数なしで専用のペーストボードに日本語・絵文字・改行を含むテキストを書き、読み戻して端末に出力します。`pasteboard_text copy "文字列"` はシステムのクリップボードを置き換え、`pasteboard_text paste` は保存されたプレーンテキストをそのまま出力します。
 
-`open_location` は引数に指定した絶対 URL を既定のアプリで開きます。`libcocoa_workspace_open_url` に渡す URL は `libcocoa_url_from_string` または `libcocoa_url_from_path` で作成できます。サンプルの終了コードは成功時に 0、開けなかった場合に 1 です。
+`open_location` は引数に指定した絶対 URL を既定のアプリで開きます。`libcocoa_workspace_open_url` に渡す URL は `libcocoa_url_from_string` または `libcocoa_url_from_path` で作成できます。サンプルの終了コードは成功時に 0、開けなかった場合に 1 です。`--handler` を付けると、起動せずに既定アプリのパスを出力します。
 
 `open_in_app` は macOS 10.15 以降で、指定したアプリに一つ以上の URL を渡し、完了コールバックの結果を終了コードで返します。
 

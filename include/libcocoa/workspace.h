@@ -13,6 +13,11 @@ extern "C" {
  * on macOS 10.6 and later. */
 bool libcocoa_workspace_open_url(libcocoa_ref url);
 
+/* macOS 10.6+. Returns an unowned file NSURL for the default handler.
+ * Returns NULL for an invalid location, a missing file or no handler.
+ * May be called from any thread. */
+libcocoa_ref libcocoa_workspace_default_app_url(libcocoa_ref url);
+
 typedef void (*libcocoa_workspace_open_callback)(void *context, libcocoa_ref application,
                                                   const char *error_message);
 /* macOS 10.15+. Opens a nonempty NSArray of absolute NSURLs in the app at

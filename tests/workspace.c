@@ -29,12 +29,20 @@ int main(void) {
     libcocoa_ref relative = libcocoa_url_from_string(libcocoa_string_from_utf8("folder/file"));
     CHECK(relative != NULL && !libcocoa_workspace_open_url(NULL));
     CHECK(!libcocoa_workspace_open_url(relative));
+    CHECK(!libcocoa_workspace_default_app_url(NULL));
+    CHECK(!libcocoa_workspace_default_app_url(relative));
 
     char directory[] = "/tmp/libcocoa-workspace.XXXXXX";
     CHECK(mkdtemp(directory) != NULL);
     char missing[sizeof(directory) + sizeof("/Missing.app")];
     snprintf(missing, sizeof(missing), "%s/Missing.app", directory);
     libcocoa_ref app = libcocoa_url_from_path(libcocoa_string_from_utf8(missing));
+    libcocoa_ref folder = libcocoa_url_from_path(libcocoa_string_from_utf8(directory));
+    libcocoa_ref handler = libcocoa_workspace_default_app_url(folder);
+    CHECK(!libcocoa_workspace_default_app_url(app));
+    CHECK(handler && libcocoa_url_is_file(handler));
+    const char *handler_path = libcocoa_string_utf8(libcocoa_url_path(handler));
+    CHECK(handler_path && access(handler_path, F_OK) == 0);
     libcocoa_ref bad_urls = libcocoa_array_create(&relative, 1);
     libcocoa_ref document = libcocoa_url_from_path(libcocoa_string_from_utf8("/"));
     libcocoa_ref good_urls = libcocoa_array_create(&document, 1);

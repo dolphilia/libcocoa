@@ -59,7 +59,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 9 | C からプレーンテキストをコピーして読み戻す。`NSPasteboardTypeString` と `stringForType:`。 | 完了 | [第9サイクルの結果](#第9サイクルの結果)を参照。 |
 | 10 | C から既定のアプリで URL を開く。`NSWorkspace` の `sharedWorkspace` と `openURL:`。 | 完了 | [第10サイクルの結果](#第10サイクルの結果)を参照。 |
 | 11 | URL を開くアプリを指定し、処理結果を C で受け取る。`openURLs:withApplicationAtURL:configuration:completionHandler:`。 | 完了 | [第11サイクルの結果](#第11サイクルの結果)を参照。 |
-| 12 | URL を開く既定のアプリを起動前に調べる。`URLForApplicationToOpenURL:`。 | 候補 | 次回は戻り値の所有権と、対象が存在しない場合や関連付けがない場合の戻り値を確認する。 |
+| 12 | URL を開く既定のアプリを起動前に調べる。`URLForApplicationToOpenURL:`。 | 完了 | [第12サイクルの結果](#第12サイクルの結果)を参照。 |
+| 13 | 一つ以上のファイル URL をペーストボードから受け渡す。`readObjectsForClasses:options:` と `NSPasteboardURLReadingFileURLsOnlyKey`。 | 候補 | 次回は URL の項目順、ファイル URL の絞り込み、所有権を調べ、専用ペーストボードで往復を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -135,3 +136,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一時アプリが空白と日本語を含む二つのファイル URL を受信した。存在しないアプリではメインスレッドでエラーを受け取り、不正な入力はコールバックの登録前に拒否された。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第12サイクルの結果
+
+`libcocoa_workspace_default_app_url` は macOS 10.6 以降の `URLForApplicationToOpenURL:` で、アプリを起動せずに既定ハンドラのファイル URL を取得する。戻り値は借用参照で、関連付けがない場合やファイルが存在しない場合は `NULL` を返す。 [Apple の既定アプリ検索リファレンス](https://developer.apple.com/documentation/appkit/nsworkspace/urlforapplication(toopen:)-7qkzf) · [利用例](../examples/open_location.c) · [テスト](../tests/workspace.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と空白を含む一時ファイルについて TextEdit.app の実在するパスが得られ、存在しないファイルと相対 URL では失敗を確認した。 旧版 macOS と Intel 実機は実行未確認。
