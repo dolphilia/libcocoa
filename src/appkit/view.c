@@ -2,6 +2,8 @@
 #include "libcocoa/common/objc_utils.h"
 #include "libcocoa/views.h"
 
+#include <math.h>
+
 void NSView_addSubview(id view, id subview) {
     ((void (*)(id, SEL, id))objc_msgSend)(view, sel_registerName("addSubview:"), subview);
 }
@@ -20,6 +22,43 @@ libcocoa_ref libcocoa_view_create(double x, double y, double width, double heigh
 void libcocoa_view_attach(libcocoa_ref view, libcocoa_ref parent)
 {
     NSView_addSubview((id)parent, (id)view);
+}
+
+static libcocoa_ref inset_constraint(id view, id parent, SEL edge, CGFloat constant)
+{
+    id child_anchor = ((id (*)(id, SEL))objc_msgSend)(view, edge);
+    id parent_anchor = ((id (*)(id, SEL))objc_msgSend)(parent, edge);
+    return (libcocoa_ref)((id (*)(id, SEL, id, CGFloat))objc_msgSend)(child_anchor,
+        sel_registerName("constraintEqualToAnchor:constant:"), parent_anchor, constant);
+}
+
+bool libcocoa_view_attach_inset(libcocoa_ref view, libcocoa_ref parent,
+                               double top, double right, double bottom, double left)
+{
+    if (view == NULL || parent == NULL || view == parent || libcocoa_view_parent(view) != NULL ||
+        !isfinite(top) || top < 0 || !isfinite(right) || right < 0 ||
+        !isfinite(bottom) || bottom < 0 || !isfinite(left) || left < 0) {
+        return false;
+    }
+    SEL top_anchor = sel_registerName("topAnchor");
+    if (class_getInstanceMethod(objc_getClass("NSView"), top_anchor) == NULL ||
+        ((BOOL (*)(id, SEL, id))objc_msgSend)((id)parent, sel_registerName("isDescendantOf:"), (id)view)) {
+        return false;
+    }
+
+    const libcocoa_ref constraints[] = {
+        inset_constraint((id)view, (id)parent, top_anchor, top),
+        inset_constraint((id)view, (id)parent, sel_registerName("rightAnchor"), -right),
+        inset_constraint((id)view, (id)parent, sel_registerName("bottomAnchor"), -bottom),
+        inset_constraint((id)view, (id)parent, sel_registerName("leftAnchor"), left),
+    };
+    libcocoa_ref group = libcocoa_array_create(constraints, sizeof(constraints) / sizeof(constraints[0]));
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)view,
+        sel_registerName("setTranslatesAutoresizingMaskIntoConstraints:"), NO);
+    libcocoa_view_attach(view, parent);
+    ((void (*)(Class, SEL, id))objc_msgSend)(objc_getClass("NSLayoutConstraint"),
+        sel_registerName("activateConstraints:"), (id)group);
+    return true;
 }
 
 void libcocoa_view_detach(libcocoa_ref view)

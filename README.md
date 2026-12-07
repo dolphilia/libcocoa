@@ -124,6 +124,7 @@ libcocoa/
 ./build/examples/button_example
 ./build/examples/text_input
 ./build/examples/table_rows
+./build/examples/inset_view
 ./build/examples/open_file
 ./build/examples/choose_save_path
 ./build/examples/file_sheets.app/Contents/MacOS/file_sheets
@@ -134,6 +135,8 @@ libcocoa/
 `simple_window` は、Quit で終了すると、独自のアプリデリゲートと C の購読コールバックの両方から端末へメッセージを出力します。
 
 `table_rows` は macOS 10.12 以降で C の UTF-8 文字列を1列の一覧に表示します。行を選び、Print Selection を押すと、0から始まる行番号と文字列を端末に出力します。
+
+`inset_view` は `libcocoa_view_attach_inset` で一覧をウィンドウの内側に配置します。ウィンドウをリサイズしても、上・右・下・左の余白はそれぞれ 24・32・40・16 ポイントです。関数自体は macOS 10.11 以降、一覧を使うサンプルは macOS 10.12 以降で実行できます。
 
 `text_input` は編集欄と Print ボタンを横向きの `NSStackView` に並べます。ウィンドウの幅を変えると編集欄も伸縮し、Print ボタンを押すと入力値を端末に出力します。スタックの生成と子ビューの追加は macOS 10.11 以降、ラベルと編集欄の生成は macOS 10.12 以降で使えます。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 

@@ -13,6 +13,14 @@ libcocoa_ref libcocoa_view_create(double x, double y, double width, double heigh
 void libcocoa_view_attach(libcocoa_ref view, libcocoa_ref parent);
 /* Places a child above existing siblings and tracks the parent's size. */
 void libcocoa_view_attach_fill(libcocoa_ref view, libcocoa_ref parent);
+/* macOS 10.11+. Uses Auto Layout to preserve the given physical insets in
+ * points. The view must be detached and the insets finite and nonnegative.
+ * Keep the parent large enough to fit the insets and the child's content.
+ * The parent retains the view and its autoresizing mask is excluded from
+ * Auto Layout. Detaching removes the constraints.
+ * Returns false for invalid input or when layout anchors are unavailable. */
+bool libcocoa_view_attach_inset(libcocoa_ref view, libcocoa_ref parent,
+                               double top, double right, double bottom, double left);
 void libcocoa_view_detach(libcocoa_ref view);
 libcocoa_ref libcocoa_view_parent(libcocoa_ref view);
 

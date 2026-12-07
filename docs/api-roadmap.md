@@ -9,7 +9,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 公開 API | 利用できる主な操作 |
 | --- | --- |
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
-| [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
+| [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示し、単一行の選択と選択解除を C から扱う。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
@@ -53,7 +53,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 5 | コントロールを縦横に並べる。`NSStackView`、並びの方向、間隔。 | 完了 | [第5サイクルの結果](#第5サイクルの結果)を参照。 |
 | 6 | 独自のデリゲートを持つアプリでも、終了を C に通知する。`NSApplicationWillTerminateNotification`。 | 完了 | [第6サイクルの結果](#第6サイクルの結果)を参照。 |
 | 7 | C の文字列一覧を表示し、選択した行の番号を取得する。`NSTableView`、`NSTableViewDataSource`、`NSTableViewDelegate`。 | 完了 | [第7サイクルの結果](#第7サイクルの結果)を参照。 |
-| 8 | 親ビューの四辺から指定した余白を保って子ビューを配置する。`NSLayoutAnchor` と `NSLayoutConstraint`。 | 候補 | 次回は制約の取り付けと取り外しを SDK で確認し、親のリサイズ後も異なる四辺の余白を維持できるか検証する。 |
+| 8 | 親ビューの四辺から指定した余白を保って子ビューを配置する。`NSLayoutAnchor` と `NSLayoutConstraint`。 | 完了 | [第8サイクルの結果](#第8サイクルの結果)を参照。 |
+| 9 | C からプレーンテキストをコピーして読み戻す。`NSPasteboardTypeString` と `stringForType:`。 | 候補 | 次回はテキスト型の読み書きと空文字・型なしの違いを SDK で確認し、専用ペーストボードで往復を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -101,3 +102,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全8件が通過し、同じ8本を `arch -x86_64` でも実行した。テストではコピー後の文字列、空の一覧、無効な UTF-8、行の選択と解除、範囲外の指定を確認した。
 - `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の両方で同じサンプルを使い、表示された文字列、マウスによる行選択、選択解除、Print Selection の出力、Quit を確認した。macOS 10.12 と Intel 実機は実行未確認。
+
+## 第8サイクルの結果
+
+`libcocoa_view_attach_inset` を追加した。macOS 10.11 以降で、C から `NSLayoutAnchor` に `CGFloat` の余白を渡し、四辺の制約をまとめて有効にする。メインスレッドで呼び、子ビューは取り付け先が保持する。`libcocoa_view_detach` で外すと AppKit が制約を除去するため、保持している子ビューを再配置できる。 [Apple のビュー取り外しリファレンス](https://developer.apple.com/documentation/appkit/nsview/removefromsuperview()) · [利用例](../examples/inset_view.c) · [テスト](../tests/inset_view.c)
+
+- macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全9件が通過し、同じ9本を `arch -x86_64` でも実行した。テストではウィンドウの拡大と縮小、取り外しと再配置、無効な値、座標原点が左上で右から左に配置する親ビューでの余白を確認した。
+- `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の両方で一覧を表示し、ウィンドウを拡大・縮小しても四辺の余白が保たれることを確認して Quit した。macOS 10.11 と Intel 実機は実行未確認。
