@@ -87,7 +87,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 30 | ドロップされたファイル URL を C で受け取り、画像プレビューを更新する。 `NSView.registerForDraggedTypes:` と `NSDraggingDestination`。 | 完了 | [第30サイクルの結果](#第30サイクルの結果)を参照。 |
 | 31 | 表示中の画像ファイルを Finder で選択して表示する。 `NSWorkspace.activateFileViewerSelectingURLs:`。 | 完了 | [第31サイクルの結果](#第31サイクルの結果)を参照。 |
 | 32 | プレビューのウィンドウに対応するファイルを設定し、タイトルバーからファイルを参照できるようにする。 `NSWindow.representedURL`。 | 完了 | [第32サイクルの結果](#第32サイクルの結果)を参照。 |
-| 33 | ファイルの種類やフォルダに対応するシステムアイコンを C アプリで表示する。 `NSWorkspace.iconForFile:` と `NSImageView.image`。 | 候補 | 次回はファイルURLからアイコンを取得し、画像ビューが借用画像を保持できることを確認する。 |
+| 33 | ファイルの種類やフォルダに対応するシステムアイコンを C アプリで表示する。 `NSWorkspace.iconForFile:` と `NSImageView.image`。 | 完了 | [第33サイクルの結果](#第33サイクルの結果)を参照。 |
+| 34 | 進捗率が分からない処理の状態をスピナーで表示する。 `NSProgressIndicator` のスピナースタイルと開始・停止。 | 候補 | 次回は C からアニメーションを開始・停止し、処理中だけインジケータが表示されることを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -310,3 +311,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全27件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。プレビューを表示し、タイトルを保ったまま実際の画像パスがウィンドウに設定され、標準のドキュメントアイコンに有効な画像があることを確認した。別ファイルへの変更、解除、無効な URL での保持、Unicode 正規化を含むファイルパスの比較もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第33サイクルの結果
+
+`libcocoa_workspace_file_icon` はファイル URL に対応する借用のシステムアイコンを返す。任意のスレッドで取得できる。メインスレッドで `libcocoa_image_view_set_image` に渡すと画像ビューが画像を保持し、NULL で消去できる。サンプルは余白の設定に macOS 10.11 以降のレイアウト API を使う。 [Apple のファイルアイコンリファレンス](https://developer.apple.com/documentation/appkit/nsworkspace/icon(forfile:)) · [利用例](../examples/file_icon.c) · [テスト](../tests/file_icon.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全28件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示したフォルダのアイコンを AppKit が同じフォルダについて返した画像データと照合し、Quit で終了した。呼び出し元のオートリリースプールを解放した後も画像が描画可能で、無効な入力で維持され、NULL で消去できることをテストした。 旧版 macOS と Intel 実機は実行未確認。

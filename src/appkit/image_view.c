@@ -41,3 +41,12 @@ bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url)
     libcocoa_release((libcocoa_ref)image);
     return true;
 }
+
+bool libcocoa_image_view_set_image(libcocoa_ref view, libcocoa_ref image)
+{
+    if (!is_kind_of(view, "NSImageView") || (image && !is_kind_of(image, "NSImage"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)view, sel_registerName("setImage:"), (id)image);
+    return true;
+}

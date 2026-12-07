@@ -11,6 +11,10 @@ extern "C" {
  * preserving its aspect ratio. */
 libcocoa_ref libcocoa_image_view_create(void);
 
+/* Main thread. Displays a borrowed NSImage, which the view retains.
+ * Pass NULL to clear. Invalid objects leave the current image unchanged. */
+bool libcocoa_image_view_set_image(libcocoa_ref view, libcocoa_ref image);
+
 /* Main thread. Loads an image from a borrowed file NSURL. Pass NULL to
  * clear the image. On failure, returns false and keeps the current image. */
 bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url);

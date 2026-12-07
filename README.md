@@ -135,6 +135,7 @@ libcocoa/
 ./build/examples/slider_progress
 ./build/examples/color_sample
 ./build/examples/image_preview IMAGE_PATH
+./build/examples/file_icon PATH
 ./build/examples/drop_image
 ./build/examples/text_input
 ./build/examples/table_rows
@@ -179,6 +180,8 @@ libcocoa/
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
 
 `image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。タイトルバーのファイルメニューからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
+
+`file_icon` はファイルやフォルダに対応するシステムアイコンを表示します。
 
 `drop_image` は Finder などからプレビュー領域にドロップしたファイルのうち、最初に読み込めた画像を表示します。
 

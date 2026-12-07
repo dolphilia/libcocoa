@@ -18,6 +18,11 @@ bool libcocoa_workspace_open_url(libcocoa_ref url);
  * May be called from any thread. */
 libcocoa_ref libcocoa_workspace_default_app_url(libcocoa_ref url);
 
+/* Returns an unowned NSImage for a file NSURL. AppKit may provide a
+ * generic icon for a nonexistent path. Invalid arguments return NULL.
+ * May be called from any thread. */
+libcocoa_ref libcocoa_workspace_file_icon(libcocoa_ref file_url);
+
 /* macOS 10.6+. Asks Finder to select the files in a borrowed, nonempty
  * NSArray of file NSURLs. Returns true when the request has been sent.
  * Finder provides no result for the individual items. Any thread. */
