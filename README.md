@@ -215,7 +215,7 @@ libcocoa/
 
 `window_details` は Details ボタンに付随するポップオーバーに、ウィンドウのコンテンツサイズを表示します。
 
-`popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。
+`popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。Coffee Available で Coffee を選択できるかを切り替えます。
 
 `progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
 

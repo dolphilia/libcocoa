@@ -8,6 +8,7 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref popup;
+    libcocoa_ref coffee;
 } Example;
 
 static void print_choice(void *context)
@@ -22,19 +23,30 @@ static void print_choice(void *context)
     fflush(stdout);
 }
 
+static void change_coffee(void *context)
+{
+    Example *example = context;
+    bool available = libcocoa_checkbox_checked(example->coffee);
+    if (!available && libcocoa_popup_button_selected_index(example->popup) == 1) {
+        libcocoa_popup_button_select(example->popup, 0);
+    }
+    libcocoa_popup_button_set_item_enabled(example->popup, 1, available);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     const char *titles[] = {"抹茶", "Coffee", "抹茶"};
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 130, "Pop-up Choices");
     example->popup = libcocoa_popup_button_create(titles, sizeof(titles) / sizeof(titles[0]));
-    if (!example->window || !example->popup) {
+    example->coffee = libcocoa_control_checkbox("Coffee Available", true, change_coffee, example);
+    if (!example->window || !example->popup || !example->coffee) {
         fputs("Could not create the pop-up window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_ref print = libcocoa_control_button("Print Choice", print_choice, example);
-    const libcocoa_ref items[] = {example->popup, print};
-    libcocoa_ref row = libcocoa_stack_create(false, 8, items, 2);
+    const libcocoa_ref items[] = {example->popup, print, example->coffee};
+    libcocoa_ref row = libcocoa_stack_create(false, 8, items, 3);
     libcocoa_window_layout(example->window, row, NULL, 12, 8);
     libcocoa_release(row);
     libcocoa_release(print);
@@ -47,6 +59,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->window);
     libcocoa_release(example->popup);
+    libcocoa_release(example->coffee);
 }
 
 int main(void)

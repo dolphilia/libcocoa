@@ -31,6 +31,18 @@ int main(void)
     CHECK(popup);
     memset(text, 'x', sizeof(text) - 1);
     CHECK(libcocoa_popup_button_selected_index(popup) == 0);
+    SEL at = sel_registerName("itemAtIndex:");
+    SEL enabled = sel_registerName("isEnabled");
+    id first = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)popup, at, 0);
+    id third = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)popup, at, 2);
+    CHECK(!libcocoa_popup_button_set_item_enabled(NULL, 0, false));
+    CHECK(!libcocoa_popup_button_set_item_enabled(popup, 3, false));
+    CHECK(libcocoa_popup_button_set_item_enabled(popup, 2, false));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)(third, enabled));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)(first, enabled));
+    CHECK(libcocoa_popup_button_selected_index(popup) == 0);
+    CHECK(libcocoa_popup_button_set_item_enabled(popup, 2, true));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)(third, enabled));
     const char *title = libcocoa_popup_button_selected_title(popup);
     CHECK(title && strcmp(title, "抹茶") == 0);
     CHECK(libcocoa_popup_button_select(popup, 1));

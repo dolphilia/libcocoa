@@ -18,6 +18,9 @@ const char *libcocoa_popup_button_selected_title(libcocoa_ref button);
 /* Uses a zero-based index, or -1 to deselect. Out-of-range input returns
  * false and preserves the selection. */
 bool libcocoa_popup_button_select(libcocoa_ref button, ptrdiff_t index);
+/* Controls whether the user can choose the item at the zero-based index.
+ * Invalid indexes leave the menu unchanged. Does not select another item. */
+bool libcocoa_popup_button_set_item_enabled(libcocoa_ref button, size_t index, bool enabled);
 
 #ifdef __cplusplus
 }

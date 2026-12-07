@@ -61,3 +61,17 @@ bool libcocoa_popup_button_select(libcocoa_ref button, ptrdiff_t index)
     }
     return true;
 }
+
+bool libcocoa_popup_button_set_item_enabled(libcocoa_ref button, size_t index, bool enabled)
+{
+    id native = (id)button;
+    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSPopUpButton"))) {
+        return false;
+    }
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("numberOfItems"));
+    if (index >= (size_t)count) return false;
+    id item = ((id (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("itemAtIndex:"), (NSInteger)index);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setEnabled:"), enabled);
+    return true;
+}
