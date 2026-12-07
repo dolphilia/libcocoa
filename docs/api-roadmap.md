@@ -156,7 +156,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 93 | プレビュー画像のネイティブ枠を切り替える。対象は `NSImageView.imageFrameStyle`。 | 完了 | [第93サイクルの結果](#第93サイクルの結果)を参照。 |
 | 94 | 拡大縮小を変えずに画像をビューの中央や端に配置する。対象は `NSImageView.imageAlignment`。 | 完了 | [第94サイクルの結果](#第94サイクルの結果)を参照。 |
 | 95 | 色見本の操作で選ばれた色を C に通知する。対象は `NSColorWell` のターゲット・アクション。 | 完了 | [第95サイクルの結果](#第95サイクルの結果)を参照。 |
-| 96 | スピナーを止めたときに表示を残せるようにする。対象は `NSProgressIndicator.displayedWhenStopped`。 | 候補 | 次回は停止中の表示を切り替え、回転中の表示と開始・停止を維持することを確認する。 |
+| 96 | スピナーを止めたときに表示を残せるようにする。対象は `NSProgressIndicator.displayedWhenStopped`。 | 完了 | [第96サイクルの結果](#第96サイクルの結果)を参照。 |
+| 97 | 容量表示の利用中に警告と危険のしきい値を更新する。対象は `NSLevelIndicator.warningValue` と `criticalValue`。 | 候補 | 次回は使用量を保持したまま両方のしきい値が切り替わることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -820,3 +821,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ネイティブのカラーパネルで色を変更すると成分表示が更新され、コールバックを解除した後はラベルが変わらなかった。C の色設定からは通知しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第96サイクルの結果
+
+`libcocoa_progress_spinner_set_visible_when_stopped` はスピナーを止めた後の表示を制御する。 [停止中の表示](https://developer.apple.com/documentation/appkit/nsprogressindicator/isdisplayedwhenstopped) · [利用例](../examples/spinner_status.c) · [テスト](../tests/progress_indicator.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show When Stopped をオンにした状態では Stop の後も表示され、回転中にオフにしても表示を保って次の Stop で隠れた。通常の進捗バーはこの設定を拒否した。 旧版 macOS と Intel 実機は実行未確認。

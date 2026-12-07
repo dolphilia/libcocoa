@@ -8,6 +8,7 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref spinner;
+    libcocoa_ref visible;
 } Example;
 
 static void show_spinner(void *context)
@@ -22,6 +23,12 @@ static void hide_spinner(void *context)
     libcocoa_progress_spinner_set_running(example->spinner, false);
 }
 
+static void change_visibility(void *context)
+{
+    Example *example = context;
+    libcocoa_progress_spinner_set_visible_when_stopped(example->spinner, libcocoa_checkbox_checked(example->visible));
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -29,17 +36,18 @@ static void start(void *context)
     example->spinner = libcocoa_progress_spinner_create();
     libcocoa_ref begin = libcocoa_control_button("Start", show_spinner, example);
     libcocoa_ref stop = libcocoa_control_button("Stop", hide_spinner, example);
-    if (!example->window || !example->spinner || !begin || !stop) {
+    example->visible = libcocoa_control_checkbox("Show When Stopped", false, change_visibility, example);
+    if (!example->window || !example->spinner || !begin || !stop || !example->visible) {
         fputs("Could not create the spinner window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {begin, stop, example->spinner};
-    libcocoa_ref row = libcocoa_stack_create(false, 8, controls, 3);
+    const libcocoa_ref controls[] = {begin, stop, example->spinner, example->visible};
+    libcocoa_ref row = libcocoa_stack_create(false, 8, controls, 4);
     libcocoa_window_layout(example->window, row, NULL, 12, 8);
     libcocoa_release(begin);
     libcocoa_release(stop);
     libcocoa_release(row);
-    libcocoa_window_minimum(example->window, 220, 80);
+    libcocoa_window_minimum(example->window, 285, 80);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -50,6 +58,7 @@ static void shutdown(void *context)
     hide_spinner(example);
     libcocoa_release(example->window);
     libcocoa_release(example->spinner);
+    libcocoa_release(example->visible);
 }
 
 int main(void)

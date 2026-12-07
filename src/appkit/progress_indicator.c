@@ -4,6 +4,7 @@
 #include <math.h>
 
 enum { BarStyle = 0, SpinningStyle = 1 };
+static char spinner_running_key;
 
 static void set_value(id indicator, const char *selector, double value)
 {
@@ -48,21 +49,37 @@ libcocoa_ref libcocoa_progress_spinner_create(void)
 {
     id spinner = create_indicator(CGRectMake(0, 0, 24, 24), SpinningStyle);
     ((void (*)(id, SEL, BOOL))objc_msgSend)(spinner, sel_registerName("setIndeterminate:"), YES);
-    ((void (*)(id, SEL, BOOL))objc_msgSend)(spinner, sel_registerName("setHidden:"), YES);
+    libcocoa_progress_spinner_set_visible_when_stopped((libcocoa_ref)spinner, false);
     return (libcocoa_ref)spinner;
+}
+
+static bool is_spinner(id view)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        view, sel_registerName("isKindOfClass:"), objc_getClass("NSProgressIndicator")) &&
+        ((NSUInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("style")) == SpinningStyle &&
+        ((BOOL (*)(id, SEL))objc_msgSend)(view, sel_registerName("isIndeterminate"));
 }
 
 bool libcocoa_progress_spinner_set_running(libcocoa_ref spinner, bool running)
 {
     id view = (id)spinner;
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(
-            view, sel_registerName("isKindOfClass:"), objc_getClass("NSProgressIndicator")) ||
-        ((NSUInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("style")) != SpinningStyle ||
-        !((BOOL (*)(id, SEL))objc_msgSend)(view, sel_registerName("isIndeterminate"))) {
-        return false;
-    }
+    if (!is_spinner(view)) return false;
+    objc_setAssociatedObject(view, &spinner_running_key, running ? (id)kCFBooleanTrue : nil,
+        OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    BOOL keep_visible = ((BOOL (*)(id, SEL))objc_msgSend)(view, sel_registerName("isDisplayedWhenStopped"));
     SEL animation = sel_registerName(running ? "startAnimation:" : "stopAnimation:");
-    ((void (*)(id, SEL, BOOL))objc_msgSend)(view, sel_registerName("setHidden:"), !running);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(view, sel_registerName("setHidden:"), !running && !keep_visible);
     ((void (*)(id, SEL, id))objc_msgSend)(view, animation, nil);
+    return true;
+}
+
+bool libcocoa_progress_spinner_set_visible_when_stopped(libcocoa_ref spinner, bool visible)
+{
+    id view = (id)spinner;
+    if (!is_spinner(view)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(view, sel_registerName("setDisplayedWhenStopped:"), visible);
+    bool running = objc_getAssociatedObject(view, &spinner_running_key) != nil;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(view, sel_registerName("setHidden:"), !running && !visible);
     return true;
 }

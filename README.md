@@ -219,7 +219,7 @@ libcocoa/
 
 `progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
 
-`spinner_status` は Start でスピナーを表示して回転させ、Stop で停止して隠します。
+`spinner_status` は Start でスピナーを回転させ、Stop で停止します。Show When Stopped で停止中も表示するかを切り替えます。
 
 `capacity_level` はスライダーで選んだ使用量を Apply Usage で反映します。70% と 90% が警告と危険のしきい値です。
 

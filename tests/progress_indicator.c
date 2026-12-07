@@ -41,6 +41,14 @@ int main(void)
     CHECK(!flag((id)spinner, hidden));
     CHECK(libcocoa_progress_spinner_set_running(spinner, false));
     CHECK(flag((id)spinner, hidden));
+    CHECK(!libcocoa_progress_spinner_set_visible_when_stopped(progress, true));
+    CHECK(libcocoa_progress_spinner_set_visible_when_stopped(spinner, true));
+    CHECK(!flag((id)spinner, hidden));
+    CHECK(libcocoa_progress_spinner_set_running(spinner, true));
+    CHECK(libcocoa_progress_spinner_set_visible_when_stopped(spinner, false));
+    CHECK(!flag((id)spinner, hidden));
+    CHECK(libcocoa_progress_spinner_set_running(spinner, false));
+    CHECK(flag((id)spinner, hidden));
     libcocoa_release(spinner);
     libcocoa_release(progress);
     libcocoa_pool_drain(pool);

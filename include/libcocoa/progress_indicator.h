@@ -17,9 +17,12 @@ double libcocoa_progress_indicator_fraction(libcocoa_ref indicator);
 
 /* Main thread. Creates an owned, initially hidden indeterminate spinner. */
 libcocoa_ref libcocoa_progress_spinner_create(void);
-/* A running spinner is visible. Stopping it also hides it.
+/* A running spinner is visible. By default stopping it hides it.
  * Returns false for an object that is not an indeterminate spinner. */
 bool libcocoa_progress_spinner_set_running(libcocoa_ref spinner, bool running);
+/* Changes the visibility of the spinner when stopped, without starting
+ * or stopping its animation. Running spinners stay visible. */
+bool libcocoa_progress_spinner_set_visible_when_stopped(libcocoa_ref spinner, bool visible);
 
 #ifdef __cplusplus
 }
