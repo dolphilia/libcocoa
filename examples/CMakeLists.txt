@@ -22,6 +22,9 @@ target_link_libraries(pasteboard_text PRIVATE libcocoa)
 add_executable(open_location open_location.c)
 target_link_libraries(open_location PRIVATE libcocoa)
 
+add_executable(open_in_app open_in_app.c)
+target_link_libraries(open_in_app PRIVATE libcocoa)
+
 add_executable(open_file open_file.c)
 target_link_libraries(open_file PRIVATE libcocoa)
 

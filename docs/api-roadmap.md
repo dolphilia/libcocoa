@@ -58,7 +58,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 8 | 親ビューの四辺から指定した余白を保って子ビューを配置する。`NSLayoutAnchor` と `NSLayoutConstraint`。 | 完了 | [第8サイクルの結果](#第8サイクルの結果)を参照。 |
 | 9 | C からプレーンテキストをコピーして読み戻す。`NSPasteboardTypeString` と `stringForType:`。 | 完了 | [第9サイクルの結果](#第9サイクルの結果)を参照。 |
 | 10 | C から既定のアプリで URL を開く。`NSWorkspace` の `sharedWorkspace` と `openURL:`。 | 完了 | [第10サイクルの結果](#第10サイクルの結果)を参照。 |
-| 11 | URL を開くアプリを指定し、処理結果を C で受け取る。`openURLs:withApplicationAtURL:configuration:completionHandler:`。 | 候補 | 次回は `NSWorkspaceOpenConfiguration`、完了ハンドラの実行キューとオブジェクトの寿命を SDK で確認し、指定したアプリへの受け渡しを検証する。 |
+| 11 | URL を開くアプリを指定し、処理結果を C で受け取る。`openURLs:withApplicationAtURL:configuration:completionHandler:`。 | 完了 | [第11サイクルの結果](#第11サイクルの結果)を参照。 |
+| 12 | URL を開く既定のアプリを起動前に調べる。`URLForApplicationToOpenURL:`。 | 候補 | 次回は戻り値の所有権と、対象が存在しない場合や関連付けがない場合の戻り値を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -127,3 +128,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全11件が通過し、同じ11本を `arch -x86_64` でも実行した。ワークスペースのテストでは空参照と相対 URL の拒否を確認した。
 - `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の各サンプルから、パスに空白がある一時アプリを `file:` URL で開いた。終了コード 0 に加えて受け取り側プロセスが起動記録を書いたことを確認した。存在しないアプリの URL では終了コード 1 を確認した。旧版 macOS と Intel 実機は実行未確認。
+
+## 第11サイクルの結果
+
+`libcocoa_workspace_open_urls_in_app` は、macOS 10.15 以降で絶対 URL の配列を指定したアプリに非同期で渡す。入力配列はコピーされ、呼び出し側は受付後に参照を解放できる。Objective-C のブロックで AppKit の結果を受け、メインキューの C コールバックにアプリ参照またはエラー文字列を渡す。両方ともコールバック中の借用値で、コンテキストは呼び出し側が完了まで保持する。 [Apple の NSWorkspace リファレンス](https://developer.apple.com/documentation/appkit/nsworkspace/open(_:withapplicationat:configuration:completionhandler:)) · [利用例](../examples/open_in_app.c) · [テスト](../tests/workspace.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一時アプリが空白と日本語を含む二つのファイル URL を受信した。存在しないアプリではメインスレッドでエラーを受け取り、不正な入力はコールバックの登録前に拒否された。 旧版 macOS と Intel 実機は実行未確認。

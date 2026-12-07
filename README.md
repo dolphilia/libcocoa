@@ -128,6 +128,7 @@ libcocoa/
 ./build/examples/inset_view
 ./build/examples/pasteboard_text
 ./build/examples/open_location 'file:///Applications'
+./build/examples/open_in_app APP_PATH ABSOLUTE_URL [ABSOLUTE_URL ...]
 ./build/examples/open_file
 ./build/examples/choose_save_path
 ./build/examples/file_sheets.app/Contents/MacOS/file_sheets
@@ -144,6 +145,8 @@ libcocoa/
 `pasteboard_text` は引数なしで専用のペーストボードに日本語・絵文字・改行を含むテキストを書き、読み戻して端末に出力します。`pasteboard_text copy "文字列"` はシステムのクリップボードを置き換え、`pasteboard_text paste` は保存されたプレーンテキストをそのまま出力します。
 
 `open_location` は引数に指定した絶対 URL を既定のアプリで開きます。`libcocoa_workspace_open_url` に渡す URL は `libcocoa_url_from_string` または `libcocoa_url_from_path` で作成できます。サンプルの終了コードは成功時に 0、開けなかった場合に 1 です。
+
+`open_in_app` は macOS 10.15 以降で、指定したアプリに一つ以上の URL を渡し、完了コールバックの結果を終了コードで返します。
 
 `text_input` は編集欄と Print ボタンを横向きの `NSStackView` に並べます。ウィンドウの幅を変えると編集欄も伸縮し、Print ボタンを押すと入力値を端末に出力します。スタックの生成と子ビューの追加は macOS 10.11 以降、ラベルと編集欄の生成は macOS 10.12 以降で使えます。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 

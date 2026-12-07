@@ -13,6 +13,18 @@ extern "C" {
  * on macOS 10.6 and later. */
 bool libcocoa_workspace_open_url(libcocoa_ref url);
 
+typedef void (*libcocoa_workspace_open_callback)(void *context, libcocoa_ref application,
+                                                  const char *error_message);
+/* macOS 10.15+. Opens a nonempty NSArray of absolute NSURLs in the app at
+ * the given file URL. The array is copied and its elements are retained for
+ * the request. Returns true when the request is submitted, with one callback
+ * on the main queue. Keep context alive until then. The running app and the
+ * UTF-8 error message are borrowed during the callback. A failed request
+ * delivers NULL for the app. Submission failure returns false with no callback.
+ * AppKit reports launch errors to the callback instead of presenting error UI. */
+bool libcocoa_workspace_open_urls_in_app(libcocoa_ref urls, libcocoa_ref app_url,
+                                         libcocoa_workspace_open_callback callback, void *context);
+
 #ifdef __cplusplus
 }
 #endif
