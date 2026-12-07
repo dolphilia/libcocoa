@@ -1,0 +1,59 @@
+#include "libcocoa/stepper.h"
+#include "libcocoa/common/types.h"
+#include "control_action.h"
+
+#include <math.h>
+
+static bool is_stepper(libcocoa_ref stepper)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)stepper, sel_registerName("isKindOfClass:"), objc_getClass("NSStepper"));
+}
+
+static double get_value(libcocoa_ref stepper, const char *selector)
+{
+    return ((double (*)(id, SEL))objc_msgSend)((id)stepper, sel_registerName(selector));
+}
+
+static void set_value(id stepper, const char *selector, double value)
+{
+    ((void (*)(id, SEL, double))objc_msgSend)(stepper, sel_registerName(selector), value);
+}
+
+libcocoa_ref libcocoa_stepper_create(double minimum, double maximum, double value, double increment)
+{
+    if (!isfinite(minimum) || !isfinite(maximum) || minimum >= maximum ||
+        !isfinite(value) || value < minimum || value > maximum ||
+        !isfinite(increment) || increment <= 0) {
+        return NULL;
+    }
+    id stepper = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSStepper"), sel_registerName("alloc"));
+    stepper = ((id (*)(id, SEL, CGRect))objc_msgSend)(stepper, sel_registerName("initWithFrame:"),
+        CGRectMake(0, 0, 20, 28));
+    set_value(stepper, "setMinValue:", minimum);
+    set_value(stepper, "setMaxValue:", maximum);
+    set_value(stepper, "setIncrement:", increment);
+    set_value(stepper, "setDoubleValue:", value);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(stepper, sel_registerName("setValueWraps:"), NO);
+    return (libcocoa_ref)stepper;
+}
+
+double libcocoa_stepper_value(libcocoa_ref stepper)
+{
+    return is_stepper(stepper) ? get_value(stepper, "doubleValue") : NAN;
+}
+
+bool libcocoa_stepper_set_value(libcocoa_ref stepper, double value)
+{
+    if (!is_stepper(stepper) || !isfinite(value) ||
+        value < get_value(stepper, "minValue") || value > get_value(stepper, "maxValue")) {
+        return false;
+    }
+    set_value((id)stepper, "setDoubleValue:", value);
+    return true;
+}
+
+bool libcocoa_stepper_set_callback(libcocoa_ref stepper, libcocoa_callback callback, void *context)
+{
+    return is_stepper(stepper) && libcocoa_control_bind_action(stepper, callback, context);
+}

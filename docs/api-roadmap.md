@@ -89,7 +89,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 32 | プレビューのウィンドウに対応するファイルを設定し、タイトルバーからファイルを参照できるようにする。 `NSWindow.representedURL`。 | 完了 | [第32サイクルの結果](#第32サイクルの結果)を参照。 |
 | 33 | ファイルの種類やフォルダに対応するシステムアイコンを C アプリで表示する。 `NSWorkspace.iconForFile:` と `NSImageView.image`。 | 完了 | [第33サイクルの結果](#第33サイクルの結果)を参照。 |
 | 34 | 進捗率が分からない処理の状態をスピナーで表示する。 `NSProgressIndicator` のスピナースタイルと開始・停止。 | 完了 | [第34サイクルの結果](#第34サイクルの結果)を参照。 |
-| 35 | 上・下の矢印で数値を一段ずつ調整する。 `NSStepper`。 | 候補 | 次回は値の範囲、増減幅、上限と下限で折り返さない動作を確認する。 |
+| 35 | 上・下の矢印で数値を一段ずつ調整する。 `NSStepper`。 | 完了 | [第35サイクルの結果](#第35サイクルの結果)を参照。 |
+| 36 | 横並びのセグメントから表示単位を切り替える。 `NSSegmentedControl`。 | 候補 | 次回はラベルの所有権と単一選択を確認し、ユーザー操作で C 側の表示が切り替わることを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -326,3 +327,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全28件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。初期状態では非表示のスピナーが Start で表示され、Stop で非表示に戻り、Quit で終了した。既存の進捗バーでは割合を引き続き設定でき、スピナーの開始要求は拒否されることもテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第35サイクルの結果
+
+`libcocoa_stepper_create` は有限な範囲・初期値・正の増減幅を持つ所有参照の `NSStepper` を返す。メインスレッドで値を読み書きできる。ユーザー操作から C コールバックを呼び、NULL で解除できる。範囲の端では値を保持する。 [Apple のステッパーリファレンス](https://developer.apple.com/documentation/appkit/nsstepper) · [利用例](../examples/stepper_quantity.c) · [テスト](../tests/stepper.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全29件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。矢印を AppKit のマウスイベントで操作し、増減した数量が表示され、下限より小さくならず、Quit で終了することを確認した。小数の値、範囲外の拒否、プログラムからの変更で通知しないこと、コールバックの解除もテストした。 旧版 macOS と Intel 実機は実行未確認。

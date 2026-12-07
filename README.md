@@ -134,6 +134,7 @@ libcocoa/
 ./build/examples/progress_meter
 ./build/examples/spinner_status
 ./build/examples/slider_progress
+./build/examples/stepper_quantity
 ./build/examples/color_sample
 ./build/examples/image_preview IMAGE_PATH
 ./build/examples/file_icon PATH
@@ -179,6 +180,8 @@ libcocoa/
 `spinner_status` は Start でスピナーを表示して回転させ、Stop で停止して隠します。
 
 `slider_progress` はスライダーで選んだ値を Apply で進捗バーに反映します。
+
+`stepper_quantity` は上下の矢印で数量を増減します。数量は 1 から 5 の範囲に収まります。
 
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
 

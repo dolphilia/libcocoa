@@ -1,0 +1,46 @@
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/stepper.h>
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+static void count_action(void *context)
+{
+    ++*(unsigned *)context;
+}
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    CHECK(!libcocoa_stepper_create(0, 1, 0, 0));
+    CHECK(!libcocoa_stepper_create(0, 1, NAN, 1));
+    libcocoa_ref stepper = libcocoa_stepper_create(120, 130, 122, 0.5);
+    CHECK(stepper && libcocoa_stepper_value(stepper) == 122);
+    unsigned calls = 0;
+    CHECK(libcocoa_stepper_set_callback(stepper, count_action, &calls));
+    CHECK(!libcocoa_stepper_set_value(stepper, 131));
+    CHECK(libcocoa_stepper_set_value(stepper, 128.5));
+    CHECK(libcocoa_stepper_value(stepper) == 128.5 && calls == 0);
+
+    id native = (id)stepper;
+    id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));
+    SEL action = ((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action"));
+    CHECK(target && action);
+    ((void (*)(id, SEL, id))objc_msgSend)(target, action, native);
+    CHECK(calls == 1);
+    CHECK(libcocoa_stepper_set_callback(stepper, NULL, NULL));
+    CHECK(!((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target")));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action")));
+    libcocoa_release(stepper);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

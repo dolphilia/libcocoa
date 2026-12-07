@@ -1,4 +1,60 @@
 #include "libcocoa/appkit/control.h"
+#include "control_action.h"
+
+typedef struct {
+    libcocoa_callback callback;
+    void *context;
+} ControlAction;
+
+static char action_key;
+
+static void invoke_action(id target, SEL command, id sender)
+{
+    (void)command;
+    (void)sender;
+    ControlAction action = *(ControlAction *)object_getIndexedIvars(target);
+    action.callback(action.context);
+}
+
+static Class action_class(void)
+{
+    static Class cls;
+    if (cls) {
+        return cls;
+    }
+    Class candidate = objc_allocateClassPair(objc_getClass("NSObject"), "LibcocoaControlTarget", 0);
+    if (!candidate) {
+        return Nil;
+    }
+    if (!class_addMethod(candidate, sel_registerName("libcocoaControlAction:"), (IMP)invoke_action, "v@:@")) {
+        objc_disposeClassPair(candidate);
+        return Nil;
+    }
+    objc_registerClassPair(candidate);
+    cls = candidate;
+    return cls;
+}
+
+bool libcocoa_control_bind_action(libcocoa_ref control, libcocoa_callback callback, void *context)
+{
+    id target = nil;
+    SEL command = NULL;
+    if (callback) {
+        Class cls = action_class();
+        target = cls ? class_createInstance(cls, sizeof(ControlAction)) : nil;
+        if (!target) {
+            return false;
+        }
+        ControlAction *action = object_getIndexedIvars(target);
+        *action = (ControlAction){callback, context};
+        command = sel_registerName("libcocoaControlAction:");
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)control, sel_registerName("setTarget:"), target);
+    ((void (*)(id, SEL, SEL))objc_msgSend)((id)control, sel_registerName("setAction:"), command);
+    objc_setAssociatedObject((id)control, &action_key, target, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    libcocoa_release((libcocoa_ref)target);
+    return true;
+}
 
 void NSControl_setStringValue(id control, id value) {
     ((void (*)(id, SEL, id))objc_msgSend)(control, sel_registerName("setStringValue:"), value);
