@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_TEXT_EDITOR_H
 #define LIBCOCOA_TEXT_EDITOR_H
 
-#include "native.h"
+#include "text_input.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,6 +20,13 @@ bool libcocoa_text_editor_redo(libcocoa_ref editor);
 /* Main thread, macOS 10.7+. Requests the find bar for an editor in a
  * window's scroll view. Returns false when the editor cannot host it. */
 bool libcocoa_text_editor_show_find_bar(libcocoa_ref editor);
+
+/* Main thread. Reads the primary selection in UTF-16 code units.
+ * A zero length represents the insertion point. */
+bool libcocoa_text_editor_selection(libcocoa_ref editor, libcocoa_text_range *selection);
+/* Selects a UTF-16 range bounded by composed characters. An invalid range
+ * leaves the selection unchanged. */
+bool libcocoa_text_editor_select(libcocoa_ref editor, libcocoa_text_range selection);
 
 #ifdef __cplusplus
 }

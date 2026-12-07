@@ -1,4 +1,5 @@
 #include <libcocoa/libcocoa.h>
+#include <libcocoa/interface.h>
 #include <libcocoa/text_editor.h>
 
 #include <stdio.h>
@@ -31,6 +32,16 @@ int main(void)
     CHECK(!libcocoa_text_editor_show_find_bar(NULL));
     CHECK(!libcocoa_text_editor_show_find_bar(libcocoa_string_from_utf8("Not an editor")));
     CHECK(!libcocoa_text_editor_show_find_bar(editor));
+    libcocoa_text_log_write(editor, "A😀e\u0301日", false);
+    CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){1, 4}));
+    CHECK(!libcocoa_text_editor_select(editor, (libcocoa_text_range){2, 0}));
+    CHECK(!libcocoa_text_editor_select(editor, (libcocoa_text_range){3, 1}));
+    CHECK(!libcocoa_text_editor_select(editor, (libcocoa_text_range){1, SIZE_MAX}));
+    libcocoa_text_range selection;
+    CHECK(libcocoa_text_editor_selection(editor, &selection));
+    CHECK(selection.location == 1 && selection.length == 4);
+    CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){6, 0}));
+    CHECK(libcocoa_text_editor_selection(editor, &selection) && selection.location == 6 && selection.length == 0);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

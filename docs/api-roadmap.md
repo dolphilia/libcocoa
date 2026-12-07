@@ -110,7 +110,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 49 | プレーンテキストの編集を C アプリのボタンで取り消し、やり直す。 `NSTextView.allowsUndo` と `NSUndoManager`。 | 完了 | [第49サイクルの結果](#第49サイクルの結果)を参照。 |
 | 50 | ファイルの状態をウィンドウの副題に表示し、再読み込みで更新する。 `NSWindow.subtitle`。 | 完了 | [第50サイクルの結果](#第50サイクルの結果)を参照。 |
 | 51 | プレーンテキスト編集欄でネイティブの検索バーを開く。 `NSTextView.usesFindBar` と `NSTextFinder` の検索アクション。 | 完了 | [第51サイクルの結果](#第51サイクルの結果)を参照。 |
-| 52 | C からテキストの選択範囲を読み、カーソルや選択範囲を移動する。 `NSTextView.selectedRange`。 | 候補 | 次回は UTF-16 の範囲を往復し、絵文字と結合文字の途中を指定した場合を検証する。 |
+| 52 | C からテキストの選択範囲を読み、カーソルや選択範囲を移動する。 `NSTextView.selectedRange`。 | 完了 | [第52サイクルの結果](#第52サイクルの結果)を参照。 |
+| 53 | 選択範囲を C が渡す UTF-8 テキストに置き換える。 `NSTextView.insertText:replacementRange:`。 | 候補 | 次回は置換・削除をネイティブの編集経路に通し、Undo で元の内容が戻ることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -466,3 +467,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Find を押してネイティブ検索バーを表示し、検索語を入力して一致箇所が選択されることを確認した。検証には専用の検索ペーストボードを使用した。ウィンドウに接続していないエディタを拒否することもテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第52サイクルの結果
+
+`libcocoa_text_editor_selection` と `libcocoa_text_editor_select` は、メインスレッドで選択範囲を UTF-16 コード単位で読み書きする。長さゼロは挿入位置を示す。範囲外や合成文字の途中を選択する要求は拒否する。 [Apple の選択範囲リファレンス](https://developer.apple.com/documentation/appkit/nstextview/setselectedrange(_:)) · [利用例](../examples/text_selection.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。絵文字を選び、Inspect Selection で位置1・長さ2と表示されることを確認した。Start of Text でカーソルと表示が文頭に戻った。サロゲートペアや結合文字の途中、範囲のオーバーフローもテストした。 旧版 macOS と Intel 実機は実行未確認。

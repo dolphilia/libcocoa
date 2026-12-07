@@ -9,6 +9,17 @@ static bool is_text_view(libcocoa_ref editor)
         sel_registerName("isKindOfClass:"), objc_getClass("NSTextView"));
 }
 
+static CFStringRef editor_string(libcocoa_ref editor)
+{
+    return (CFStringRef)((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("string"));
+}
+
+static bool is_boundary(CFStringRef text, size_t index, size_t length)
+{
+    return index == length ||
+        CFStringGetRangeOfComposedCharactersAtIndex(text, (CFIndex)index).location == (CFIndex)index;
+}
+
 libcocoa_ref libcocoa_text_editor_create(libcocoa_ref *editor)
 {
     if (editor) {
@@ -86,5 +97,36 @@ bool libcocoa_text_editor_show_find_bar(libcocoa_ref editor)
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)editor, use_bar, YES);
     ((void (*)(id, SEL, id))objc_msgSend)((id)editor, find, sender);
     libcocoa_release((libcocoa_ref)sender);
+    return true;
+}
+
+bool libcocoa_text_editor_selection(libcocoa_ref editor, libcocoa_text_range *selection)
+{
+    if (!selection || !is_text_view(editor)) {
+        return false;
+    }
+    libcocoa_text_range range = ((libcocoa_text_range (*)(id, SEL))objc_msgSend)(
+        (id)editor, sel_registerName("selectedRange"));
+    if (range.location == LIBCOCOA_TEXT_NOT_FOUND) {
+        return false;
+    }
+    *selection = range;
+    return true;
+}
+
+bool libcocoa_text_editor_select(libcocoa_ref editor, libcocoa_text_range selection)
+{
+    if (!is_text_view(editor)) {
+        return false;
+    }
+    CFStringRef text = editor_string(editor);
+    size_t length = (size_t)CFStringGetLength(text);
+    if (selection.location > length || selection.length > length - selection.location ||
+        !is_boundary(text, selection.location, length) ||
+        !is_boundary(text, selection.location + selection.length, length)) {
+        return false;
+    }
+    ((void (*)(id, SEL, libcocoa_text_range))objc_msgSend)(
+        (id)editor, sel_registerName("setSelectedRange:"), selection);
     return true;
 }
