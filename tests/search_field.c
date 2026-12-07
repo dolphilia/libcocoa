@@ -39,6 +39,15 @@ int main(void)
     libcocoa_ref field = libcocoa_search_field_create("Search");
     CHECK(field);
     CHECK(!libcocoa_search_field_set_callback(NULL, searched, NULL));
+    SEL whole = sel_registerName("sendsWholeSearchString");
+    SEL immediate = sel_registerName("sendsSearchStringImmediately");
+    CHECK(!libcocoa_search_field_set_submit_only(NULL, true));
+    CHECK(libcocoa_search_field_set_submit_only(field, true));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)field, whole));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)field, immediate));
+    CHECK(libcocoa_search_field_set_submit_only(field, false));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)field, whole));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)field, immediate));
 
     SearchResult result = {0};
     CHECK(libcocoa_search_field_set_callback(field, searched, &result));

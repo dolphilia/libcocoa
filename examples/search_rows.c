@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref search;
     libcocoa_ref table;
+    libcocoa_ref submit_only;
 } Example;
 
 static const char *const fruit[] = {"りんご", "梨 🍐", "Orange", "Peach"};
@@ -31,18 +32,28 @@ static void filter_rows(void *context, const char *query)
     }
 }
 
+static void change_search_mode(void *context)
+{
+    Example *example = context;
+    libcocoa_search_field_set_submit_only(example->search, libcocoa_checkbox_checked(example->submit_only));
+}
+
 static void start(void *context)
 {
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 360, 220, "Search Rows");
     example->search = libcocoa_search_field_create("Search fruit");
     example->table = libcocoa_table_create(fruit, sizeof(fruit) / sizeof(fruit[0]));
-    if (!example->window || !example->search || !example->table) {
+    example->submit_only = libcocoa_control_checkbox("Search on Return", false, change_search_mode, example);
+    if (!example->window || !example->search || !example->table || !example->submit_only) {
         fputs("Could not create the search window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_search_field_set_callback(example->search, filter_rows, example);
-    libcocoa_window_layout(example->window, example->search, example->table, 12, 8);
+    const libcocoa_ref controls[] = {example->search, example->submit_only};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 2);
+    libcocoa_window_layout(example->window, toolbar, example->table, 12, 8);
+    libcocoa_release(toolbar);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->search);
@@ -55,6 +66,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->search);
     libcocoa_release(example->table);
+    libcocoa_release(example->submit_only);
 }
 
 int main(void)

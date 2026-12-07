@@ -68,13 +68,24 @@ libcocoa_ref libcocoa_search_field_create(const char *placeholder)
     return (libcocoa_ref)field;
 }
 
+static bool is_search_field(libcocoa_ref field)
+{
+    return field && ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)field,
+        sel_registerName("isKindOfClass:"), search_field_class());
+}
+
 bool libcocoa_search_field_set_callback(libcocoa_ref field, libcocoa_search_callback callback, void *context)
 {
-    if (!field || !((BOOL (*)(id, SEL, Class))objc_msgSend)((id)field,
-        sel_registerName("isKindOfClass:"), search_field_class())) {
-        return false;
-    }
+    if (!is_search_field(field)) return false;
     SearchRegistration *registration = object_getIndexedIvars((id)field);
     *registration = (SearchRegistration){callback, callback ? context : NULL};
+    return true;
+}
+
+bool libcocoa_search_field_set_submit_only(libcocoa_ref field, bool submit_only)
+{
+    if (!is_search_field(field)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)field, sel_registerName("setSendsWholeSearchString:"), submit_only);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)field, sel_registerName("setSendsSearchStringImmediately:"), !submit_only);
     return true;
 }

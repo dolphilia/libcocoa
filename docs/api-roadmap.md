@@ -146,7 +146,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 83 | 短いラベルの補足をセグメントごとに表示する。対象は `NSSegmentedControl.setToolTip:forSegment:`。 | 完了 | [第83サイクルの結果](#第83サイクルの結果)を参照。 |
 | 84 | ポップアップ内の選択肢を個別に無効化する。対象は `NSMenuItem.enabled` と `NSPopUpButton.autoenablesItems`。 | 完了 | [第84サイクルの結果](#第84サイクルの結果)を参照。 |
 | 85 | ポップアップの操作を C に伝え、選択した項目を画面に反映する。対象は `NSPopUpButton` のターゲット・アクション。 | 完了 | [第85サイクルの結果](#第85サイクルの結果)を参照。 |
-| 86 | 検索文字列が確定したときだけ C へ通知するモードを用意する。対象は `NSSearchField.sendsWholeSearchString`。 | 候補 | 次回は Return を押す前の入力で一覧が変化せず、押した時点で絞り込まれることを確認する。 |
+| 86 | 検索文字列が確定したときだけ C へ通知するモードを用意する。対象は `NSSearchField.sendsWholeSearchString`。 | 完了 | [第86サイクルの結果](#第86サイクルの結果)を参照。 |
+| 87 | 表示中のスクロールビューで縦横のスクロールバーを個別に切り替える。対象は `hasHorizontalScroller` と `hasVerticalScroller`。 | 候補 | 次回はバーの有無を変更しても同じ文書ビューが保持され、見出しへ移動できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -740,3 +741,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ネイティブメニューから同名の抹茶の別項目を選び、C サンプルの表示が番号2に更新されることを確認した。C からの選択やコールバック解除後の操作では通知されないことを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第86サイクルの結果
+
+`libcocoa_search_field_set_submit_only` は検索欄から C へ伝えるタイミングを、入力時とクエリ確定時で切り替える。 [検索文字列の確定](https://developer.apple.com/documentation/appkit/nssearchfield/sendswholesearchstring) · [利用例](../examples/search_rows.c) · [テスト](../tests/search_field.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Search on Return を選んで Orange を入力すると4件が残り、Return で確定した時点で1件に絞り込まれた。C テストは設定を解除して即時モードへ戻れることも確認した。 旧版 macOS と Intel 実機は実行未確認。

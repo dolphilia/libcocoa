@@ -187,7 +187,7 @@ libcocoa/
 
 `table_style` は惑星一覧の行の高さ、交互の背景色、行間の区切り線を切り替えます。
 
-`search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
+`search_rows` は検索欄に入力した文字列で一覧を絞り込みます。Search on Return をオンにすると、Return キーで検索を確定できます。
 
 `masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。
 
