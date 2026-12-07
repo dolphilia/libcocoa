@@ -33,6 +33,13 @@ static void record_selection(void *context, size_t index)
     if (index == 0) selection->cleared = libcocoa_tab_view_set_selection_callback(selection->tabs, NULL, NULL);
 }
 
+static void record_removal(void *context, size_t index)
+{
+    Selection *selection = context;
+    ++selection->calls;
+    selection->index = index;
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -112,6 +119,19 @@ int main(void)
     id appended = property((id)tabs, "selectedTabViewItem");
     CHECK(property(appended, "view") == (id)preview);
     CHECK(strcmp(NSString_UTF8String(property(appended, "label")), "追加") == 0);
+    Selection removal = {.tabs = tabs};
+    CHECK(libcocoa_tab_view_set_selection_callback(tabs, record_removal, &removal));
+    CHECK(!libcocoa_tab_view_remove(tabs, 3));
+    CHECK(libcocoa_tab_view_remove(tabs, 0));
+    CHECK(libcocoa_tab_view_selected_index(tabs) == 1 && removal.calls == 0);
+    CHECK(libcocoa_tab_view_select(tabs, 0) && removal.calls == 1 && removal.index == 0);
+    CHECK(libcocoa_tab_view_remove(tabs, 0));
+    if (libcocoa_tab_view_selected_index(tabs) < 0) CHECK(libcocoa_tab_view_select(tabs, 0));
+    CHECK(libcocoa_tab_view_selected_index(tabs) == 0 && removal.calls == 2 && removal.index == 0);
+    CHECK(libcocoa_tab_view_remove(tabs, 0));
+    CHECK(libcocoa_tab_view_selected_index(tabs) == -1 && !libcocoa_view_parent(preview));
+    CHECK(libcocoa_tab_view_append(tabs, (libcocoa_tab){"Again", preview}));
+    CHECK(libcocoa_tab_view_selected_index(tabs) == 0 && removal.calls == 3);
     libcocoa_release(preview);
     libcocoa_release(tabs);
     libcocoa_pool_drain(pool);

@@ -13,6 +13,7 @@ typedef struct {
     libcocoa_ref long_labels;
     libcocoa_ref bottom;
     libcocoa_ref add_preview;
+    libcocoa_ref close_preview;
 } Example;
 
 static void show_tab(void *context, size_t index)
@@ -43,8 +44,21 @@ static void add_preview(void *context)
     libcocoa_ref content = libcocoa_control_label("Review the fruit list in the Items tab.");
     if (libcocoa_tab_view_append(example->tabs, (libcocoa_tab){"Preview", content})) {
         libcocoa_control_set_enabled(example->add_preview, false);
+        libcocoa_control_set_enabled(example->close_preview, true);
     }
     libcocoa_release(content);
+}
+
+static void close_preview(void *context)
+{
+    Example *example = context;
+    if (libcocoa_tab_view_remove(example->tabs, 2)) {
+        libcocoa_control_set_enabled(example->add_preview, true);
+        libcocoa_control_set_enabled(example->close_preview, false);
+        if (libcocoa_tab_view_selected_index(example->tabs) < 0) {
+            libcocoa_tab_view_select(example->tabs, 0);
+        }
+    }
 }
 
 static void start(void *context)
@@ -61,19 +75,28 @@ static void start(void *context)
     example->long_labels = libcocoa_control_checkbox("Long Tab Titles", false, rename_tabs, example);
     example->bottom = libcocoa_control_checkbox("Tabs Below", false, move_tabs, example);
     example->add_preview = libcocoa_control_button("Add Preview", add_preview, example);
+
+    example->close_preview = libcocoa_control_button("Close Preview", close_preview, example);
+    libcocoa_control_set_enabled(example->close_preview, false);
     libcocoa_release(rows);
     libcocoa_release(notes);
     if (!example->window || !example->tabs || !example->status || !example->long_labels || !example->bottom ||
-        !example->add_preview ||
+        !example->add_preview || !example->close_preview ||
         !libcocoa_tab_view_set_selection_callback(example->tabs, show_tab, example)) {
         fputs("Could not create the tabbed window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_text_log_write(editor, "Notes are retained when switching tabs.", false);
     show_tab(example, 0);
-    const libcocoa_ref controls[] = {example->status, example->long_labels, example->bottom, example->add_preview};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 4);
-    libcocoa_window_layout(example->window, toolbar, example->tabs, 12, 8);
+    const libcocoa_ref controls[] = {example->status, example->long_labels, example->bottom};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 3);
+    const libcocoa_ref actions[] = {example->add_preview, example->close_preview};
+    libcocoa_ref buttons = libcocoa_stack_create(false, 8, actions, 2);
+    const libcocoa_ref rows_of_controls[] = {toolbar, buttons};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, rows_of_controls, 2);
+    libcocoa_window_layout(example->window, header, example->tabs, 12, 8);
+    libcocoa_release(header);
+    libcocoa_release(buttons);
     libcocoa_release(toolbar);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -89,6 +112,7 @@ static void shutdown(void *context)
     libcocoa_release(example->long_labels);
     libcocoa_release(example->bottom);
     libcocoa_release(example->add_preview);
+    libcocoa_release(example->close_preview);
 }
 
 int main(void)

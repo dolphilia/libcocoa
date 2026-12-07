@@ -20,6 +20,10 @@ libcocoa_ref libcocoa_tab_view_create(const libcocoa_tab *tabs, size_t count);
  * retains the view. The view must not already belong to a tab item.
  * An empty tab view starts by selecting the new item. */
 bool libcocoa_tab_view_append(libcocoa_ref tabs, libcocoa_tab tab);
+/* Removes a tab by its zero-based index. Keep an owned view reference if
+ * it needs to survive removal. If the selection is removed, AppKit can
+ * select another tab. The last removal leaves the tab view empty. */
+bool libcocoa_tab_view_remove(libcocoa_ref tabs, size_t index);
 typedef enum {
     LIBCOCOA_TAB_POSITION_TOP = 1,
     LIBCOCOA_TAB_POSITION_LEFT = 2,
@@ -37,7 +41,8 @@ bool libcocoa_tab_view_select(libcocoa_ref tabs, size_t index);
  * The selected tab and its content view are kept in place. */
 bool libcocoa_tab_view_set_title(libcocoa_ref tabs, size_t index, const char *title);
 typedef void (*libcocoa_tab_selection_callback)(void *context, size_t index);
-/* Reports selection changes made by the user or from C. Keep context alive
+/* Reports a newly selected item, including after removal when the new
+ * item occupies the same index. Keep context alive
  * while registered. Pass NULL to clear, including from the callback.
  * Returns false if an existing native delegate owns the tab view. */
 bool libcocoa_tab_view_set_selection_callback(libcocoa_ref tabs, libcocoa_tab_selection_callback callback,

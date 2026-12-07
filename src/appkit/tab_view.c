@@ -5,11 +5,12 @@
 #include <limits.h>
 
 static char selection_key;
+static char removal_key;
 
 typedef struct {
     libcocoa_tab_selection_callback callback;
     void *context;
-    ptrdiff_t last_index;
+    id last_item; // Borrowed from the tab view while selected.
 } TabSelection;
 
 static bool is_tab_view(libcocoa_ref tabs)
@@ -18,15 +19,26 @@ static bool is_tab_view(libcocoa_ref tabs)
         objc_getClass("NSTabView"));
 }
 
+static id selected_tab_item(id tabs)
+{
+    return ((id (*)(id, SEL))objc_msgSend)(tabs, sel_registerName("selectedTabViewItem"));
+}
+
+static void report_tab_selection(id owner, id tabs, id item)
+{
+    TabSelection *selection = object_getIndexedIvars(owner);
+    if (selection->last_item == item) return;
+    selection->last_item = item;
+    if (!item) return;
+
+    NSInteger index = ((NSInteger (*)(id, SEL, id))objc_msgSend)(tabs, sel_registerName("indexOfTabViewItem:"), item);
+    if (index >= 0) selection->callback(selection->context, (size_t)index);
+}
+
 static void did_select_tab(id delegate, SEL command, id tabs, id item)
 {
     (void)command;
-    TabSelection *selection = object_getIndexedIvars(delegate);
-    NSInteger index = ((NSInteger (*)(id, SEL, id))objc_msgSend)(tabs, sel_registerName("indexOfTabViewItem:"), item);
-    if (index >= 0 && index != selection->last_index) {
-        selection->last_index = index;
-        selection->callback(selection->context, (size_t)index);
-    }
+    if (!objc_getAssociatedObject(tabs, &removal_key)) report_tab_selection(delegate, tabs, item);
 }
 
 static Class selection_delegate_class(void)
@@ -121,7 +133,7 @@ bool libcocoa_tab_view_set_position(libcocoa_ref tabs, libcocoa_tab_position pos
 
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs)
 {
-    id item = ((id (*)(id, SEL))objc_msgSend)((id)tabs, sel_registerName("selectedTabViewItem"));
+    id item = selected_tab_item((id)tabs);
     return item ? ((NSInteger (*)(id, SEL, id))objc_msgSend)(
         (id)tabs, sel_registerName("indexOfTabViewItem:"), item) : -1;
 }
@@ -152,6 +164,29 @@ bool libcocoa_tab_view_append(libcocoa_ref tabs, libcocoa_tab tab)
     ((void (*)(id, SEL, id))objc_msgSend)(view, sel_registerName("addTabViewItem:"), item);
     if (!count && libcocoa_tab_view_selected_index(tabs) < 0) {
         libcocoa_tab_view_select(tabs, 0);
+    }
+    return true;
+}
+
+bool libcocoa_tab_view_remove(libcocoa_ref tabs, size_t index)
+{
+    if (!is_tab_view(tabs)) return false;
+    id view = (id)tabs;
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("numberOfTabViewItems"));
+    if (index >= (size_t)count) return false;
+    id item = tab_item_at(view, index);
+    // AppKit can select a replacement while the item indexes are still changing.
+    bool already_removing = objc_getAssociatedObject(view, &removal_key) != nil;
+    if (!already_removing) {
+        objc_setAssociatedObject(view, &removal_key, (id)kCFBooleanTrue, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)(view, sel_registerName("removeTabViewItem:"), item);
+    if (already_removing) return true;
+    objc_setAssociatedObject(view, &removal_key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+
+    id owner = objc_getAssociatedObject(view, &selection_key);
+    if (owner && owner == ((id (*)(id, SEL))objc_msgSend)(view, sel_registerName("delegate"))) {
+        report_tab_selection(owner, view, selected_tab_item(view));
     }
     return true;
 }
@@ -204,7 +239,7 @@ bool libcocoa_tab_view_set_selection_callback(libcocoa_ref tabs, libcocoa_tab_se
         libcocoa_release((libcocoa_ref)owner);
     }
     TabSelection *selection = object_getIndexedIvars(owner);
-    *selection = (TabSelection){callback, context, libcocoa_tab_view_selected_index(tabs)};
+    *selection = (TabSelection){callback, context, selected_tab_item(view)};
     ((void (*)(id, SEL, id))objc_msgSend)(view, set_delegate, owner);
     return true;
 }

@@ -197,7 +197,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 130 | 2ペインを左右と上下の間で切り替える。対象は `NSSplitView.vertical`。 | 完了 | [第130サイクルの結果](#第130サイクルの結果)を参照。 |
 | 131 | タブの表示位置を指定する。対象は `NSTabView.tabPosition`。 | 完了 | [第131サイクルの結果](#第131サイクルの結果)を参照。 |
 | 132 | 既存のビューにタブを追加する。対象は `NSTabView.addTabViewItem:`。 | 完了 | [第132サイクルの結果](#第132サイクルの結果)を参照。 |
-| 133 | タブを番号で削除する。対象は `NSTabView.removeTabViewItem:`。 | 候補 | 表示中のページを取り除き、残したページと選択通知を確かめる。 |
+| 133 | タブを番号で削除する。対象は `NSTabView.removeTabViewItem:`。 | 完了 | [第133サイクルの結果](#第133サイクルの結果)を参照。 |
+| 134 | ポップオーバーのアニメーションを切り替える。対象は `NSPopover.animates`。 | 候補 | 表示と終了を行い、AppKit に指定した値が届くことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1120,3 +1121,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Notes の選択中に Add Preview を押して既存の選択が維持されること、新しいタブが選択できて内容が表示されることを確認した。 C テストは空のタブビュー、重複する内容、無効なタイトルも扱う。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第133サイクルの結果
+
+`libcocoa_tab_view_remove` は番号でタブを外す。残すページのビューは保持し、選択が別の項目へ移った場合は番号が同じでも通知する。 [NSTabView](https://developer.apple.com/documentation/appkit/nstabview) · [利用例](../examples/tabbed_views.c) · [テスト](../tests/tab_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。追加した Preview を選んで Close Preview から削除し、残ったページに戻れることを確認した。 C テストは手前のタブを外した場合、選択が同じ番号へ移った場合、空にして同じビューを再追加する場合を扱う。 AppKit の削除中の通知を集約し、確定した番号を一度だけ通知する。 旧版 macOS と Intel 実機は実行未確認。
