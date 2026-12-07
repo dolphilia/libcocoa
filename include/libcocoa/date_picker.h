@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_DATE_PICKER_H
 #define LIBCOCOA_DATE_PICKER_H
 
-#include "native.h"
+#include "panels.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,6 +37,10 @@ typedef enum {
  * The field style includes a stepper. The calendar style uses a calendar
  * for enabled date components and a clock for enabled time components. */
 bool libcocoa_date_picker_set_style(libcocoa_ref picker, libcocoa_date_picker_style style);
+/* Registers a callback for AppKit date picker actions. Reading or setting
+ * the date directly does not send an action. Keep context alive while
+ * registered. Pass NULL to clear, including from inside the callback. */
+bool libcocoa_date_picker_set_callback(libcocoa_ref picker, libcocoa_callback callback, void *context);
 
 #ifdef __cplusplus
 }

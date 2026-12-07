@@ -12,6 +12,11 @@
     } \
 } while (0)
 
+static void count_action(void *context)
+{
+    ++*(unsigned *)context;
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -55,6 +60,18 @@ int main(void)
     CHECK(libcocoa_date_picker_set_style(picker, LIBCOCOA_DATE_PICKER_FIELD));
     CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)picker, style) == 0);
     CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
+    unsigned calls = 0;
+    CHECK(!libcocoa_date_picker_set_callback(NULL, count_action, &calls));
+    CHECK(libcocoa_date_picker_set_callback(picker, count_action, &calls));
+    CHECK(libcocoa_date_picker_set_date(picker, 10) && calls == 0);
+    id native = (id)picker;
+    id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));
+    SEL action = ((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action"));
+    CHECK(target && action);
+    ((void (*)(id, SEL, id))objc_msgSend)(target, action, native);
+    CHECK(calls == 1);
+    CHECK(libcocoa_date_picker_set_callback(picker, NULL, NULL));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action")));
     libcocoa_release(picker);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

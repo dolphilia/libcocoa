@@ -1,5 +1,6 @@
 #include "libcocoa/date_picker.h"
 #include "libcocoa/common/types.h"
+#include "control_action.h"
 
 #include <math.h>
 
@@ -108,4 +109,9 @@ bool libcocoa_date_picker_set_style(libcocoa_ref picker, libcocoa_date_picker_st
     ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)picker, sel_registerName("setDatePickerStyle:"), native);
     ((void (*)(id, SEL))objc_msgSend)((id)picker, sel_registerName("invalidateIntrinsicContentSize"));
     return true;
+}
+
+bool libcocoa_date_picker_set_callback(libcocoa_ref picker, libcocoa_callback callback, void *context)
+{
+    return is_date_picker(picker) && libcocoa_control_bind_action(picker, callback, context);
 }

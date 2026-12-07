@@ -55,25 +55,24 @@ static void start(void *context)
     double now = floor(CFAbsoluteTimeGetCurrent());
     example->picker = libcocoa_date_picker_create(now);
     example->label = libcocoa_control_label("");
-    libcocoa_ref button = libcocoa_control_button("Read UTC", read_date, example);
     example->date_only = libcocoa_control_checkbox("Date Only", false, change_components, example);
     example->calendar = libcocoa_control_checkbox("Calendar", false, change_style, example);
-    if (!example->window || !example->label || !example->picker || !button || !example->date_only || !example->calendar ||
-        !libcocoa_date_picker_set_limits(example->picker, now, now + 7 * 86400)) {
+    if (!example->window || !example->label || !example->picker || !example->date_only || !example->calendar ||
+        !libcocoa_date_picker_set_limits(example->picker, now, now + 7 * 86400) ||
+        !libcocoa_date_picker_set_callback(example->picker, read_date, example)) {
         fputs("Could not create the date and time controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
     read_date(example);
     libcocoa_ref range = libcocoa_control_label("Choose a time within the next seven days");
-    const libcocoa_ref inputs[] = {example->date_only, example->calendar, button};
-    libcocoa_ref row = libcocoa_stack_create(false, 8, inputs, 3);
+    const libcocoa_ref inputs[] = {example->date_only, example->calendar};
+    libcocoa_ref row = libcocoa_stack_create(false, 8, inputs, 2);
     const libcocoa_ref header_items[] = {range, row, example->picker};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 3);
     libcocoa_window_layout(example->window, header, example->label, 12, 8);
     libcocoa_release(header);
     libcocoa_release(range);
     libcocoa_release(row);
-    libcocoa_release(button);
     libcocoa_window_minimum(example->window, 430, 300);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -82,6 +81,7 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_date_picker_set_callback(example->picker, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->picker);
     libcocoa_release(example->label);

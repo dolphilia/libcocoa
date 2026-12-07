@@ -138,7 +138,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 75 | スクロール領域に見えている行番号の範囲を C で読み出す。対象は `NSView.visibleRect` と `NSTableView.rowsInRect:`。 | 完了 | [第75サイクルの結果](#第75サイクルの結果)を参照。 |
 | 76 | 日付のみ、時刻のみ、両方の表示を使い分ける。対象は `NSDatePicker.datePickerElements`。 | 完了 | [第76サイクルの結果](#第76サイクルの結果)を参照。 |
 | 77 | 日時をグラフィカルなカレンダーから選ぶ。対象は `NSDatePicker.datePickerStyle`。 | 完了 | [第77サイクルの結果](#第77サイクルの結果)を参照。 |
-| 78 | 日時が確定されたときに C の処理を呼び出す。対象は `NSDatePicker` のターゲット・アクション。 | 候補 | 次回は確定アクションで UTC 表示を更新し、プログラムによる値の更新とコールバックの解除も確認する。 |
+| 78 | 日時が確定されたときに C の処理を呼び出す。対象は `NSDatePicker` のターゲット・アクション。 | 完了 | [第78サイクルの結果](#第78サイクルの結果)を参照。 |
+| 79 | スライダーを操作している間に C の表示を更新する。対象は `NSSlider` のターゲット・アクションと `continuous`。 | 候補 | 次回は異なる目盛りへの操作で進捗表示が更新され、コールバック解除後は更新されないことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -676,3 +677,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Calendar でピッカーが拡大し、日付のみの設定と選択値と上限が保持された。フィールドに戻した場合と無効な表示形式を指定した場合も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第78サイクルの結果
+
+`libcocoa_date_picker_set_callback` は日時ピッカーの AppKit アクションを C に渡す。`date_choice` は確定した日時を UTC で表示する。 [NSControl のアクション](https://developer.apple.com/documentation/appkit/nscontrol/action) · [利用例](../examples/date_choice.c) · [テスト](../tests/date_picker.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日時の値を設定した後、AppKit のアクションを送ると画面の UTC が更新された。値の直接設定は通知せず、登録解除後はターゲット・アクションが取り外されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
