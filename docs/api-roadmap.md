@@ -206,7 +206,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 139 | ボタンのキーボードショートカットを設定する。対象は `NSButton.keyEquivalent`。 | 完了 | [第139サイクルの結果](#第139サイクルの結果)を参照。 |
 | 140 | ポップアップの項目名を選択中でも変更する。対象は `NSMenuItem.title` と選択ラベルの同期。 | 完了 | [第140サイクルの結果](#第140サイクルの結果)を参照。 |
 | 141 | 選択肢を末尾へ追加する。対象は `NSMenu.addItem:`。 | 完了 | [第141サイクルの結果](#第141サイクルの結果)を参照。 |
-| 142 | 選択肢を番号で削除する。対象は `NSPopUpButton.removeItemAtIndex:`。 | 候補 | 削除対象と同名の項目を残し、現在の選択がどう移るかを確認する。 |
+| 142 | 選択肢を番号で削除する。対象は `NSPopUpButton.removeItemAtIndex:`。 | 完了 | [第142サイクルの結果](#第142サイクルの結果)を参照。 |
+| 143 | スライダーを作り直さず値の範囲を変える。対象は `NSSlider.minValue` と `maxValue`。 | 候補 | 範囲が狭くなったときに現在値を収め、目盛り操作を続けられることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1192,3 +1193,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Add Tea を押して Herbal Tea を追加し、選択中の抹茶が維持されることを確認した。テストは同名の項目、空の場合と選択なしの場合を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第142サイクルの結果
+
+`libcocoa_popup_button_remove` は指定の番号の項目を外し、別の選択項目を維持する。選択中の項目を削除すると次の項目へ移り、末尾の場合は直前の項目を選ぶ。 [AppKit のポップアップ](https://developer.apple.com/documentation/appkit/nspopupbutton) · [利用例](../examples/popup_choices.c) · [テスト](../tests/popup_button.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Herbal Tea を選んで Remove Tea を押すと直前の抹茶に移り、再追加できることを確認した。 C テストでは同名項目の区別と、最後の項目を外したときの選択なしも確認した。 旧版 macOS と Intel 実機は実行未確認。

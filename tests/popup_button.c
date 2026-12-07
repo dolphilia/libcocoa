@@ -33,6 +33,9 @@ int main(void)
     CHECK(libcocoa_popup_button_append(empty, "初めて"));
     CHECK(libcocoa_popup_button_selected_index(empty) == 0);
     CHECK(strcmp(libcocoa_popup_button_selected_title(empty), "初めて") == 0);
+    CHECK(libcocoa_popup_button_remove(empty, 0));
+    CHECK(!libcocoa_popup_button_remove(empty, 0));
+    CHECK(libcocoa_popup_button_selected_index(empty) == -1);
     libcocoa_release(empty);
 
     char text[] = "抹茶";
@@ -92,7 +95,18 @@ int main(void)
     CHECK(libcocoa_popup_button_selected_index(popup) == -1);
     CHECK(!libcocoa_popup_button_selected_title(popup));
     CHECK(libcocoa_popup_button_append(popup, "No selection"));
+    CHECK(libcocoa_popup_button_remove(popup, 4));
+    CHECK(!libcocoa_popup_button_remove(popup, 4));
     CHECK(libcocoa_popup_button_selected_index(popup) == -1);
+    CHECK(libcocoa_popup_button_select(popup, 3));
+    CHECK(libcocoa_popup_button_remove(popup, 2));
+    CHECK(libcocoa_popup_button_selected_index(popup) == 2);
+    id (*item_at)(id, SEL, NSInteger) = (id (*)(id, SEL, NSInteger))objc_msgSend;
+    CHECK(item_at((id)popup, at, 2) == fourth);
+    CHECK(libcocoa_popup_button_remove(popup, 2));
+    CHECK(libcocoa_popup_button_selected_index(popup) == 1);
+    CHECK(libcocoa_popup_button_remove(popup, 0));
+    CHECK(libcocoa_popup_button_selected_index(popup) == 0);
     libcocoa_release(popup);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

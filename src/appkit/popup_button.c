@@ -96,6 +96,22 @@ static id popup_item_at(libcocoa_ref button, size_t index)
     return ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)button, sel_registerName("itemAtIndex:"), (NSInteger)index);
 }
 
+bool libcocoa_popup_button_remove(libcocoa_ref button, size_t index)
+{
+    if (!popup_item_at(button, index)) return false;
+    id native = (id)button;
+    ptrdiff_t selected = libcocoa_popup_button_selected_index(button);
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("removeItemAtIndex:"), (NSInteger)index);
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("numberOfItems"));
+    if (selected == (ptrdiff_t)index && selected == count) {
+        --selected;
+    } else if (selected > (ptrdiff_t)index) {
+        --selected;
+    }
+    if (libcocoa_popup_button_selected_index(button) != selected) libcocoa_popup_button_select(button, selected);
+    return true;
+}
+
 bool libcocoa_popup_button_set_item_enabled(libcocoa_ref button, size_t index, bool enabled)
 {
     id item = popup_item_at(button, index);

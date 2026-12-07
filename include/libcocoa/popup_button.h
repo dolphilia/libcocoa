@@ -14,6 +14,10 @@ libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t coun
 /* Appends a copied UTF-8 choice, allowing duplicate titles. Selects the
  * first choice on an empty button and otherwise preserves the selection. */
 bool libcocoa_popup_button_append(libcocoa_ref button, const char *title);
+/* Removes the choice at a zero-based index. Other selected items stay
+ * selected. If removing the selected item, select the next choice or
+ * the preceding choice at the end. Empty buttons have no selection. */
+bool libcocoa_popup_button_remove(libcocoa_ref button, size_t index);
 
 ptrdiff_t libcocoa_popup_button_selected_index(libcocoa_ref button);
 /* Returns borrowed UTF-8 bytes for the current choice, or NULL if unselected. */
