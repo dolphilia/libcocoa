@@ -154,6 +154,13 @@ int main(void) {
     value = NSString_UTF8String(NSControl_stringValue(view));
     CHECK(value != NULL && strcmp(value, "") == 0);
 
+    libcocoa_ref snapshot = libcocoa_table_copy_row_text(table, 0);
+    libcocoa_ref blank = libcocoa_table_copy_row_text(table, 1);
+    CHECK(snapshot && strcmp(libcocoa_string_utf8(snapshot), "かな 🍐") == 0);
+    CHECK(blank && strcmp(libcocoa_string_utf8(blank), "") == 0);
+    CHECK(!libcocoa_table_copy_row_text(table, 3) && !libcocoa_table_copy_row_text(NULL, 0));
+    libcocoa_release(blank);
+
     CHECK(libcocoa_table_selected_row(table) == -1);
     Selection selection = {.table = table};
     CHECK(!libcocoa_table_set_selection_callback(NULL, recordSelection, &selection));
@@ -175,6 +182,8 @@ int main(void) {
     char changed[] = "新しい行";
     const char *const next[] = {changed};
     CHECK(libcocoa_table_replace_rows(table, next, 1));
+    CHECK(strcmp(libcocoa_string_utf8(snapshot), "かな 🍐") == 0);
+    libcocoa_release(snapshot);
     CHECK(selection.calls == 3 && selection.row == -1);
     memset(changed, 'x', sizeof(changed) - 1);
     CHECK(libcocoa_table_selected_row(table) == -1);

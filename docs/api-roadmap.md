@@ -209,7 +209,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 142 | 選択肢を番号で削除する。対象は `NSPopUpButton.removeItemAtIndex:`。 | 完了 | [第142サイクルの結果](#第142サイクルの結果)を参照。 |
 | 143 | スライダーを作り直さず値の範囲を変える。対象は `NSSlider.minValue` と `maxValue`。 | 完了 | [第143サイクルの結果](#第143サイクルの結果)を参照。 |
 | 144 | ステッパーの増減幅を変更する。対象は `NSStepper.increment`。 | 完了 | [第144サイクルの結果](#第144サイクルの結果)を参照。 |
-| 145 | 表の指定行の文字列を C で所有して取得する。対象はテーブルデータソースの UTF-8 行。 | 候補 | 一覧で選んだ行を印字し、表データを差し替えても取得済み文字列が残ることを確認する。 |
+| 145 | 表の指定行の文字列を C で所有して取得する。対象はテーブルデータソースの UTF-8 行。 | 完了 | [第145サイクルの結果](#第145サイクルの結果)を参照。 |
+| 146 | 表の行の間隔を設定する。対象は `NSTableView.intercellSpacing`。 | 候補 | 行の高さや選択を維持して、行と行の間だけを広げる。 |
 
 ## 初回サイクルの結果
 
@@ -1216,3 +1217,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Step by Two をオンにしてから上下の矢印で数量が2ずつ動き、オフに戻すと1ずつ動くことを確認した。設定を切り替えた時点では数量が保持される。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第145サイクルの結果
+
+`libcocoa_table_copy_row_text` は現在のテーブルデータから指定行の不変文字列を所有参照で返す。空文字列も有効で、行の差し替え後も `libcocoa_release` まで読み取れる。 [NSTableView のデータソース](https://developer.apple.com/documentation/appkit/nstableviewdatasource) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Print Selection で絵文字を含む行を取得し、Replace Rows の後は置換後のデータを出力した。 C テストは置換前に取得した文字列の寿命も確認した。 旧版 macOS と Intel 実機は実行未確認。

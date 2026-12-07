@@ -22,7 +22,6 @@ typedef struct {
     bool showingReplacement;
     RowOrder order;
     size_t count;
-    const char *visible[sizeof(rows) / sizeof(rows[0])];
 } Example;
 
 static int compareRows(const void *left, const void *right) {
@@ -42,7 +41,6 @@ static bool showRows(Example *example, bool replaced, RowOrder order) {
         qsort(next, count, sizeof(next[0]), order == ASCENDING ? compareRows : compareRowsReversed);
     }
     if (!libcocoa_table_replace_rows(example->table, next, count)) return false;
-    memcpy(example->visible, next, count * sizeof(next[0]));
     example->count = count;
     example->order = order;
     example->showingReplacement = replaced;
@@ -61,9 +59,15 @@ static void selectionChanged(void *context, ptrdiff_t row) {
     fflush(stdout);
 }
 
+static void printRow(Example *example, size_t row, const char *prefix) {
+    libcocoa_ref snapshot = libcocoa_table_copy_row_text(example->table, row);
+    const char *text = snapshot ? libcocoa_string_utf8(snapshot) : NULL;
+    if (text) printf("%s %zu: %s\n", prefix, row, text);
+    libcocoa_release(snapshot);
+}
+
 static void activateRow(void *context, size_t row) {
-    Example *example = context;
-    printf("Activated row %zu: %s\n", row, example->visible[row]);
+    printRow(context, row, "Activated row");
     fflush(stdout);
 }
 
@@ -76,7 +80,7 @@ static void printSelection(void *context) {
         puts("No selection");
     } else {
         for (size_t i = 0; i < count && i < capacity; ++i) {
-            printf("Row %zu: %s\n", selected[i], example->visible[selected[i]]);
+            printRow(example, selected[i], "Row");
         }
     }
     fflush(stdout);

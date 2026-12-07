@@ -48,14 +48,23 @@ static NSInteger numberOfRows(id self, SEL command, id table) {
     return CFArrayGetCount((CFArrayRef)objc_getAssociatedObject(table, &rowsKey));
 }
 
+static CFStringRef rowText(id table, size_t row) {
+    if (!table) return NULL;
+    CFArrayRef rows = (CFArrayRef)objc_getAssociatedObject(table, &rowsKey);
+    if (!rows || row >= (size_t)CFArrayGetCount(rows)) return NULL;
+    return CFArrayGetValueAtIndex(rows, (CFIndex)row);
+}
+
+libcocoa_ref libcocoa_table_copy_row_text(libcocoa_ref table, size_t row) {
+    return libcocoa_retain((libcocoa_ref)rowText(tableDocument(table), row));
+}
+
 static id viewForRow(id self, SEL command, id table, id column, NSInteger row) {
     (void)command;
-    CFArrayRef rows = (CFArrayRef)objc_getAssociatedObject(table, &rowsKey);
-    if (column == nil || row < 0 || row >= CFArrayGetCount(rows)) {
-        return nil;
-    }
+    if (column == nil || row < 0) return nil;
+    id text = (id)rowText(table, (size_t)row);
+    if (!text) return nil;
 
-    id text = (id)CFArrayGetValueAtIndex(rows, row);
     id identifier = objectProperty(column, "identifier");
     id cell = ((id (*)(id, SEL, id, id))objc_msgSend)(table,
         sel_registerName("makeViewWithIdentifier:owner:"), identifier, self);
