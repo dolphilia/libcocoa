@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_ENTRY_H
 #define LIBCOCOA_ENTRY_H
 
-#include "native.h"
+#include "panels.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -15,6 +15,11 @@ libcocoa_ref libcocoa_entry_copy_text(libcocoa_ref field);
 /* Replaces the text with a copy of the given UTF-8 string. An empty string
  * clears the field. Invalid input leaves the previous text unchanged. */
 bool libcocoa_entry_set_text(libcocoa_ref field, const char *text);
+/* Reports AppKit edits to this field on the main thread. Direct C writes
+ * don't notify. Keep context alive until clearing the registration or
+ * destroying the field, and until any active callback returns. Pass NULL
+ * to clear the callback, including from inside the callback. */
+bool libcocoa_entry_set_change_callback(libcocoa_ref field, libcocoa_callback callback, void *context);
 
 #ifdef __cplusplus
 }

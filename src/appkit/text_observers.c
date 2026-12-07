@@ -1,5 +1,5 @@
 #include "libcocoa/text_editor.h"
-#include "libcocoa/common/types.h"
+#include "text_observer.h"
 
 extern id const NSTextViewDidChangeSelectionNotification;
 extern id const NSTextDidChangeNotification;
@@ -41,14 +41,16 @@ static Class observer_class(void)
     return cls;
 }
 
-static bool set_observer(libcocoa_ref editor, const void *key, id name,
-                         libcocoa_callback callback, void *context)
+static bool is_text_view(libcocoa_ref view)
 {
-    id view = (id)editor;
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(
-        view, sel_registerName("isKindOfClass:"), objc_getClass("NSTextView"))) {
-        return false;
-    }
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)view, sel_registerName("isKindOfClass:"), objc_getClass("NSTextView"));
+}
+
+bool libcocoa_text_set_observer(libcocoa_ref source, const void *key, id name,
+                                libcocoa_callback callback, void *context)
+{
+    id view = (id)source;
     id observer = objc_getAssociatedObject(view, key);
     if (observer && callback) {
         TextObserver *state = object_getIndexedIvars(observer);
@@ -85,10 +87,12 @@ static bool set_observer(libcocoa_ref editor, const void *key, id name,
 
 bool libcocoa_text_editor_set_selection_callback(libcocoa_ref editor, libcocoa_callback callback, void *context)
 {
-    return set_observer(editor, &selection_key, NSTextViewDidChangeSelectionNotification, callback, context);
+    return is_text_view(editor) &&
+        libcocoa_text_set_observer(editor, &selection_key, NSTextViewDidChangeSelectionNotification, callback, context);
 }
 
 bool libcocoa_text_editor_set_change_callback(libcocoa_ref editor, libcocoa_callback callback, void *context)
 {
-    return set_observer(editor, &change_key, NSTextDidChangeNotification, callback, context);
+    return is_text_view(editor) &&
+        libcocoa_text_set_observer(editor, &change_key, NSTextDidChangeNotification, callback, context);
 }

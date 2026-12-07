@@ -1,4 +1,5 @@
 #include <libcocoa/entry.h>
+#include <libcocoa/common/types.h>
 #include <libcocoa/interface.h>
 #include <libcocoa/secure_entry.h>
 #include <libcocoa/windows.h>
@@ -14,6 +15,29 @@
     } \
 } while (0)
 
+extern id const NSControlTextDidChangeNotification;
+
+typedef struct {
+    libcocoa_ref field;
+    unsigned calls;
+    bool cleared;
+} Change;
+
+static void change_once(void *context)
+{
+    Change *change = context;
+    ++change->calls;
+    change->cleared = libcocoa_entry_set_change_callback(change->field, NULL, NULL);
+}
+
+static void post_change(libcocoa_ref field)
+{
+    id center = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSNotificationCenter"),
+        sel_registerName("defaultCenter"));
+    ((void (*)(id, SEL, id, id))objc_msgSend)(center, sel_registerName("postNotificationName:object:"),
+        NSControlTextDidChangeNotification, (id)field);
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -21,9 +45,18 @@ int main(void)
     libcocoa_ref field = libcocoa_control_entry("Email", 150);
     libcocoa_ref secure = libcocoa_secure_entry_create("Password", 150);
     CHECK(field && secure && !libcocoa_entry_copy_text(NULL) && !libcocoa_entry_copy_text(secure));
+    Change change = {.field = field};
+    CHECK(!libcocoa_entry_set_change_callback(secure, change_once, &change));
+    CHECK(libcocoa_entry_set_change_callback(field, change_once, &change));
+    post_change(secure);
+    CHECK(change.calls == 0);
     libcocoa_release(secure);
     CHECK(!libcocoa_entry_set_text(NULL, "Text"));
     CHECK(libcocoa_entry_set_text(field, "日本語 🍐"));
+    CHECK(change.calls == 0);
+    post_change(field);
+    post_change(field);
+    CHECK(change.calls == 1 && change.cleared);
     CHECK(!libcocoa_entry_set_text(field, "\xff"));
     CHECK(!libcocoa_entry_set_text(field, NULL));
     libcocoa_ref snapshot = libcocoa_entry_copy_text(field);

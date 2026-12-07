@@ -167,7 +167,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 101 | プレビューのコンテンツを指定した最大寸法までに制限する。対象は `NSWindow.contentMaxSize`。 | 完了 | [第101サイクルの結果](#第101サイクルの結果)を参照。 |
 | 102 | フォームの通常の入力欄から編集中のテキストを取得する。対象は `NSControl.currentEditor` と `stringValue`。 | 完了 | [第102サイクルの結果](#第102サイクルの結果)を参照。 |
 | 103 | 通常の入力欄を書き換え、フォームをまとめてクリアする。対象は `NSControl.stringValue`。 | 完了 | [第103サイクルの結果](#第103サイクルの結果)を参照。 |
-| 104 | 通常の入力欄をユーザーが編集したときに C に知らせる。対象は `NSControlTextDidChangeNotification`。 | 候補 | 次回はメール欄の編集だけで表示を更新し、別の欄の編集や解除後の編集では通知されないことを確認する。 |
+| 104 | 通常の入力欄をユーザーが編集したときに C に知らせる。対象は `NSControlTextDidChangeNotification`。 | 完了 | [第104サイクルの結果](#第104サイクルの結果)を参照。 |
+| 105 | 入力内容があるときだけフォームの操作を有効にする。対象は `NSControl.enabled`。 | 候補 | 次回はメール欄の入力と消去にあわせてプレビューボタンを有効・無効にする。 |
 
 ## 初回サイクルの結果
 
@@ -887,3 +888,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄を編集中に Clear Form を押すと氏名とメール欄が空になり、フォーカスを切り替えても下書きが復活しなかった。不正な UTF-8 と空文字列の扱いをテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第104サイクルの結果
+
+`libcocoa_entry_set_change_callback` は、通常の入力欄の編集を C へ通知する。既存のテキストエディタと通知登録の実装を共有し、発信元を個別の欄に限定する。 [入力欄のテキスト変更通知](https://developer.apple.com/documentation/appkit/nscontrol/textdidchangenotification) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。氏名欄を編集しても表示が変わらず、メール欄を編集すると表示が更新された。登録解除後に更新されないこと、C から直接設定した場合の無通知、コールバック内での解除を確認した。 旧版 macOS と Intel 実機は実行未確認。

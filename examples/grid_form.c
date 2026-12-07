@@ -22,6 +22,12 @@ static void preview_email(void *context)
     libcocoa_release(text);
 }
 
+static void mark_email_edit(void *context)
+{
+    Example *example = context;
+    libcocoa_control_text(example->status, "Email edited");
+}
+
 static void clear_form(void *context)
 {
     Example *example = context;
@@ -44,7 +50,8 @@ static void start(void *context)
     libcocoa_ref grid = libcocoa_grid_create(2, 2, cells, 10, 12);
     libcocoa_ref preview = libcocoa_control_button("Preview Email", preview_email, example);
     libcocoa_ref clear = libcocoa_control_button("Clear Form", clear_form, example);
-    if (!example->window || !grid || !preview || !clear || !example->status) {
+    if (!example->window || !grid || !preview || !clear || !example->status ||
+        !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example)) {
         fputs("Could not create the contact form.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -68,6 +75,7 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_entry_set_change_callback(example->email, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->name);
     libcocoa_release(example->email);

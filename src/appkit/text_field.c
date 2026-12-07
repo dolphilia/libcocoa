@@ -1,6 +1,10 @@
 #include "libcocoa/appkit/text_field.h"
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/entry.h"
+#include "text_observer.h"
+
+extern id const NSControlTextDidChangeNotification;
+static char change_key;
 
 static bool is_entry(libcocoa_ref field)
 {
@@ -29,6 +33,12 @@ bool libcocoa_entry_set_text(libcocoa_ref field, const char *text)
     if (!string) return false;
     NSControl_setStringValue((id)field, (id)string);
     return true;
+}
+
+bool libcocoa_entry_set_change_callback(libcocoa_ref field, libcocoa_callback callback, void *context)
+{
+    return is_entry(field) &&
+        libcocoa_text_set_observer(field, &change_key, NSControlTextDidChangeNotification, callback, context);
 }
 
 static id createTextField(SEL selector, id value) {
