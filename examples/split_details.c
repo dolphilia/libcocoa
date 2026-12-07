@@ -51,6 +51,7 @@ static void start(void *context)
     libcocoa_window_layout(example->window, button, example->split, 12, 8);
     libcocoa_release(button);
     libcocoa_window_center(example->window);
+    libcocoa_window_set_frame_autosave_name(example->window, "SplitDetailsWindow");
     libcocoa_window_focus(example->window);
     libcocoa_split_view_set_autosave_name(example->split, "SplitDetails");
 }

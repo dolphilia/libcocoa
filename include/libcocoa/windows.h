@@ -55,6 +55,11 @@ void libcocoa_window_focus(libcocoa_ref window);
 void libcocoa_window_offset(libcocoa_ref window, double x, double y);
 long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
 void libcocoa_window_size(libcocoa_ref window, double width, double height);
+/* Main thread. Restores the stored frame and enables automatic frame saving
+ * under a unique UTF-8 name in this app's preferences. Call after applying
+ * initial positioning. NULL or an empty name disables automatic saving.
+ * Returns false for an invalid window, invalid UTF-8 or a name in use. */
+bool libcocoa_window_set_frame_autosave_name(libcocoa_ref window, const char *name);
 void libcocoa_window_content_origin(libcocoa_ref window, double x, double y);
 libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
 /* The parent window and content view are borrowed. */

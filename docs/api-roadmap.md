@@ -72,7 +72,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 19 | C からスライダーの値を読み書きし、進捗バーに反映する。`NSSlider` の範囲と `doubleValue`。 | 完了 | [第19サイクルの結果](#第19サイクルの結果)を参照。 |
 | 20 | 二つの子ビューをサイズ変更可能な領域に並べ、区切り位置を C から変更する。`NSSplitView`。 | 完了 | [第20サイクルの結果](#第20サイクルの結果)を参照。 |
 | 21 | 分割ビューの区切り位置を次回起動時に復元する。`NSSplitView.autosaveName`。 | 完了 | [第21サイクルの結果](#第21サイクルの結果)を参照。 |
-| 22 | ウィンドウの位置と大きさを次回起動時に復元する。`NSWindow.setFrameAutosaveName:`。 | 候補 | 次回は名前の重複時の戻り値とウィンドウ生成時の復元順序を確認し、移動とリサイズの両方を再起動後に検証する。 |
+| 22 | ウィンドウの位置と大きさを次回起動時に復元する。`NSWindow.setFrameAutosaveName:`。 | 完了 | [第22サイクルの結果](#第22サイクルの結果)を参照。 |
+| 23 | アプリの名前付き設定に UTF-8 文字列を保存し、次回起動時に読み出す。`CFPreferences`。 | 候補 | 次回は現在ユーザーの設定領域とコピーした値の所有権を確認し、空文字列、設定なし、明示的な削除を別プロセスで検証する。 |
 
 ## 初回サイクルの結果
 
@@ -218,3 +219,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全16件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一時的なアプリ設定を使い、区切りを実際にドラッグした後に終了し、別プロセスで左ペインの幅が164.5ポイントに復元された。無効な UTF-8 と自動保存の解除もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第22サイクルの結果
+
+`libcocoa_window_set_frame_autosave_name` でウィンドウの位置とサイズをアプリの設定から復元し、自動保存を有効にする。メインスレッドで初期フレームを設定した後に呼ぶ。使用中の名前を別のウィンドウに設定すると失敗し、空文字列または `NULL` で自動保存を外せる。 [Apple のウィンドウフレーム保存リファレンス](https://developer.apple.com/documentation/appkit/nswindow/setframeautosavename(_:)) · [利用例](../examples/split_details.c) · [テスト](../tests/window_frame.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全17件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一時的なアプリ設定でウィンドウを移動・拡大し、別プロセスで座標と幅・高さが一致した。名前の重複、解除後の再利用、不正な UTF-8 も確認した。 旧版 macOS と Intel 実機は実行未確認。
