@@ -45,6 +45,12 @@ int main(void)
     libcocoa_ref field = libcocoa_control_entry("Email", 150);
     libcocoa_ref secure = libcocoa_secure_entry_create("Password", 150);
     CHECK(field && secure && !libcocoa_entry_copy_text(NULL) && !libcocoa_entry_copy_text(secure));
+    CHECK(!libcocoa_control_set_enabled(NULL, true));
+    CHECK(libcocoa_control_set_enabled(field, false));
+    BOOL (*enabled)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL is_enabled = sel_registerName("isEnabled");
+    CHECK(!enabled((id)field, is_enabled));
+    CHECK(libcocoa_control_set_enabled(field, true) && enabled((id)field, is_enabled));
     Change change = {.field = field};
     CHECK(!libcocoa_entry_set_change_callback(secure, change_once, &change));
     CHECK(libcocoa_entry_set_change_callback(field, change_once, &change));

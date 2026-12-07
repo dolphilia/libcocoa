@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref name;
     libcocoa_ref email;
     libcocoa_ref status;
+    libcocoa_ref preview;
 } Example;
 
 static void preview_email(void *context)
@@ -25,7 +26,12 @@ static void preview_email(void *context)
 static void mark_email_edit(void *context)
 {
     Example *example = context;
-    libcocoa_control_text(example->status, "Email edited");
+    libcocoa_ref text = libcocoa_entry_copy_text(example->email);
+    const char *characters = libcocoa_string_utf8(text);
+    bool has_email = characters && *characters;
+    libcocoa_control_set_enabled(example->preview, has_email);
+    libcocoa_control_text(example->status, has_email ? "Email edited" : "No email entered");
+    libcocoa_release(text);
 }
 
 static void clear_form(void *context)
@@ -33,7 +39,7 @@ static void clear_form(void *context)
     Example *example = context;
     libcocoa_entry_set_text(example->name, "");
     libcocoa_entry_set_text(example->email, "");
-    libcocoa_control_text(example->status, "");
+    mark_email_edit(example);
 }
 
 static void start(void *context)
@@ -48,14 +54,15 @@ static void start(void *context)
         libcocoa_control_label("Email address"), example->email,
     };
     libcocoa_ref grid = libcocoa_grid_create(2, 2, cells, 10, 12);
-    libcocoa_ref preview = libcocoa_control_button("Preview Email", preview_email, example);
+    example->preview = libcocoa_control_button("Preview Email", preview_email, example);
     libcocoa_ref clear = libcocoa_control_button("Clear Form", clear_form, example);
-    if (!example->window || !grid || !preview || !clear || !example->status ||
+    if (!example->window || !grid || !example->preview || !clear || !example->status ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example)) {
         fputs("Could not create the contact form.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref buttons[] = {preview, clear};
+    mark_email_edit(example);
+    const libcocoa_ref buttons[] = {example->preview, clear};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 2);
     const libcocoa_ref items[] = {grid, actions, example->status};
     libcocoa_ref body = libcocoa_stack_create(true, 8, items, 3);
@@ -65,7 +72,6 @@ static void start(void *context)
     libcocoa_release(cells[0]);
     libcocoa_release(cells[2]);
     libcocoa_release(grid);
-    libcocoa_release(preview);
     libcocoa_release(clear);
     libcocoa_window_minimum(example->window, 320, 165);
     libcocoa_window_center(example->window);
@@ -80,6 +86,7 @@ static void shutdown(void *context)
     libcocoa_release(example->name);
     libcocoa_release(example->email);
     libcocoa_release(example->status);
+    libcocoa_release(example->preview);
 }
 
 int main(void)

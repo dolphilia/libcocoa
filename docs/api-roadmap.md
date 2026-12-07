@@ -168,7 +168,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 102 | フォームの通常の入力欄から編集中のテキストを取得する。対象は `NSControl.currentEditor` と `stringValue`。 | 完了 | [第102サイクルの結果](#第102サイクルの結果)を参照。 |
 | 103 | 通常の入力欄を書き換え、フォームをまとめてクリアする。対象は `NSControl.stringValue`。 | 完了 | [第103サイクルの結果](#第103サイクルの結果)を参照。 |
 | 104 | 通常の入力欄をユーザーが編集したときに C に知らせる。対象は `NSControlTextDidChangeNotification`。 | 完了 | [第104サイクルの結果](#第104サイクルの結果)を参照。 |
-| 105 | 入力内容があるときだけフォームの操作を有効にする。対象は `NSControl.enabled`。 | 候補 | 次回はメール欄の入力と消去にあわせてプレビューボタンを有効・無効にする。 |
+| 105 | 入力内容があるときだけフォームの操作を有効にする。対象は `NSControl.enabled`。 | 完了 | [第105サイクルの結果](#第105サイクルの結果)を参照。 |
+| 106 | 入力欄で Return を押して確定した操作を C に通知する。対象は `NSTextField` のターゲット・アクションと `sendsActionOnEndEditing`。 | 候補 | 次回は Return とフォーカス移動の応答を比較し、登録解除も確認する。 |
 
 ## 初回サイクルの結果
 
@@ -895,3 +896,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。氏名欄を編集しても表示が変わらず、メール欄を編集すると表示が更新された。登録解除後に更新されないこと、C から直接設定した場合の無通知、コールバック内での解除を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第105サイクルの結果
+
+`libcocoa_control_set_enabled` は AppKit コントロールの操作可否を切り替える。フォームではメール欄の編集通知から Preview Email の有効状態を更新する。 [NSControl の有効状態](https://developer.apple.com/documentation/appkit/nscontrol/isenabled) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄が空のときはプレビューが無効で、入力すると有効になった。文字を消した場合と Clear Form を押した場合の両方で無効に戻った。 旧版 macOS と Intel 実機は実行未確認。

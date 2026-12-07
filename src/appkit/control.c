@@ -1,4 +1,5 @@
 #include "libcocoa/appkit/control.h"
+#include "libcocoa/interface.h"
 #include "control_action.h"
 
 typedef struct {
@@ -7,6 +8,17 @@ typedef struct {
 } ControlAction;
 
 static char action_key;
+
+bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled)
+{
+    id native = (id)control;
+    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSControl"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(native, sel_registerName("setEnabled:"), enabled);
+    return true;
+}
 
 static void invoke_action(id target, SEL command, id sender)
 {
