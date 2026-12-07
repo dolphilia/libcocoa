@@ -179,7 +179,7 @@ libcocoa/
 
 `scroll_landmarks` は Show Start と Show End で、長いビューの先頭や末尾にある見出しへ移動します。
 
-`checkbox_options` は Show Details のオン・オフに合わせて説明欄を更新します。
+`checkbox_options` は Preview Options の枠内に関連するコントロールをまとめ、Show Details のオン・オフに合わせて説明欄を更新します。
 
 `window_details` は Details ボタンに付随するポップオーバーに、ウィンドウのコンテンツサイズを表示します。
 

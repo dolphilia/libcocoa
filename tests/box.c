@@ -1,0 +1,34 @@
+#include <libcocoa/box.h>
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/views.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    CHECK(!libcocoa_box_create("\xff", NULL));
+    libcocoa_ref content = libcocoa_view_create(0, 0, 100, 60);
+    libcocoa_ref box = libcocoa_box_create("表示オプション", content);
+    CHECK(content && box && libcocoa_box_content(box) == content);
+    CHECK(!libcocoa_box_create("Already attached", content));
+    libcocoa_release(content);
+    CHECK(libcocoa_box_content(box) == content);
+    id title = ((id (*)(id, SEL))objc_msgSend)((id)box, sel_registerName("title"));
+    CHECK(libcocoa_string_equal((libcocoa_ref)title, libcocoa_string_from_utf8("表示オプション")));
+    libcocoa_ref blank = libcocoa_box_create("", NULL);
+    CHECK(blank && libcocoa_box_content(blank));
+    libcocoa_release(blank);
+    libcocoa_release(box);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}
