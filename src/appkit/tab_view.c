@@ -108,6 +108,17 @@ libcocoa_ref libcocoa_tab_view_create(const libcocoa_tab *tabs, size_t count)
     return (libcocoa_ref)view;
 }
 
+bool libcocoa_tab_view_set_position(libcocoa_ref tabs, libcocoa_tab_position position)
+{
+    SEL set = sel_registerName("setTabPosition:");
+    if (!is_tab_view(tabs) || position < LIBCOCOA_TAB_POSITION_TOP || position > LIBCOCOA_TAB_POSITION_RIGHT ||
+        !class_getInstanceMethod(object_getClass((id)tabs), set)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)tabs, set, position);
+    return true;
+}
+
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs)
 {
     id item = ((id (*)(id, SEL))objc_msgSend)((id)tabs, sel_registerName("selectedTabViewItem"));

@@ -69,6 +69,19 @@ int main(void)
     CHECK(!libcocoa_tab_view_set_title(tabs, 0, NULL));
     CHECK(strcmp(NSString_UTF8String(property(selected, "label")), "一覧") == 0);
     CHECK(libcocoa_tab_view_selected_index(tabs) == 0);
+    SEL get_position = sel_registerName("tabPosition");
+    if (class_getInstanceMethod(object_getClass((id)tabs), get_position)) {
+        const libcocoa_tab_position positions[] = {LIBCOCOA_TAB_POSITION_TOP, LIBCOCOA_TAB_POSITION_LEFT,
+            LIBCOCOA_TAB_POSITION_BOTTOM, LIBCOCOA_TAB_POSITION_RIGHT};
+        for (size_t index = 0; index < sizeof(positions) / sizeof(positions[0]); ++index) {
+            CHECK(libcocoa_tab_view_set_position(tabs, positions[index]));
+            CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)tabs, get_position) == index + 1);
+            CHECK(property((id)tabs, "selectedTabViewItem") == selected);
+        }
+    } else {
+        CHECK(!libcocoa_tab_view_set_position(tabs, LIBCOCOA_TAB_POSITION_BOTTOM));
+    }
+    CHECK(!libcocoa_tab_view_set_position(tabs, (libcocoa_tab_position)99));
     Selection selection = {.tabs = tabs};
     CHECK(!libcocoa_tab_view_set_selection_callback(NULL, record_selection, &selection));
     CHECK(libcocoa_tab_view_set_selection_callback(tabs, record_selection, &selection));

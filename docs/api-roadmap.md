@@ -195,7 +195,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 128 | スクロール領域の背景を描くか選ぶ。対象は `NSScrollView.drawsBackground`。 | 完了 | [第128サイクルの結果](#第128サイクルの結果)を参照。 |
 | 129 | 文書座標でビューポートの移動先を直接指示する。対象は `NSView.scrollPoint:`。 | 完了 | [第129サイクルの結果](#第129サイクルの結果)を参照。 |
 | 130 | 2ペインを左右と上下の間で切り替える。対象は `NSSplitView.vertical`。 | 完了 | [第130サイクルの結果](#第130サイクルの結果)を参照。 |
-| 131 | タブの表示位置を指定する。対象は `NSTabView.tabPosition`。 | 候補 | ページや選択を維持してタブを上部から下部へ移動する。 |
+| 131 | タブの表示位置を指定する。対象は `NSTabView.tabPosition`。 | 完了 | [第131サイクルの結果](#第131サイクルの結果)を参照。 |
+| 132 | 既存のビューにタブを追加する。対象は `NSTabView.addTabViewItem:`。 | 候補 | 追加中も既存のページ選択を維持し、追加後に新しいページを表示する。 |
 
 ## 初回サイクルの結果
 
@@ -1104,3 +1105,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一覧の梨を選んで Stack Panes を切り替え、上下と左右の配置で同じ一覧、選択行、詳細が残ることを確認した。 C テストは中央以外の割合も比較した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第131サイクルの結果
+
+`libcocoa_tab_view_set_position` は macOS 10.12 以降でタブを上、左、下、右のいずれかに配置する。 [AppKit のタブ位置](https://developer.apple.com/documentation/appkit/nstabview/tabposition-swift.property) · [利用例](../examples/tabbed_views.c) · [テスト](../tests/tab_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ノートを選び、Tabs Below で上下を切り替えた。選択項目とノートの本文が保持されること、4方向の設定が AppKit に届くことを確認した。 旧版 macOS と Intel 実機は実行未確認。
