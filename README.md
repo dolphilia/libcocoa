@@ -16,9 +16,11 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | --- | --- |
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
-| 文字列の一覧表示と行選択 | `table_view.h` |
+| 二つのビューの分割配置と区切り位置 | `split_view.h` |
+| 文字列一覧の表示、差し替え、行選択の通知 | `table_view.h` |
+| 検索欄・ポップアップ・スライダー・進捗バー | `search_field.h`、`popup_button.h`、`slider.h`、`progress_indicator.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
-| 既定のアプリで URL を開く | `workspace.h` |
+| URL の既定アプリを調べる・指定アプリで開く | `workspace.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
 | ファイル記述子と排他的リネーム | `darwin_files.h` |
@@ -129,6 +131,7 @@ libcocoa/
 ./build/examples/text_input
 ./build/examples/table_rows
 ./build/examples/search_rows
+./build/examples/split_details
 ./build/examples/inset_view
 ./build/examples/pasteboard_text
 ./build/examples/pasteboard_files PATH [PATH ...]
@@ -146,6 +149,8 @@ libcocoa/
 `table_rows` は macOS 10.12 以降で C の UTF-8 文字列を1列の一覧に表示します。行を選び、Print Selection を押すと、0から始まる行番号と文字列を端末に出力します。 Replace Rows を押すと一覧が切り替わり、選択が解除されます。 選択の変化も C コールバックから端末に出力します。
 
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
+
+`split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。
 
 `popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。
 

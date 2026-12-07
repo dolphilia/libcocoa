@@ -45,6 +45,11 @@ target_link_libraries(libcocoa_slider PRIVATE libcocoa)
 add_test(NAME libcocoa_slider COMMAND libcocoa_slider)
 set_tests_properties(libcocoa_slider PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_split_view split_view.c)
+target_link_libraries(libcocoa_split_view PRIVATE libcocoa)
+add_test(NAME libcocoa_split_view COMMAND libcocoa_split_view)
+set_tests_properties(libcocoa_split_view PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)

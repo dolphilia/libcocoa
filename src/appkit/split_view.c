@@ -1,0 +1,58 @@
+#include "libcocoa/split_view.h"
+#include "libcocoa/common/types.h"
+#include "libcocoa/views.h"
+
+#include <math.h>
+
+static bool detached_view(libcocoa_ref view)
+{
+    Class cls = objc_getClass("NSView");
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)view, sel_registerName("isKindOfClass:"), cls) &&
+        !libcocoa_view_parent(view);
+}
+
+libcocoa_ref libcocoa_split_view_create(libcocoa_ref first, libcocoa_ref second, bool side_by_side)
+{
+    if (first == second || !detached_view(first) || !detached_view(second)) {
+        return NULL;
+    }
+    Class cls = objc_getClass("NSSplitView");
+    SEL add_pane = sel_registerName("addArrangedSubview:");
+    if (!class_getInstanceMethod(cls, add_pane)) {
+        return NULL;
+    }
+
+    id split = ((id (*)(Class, SEL))objc_msgSend)(cls, sel_registerName("alloc"));
+    split = ((id (*)(id, SEL, CGRect))objc_msgSend)(split, sel_registerName("initWithFrame:"), CGRectMake(0, 0, 320, 200));
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(split, sel_registerName("setVertical:"), side_by_side);
+    const NSInteger divider_style_thin = 2; /* NSSplitViewDividerStyleThin */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(split, sel_registerName("setDividerStyle:"), divider_style_thin);
+    ((void (*)(id, SEL, id))objc_msgSend)(split, add_pane, (id)first);
+    ((void (*)(id, SEL, id))objc_msgSend)(split, add_pane, (id)second);
+    libcocoa_split_view_set_divider_fraction((libcocoa_ref)split, 0.5);
+    return (libcocoa_ref)split;
+}
+
+bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fraction)
+{
+    if (!split_view || !isfinite(fraction) || fraction < 0 || fraction > 1) {
+        return false;
+    }
+    id split = (id)split_view;
+    id panes = ((id (*)(id, SEL))objc_msgSend)(split, sel_registerName("arrangedSubviews"));
+    if (libcocoa_array_count((libcocoa_ref)panes) != 2) {
+        return false;
+    }
+    ((void (*)(id, SEL))objc_msgSend)(split, sel_registerName("adjustSubviews"));
+    CGFloat minimum = ((CGFloat (*)(id, SEL, NSInteger))objc_msgSend)(
+        split, sel_registerName("minPossiblePositionOfDividerAtIndex:"), 0);
+    CGFloat maximum = ((CGFloat (*)(id, SEL, NSInteger))objc_msgSend)(
+        split, sel_registerName("maxPossiblePositionOfDividerAtIndex:"), 0);
+    if (!isfinite(minimum) || !isfinite(maximum) || maximum <= minimum) {
+        return false;
+    }
+    CGFloat position = minimum + fraction * (maximum - minimum);
+    ((void (*)(id, SEL, CGFloat, NSInteger))objc_msgSend)(
+        split, sel_registerName("setPosition:ofDividerAtIndex:"), position, 0);
+    return true;
+}

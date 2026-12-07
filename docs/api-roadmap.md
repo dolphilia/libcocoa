@@ -11,11 +11,14 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
-| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示し、単一行の選択と選択解除を C から扱う。 |
+| [分割ビュー](../include/libcocoa/split_view.h) | 二つのビューを横または縦に並べ、区切り位置を割合で指定する。 |
+| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示・差し替えし、単一行の選択と選択解除を C に通知する。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
+| [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 編集中の検索文字列の通知、選択肢の登録、選択番号とタイトルの取得。 |
+| [スライダー](../include/libcocoa/slider.h)と[進捗バー](../include/libcocoa/progress_indicator.h) | 指定した範囲の数値や進捗割合の読み書き。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
-| [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストをコピーして読み戻す。項目、型、バイナリデータも扱える。 |
-| [ワークスペース](../include/libcocoa/workspace.h) | 絶対 URL を既定のアプリで開き、C で成功・失敗を取得する。 |
+| [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
+| [ワークスペース](../include/libcocoa/workspace.h) | URL の既定アプリを調べる。既定のアプリで開くか、アプリを指定して複数の URL を開き、結果を C に通知する。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
 
@@ -67,7 +70,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 17 | ポップアップメニューの選択肢を C で指定し、選択を読み出す。`NSPopUpButton`。 | 完了 | [第17サイクルの結果](#第17サイクルの結果)を参照。 |
 | 18 | C で進捗割合を設定してバーに反映する。`NSProgressIndicator` の `doubleValue`。 | 完了 | [第18サイクルの結果](#第18サイクルの結果)を参照。 |
 | 19 | C からスライダーの値を読み書きし、進捗バーに反映する。`NSSlider` の範囲と `doubleValue`。 | 完了 | [第19サイクルの結果](#第19サイクルの結果)を参照。 |
-| 20 | 二つの子ビューをサイズ変更可能な領域に並べ、区切り位置を C から変更する。`NSSplitView`。 | 候補 | 次回は子ビューの保持、縦横の向きと区切り位置の有効範囲を確認し、一覧と詳細の二画面で検証する。 |
+| 20 | 二つの子ビューをサイズ変更可能な領域に並べ、区切り位置を C から変更する。`NSSplitView`。 | 完了 | [第20サイクルの結果](#第20サイクルの結果)を参照。 |
+| 21 | 分割ビューの区切り位置を次回起動時に復元する。`NSSplitView.autosaveName`。 | 候補 | 次回は保存名のスコープと復元時の制約を SDK で確認し、専用の一時設定に保存した区切り位置が再起動後に復元されるかを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -199,3 +203,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全15件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示したスライダーをマウスで動かし、Apply で同じ割合が進捗バーに反映された。負の範囲、上下限、範囲外の値や無限大を含む入力もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第20サイクルの結果
+
+`libcocoa_split_view_create` は macOS 10.11 以降で二つの未配置ビューを保持する `NSSplitView` の所有参照を返す。横並びと縦積みを選べる。`libcocoa_split_view_set_divider_fraction` はメインスレッドで0から1までの値を受け、ネイティブの可動範囲に換算して区切りを移動する。 [Apple の分割ビューリファレンス](https://developer.apple.com/documentation/appkit/nssplitview) · [利用例](../examples/split_details.c) · [テスト](../tests/split_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全16件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一覧の選択が詳細欄に反映され、区切りをマウスで動かせた。ウィンドウを広げてから Center Divider を押すと中央に戻った。横並びと縦積み、初期位置、範囲外の入力もテストした。全16テストを Rosetta 上の `arch -x86_64` でも実行した。 旧版 macOS と Intel 実機は実行未確認。

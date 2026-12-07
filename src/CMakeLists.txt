@@ -11,6 +11,7 @@ set(LIBCOCOA_SOURCES
     appkit/windows.m
     appkit/view.c
     appkit/stack_view.c
+    appkit/split_view.c
     appkit/table_view.c
     appkit/control.c
     appkit/drawing.c
