@@ -152,6 +152,7 @@ libcocoa/
 ./build/examples/text_input
 ./build/examples/masked_entry
 ./build/examples/window_appearance
+./build/examples/edit_history
 ./build/examples/table_rows
 ./build/examples/search_rows
 ./build/examples/split_details
@@ -178,6 +179,8 @@ libcocoa/
 `masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。
 
 `window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。
+
+`edit_history` はプレーンテキストを編集し、Undo と Redo で直前の編集を取り消し・やり直しできます。
 
 `split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。 区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
 

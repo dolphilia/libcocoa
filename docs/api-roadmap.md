@@ -104,7 +104,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 46 | 関連するコントロールをタイトル付きの枠にまとめる。 `NSBox.title` と `contentView`。 | 完了 | [第46サイクルの結果](#第46サイクルの結果)を参照。 |
 | 47 | 入力をマスクするフォーム欄を作り、C で入力の有無を確認して消去する。 `NSSecureTextField`。 | 完了 | [第47サイクルの結果](#第47サイクルの結果)を参照。 |
 | 48 | ウィンドウごとにシステム設定・ライト・ダークの外観を選ぶ。 `NSWindow.appearance` と `NSAppearance`。 | 完了 | [第48サイクルの結果](#第48サイクルの結果)を参照。 |
-| 49 | プレーンテキストの編集を C アプリのボタンで取り消し、やり直す。 `NSTextView.allowsUndo` と `NSUndoManager`。 | 候補 | 次回はネイティブのテキスト編集を行い、Undo と Redo で内容が往復するかを確認する。 |
+| 49 | プレーンテキストの編集を C アプリのボタンで取り消し、やり直す。 `NSTextView.allowsUndo` と `NSUndoManager`。 | 完了 | [第49サイクルの結果](#第49サイクルの結果)を参照。 |
+| 50 | ファイルの状態をウィンドウの副題に表示し、再読み込みで更新する。 `NSWindow.subtitle`。 | 候補 | 次回は UTF-8 の副題の設定・消去と、タイトルを維持したままファイル情報が更新されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -439,3 +440,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全40件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Dark、Light、System をクリックし、ウィンドウと内部のコントロールに外観が反映され、元の継承状態に戻ることを確認した。無効なモードで設定を保持することもテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第49サイクルの結果
+
+`libcocoa_text_editor_create` は macOS 10.14 以降で Undo が有効なプレーンテキスト編集用の所有スクロールビューと、借用の `NSTextView` を返す。メインスレッドで `libcocoa_text_editor_undo` と `libcocoa_text_editor_redo` を使う。 [Apple の編集取り消しリファレンス](https://developer.apple.com/documentation/appkit/nstextview/allowsundo) · [Apple のやり直しリファレンス](https://developer.apple.com/documentation/foundation/undomanager/redo()) · [利用例](../examples/edit_history.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全41件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。画面のネイティブエディタに日本語と空白を含む文字列を入力し、Undo で空欄に戻り、Redo で元の文字列が復元されることを確認した。履歴が空の場合や無効な参照で処理しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。

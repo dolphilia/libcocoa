@@ -74,6 +74,9 @@ target_link_libraries(masked_entry PRIVATE libcocoa)
 add_executable(window_appearance window_appearance.c)
 target_link_libraries(window_appearance PRIVATE libcocoa)
 
+add_executable(edit_history edit_history.c)
+target_link_libraries(edit_history PRIVATE libcocoa)
+
 add_executable(table_rows table_rows.c)
 target_link_libraries(table_rows PRIVATE libcocoa)
 
