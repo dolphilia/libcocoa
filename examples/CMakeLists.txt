@@ -13,6 +13,9 @@ target_link_libraries(popup_choices PRIVATE libcocoa)
 add_executable(progress_meter progress_meter.c)
 target_link_libraries(progress_meter PRIVATE libcocoa)
 
+add_executable(slider_progress slider_progress.c)
+target_link_libraries(slider_progress PRIVATE libcocoa)
+
 add_executable(text_input text_input.c)
 target_link_libraries(text_input PRIVATE libcocoa)
 

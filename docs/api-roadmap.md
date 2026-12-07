@@ -66,7 +66,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 16 | 検索欄の入力を C で受け取り、文字列一覧を絞り込む。`NSSearchField` のターゲット・アクション。 | 完了 | [第16サイクルの結果](#第16サイクルの結果)を参照。 |
 | 17 | ポップアップメニューの選択肢を C で指定し、選択を読み出す。`NSPopUpButton`。 | 完了 | [第17サイクルの結果](#第17サイクルの結果)を参照。 |
 | 18 | C で進捗割合を設定してバーに反映する。`NSProgressIndicator` の `doubleValue`。 | 完了 | [第18サイクルの結果](#第18サイクルの結果)を参照。 |
-| 19 | C からスライダーの値を読み書きし、進捗バーに反映する。`NSSlider` の範囲と `doubleValue`。 | 候補 | 次回は初期値と上下限を確認し、表示中のスライダーで選んだ数値が別のコントロールに反映されることを検証する。 |
+| 19 | C からスライダーの値を読み書きし、進捗バーに反映する。`NSSlider` の範囲と `doubleValue`。 | 完了 | [第19サイクルの結果](#第19サイクルの結果)を参照。 |
+| 20 | 二つの子ビューをサイズ変更可能な領域に並べ、区切り位置を C から変更する。`NSSplitView`。 | 候補 | 次回は子ビューの保持、縦横の向きと区切り位置の有効範囲を確認し、一覧と詳細の二画面で検証する。 |
 
 ## 初回サイクルの結果
 
@@ -191,3 +192,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全14件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のバーを25%ずつ進め、100%に達した後に0%へ戻した。範囲外、無限大、NaN が値を変更しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第19サイクルの結果
+
+`libcocoa_slider_create` は macOS 10.12 以降で横向きの `NSSlider` を所有参照として返す。メインスレッドで範囲と初期値を有限な `double` で指定し、C から現在値を読み書きできる。範囲外の入力は現在値を保持する。 [Apple のスライダーリファレンス](https://developer.apple.com/documentation/appkit/nsslider) · [利用例](../examples/slider_progress.c) · [テスト](../tests/slider.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全15件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示したスライダーをマウスで動かし、Apply で同じ割合が進捗バーに反映された。負の範囲、上下限、範囲外の値や無限大を含む入力もテストした。 旧版 macOS と Intel 実機は実行未確認。
