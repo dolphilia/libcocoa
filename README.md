@@ -126,6 +126,7 @@ libcocoa/
 ./build/examples/simple_window
 ./build/examples/button_example
 ./build/examples/checkbox_options
+./build/examples/window_details
 ./build/examples/popup_choices
 ./build/examples/progress_meter
 ./build/examples/slider_progress
@@ -160,6 +161,8 @@ libcocoa/
 `scroll_landmarks` は Show Start と Show End で、長いビューの先頭や末尾にある見出しへ移動します。
 
 `checkbox_options` は Show Details のオン・オフに合わせて説明欄を更新します。
+
+`window_details` は Details ボタンに付随するポップオーバーに、ウィンドウのコンテンツサイズを表示します。
 
 `popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。
 

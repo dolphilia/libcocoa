@@ -1,0 +1,66 @@
+#include "libcocoa/popover.h"
+#include "libcocoa/common/types.h"
+#include "libcocoa/views.h"
+#include "libcocoa/windows.h"
+
+#include <math.h>
+
+static bool is_kind_of(libcocoa_ref object, const char *name)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)object, sel_registerName("isKindOfClass:"), objc_getClass(name));
+}
+
+static id new_object(const char *name)
+{
+    return ((id (*)(Class, SEL))objc_msgSend)(objc_getClass(name), sel_registerName("new"));
+}
+
+libcocoa_ref libcocoa_popover_create(libcocoa_ref content, double width, double height)
+{
+    if (!isfinite(width) || !isfinite(height) || width <= 0 || height <= 0 ||
+        !is_kind_of(content, "NSView") || libcocoa_view_parent(content)) {
+        return NULL;
+    }
+    id popover = new_object("NSPopover");
+    id controller = new_object("NSViewController");
+    if (!popover || !controller) {
+        libcocoa_release((libcocoa_ref)popover);
+        libcocoa_release((libcocoa_ref)controller);
+        return NULL;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)(controller, sel_registerName("setView:"), (id)content);
+    ((void (*)(id, SEL, id))objc_msgSend)(popover, sel_registerName("setContentViewController:"), controller);
+    libcocoa_release((libcocoa_ref)controller);
+
+    const NSInteger transient = 1; /* NSPopoverBehaviorTransient */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(popover, sel_registerName("setBehavior:"), transient);
+    ((void (*)(id, SEL, CGSize))objc_msgSend)(popover, sel_registerName("setContentSize:"), CGSizeMake(width, height));
+    return (libcocoa_ref)popover;
+}
+
+bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor)
+{
+    if (!is_kind_of(popover, "NSPopover") || !is_kind_of(anchor, "NSView")) {
+        return false;
+    }
+    id window = ((id (*)(id, SEL))objc_msgSend)((id)anchor, sel_registerName("window"));
+    if (!libcocoa_window_visible((libcocoa_ref)window) ||
+        ((BOOL (*)(id, SEL))objc_msgSend)((id)anchor, sel_registerName("isHiddenOrHasHiddenAncestor"))) {
+        return false;
+    }
+    const NSUInteger max_x_edge = 2; /* NSMaxXEdge */
+    ((void (*)(id, SEL, CGRect, id, NSUInteger))objc_msgSend)((id)popover,
+        sel_registerName("showRelativeToRect:ofView:preferredEdge:"), CGRectZero, (id)anchor, max_x_edge);
+    return libcocoa_popover_is_shown(popover);
+}
+
+bool libcocoa_popover_is_shown(libcocoa_ref popover)
+{
+    return ((BOOL (*)(id, SEL))objc_msgSend)((id)popover, sel_registerName("isShown"));
+}
+
+void libcocoa_popover_close(libcocoa_ref popover)
+{
+    ((void (*)(id, SEL))objc_msgSend)((id)popover, sel_registerName("close"));
+}

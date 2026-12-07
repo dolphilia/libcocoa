@@ -10,6 +10,9 @@ target_link_libraries(button_example PRIVATE libcocoa)
 add_executable(checkbox_options checkbox_options.c)
 target_link_libraries(checkbox_options PRIVATE libcocoa)
 
+add_executable(window_details window_details.c)
+target_link_libraries(window_details PRIVATE libcocoa)
+
 add_executable(popup_choices popup_choices.c)
 target_link_libraries(popup_choices PRIVATE libcocoa)
 

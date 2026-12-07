@@ -1,0 +1,43 @@
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/popover.h>
+#include <libcocoa/views.h>
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    libcocoa_ref content = libcocoa_view_create(0, 0, 200, 95);
+    libcocoa_ref anchor = libcocoa_view_create(0, 0, 60, 24);
+    CHECK(content && anchor);
+    CHECK(!libcocoa_popover_create(content, 0, 100));
+    CHECK(!libcocoa_popover_create(content, 200, INFINITY));
+    libcocoa_view_attach(content, anchor);
+    CHECK(!libcocoa_popover_create(content, 200, 95));
+    libcocoa_view_detach(content);
+
+    libcocoa_ref popover = libcocoa_popover_create(content, 200, 95);
+    CHECK(popover && !libcocoa_popover_is_shown(popover));
+    libcocoa_release(content);
+    id controller = ((id (*)(id, SEL))objc_msgSend)((id)popover, ObjC_selRegisterName("contentViewController"));
+    CHECK(controller);
+    CHECK(((id (*)(id, SEL))objc_msgSend)(controller, ObjC_selRegisterName("view")) == (id)content);
+    CHECK(!libcocoa_popover_show(popover, anchor));
+    CHECK(!libcocoa_popover_show(popover, NULL));
+    libcocoa_popover_close(popover);
+    CHECK(!libcocoa_popover_is_shown(popover));
+    libcocoa_release(popover);
+    libcocoa_release(anchor);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

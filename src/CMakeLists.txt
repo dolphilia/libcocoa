@@ -26,6 +26,7 @@ set(LIBCOCOA_SOURCES
     appkit/text_layout.m
     appkit/button.c
     appkit/popup_button.c
+    appkit/popover.c
     appkit/progress_indicator.c
     appkit/slider.c
     appkit/alert.c

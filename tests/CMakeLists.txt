@@ -75,6 +75,11 @@ target_link_libraries(libcocoa_scroll_view PRIVATE libcocoa)
 add_test(NAME libcocoa_scroll_view COMMAND libcocoa_scroll_view)
 set_tests_properties(libcocoa_scroll_view PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_popover popover.c)
+target_link_libraries(libcocoa_popover PRIVATE libcocoa)
+add_test(NAME libcocoa_popover COMMAND libcocoa_popover)
+set_tests_properties(libcocoa_popover PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)

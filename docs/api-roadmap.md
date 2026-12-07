@@ -77,7 +77,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 24 | チェックボックスの状態を C で読み書きし、ユーザーの切り替えで表示を更新する。`NSButton` のチェックボックスタイプと `state`。 | 完了 | [第24サイクルの結果](#第24サイクルの結果)を参照。 |
 | 25 | 複数の子ビューをラベル付きタブで切り替え、選択を C から扱う。`NSTabView` と `NSTabViewItem`。 | 完了 | [第25サイクルの結果](#第25サイクルの結果)を参照。 |
 | 26 | 長い子ビューをスクロール領域に入れ、C から指定の領域を表示する。`NSScrollView` と `scrollRectToVisible:`。 | 完了 | [第26サイクルの結果](#第26サイクルの結果)を参照。 |
-| 27 | ボタンなどに付随する詳細をポップオーバーで表示する。`NSPopover` と `NSViewController`。 | 候補 | 次回は表示先ビューの条件と内容ビューの所有権を確認し、実際の画面で開閉を検証する。 |
+| 27 | ボタンなどに付随する詳細をポップオーバーで表示する。`NSPopover` と `NSViewController`。 | 完了 | [第27サイクルの結果](#第27サイクルの結果)を参照。 |
+| 28 | 色見本で選んだ色を C の sRGB RGBA 成分として読み書きする。`NSColorWell` と `NSColor`。 | 候補 | 次回は色空間変換と成分範囲を確認し、色選択パネルから変更した色を C 側で取得する。 |
 
 ## 初回サイクルの結果
 
@@ -258,3 +259,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全21件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示した文書で先頭から末尾へ移動し、再び先頭が表示された。二軸の移動、表示済みの矩形、不正な座標、子ビューの保持もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第27サイクルの結果
+
+`libcocoa_popover_create` は macOS 10.7 以降で所有参照の `NSPopover` を返す。内容ビューはネイティブの `NSViewController` が保持する。メインスレッドで、表示中のウィンドウにあるビューを基準に開閉する。ウィンドウに属さないビューを指定した場合は表示しない。 [Apple のポップオーバー表示リファレンス](https://developer.apple.com/documentation/appkit/nspopover/show(relativeto:of:preferrededge:)) · [利用例](../examples/window_details.c) · [テスト](../tests/popover.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全22件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Details を押すと実際のウィンドウ寸法を含むポップオーバーが表示され、Close Details で閉じた。配置済みの内容ビュー、ウィンドウに属さない基準ビュー、無効な寸法とビューの保持も確認した。 旧版 macOS と Intel 実機は実行未確認。
