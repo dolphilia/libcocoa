@@ -20,6 +20,9 @@ libcocoa_ref libcocoa_tab_view_create(const libcocoa_tab *tabs, size_t count);
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs);
 /* An out-of-range index returns false and leaves selection unchanged. */
 bool libcocoa_tab_view_select(libcocoa_ref tabs, size_t index);
+/* Copies a UTF-8 tab title. Invalid text or index leaves it unchanged.
+ * The selected tab and its content view are kept in place. */
+bool libcocoa_tab_view_set_title(libcocoa_ref tabs, size_t index, const char *title);
 typedef void (*libcocoa_tab_selection_callback)(void *context, size_t index);
 /* Reports selection changes made by the user or from C. Keep context alive
  * while registered. Pass NULL to clear, including from the callback.

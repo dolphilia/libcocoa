@@ -10,12 +10,21 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref tabs;
     libcocoa_ref status;
+    libcocoa_ref long_labels;
 } Example;
 
 static void show_tab(void *context, size_t index)
 {
     Example *example = context;
     libcocoa_control_text(example->status, index == 0 ? "Items selected" : "Notes selected");
+}
+
+static void rename_tabs(void *context)
+{
+    Example *example = context;
+    bool descriptive = libcocoa_checkbox_checked(example->long_labels);
+    libcocoa_tab_view_set_title(example->tabs, 0, descriptive ? "Fruit List" : "Items");
+    libcocoa_tab_view_set_title(example->tabs, 1, descriptive ? "Preparation Notes" : "Notes");
 }
 
 static void start(void *context)
@@ -29,16 +38,20 @@ static void start(void *context)
     const libcocoa_tab tabs[] = {{"Items", rows}, {"Notes", notes}};
     example->tabs = libcocoa_tab_view_create(tabs, sizeof(tabs) / sizeof(tabs[0]));
     example->status = libcocoa_control_label("");
+    example->long_labels = libcocoa_control_checkbox("Long Tab Titles", false, rename_tabs, example);
     libcocoa_release(rows);
     libcocoa_release(notes);
-    if (!example->window || !example->tabs || !example->status ||
+    if (!example->window || !example->tabs || !example->status || !example->long_labels ||
         !libcocoa_tab_view_set_selection_callback(example->tabs, show_tab, example)) {
         fputs("Could not create the tabbed window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_text_log_write(editor, "Notes are retained when switching tabs.", false);
     show_tab(example, 0);
-    libcocoa_window_layout(example->window, example->status, example->tabs, 12, 8);
+    const libcocoa_ref controls[] = {example->status, example->long_labels};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 2);
+    libcocoa_window_layout(example->window, toolbar, example->tabs, 12, 8);
+    libcocoa_release(toolbar);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -50,6 +63,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->tabs);
     libcocoa_release(example->status);
+    libcocoa_release(example->long_labels);
 }
 
 int main(void)

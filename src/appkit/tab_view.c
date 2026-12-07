@@ -125,6 +125,20 @@ bool libcocoa_tab_view_select(libcocoa_ref tabs, size_t index)
     return true;
 }
 
+bool libcocoa_tab_view_set_title(libcocoa_ref tabs, size_t index, const char *title)
+{
+    if (!title || !is_tab_view(tabs)) return false;
+    id view = (id)tabs;
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("numberOfTabViewItems"));
+    if (index >= (size_t)count) return false;
+    id text = (id)libcocoa_string_from_utf8(title);
+    if (!text) return false;
+    id item = ((id (*)(id, SEL, NSInteger))objc_msgSend)(view, sel_registerName("tabViewItemAtIndex:"), (NSInteger)index);
+    ((void (*)(id, SEL, id))objc_msgSend)(item, sel_registerName("setLabel:"), text);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(view, sel_registerName("setNeedsDisplay:"), YES);
+    return true;
+}
+
 bool libcocoa_tab_view_set_selection_callback(libcocoa_ref tabs, libcocoa_tab_selection_callback callback,
                                              void *context)
 {

@@ -207,7 +207,7 @@ libcocoa/
 
 `split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
 
-`tabbed_views` は一覧とノートをタブで切り替え、C コールバックで現在のタブを画面に表示します。
+`tabbed_views` は一覧とノートをタブで切り替え、現在のタブを画面に示します。Long Tab Titles で表示中のタブを選び直さずに、タイトルを切り替えられます。
 
 `scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。
 

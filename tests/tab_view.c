@@ -61,6 +61,14 @@ int main(void)
     id selected = property((id)tabs, "selectedTabViewItem");
     CHECK((libcocoa_ref)property(selected, "view") == first);
     CHECK(strcmp(NSString_UTF8String(property(selected, "label")), "日本語") == 0);
+    char renamed[] = "一覧";
+    CHECK(libcocoa_tab_view_set_title(tabs, 0, renamed));
+    memset(renamed, 'x', sizeof(renamed) - 1);
+    CHECK(!libcocoa_tab_view_set_title(tabs, 0, "\xff"));
+    CHECK(!libcocoa_tab_view_set_title(tabs, 2, "Outside"));
+    CHECK(!libcocoa_tab_view_set_title(tabs, 0, NULL));
+    CHECK(strcmp(NSString_UTF8String(property(selected, "label")), "一覧") == 0);
+    CHECK(libcocoa_tab_view_selected_index(tabs) == 0);
     Selection selection = {.tabs = tabs};
     CHECK(!libcocoa_tab_view_set_selection_callback(NULL, record_selection, &selection));
     CHECK(libcocoa_tab_view_set_selection_callback(tabs, record_selection, &selection));
