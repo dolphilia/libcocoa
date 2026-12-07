@@ -29,6 +29,16 @@ bool libcocoa_image_view_set_scaling(libcocoa_ref view, libcocoa_image_scaling s
     return true;
 }
 
+bool libcocoa_image_view_set_frame_style(libcocoa_ref view, libcocoa_image_frame frame)
+{
+    if (!is_kind_of(view, "NSImageView") || frame < LIBCOCOA_IMAGE_FRAME_NONE || frame > LIBCOCOA_IMAGE_FRAME_BUTTON) {
+        return false;
+    }
+    /* libcocoa_image_frame values match NSImageFrameStyle. */
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)view, sel_registerName("setImageFrameStyle:"), (NSUInteger)frame);
+    return true;
+}
+
 bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url)
 {
     if (!is_kind_of(view, "NSImageView")) {

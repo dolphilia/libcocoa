@@ -53,6 +53,12 @@ int main(void)
     NSUInteger (*get_scaling)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
     SEL scaling = sel_registerName("imageScaling");
     CHECK(get_scaling((id)view, scaling) == 3);
+    SEL frame = sel_registerName("imageFrameStyle");
+    CHECK(libcocoa_image_view_set_frame_style(view, LIBCOCOA_IMAGE_FRAME_PHOTO));
+    CHECK(!libcocoa_image_view_set_frame_style(view, (libcocoa_image_frame)99));
+    CHECK(get_scaling((id)view, frame) == 1 && current_image(view) == image);
+    CHECK(libcocoa_image_view_set_frame_style(view, LIBCOCOA_IMAGE_FRAME_NONE));
+    CHECK(get_scaling((id)view, frame) == 0 && current_image(view) == image);
     CHECK(libcocoa_image_view_set_scaling(view, LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE));
     CHECK(!libcocoa_image_view_set_scaling(view, (libcocoa_image_scaling)99));
     CHECK(get_scaling((id)view, scaling) == 2 && current_image(view) == image);

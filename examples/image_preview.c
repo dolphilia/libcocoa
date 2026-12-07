@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref file;
     libcocoa_ref preview;
     libcocoa_ref scaling;
+    libcocoa_ref frame;
 } Example;
 
 static void reveal(void *context)
@@ -47,6 +48,13 @@ static void show_actual_size(void *context)
     change_scaling(example);
 }
 
+static void change_frame(void *context)
+{
+    Example *example = context;
+    libcocoa_image_view_set_frame_style(example->preview, libcocoa_checkbox_checked(example->frame)
+        ? LIBCOCOA_IMAGE_FRAME_PHOTO : LIBCOCOA_IMAGE_FRAME_NONE);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -63,7 +71,8 @@ static void start(void *context)
     libcocoa_ref button = libcocoa_control_button("Show in Finder", reveal, example);
     const char *modes[] = {"Fit", "Actual Size"};
     example->scaling = libcocoa_segmented_control_create(modes, 2);
-    if (!button || !libcocoa_window_set_represented_file(example->window, url) ||
+    example->frame = libcocoa_control_checkbox("Photo Frame", false, change_frame, example);
+    if (!button || !example->frame || !libcocoa_window_set_represented_file(example->window, url) ||
         !libcocoa_segmented_control_set_callback(example->scaling, change_scaling, example)) {
         fputs("Could not create the image window.\n", stderr);
         libcocoa_release(example->preview);
@@ -79,12 +88,12 @@ static void start(void *context)
     }
     libcocoa_release(menu);
     example->file = libcocoa_retain(url);
-    const libcocoa_ref actions[] = {button, example->scaling};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 10, actions, 2);
+    const libcocoa_ref actions[] = {button, example->scaling, example->frame};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 10, actions, 3);
     libcocoa_window_layout(example->window, toolbar, example->preview, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_release(button);
-    libcocoa_window_minimum(example->window, 330, 120);
+    libcocoa_window_minimum(example->window, 360, 120);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -98,6 +107,7 @@ static void shutdown(void *context)
     libcocoa_release(example->file);
     libcocoa_release(example->preview);
     libcocoa_release(example->scaling);
+    libcocoa_release(example->frame);
 }
 
 int main(int argc, char **argv)

@@ -20,6 +20,16 @@ typedef enum {
  * in points. Invalid modes leave the current scaling unchanged. */
 bool libcocoa_image_view_set_scaling(libcocoa_ref view, libcocoa_image_scaling scaling);
 
+typedef enum {
+    LIBCOCOA_IMAGE_FRAME_NONE,
+    LIBCOCOA_IMAGE_FRAME_PHOTO,
+    LIBCOCOA_IMAGE_FRAME_GRAY_BEZEL,
+    LIBCOCOA_IMAGE_FRAME_GROOVE,
+    LIBCOCOA_IMAGE_FRAME_BUTTON
+} libcocoa_image_frame;
+/* Sets the native frame around the image while keeping its content. */
+bool libcocoa_image_view_set_frame_style(libcocoa_ref view, libcocoa_image_frame frame);
+
 /* Main thread. Displays a borrowed NSImage, which the view retains.
  * Pass NULL to clear. Invalid objects leave the current image unchanged. */
 bool libcocoa_image_view_set_image(libcocoa_ref view, libcocoa_ref image);
