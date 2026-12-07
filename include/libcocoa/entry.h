@@ -48,6 +48,16 @@ bool libcocoa_entry_select_range(libcocoa_ref field, libcocoa_text_range range);
  * Empty text deletes the selection. Invalid text, including line breaks,
  * leaves the field untouched. AppKit may reject the edit. */
 bool libcocoa_entry_replace_selection(libcocoa_ref field, const char *replacement);
+typedef enum {
+    LIBCOCOA_ENTRY_ALIGN_LEFT,
+    LIBCOCOA_ENTRY_ALIGN_RIGHT,
+    LIBCOCOA_ENTRY_ALIGN_CENTER,
+    LIBCOCOA_ENTRY_ALIGN_JUSTIFIED,
+    LIBCOCOA_ENTRY_ALIGN_NATURAL
+} libcocoa_entry_alignment;
+/* Sets the text alignment. A change commits the current field edit first.
+ * An invalid alignment or an edit that cannot end returns false. */
+bool libcocoa_entry_set_alignment(libcocoa_ref field, libcocoa_entry_alignment alignment);
 
 #ifdef __cplusplus
 }

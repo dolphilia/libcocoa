@@ -5,6 +5,7 @@
 #include <libcocoa/views.h>
 #include <libcocoa/windows.h>
 
+#include <TargetConditionals.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -85,6 +86,10 @@ int main(void)
     libcocoa_release(secure);
     CHECK(!libcocoa_entry_set_text(NULL, "Text"));
     CHECK(libcocoa_entry_set_text(field, "日本語 🍐"));
+    CHECK(libcocoa_entry_set_alignment(field, LIBCOCOA_ENTRY_ALIGN_CENTER));
+    CHECK(!libcocoa_entry_set_alignment(field, (libcocoa_entry_alignment)99));
+    const NSInteger native_center = TARGET_ABI_USES_IOS_VALUES ? 1 : 2;
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)field, sel_registerName("alignment")) == native_center);
     CHECK(!libcocoa_entry_select_range(field, (libcocoa_text_range){0, 3}));
     CHECK(!libcocoa_entry_replace_selection(field, "Inactive"));
     CHECK(!libcocoa_entry_replace_selection(NULL, "Invalid"));

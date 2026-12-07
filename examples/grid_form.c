@@ -20,6 +20,7 @@ typedef struct {
     libcocoa_ref work;
     libcocoa_ref select;
     libcocoa_ref preview_selection;
+    libcocoa_ref right_align;
 } Example;
 
 static void preview_email(void *context)
@@ -106,6 +107,13 @@ static void change_placeholder(void *context)
     libcocoa_view_set_tooltip(example->email, work ? "Use your company email address." : "Return previews the address.");
 }
 
+static void change_alignment(void *context)
+{
+    Example *example = context;
+    libcocoa_entry_set_alignment(example->email, libcocoa_checkbox_checked(example->right_align)
+        ? LIBCOCOA_ENTRY_ALIGN_RIGHT : LIBCOCOA_ENTRY_ALIGN_NATURAL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -126,8 +134,10 @@ static void start(void *context)
     example->review = libcocoa_control_checkbox("Review Only", false, change_review_mode, example);
     example->work = libcocoa_control_checkbox("Work Address", false, change_placeholder, example);
     example->preview_selection = libcocoa_control_checkbox("Selection Only", false, NULL, NULL);
+    example->right_align = libcocoa_control_checkbox("Right Align", false, change_alignment, example);
     if (!example->window || !grid || !example->preview || !example->clear || !example->select || !example->review ||
         !example->work || !example->status || !example->preview_selection || !domain || !replace ||
+        !example->right_align ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example) ||
         !libcocoa_entry_set_submit_callback(example->email, preview_email, example)) {
         fputs("Could not create the contact form.\n", stderr);
@@ -135,8 +145,8 @@ static void start(void *context)
     }
     mark_email_edit(example);
     change_placeholder(example);
-    const libcocoa_ref buttons[] = {example->preview, example->clear};
-    libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 2);
+    const libcocoa_ref buttons[] = {example->preview, example->clear, example->right_align};
+    libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 3);
     const libcocoa_ref ranges[] = {example->select, domain, replace};
     libcocoa_ref selection = libcocoa_stack_create(false, 8, ranges, 3);
     const libcocoa_ref choices[] = {example->review, example->work, example->preview_selection};
@@ -173,6 +183,7 @@ static void shutdown(void *context)
     libcocoa_release(example->work);
     libcocoa_release(example->select);
     libcocoa_release(example->preview_selection);
+    libcocoa_release(example->right_align);
 }
 
 int main(void)

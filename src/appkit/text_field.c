@@ -6,6 +6,8 @@
 #include "text_observer.h"
 #include "text_range.h"
 
+#include <TargetConditionals.h>
+
 extern id const NSControlTextDidChangeNotification;
 static char change_key;
 
@@ -71,19 +73,39 @@ bool libcocoa_entry_set_submit_callback(libcocoa_ref field, libcocoa_callback ca
     return true;
 }
 
+static bool end_entry_edit(id native)
+{
+    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    if (!get(native, sel_registerName("currentEditor"))) return true;
+    id window = get(native, sel_registerName("window"));
+    return ((BOOL (*)(id, SEL, id))objc_msgSend)(window, sel_registerName("makeFirstResponder:"), nil);
+}
+
 bool libcocoa_entry_set_read_only(libcocoa_ref field, bool read_only)
 {
-    if (!is_entry(field)) return false;
+    if (!is_entry(field) || (read_only && !end_entry_edit((id)field))) return false;
     id native = (id)field;
-    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
-    if (read_only && get(native, sel_registerName("currentEditor"))) {
-        id window = get(native, sel_registerName("window"));
-        BOOL resigned = ((BOOL (*)(id, SEL, id))objc_msgSend)(window, sel_registerName("makeFirstResponder:"), nil);
-        if (!resigned) return false;
-    }
     void (*set_flag)(id, SEL, BOOL) = (void (*)(id, SEL, BOOL))objc_msgSend;
     set_flag(native, sel_registerName("setEditable:"), !read_only);
     set_flag(native, sel_registerName("setSelectable:"), YES);
+    return true;
+}
+
+bool libcocoa_entry_set_alignment(libcocoa_ref field, libcocoa_entry_alignment alignment)
+{
+    if (!is_entry(field) || alignment < LIBCOCOA_ENTRY_ALIGN_LEFT || alignment > LIBCOCOA_ENTRY_ALIGN_NATURAL) {
+        return false;
+    }
+    NSInteger native_alignment = alignment;
+#if TARGET_ABI_USES_IOS_VALUES
+    if (alignment == LIBCOCOA_ENTRY_ALIGN_RIGHT) native_alignment = 2;
+    if (alignment == LIBCOCOA_ENTRY_ALIGN_CENTER) native_alignment = 1;
+#endif
+    id native = (id)field;
+    NSInteger current = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("alignment"));
+    if (current == native_alignment) return true;
+    if (!end_entry_edit(native)) return false;
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("setAlignment:"), native_alignment);
     return true;
 }
 
