@@ -65,7 +65,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 15 | テーブルの行選択・選択解除を C コールバックで通知する。`tableViewSelectionDidChange:`。 | 完了 | [第15サイクルの結果](#第15サイクルの結果)を参照。 |
 | 16 | 検索欄の入力を C で受け取り、文字列一覧を絞り込む。`NSSearchField` のターゲット・アクション。 | 完了 | [第16サイクルの結果](#第16サイクルの結果)を参照。 |
 | 17 | ポップアップメニューの選択肢を C で指定し、選択を読み出す。`NSPopUpButton`。 | 完了 | [第17サイクルの結果](#第17サイクルの結果)を参照。 |
-| 18 | C で進捗割合を設定してバーに反映する。`NSProgressIndicator` の `doubleValue`。 | 候補 | 次回は確定進捗の有効範囲を SDK で確認し、進捗の更新、完了、リセットを検証する。 |
+| 18 | C で進捗割合を設定してバーに反映する。`NSProgressIndicator` の `doubleValue`。 | 完了 | [第18サイクルの結果](#第18サイクルの結果)を参照。 |
+| 19 | C からスライダーの値を読み書きし、進捗バーに反映する。`NSSlider` の範囲と `doubleValue`。 | 候補 | 次回は初期値と上下限を確認し、表示中のスライダーで選んだ数値が別のコントロールに反映されることを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -183,3 +184,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全13件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示したメニューから同名項目の2番目を選び、対応する番号とタイトルを C で読み取った。空タイトル、未選択、範囲外指定時の選択保持もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第18サイクルの結果
+
+`libcocoa_progress_indicator_create` は所有参照の確定進捗バーを生成する。メインスレッドで `libcocoa_progress_indicator_set_fraction` に0から1までの有限な `double` を渡す。範囲外の値は現在の進捗を保持する。 [Apple の進捗表示リファレンス](https://developer.apple.com/documentation/appkit/nsprogressindicator) · [利用例](../examples/progress_meter.c) · [テスト](../tests/progress_indicator.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全14件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のバーを25%ずつ進め、100%に達した後に0%へ戻した。範囲外、無限大、NaN が値を変更しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。

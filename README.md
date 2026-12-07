@@ -124,6 +124,7 @@ libcocoa/
 ./build/examples/simple_window
 ./build/examples/button_example
 ./build/examples/popup_choices
+./build/examples/progress_meter
 ./build/examples/text_input
 ./build/examples/table_rows
 ./build/examples/search_rows
@@ -146,6 +147,8 @@ libcocoa/
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
 
 `popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。
+
+`progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
 
 `inset_view` は `libcocoa_view_attach_inset` で一覧をウィンドウの内側に配置します。ウィンドウをリサイズしても、上・右・下・左の余白はそれぞれ 24・32・40・16 ポイントです。関数自体は macOS 10.11 以降、一覧を使うサンプルは macOS 10.12 以降で実行できます。
 

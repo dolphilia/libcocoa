@@ -35,6 +35,11 @@ target_link_libraries(libcocoa_popup_button PRIVATE libcocoa)
 add_test(NAME libcocoa_popup_button COMMAND libcocoa_popup_button)
 set_tests_properties(libcocoa_popup_button PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_progress_indicator progress_indicator.c)
+target_link_libraries(libcocoa_progress_indicator PRIVATE libcocoa)
+add_test(NAME libcocoa_progress_indicator COMMAND libcocoa_progress_indicator)
+set_tests_properties(libcocoa_progress_indicator PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)
