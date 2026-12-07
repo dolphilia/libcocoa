@@ -20,6 +20,10 @@ bool libcocoa_entry_set_text(libcocoa_ref field, const char *text);
  * destroying the field, and until any active callback returns. Pass NULL
  * to clear the callback, including from inside the callback. */
 bool libcocoa_entry_set_change_callback(libcocoa_ref field, libcocoa_callback callback, void *context);
+/* Registers the standard Return action for this entry. Losing focus merely
+ * ends the edit. Keep context alive while registered and until any current
+ * callback returns. Pass NULL to clear. */
+bool libcocoa_entry_set_submit_callback(libcocoa_ref field, libcocoa_callback callback, void *context);
 
 #ifdef __cplusplus
 }

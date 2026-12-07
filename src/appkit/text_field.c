@@ -1,6 +1,7 @@
 #include "libcocoa/appkit/text_field.h"
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/entry.h"
+#include "control_action.h"
 #include "text_observer.h"
 
 extern id const NSControlTextDidChangeNotification;
@@ -39,6 +40,16 @@ bool libcocoa_entry_set_change_callback(libcocoa_ref field, libcocoa_callback ca
 {
     return is_entry(field) &&
         libcocoa_text_set_observer(field, &change_key, NSControlTextDidChangeNotification, callback, context);
+}
+
+bool libcocoa_entry_set_submit_callback(libcocoa_ref field, libcocoa_callback callback, void *context)
+{
+    if (!is_entry(field) || !libcocoa_control_bind_action(field, callback, context)) return false;
+    if (callback) {
+        id cell = ((id (*)(id, SEL))objc_msgSend)((id)field, sel_registerName("cell"));
+        ((void (*)(id, SEL, BOOL))objc_msgSend)(cell, sel_registerName("setSendsActionOnEndEditing:"), NO);
+    }
+    return true;
 }
 
 static id createTextField(SEL selector, id value) {

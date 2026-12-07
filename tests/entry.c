@@ -30,6 +30,11 @@ static void change_once(void *context)
     change->cleared = libcocoa_entry_set_change_callback(change->field, NULL, NULL);
 }
 
+static void count_action(void *context)
+{
+    ++*(unsigned *)context;
+}
+
 static void post_change(libcocoa_ref field)
 {
     id center = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSNotificationCenter"),
@@ -63,6 +68,20 @@ int main(void)
     post_change(field);
     post_change(field);
     CHECK(change.calls == 1 && change.cleared);
+    unsigned actions = 0;
+    CHECK(!libcocoa_entry_set_submit_callback(NULL, count_action, &actions));
+    CHECK(libcocoa_entry_set_submit_callback(field, count_action, &actions));
+    id native = (id)field;
+    id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));
+    SEL get_action = sel_registerName("action");
+    SEL action = ((SEL (*)(id, SEL))objc_msgSend)(native, get_action);
+    CHECK(target && action);
+    post_change(field);
+    CHECK(actions == 0);
+    ((void (*)(id, SEL, id))objc_msgSend)(target, action, native);
+    CHECK(actions == 1);
+    CHECK(libcocoa_entry_set_submit_callback(field, NULL, NULL));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, get_action));
     CHECK(!libcocoa_entry_set_text(field, "\xff"));
     CHECK(!libcocoa_entry_set_text(field, NULL));
     libcocoa_ref snapshot = libcocoa_entry_copy_text(field);
