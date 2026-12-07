@@ -1,6 +1,7 @@
 #include "libcocoa/appkit/window.h"
 #include "libcocoa/windows.h"
 #include "libcocoa/common/objc_utils.h"
+#include "color_internal.h"
 
 #include <float.h>
 #include <math.h>
@@ -54,6 +55,15 @@ bool libcocoa_window_set_shadow(libcocoa_ref window, bool has_shadow)
 {
     if (!is_kind_of(window, "NSWindow")) return false;
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, sel_registerName("setHasShadow:"), has_shadow);
+    return true;
+}
+
+bool libcocoa_window_set_background_color(libcocoa_ref window, const libcocoa_rgba *color)
+{
+    if (!is_kind_of(window, "NSWindow")) return false;
+    id native = color ? libcocoa_color_make_srgb(*color) : nil;
+    if (color && !native) return false;
+    ((void (*)(id, SEL, id))objc_msgSend)((id)window, sel_registerName("setBackgroundColor:"), native);
     return true;
 }
 

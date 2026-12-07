@@ -1,5 +1,4 @@
-#include "libcocoa/color_well.h"
-#include "libcocoa/common/types.h"
+#include "color_internal.h"
 #include "control_action.h"
 
 #include <math.h>
@@ -9,7 +8,7 @@ static bool fraction(double value)
     return isfinite(value) && value >= 0 && value <= 1;
 }
 
-static id make_color(libcocoa_rgba color)
+id libcocoa_color_make_srgb(libcocoa_rgba color)
 {
     if (!fraction(color.red) || !fraction(color.green) || !fraction(color.blue) || !fraction(color.alpha)) {
         return nil;
@@ -36,7 +35,7 @@ static void apply_color(id well, id color)
 
 libcocoa_ref libcocoa_color_well_create(libcocoa_rgba initial)
 {
-    id color = make_color(initial);
+    id color = libcocoa_color_make_srgb(initial);
     if (!color) {
         return NULL;
     }
@@ -52,7 +51,7 @@ bool libcocoa_color_well_set_rgba(libcocoa_ref well, libcocoa_rgba color)
     if (!is_color_well(well)) {
         return false;
     }
-    id native = make_color(color);
+    id native = libcocoa_color_make_srgb(color);
     if (!native) {
         return false;
     }

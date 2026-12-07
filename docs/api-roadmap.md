@@ -187,7 +187,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 120 | Return で実行するウィンドウの既定ボタンを設定する。対象は `NSWindow.defaultButtonCell`。 | 完了 | [第120サイクルの結果](#第120サイクルの結果)を参照。 |
 | 121 | 表示中のウィンドウのタイトルを C で変える。対象は `NSWindow.title`。 | 完了 | [第121サイクルの結果](#第121サイクルの結果)を参照。 |
 | 122 | ウィンドウの影を用途に応じて有効・無効にする。対象は `NSWindow.hasShadow`。 | 完了 | [第122サイクルの結果](#第122サイクルの結果)を参照。 |
-| 123 | ウィンドウの背景色を C の sRGB 値で設定する。対象は `NSWindow.backgroundColor`。 | 候補 | 背景を着色し、既定の背景色に戻せることを確認する。 |
+| 123 | ウィンドウの背景色を C の sRGB 値で設定する。対象は `NSWindow.backgroundColor`。 | 完了 | [第123サイクルの結果](#第123サイクルの結果)を参照。 |
+| 124 | ウィンドウのタイトル表示を切り替える。対象は `NSWindow.titleVisibility`。 | 候補 | タイトルの文字列を保持したまま表示を隠し、戻せることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1040,3 +1041,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Window Shadow で影のネイティブ設定を解除・復帰し、ウィンドウの位置と寸法が維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第123サイクルの結果
+
+`libcocoa_window_set_background_color` は macOS 10.7 以降で既存の色入力と同じ sRGB 範囲を使い、渡された成分をコピーして背景を変更する。`NULL` で AppKit の既定色に戻す。 [AppKit の背景色](https://developer.apple.com/documentation/appkit/nswindow/backgroundcolor) · [利用例](../examples/window_appearance.c) · [テスト](../tests/window_frame.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Tint Background を切り替えて表示中の色成分と既定色への復帰を確認した。無効な成分は現在の背景色を維持する。 旧版 macOS と Intel 実機は実行未確認。

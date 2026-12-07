@@ -193,7 +193,7 @@ libcocoa/
 
 `masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。
 
-`window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。 現在の外観をウィンドウのタイトルにも表示します。 Window Shadow でウィンドウの影を切り替えます。
+`window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。 現在の外観をウィンドウのタイトルにも表示します。 Window Shadow でウィンドウの影を切り替えます。 Tint Background で背景を着色します。
 
 `edit_history` は Undo・Redo とネイティブの検索バーを備えたプレーンテキストエディタです。Replace Selection は選択箇所を Replacement Text で置き換えます。
 
