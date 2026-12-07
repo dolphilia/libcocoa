@@ -224,3 +224,8 @@ add_executable(libcocoa_save_panel save_panel.c)
 target_link_libraries(libcocoa_save_panel PRIVATE libcocoa)
 add_test(NAME libcocoa_save_panel COMMAND libcocoa_save_panel)
 set_tests_properties(libcocoa_save_panel PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_application_termination application_termination.c)
+target_link_libraries(libcocoa_application_termination PRIVATE libcocoa)
+add_test(NAME libcocoa_application_termination COMMAND libcocoa_application_termination)
+set_tests_properties(libcocoa_application_termination PROPERTIES TIMEOUT 15)

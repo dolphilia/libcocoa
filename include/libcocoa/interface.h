@@ -19,10 +19,25 @@ typedef struct {
     void *context;
 } libcocoa_application_callbacks;
 
+typedef enum {
+    LIBCOCOA_TERMINATE_CANCEL,
+    LIBCOCOA_TERMINATE_NOW,
+    LIBCOCOA_TERMINATE_LATER
+} libcocoa_termination_decision;
+
+typedef libcocoa_termination_decision (*libcocoa_termination_request)(void *context);
+
 /* Use on the main thread. Callback contexts must outlive their native owner. */
 void libcocoa_application_run(const libcocoa_application_callbacks *callbacks);
 void libcocoa_application_activate(void);
 void libcocoa_application_terminate(void *unused);
+/* Register while libcocoa_application_run owns the app delegate, for example
+ * from start. Pass NULL to restore normal termination. Keep context alive
+ * until registration is cleared or the application exits. Registration cannot
+ * change while a decision is in progress. */
+bool libcocoa_application_set_termination_callback(libcocoa_termination_request request, void *context);
+/* Call once on the main thread after the callback has returned TERMINATE_LATER. */
+bool libcocoa_application_reply_to_termination(bool allow);
 void libcocoa_menu_command(const char *menu, const char *title, const char *key,
                            libcocoa_callback invoke, libcocoa_enabled_callback enabled, void *context);
 void libcocoa_menu_install_window_list(void);

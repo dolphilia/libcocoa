@@ -34,6 +34,10 @@ static LibcocoaAction *action_for(id owner, libcocoa_callback invoke, libcocoa_e
 @interface LibcocoaApplicationDelegate : NSObject <NSApplicationDelegate> {
 @public
     libcocoa_application_callbacks callbacks;
+    libcocoa_termination_request termination_request;
+    void *termination_context;
+    BOOL termination_deciding;
+    BOOL termination_pending;
 }
 @end
 
@@ -48,6 +52,24 @@ static LibcocoaAction *action_for(id owner, libcocoa_callback invoke, libcocoa_e
 {
     (void)sender;
     return callbacks.quit_after_last_window;
+}
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender
+{
+    (void)sender;
+    if (termination_pending) return NSTerminateLater;
+    if (termination_deciding) return NSTerminateCancel;
+    if (!termination_request) return NSTerminateNow;
+
+    termination_deciding = YES;
+    libcocoa_termination_decision decision = termination_request(termination_context);
+    termination_deciding = NO;
+    switch (decision) {
+        case LIBCOCOA_TERMINATE_NOW: return NSTerminateNow;
+        case LIBCOCOA_TERMINATE_LATER:
+            termination_pending = YES;
+            return NSTerminateLater;
+        default: return NSTerminateCancel;
+    }
 }
 - (void)applicationWillTerminate:(NSNotification *)notification
 {
@@ -66,6 +88,31 @@ void libcocoa_application_terminate(void *unused)
 {
     (void)unused;
     [NSApp terminate:nil];
+}
+
+static LibcocoaApplicationDelegate *current_application_delegate(void)
+{
+    if (!NSThread.isMainThread) return nil;
+    id delegate = NSApp.delegate;
+    return [delegate isKindOfClass:LibcocoaApplicationDelegate.class] ? delegate : nil;
+}
+
+bool libcocoa_application_set_termination_callback(libcocoa_termination_request request, void *context)
+{
+    LibcocoaApplicationDelegate *delegate = current_application_delegate();
+    if (!delegate || delegate->termination_deciding || delegate->termination_pending) return false;
+    delegate->termination_request = request;
+    delegate->termination_context = request ? context : NULL;
+    return true;
+}
+
+bool libcocoa_application_reply_to_termination(bool allow)
+{
+    LibcocoaApplicationDelegate *delegate = current_application_delegate();
+    if (!delegate || !delegate->termination_pending) return false;
+    delegate->termination_pending = NO;
+    [NSApp replyToApplicationShouldTerminate:allow];
+    return true;
 }
 
 static NSMenu *application_menu(const char *title)
