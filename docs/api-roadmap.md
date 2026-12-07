@@ -165,7 +165,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 99 | ポップオーバーを表示する基準ビューの辺を指定する。対象は `showRelativeToRect:ofView:preferredEdge:`。 | 完了 | [第99サイクルの結果](#第99サイクルの結果)を参照。 |
 | 100 | 画像を見るウィンドウを指定の縦横比でリサイズできるようにする。対象は `NSWindow.contentAspectRatio`。 | 完了 | [第100サイクルの結果](#第100サイクルの結果)を参照。 |
 | 101 | プレビューのコンテンツを指定した最大寸法までに制限する。対象は `NSWindow.contentMaxSize`。 | 完了 | [第101サイクルの結果](#第101サイクルの結果)を参照。 |
-| 102 | フォームの通常の入力欄から編集中のテキストを取得する。対象は `NSControl.currentEditor` と `stringValue`。 | 候補 | 次回はフォーカスを外さずに編集中の値を読み、取得した文字列が続く編集に影響されないことを確認する。 |
+| 102 | フォームの通常の入力欄から編集中のテキストを取得する。対象は `NSControl.currentEditor` と `stringValue`。 | 完了 | [第102サイクルの結果](#第102サイクルの結果)を参照。 |
+| 103 | 通常の入力欄を書き換え、フォームをまとめてクリアする。対象は `NSControl.stringValue`。 | 候補 | 次回は入力欄が編集中でも消去が表示と値に反映され、不正な UTF-8 で値が失われないことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -871,3 +872,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Enlarge Window で上限ありの640×480ポイント、解除後の800×560ポイントを確認した。幅の最小値と高さの最大値が同時に適用され、軸ごとの解除と最小寸法を下回る上限の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第102サイクルの結果
+
+`libcocoa_entry_copy_text` は通常の入力欄の現在値を所有参照の文字列で返す。編集中はフィールドエディタから取得するため、確定前の入力もフォーカスを維持したまま読み出せる。 [フィールドエディタ](https://developer.apple.com/documentation/appkit/nscontrol/currenteditor()) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄で日本語と絵文字を含む値を編集中に Preview Email を押すと、フォーカスを維持したまま値が表示された。続く編集とコントロールの解放後も、取得した文字列が保持された。 旧版 macOS と Intel 実機は実行未確認。

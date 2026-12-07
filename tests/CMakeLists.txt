@@ -20,6 +20,11 @@ target_link_libraries(libcocoa_secure_entry PRIVATE libcocoa)
 add_test(NAME libcocoa_secure_entry COMMAND libcocoa_secure_entry)
 set_tests_properties(libcocoa_secure_entry PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_entry entry.c)
+target_link_libraries(libcocoa_entry PRIVATE libcocoa)
+add_test(NAME libcocoa_entry COMMAND libcocoa_entry)
+set_tests_properties(libcocoa_entry PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_text_editor text_editor.c)
 target_link_libraries(libcocoa_text_editor PRIVATE libcocoa)
 add_test(NAME libcocoa_text_editor COMMAND libcocoa_text_editor)

@@ -1,3 +1,4 @@
+#include <libcocoa/entry.h>
 #include <libcocoa/grid_view.h>
 #include <libcocoa/interface.h>
 #include <libcocoa/windows.h>
@@ -5,40 +6,67 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+typedef struct {
+    libcocoa_ref window;
+    libcocoa_ref name;
+    libcocoa_ref email;
+    libcocoa_ref status;
+} Example;
+
+static void preview_email(void *context)
+{
+    Example *example = context;
+    libcocoa_ref text = libcocoa_entry_copy_text(example->email);
+    const char *email = libcocoa_string_utf8(text);
+    libcocoa_control_text(example->status, email && *email ? email : "No email entered");
+    libcocoa_release(text);
+}
+
 static void start(void *context)
 {
-    libcocoa_ref *window = context;
-    *window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 150, "Contact Form");
+    Example *example = context;
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 380, 185, "Contact Form");
+    example->name = libcocoa_control_entry("Your name", 170);
+    example->email = libcocoa_control_entry("name@example.com", 170);
+    example->status = libcocoa_control_label("");
     const libcocoa_ref cells[] = {
-        libcocoa_control_label("Name"), libcocoa_control_entry("Your name", 170),
-        libcocoa_control_label("Email address"), libcocoa_control_entry("name@example.com", 170),
+        libcocoa_control_label("Name"), example->name,
+        libcocoa_control_label("Email address"), example->email,
     };
     libcocoa_ref grid = libcocoa_grid_create(2, 2, cells, 10, 12);
-    if (!*window || !grid) {
+    libcocoa_ref preview = libcocoa_control_button("Preview Email", preview_email, example);
+    if (!example->window || !grid || !preview || !example->status) {
         fputs("Could not create the contact form.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    libcocoa_window_layout(*window, grid, NULL, 12, 0);
-    for (size_t i = 0; i < sizeof(cells) / sizeof(cells[0]); ++i) {
-        libcocoa_release(cells[i]);
-    }
+    const libcocoa_ref items[] = {grid, preview, example->status};
+    libcocoa_ref body = libcocoa_stack_create(true, 8, items, 3);
+    libcocoa_window_layout(example->window, body, NULL, 12, 0);
+    libcocoa_release(body);
+    libcocoa_release(cells[0]);
+    libcocoa_release(cells[2]);
     libcocoa_release(grid);
-    libcocoa_window_minimum(*window, 310, 110);
-    libcocoa_window_center(*window);
-    libcocoa_window_focus(*window);
+    libcocoa_release(preview);
+    libcocoa_window_minimum(example->window, 320, 165);
+    libcocoa_window_center(example->window);
+    libcocoa_window_focus(example->window);
 }
 
 static void shutdown(void *context)
 {
-    libcocoa_release(*(libcocoa_ref *)context);
+    Example *example = context;
+    libcocoa_release(example->window);
+    libcocoa_release(example->name);
+    libcocoa_release(example->email);
+    libcocoa_release(example->status);
 }
 
 int main(void)
 {
-    libcocoa_ref window = NULL;
+    Example example = {0};
     const libcocoa_application_callbacks callbacks = {
         .quit_title = "Quit Contact Form", .quit_after_last_window = true,
-        .start = start, .shutdown = shutdown, .context = &window,
+        .start = start, .shutdown = shutdown, .context = &example,
     };
     libcocoa_application_run(&callbacks);
     return EXIT_SUCCESS;
