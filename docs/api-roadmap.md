@@ -139,7 +139,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 76 | 日付のみ、時刻のみ、両方の表示を使い分ける。対象は `NSDatePicker.datePickerElements`。 | 完了 | [第76サイクルの結果](#第76サイクルの結果)を参照。 |
 | 77 | 日時をグラフィカルなカレンダーから選ぶ。対象は `NSDatePicker.datePickerStyle`。 | 完了 | [第77サイクルの結果](#第77サイクルの結果)を参照。 |
 | 78 | 日時が確定されたときに C の処理を呼び出す。対象は `NSDatePicker` のターゲット・アクション。 | 完了 | [第78サイクルの結果](#第78サイクルの結果)を参照。 |
-| 79 | スライダーを操作している間に C の表示を更新する。対象は `NSSlider` のターゲット・アクションと `continuous`。 | 候補 | 次回は異なる目盛りへの操作で進捗表示が更新され、コールバック解除後は更新されないことを確認する。 |
+| 79 | スライダーを操作している間に C の表示を更新する。対象は `NSSlider` のターゲット・アクションと `continuous`。 | 完了 | [第79サイクルの結果](#第79サイクルの結果)を参照。 |
+| 80 | ステッパーで範囲の端から反対側へ回り込めるようにする。対象は `NSStepper.valueWraps`。 | 候補 | 次回は上下の矢印での回り込みと、無効時に端で止まることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -684,3 +685,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日時の値を設定した後、AppKit のアクションを送ると画面の UTC が更新された。値の直接設定は通知せず、登録解除後はターゲット・アクションが取り外されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第79サイクルの結果
+
+`libcocoa_slider_set_callback` はスライダーのユーザー操作を C に通知する。操作の終了時に受け取るか、ドラッグ中も受け取るかを選べる。 [操作中の通知](https://developer.apple.com/documentation/appkit/nscontrol/iscontinuous) · [利用例](../examples/slider_progress.c) · [テスト](../tests/slider.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。スライダーを75に動かすと進捗バーが75%へ更新された。解除すると次の操作でスライダーだけが動いた。両方の通知モードを設定でき、C からの直接設定で通知しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。

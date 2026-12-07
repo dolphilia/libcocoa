@@ -14,6 +14,11 @@
     } \
 } while (0)
 
+static void count_action(void *context)
+{
+    ++*(unsigned *)context;
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -48,6 +53,22 @@ int main(void)
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 4);
     CHECK(libcocoa_slider_set_ticks(slider, 4, false));
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
+    unsigned calls = 0;
+    CHECK(libcocoa_slider_set_callback(slider, true, count_action, &calls));
+    id native = (id)slider;
+    SEL continuous = sel_registerName("isContinuous");
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)(native, continuous));
+    CHECK(libcocoa_slider_set_value(slider, -10) && calls == 0);
+    CHECK(libcocoa_slider_set_callback(slider, false, count_action, &calls));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)(native, continuous));
+    id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));
+    SEL get_action = sel_registerName("action");
+    SEL action = ((SEL (*)(id, SEL))objc_msgSend)(native, get_action);
+    CHECK(target && action);
+    ((void (*)(id, SEL, id))objc_msgSend)(target, action, native);
+    CHECK(calls == 1);
+    CHECK(libcocoa_slider_set_callback(slider, false, NULL, NULL));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, get_action));
     CHECK(libcocoa_slider_set_ticks(slider, 0, true));
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 0);
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));

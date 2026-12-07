@@ -1,5 +1,6 @@
 #include "libcocoa/slider.h"
 #include "libcocoa/appkit/view.h"
+#include "control_action.h"
 
 #include <limits.h>
 #include <math.h>
@@ -7,6 +8,12 @@
 static double get_value(id slider, const char *selector)
 {
     return ((double (*)(id, SEL))objc_msgSend)(slider, sel_registerName(selector));
+}
+
+static bool is_slider(libcocoa_ref slider)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)slider, sel_registerName("isKindOfClass:"), objc_getClass("NSSlider"));
 }
 
 libcocoa_ref libcocoa_slider_create(double minimum, double maximum, double value)
@@ -46,12 +53,21 @@ bool libcocoa_slider_set_value(libcocoa_ref slider, double value)
 bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap)
 {
     id native = (id)slider;
-    if (count == 1 || count > LONG_MAX ||
-        !((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
-            objc_getClass("NSSlider"))) {
+    if (count == 1 || count > LONG_MAX || !is_slider(slider)) {
         return false;
     }
     ((void (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("setNumberOfTickMarks:"), (NSInteger)count);
     ((void (*)(id, SEL, BOOL))objc_msgSend)(native, sel_registerName("setAllowsTickMarkValuesOnly:"), snap && count);
+    return true;
+}
+
+bool libcocoa_slider_set_callback(libcocoa_ref slider, bool continuous, libcocoa_callback callback, void *context)
+{
+    if (!is_slider(slider) || !libcocoa_control_bind_action(slider, callback, context)) {
+        return false;
+    }
+    if (callback) {
+        ((void (*)(id, SEL, BOOL))objc_msgSend)((id)slider, sel_registerName("setContinuous:"), continuous);
+    }
     return true;
 }

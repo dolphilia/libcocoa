@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_SLIDER_H
 #define LIBCOCOA_SLIDER_H
 
-#include "native.h"
+#include "panels.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -19,6 +19,10 @@ bool libcocoa_slider_set_value(libcocoa_ref slider, double value);
  * When snap is true, AppKit restricts the slider to the marked values.
  * Invalid input leaves the slider unchanged. */
 bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap);
+/* Registers an action callback on the main thread. When continuous is true,
+ * it also fires while dragging the knob. Keep context alive while registered.
+ * Pass NULL to clear. Setting the value directly does not send an action. */
+bool libcocoa_slider_set_callback(libcocoa_ref slider, bool continuous, libcocoa_callback callback, void *context);
 
 #ifdef __cplusplus
 }
