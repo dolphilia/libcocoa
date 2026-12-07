@@ -40,6 +40,14 @@ int main(void)
     Click state = {0};
     state.button = libcocoa_control_checkbox("詳細", true, changed, &state);
     CHECK(state.button && libcocoa_checkbox_checked(state.button));
+    SEL control_size = sel_registerName("controlSize");
+    NSUInteger (*get_size)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_control_set_size(NULL, LIBCOCOA_CONTROL_SIZE_SMALL));
+    CHECK(libcocoa_control_set_size(state.button, LIBCOCOA_CONTROL_SIZE_MINI));
+    CHECK(get_size((id)state.button, control_size) == 2);
+    CHECK(!libcocoa_control_set_size(state.button, (libcocoa_control_size)99));
+    CHECK(get_size((id)state.button, control_size) == 2);
+    CHECK(libcocoa_control_set_size(state.button, LIBCOCOA_CONTROL_SIZE_REGULAR));
     libcocoa_checkbox_set_checked(state.button, false);
     CHECK(!libcocoa_checkbox_checked(state.button) && state.calls == 0);
     click(state.button);

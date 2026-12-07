@@ -11,6 +11,8 @@ typedef struct {
     libcocoa_ref checkbox;
     libcocoa_ref message;
     libcocoa_ref dim;
+    libcocoa_ref compact;
+    libcocoa_ref reset;
 } Example;
 
 static void update_details(void *context)
@@ -34,32 +36,43 @@ static void reset_options(void *context)
     update_opacity(example);
 }
 
+static void change_size(void *context)
+{
+    Example *example = context;
+    libcocoa_control_size size = libcocoa_checkbox_checked(example->compact)
+        ? LIBCOCOA_CONTROL_SIZE_SMALL : LIBCOCOA_CONTROL_SIZE_REGULAR;
+    libcocoa_control_set_size(example->checkbox, size);
+    libcocoa_control_set_size(example->dim, size);
+    libcocoa_control_set_size(example->reset, size);
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 170, "Checkbox Options");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 202, "Checkbox Options");
     example->checkbox = libcocoa_control_checkbox("Show Details", false, update_details, example);
     example->message = libcocoa_control_label("Page layout: Portrait");
     example->dim = libcocoa_control_checkbox("Dim Details", false, update_opacity, example);
-    libcocoa_ref reset = libcocoa_control_button("Reset Options", reset_options, example);
-    if (!example->window || !example->checkbox || !example->message || !example->dim || !reset) {
+    example->reset = libcocoa_control_button("Reset Options", reset_options, example);
+    example->compact = libcocoa_control_checkbox("Compact Controls", false, change_size, example);
+    if (!example->window || !example->checkbox || !example->message || !example->dim ||
+        !example->reset || !example->compact) {
         fputs("Could not create the checkbox window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {example->checkbox, example->dim, example->message, reset};
+    const libcocoa_ref controls[] = {example->compact, example->checkbox, example->dim, example->message, example->reset};
     update_details(example);
-    libcocoa_ref stack = libcocoa_stack_create(true, 8, controls, 4);
+    libcocoa_ref stack = libcocoa_stack_create(true, 8, controls, 5);
     libcocoa_ref box = libcocoa_box_create("Preview Options", NULL);
     if (!libcocoa_view_attach_inset(stack, libcocoa_box_content(box), 8, 8, 8, 8) ||
         !libcocoa_view_attach_inset(box, libcocoa_window_content(example->window), 12, 12, 12, 12)) {
         fputs("Could not place the options group.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    libcocoa_window_set_default_button(example->window, reset);
-    libcocoa_release(reset);
+    libcocoa_window_set_default_button(example->window, example->reset);
     libcocoa_release(stack);
     libcocoa_release(box);
-    libcocoa_window_minimum(example->window, 220, 165);
+    libcocoa_window_minimum(example->window, 235, 198);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -72,6 +85,8 @@ static void shutdown(void *context)
     libcocoa_release(example->checkbox);
     libcocoa_release(example->message);
     libcocoa_release(example->dim);
+    libcocoa_release(example->compact);
+    libcocoa_release(example->reset);
 }
 
 int main(void)

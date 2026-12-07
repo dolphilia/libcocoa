@@ -201,7 +201,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 134 | ポップオーバーのアニメーションを切り替える。対象は `NSPopover.animates`。 | 完了 | [第134サイクルの結果](#第134サイクルの結果)を参照。 |
 | 135 | 右クリックメニューの項目を有効・無効にする。対象は `NSMenuItem.enabled`。 | 完了 | [第135サイクルの結果](#第135サイクルの結果)を参照。 |
 | 136 | 右クリックメニューの項目名を変更する。対象は `NSMenuItem.title`。 | 完了 | [第136サイクルの結果](#第136サイクルの結果)を参照。 |
-| 137 | コントロールをコンパクトな表示に切り替える。対象は `NSControl.controlSize`。 | 候補 | 実際のウィンドウで標準と小型表示を切り替え、従来の操作が使えることを確認する。 |
+| 137 | コントロールをコンパクトな表示に切り替える。対象は `NSControl.controlSize`。 | 完了 | [第137サイクルの結果](#第137サイクルの結果)を参照。 |
+| 138 | ボタンのタイトルを UTF-8 文字列で更新する。対象は `NSButton.title`。 | 候補 | 同じボタンでスピナーを開始・停止し、次の操作を示すタイトルへ更新する。 |
 
 ## 初回サイクルの結果
 
@@ -1152,3 +1153,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Descriptive Menu で右クリックメニューの項目名を更新し、同じ項目から原寸へ切り替えられることを確認した。無効なタイトルや範囲外の番号を与えても変更されない。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第137サイクルの結果
+
+`libcocoa_control_set_size` は macOS 10.10 以降で `NSControl` を標準、小型、最小の表示に設定する。 [AppKit のコントロールサイズ](https://developer.apple.com/documentation/appkit/nscell/controlsize) · [利用例](../examples/checkbox_options.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Compact Controls で2つのチェックボックスと Reset Options を小型表示にし、チェックとリセットが引き続き動くことを確認した。無効なサイズは既存の値を保持する。 旧版 macOS と Intel 実機は実行未確認。

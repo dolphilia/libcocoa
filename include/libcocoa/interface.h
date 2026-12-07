@@ -52,6 +52,13 @@ libcocoa_ref libcocoa_control_button(const char *title, libcocoa_callback invoke
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);
+typedef enum {
+    LIBCOCOA_CONTROL_SIZE_REGULAR,
+    LIBCOCOA_CONTROL_SIZE_SMALL,
+    LIBCOCOA_CONTROL_SIZE_MINI
+} libcocoa_control_size;
+/* Changes the native size of an NSControl (macOS 10.10+). */
+bool libcocoa_control_set_size(libcocoa_ref control, libcocoa_control_size size);
 /* macOS 10.12+. Owned checkbox with a copied UTF-8 title. When supplied,
  * invoke runs on user action. Keep context alive until the callback is
  * cleared or the control is destroyed. */

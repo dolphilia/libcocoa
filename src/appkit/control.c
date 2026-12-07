@@ -20,6 +20,20 @@ bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled)
     return true;
 }
 
+bool libcocoa_control_set_size(libcocoa_ref control, libcocoa_control_size size)
+{
+    id native = (id)control;
+    Class cls = objc_getClass("NSControl");
+    SEL set = sel_registerName("setControlSize:");
+    if (size < LIBCOCOA_CONTROL_SIZE_REGULAR || size > LIBCOCOA_CONTROL_SIZE_MINI ||
+        !((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"), cls) ||
+        !class_getInstanceMethod(object_getClass(native), set)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(native, set, size);
+    return true;
+}
+
 static void invoke_action(id target, SEL command, id sender)
 {
     (void)command;
