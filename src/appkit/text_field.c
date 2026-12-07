@@ -1,10 +1,10 @@
 #include "libcocoa/appkit/text_field.h"
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/entry.h"
-#include "libcocoa/text_input.h"
 #include "libcocoa/windows.h"
 #include "control_action.h"
 #include "text_observer.h"
+#include "text_range.h"
 
 extern id const NSControlTextDidChangeNotification;
 static char change_key;
@@ -116,6 +116,24 @@ bool libcocoa_entry_select_all(libcocoa_ref field)
     id text = get(editor, sel_registerName("string"));
     NSUInteger length = ((NSUInteger (*)(id, SEL))objc_msgSend)(text, sel_registerName("length"));
     return selection.location == 0 && selection.length == length;
+}
+
+bool libcocoa_entry_select_range(libcocoa_ref field, libcocoa_text_range range)
+{
+    libcocoa_ref snapshot = libcocoa_entry_copy_text(field);
+    bool valid = text_range_valid((CFStringRef)snapshot, range);
+    libcocoa_release(snapshot);
+    if (!valid) return false;
+
+    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id editor = get((id)field, sel_registerName("currentEditor"));
+    if (!editor) {
+        if (!libcocoa_entry_select_all(field)) return false;
+        editor = get((id)field, sel_registerName("currentEditor"));
+        if (!text_range_valid((CFStringRef)get(editor, sel_registerName("string")), range)) return false;
+    }
+    ((void (*)(id, SEL, libcocoa_text_range))objc_msgSend)(editor, sel_registerName("setSelectedRange:"), range);
+    return true;
 }
 
 static id createTextField(SEL selector, id value) {

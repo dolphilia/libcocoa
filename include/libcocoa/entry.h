@@ -2,6 +2,7 @@
 #define LIBCOCOA_ENTRY_H
 
 #include "panels.h"
+#include "text_input.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -38,6 +39,10 @@ bool libcocoa_entry_set_placeholder(libcocoa_ref field, const char *placeholder)
 /* Focuses a visible, enabled and selectable entry and selects all of its
  * text. Works in read-only mode. Returns false if AppKit cannot select it. */
 bool libcocoa_entry_select_all(libcocoa_ref field);
+/* Selects a UTF-16 range at composed-character boundaries, focusing the
+ * field when needed. Zero length places the caret. An invalid range
+ * leaves the current selection in place. */
+bool libcocoa_entry_select_range(libcocoa_ref field, libcocoa_text_range range);
 
 #ifdef __cplusplus
 }

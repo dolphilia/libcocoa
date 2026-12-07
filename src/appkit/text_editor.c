@@ -1,4 +1,5 @@
 #include "libcocoa/text_editor.h"
+#include "text_range.h"
 #include "libcocoa/common/types.h"
 #include "libcocoa/interface.h"
 #include "libcocoa/appkit/menu.h"
@@ -27,20 +28,6 @@ static bool is_file_url(libcocoa_ref url)
 static CFStringRef editor_string(libcocoa_ref editor)
 {
     return (CFStringRef)((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("string"));
-}
-
-static bool is_boundary(CFStringRef text, size_t index, size_t length)
-{
-    return index == length ||
-        CFStringGetRangeOfComposedCharactersAtIndex(text, (CFIndex)index).location == (CFIndex)index;
-}
-
-static bool valid_range(CFStringRef text, libcocoa_text_range range)
-{
-    size_t length = (size_t)CFStringGetLength(text);
-    return range.location <= length && range.length <= length - range.location &&
-        is_boundary(text, range.location, length) &&
-        is_boundary(text, range.location + range.length, length);
 }
 
 static bool is_editable(libcocoa_ref editor)
@@ -150,7 +137,7 @@ bool libcocoa_text_editor_selection(libcocoa_ref editor, libcocoa_text_range *se
 
 bool libcocoa_text_editor_select(libcocoa_ref editor, libcocoa_text_range selection)
 {
-    if (!is_text_view(editor) || !valid_range(editor_string(editor), selection)) {
+    if (!is_text_view(editor) || !text_range_valid(editor_string(editor), selection)) {
         return false;
     }
     ((void (*)(id, SEL, libcocoa_text_range))objc_msgSend)(
@@ -162,7 +149,7 @@ bool libcocoa_text_editor_replace_selection(libcocoa_ref editor, const char *rep
 {
     libcocoa_text_range selection;
     if (!replacement || !libcocoa_text_editor_selection(editor, &selection) ||
-        !valid_range(editor_string(editor), selection) || !is_editable(editor)) {
+        !text_range_valid(editor_string(editor), selection) || !is_editable(editor)) {
         return false;
     }
     libcocoa_ref text = libcocoa_string_from_utf8(replacement);

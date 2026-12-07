@@ -4,8 +4,10 @@
 #include <libcocoa/views.h>
 #include <libcocoa/windows.h>
 
+#include <CoreFoundation/CoreFoundation.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 typedef struct {
     libcocoa_ref window;
@@ -50,6 +52,23 @@ static void select_email(void *context)
     libcocoa_entry_select_all(example->email);
 }
 
+static void select_domain(void *context)
+{
+    Example *example = context;
+    libcocoa_ref text = libcocoa_entry_copy_text(example->email);
+    const char *bytes = libcocoa_string_utf8(text);
+    const char *separator = bytes ? strrchr(bytes, '@') : NULL;
+    if (separator && separator[1]) {
+        libcocoa_ref prefix = libcocoa_string_from_bytes(bytes, (size_t)(separator + 1 - bytes));
+        if (prefix) {
+            size_t start = (size_t)CFStringGetLength((CFStringRef)prefix);
+            size_t length = (size_t)CFStringGetLength((CFStringRef)text);
+            libcocoa_entry_select_range(example->email, (libcocoa_text_range){start, length - start});
+        }
+    }
+    libcocoa_release(text);
+}
+
 static void clear_form(void *context)
 {
     Example *example = context;
@@ -78,7 +97,7 @@ static void change_placeholder(void *context)
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 220, "Contact Form");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 250, "Contact Form");
     example->name = libcocoa_control_entry("Your name", 170);
     example->email = libcocoa_control_entry("name@example.com", 170);
     example->status = libcocoa_control_label("");
@@ -90,11 +109,12 @@ static void start(void *context)
     example->preview = libcocoa_control_button("Preview Email", preview_email, example);
     example->clear = libcocoa_control_button("Clear Form", clear_form, example);
     example->select = libcocoa_control_button("Select Email", select_email, example);
+    libcocoa_ref domain = libcocoa_control_button("Select Domain", select_domain, example);
     example->review = libcocoa_control_checkbox("Review Only", false, change_review_mode, example);
     example->work = libcocoa_control_checkbox("Work Address", false, change_placeholder, example);
     example->preview_selection = libcocoa_control_checkbox("Selection Only", false, NULL, NULL);
     if (!example->window || !grid || !example->preview || !example->clear || !example->select || !example->review ||
-        !example->work || !example->status || !example->preview_selection ||
+        !example->work || !example->status || !example->preview_selection || !domain ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example) ||
         !libcocoa_entry_set_submit_callback(example->email, preview_email, example)) {
         fputs("Could not create the contact form.\n", stderr);
@@ -102,20 +122,24 @@ static void start(void *context)
     }
     mark_email_edit(example);
     change_placeholder(example);
-    const libcocoa_ref buttons[] = {example->preview, example->clear, example->select};
-    libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 3);
+    const libcocoa_ref buttons[] = {example->preview, example->clear};
+    libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 2);
+    const libcocoa_ref ranges[] = {example->select, domain};
+    libcocoa_ref selection = libcocoa_stack_create(false, 8, ranges, 2);
     const libcocoa_ref choices[] = {example->review, example->work, example->preview_selection};
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
-    const libcocoa_ref items[] = {grid, actions, options, example->status};
-    libcocoa_ref body = libcocoa_stack_create(true, 8, items, 4);
+    const libcocoa_ref items[] = {grid, actions, selection, options, example->status};
+    libcocoa_ref body = libcocoa_stack_create(true, 8, items, 5);
     libcocoa_window_layout(example->window, body, NULL, 12, 0);
     libcocoa_release(body);
     libcocoa_release(actions);
     libcocoa_release(options);
+    libcocoa_release(selection);
+    libcocoa_release(domain);
     libcocoa_release(cells[0]);
     libcocoa_release(cells[2]);
     libcocoa_release(grid);
-    libcocoa_window_minimum(example->window, 390, 200);
+    libcocoa_window_minimum(example->window, 390, 230);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
