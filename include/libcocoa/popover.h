@@ -19,6 +19,9 @@ typedef enum {
 /* Changes how AppKit dismisses the popover. New popovers are transient.
  * With application-defined behavior, close the popover from the app. */
 bool libcocoa_popover_set_behavior(libcocoa_ref popover, libcocoa_popover_behavior behavior);
+/* Requests animated or immediate popover transitions. AppKit can apply
+ * system animation preferences (macOS 10.7+). */
+bool libcocoa_popover_set_animates(libcocoa_ref popover, bool animates);
 /* Shows the popover next to a view in a visible window. Returns whether
  * the popover is shown after the request. */
 bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor);

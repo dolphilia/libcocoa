@@ -49,6 +49,13 @@ bool libcocoa_popover_set_behavior(libcocoa_ref popover, libcocoa_popover_behavi
     return true;
 }
 
+bool libcocoa_popover_set_animates(libcocoa_ref popover, bool animates)
+{
+    if (!is_kind_of(popover, "NSPopover")) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)popover, sel_registerName("setAnimates:"), animates);
+    return true;
+}
+
 bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor)
 {
     return libcocoa_popover_show_at_edge(popover, anchor, LIBCOCOA_POPOVER_RIGHT);
