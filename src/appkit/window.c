@@ -92,6 +92,20 @@ bool libcocoa_window_set_appearance(libcocoa_ref window, libcocoa_window_appeara
     return true;
 }
 
+bool libcocoa_window_set_subtitle(libcocoa_ref window, const char *subtitle)
+{
+    SEL setter = sel_registerName("setSubtitle:");
+    if (!is_kind_of(window, "NSWindow") || !class_getInstanceMethod(objc_getClass("NSWindow"), setter)) {
+        return false;
+    }
+    id text = subtitle ? NSString_stringWithUTF8String(subtitle) : (id)CFSTR("");
+    if (!text) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)window, setter, text);
+    return true;
+}
+
 id NSWindow_alloc(void) {
     id windowClass = (id)objc_getClass("NSWindow");
     return ((id (*)(id, SEL))objc_msgSend)(windowClass, sel_registerName("alloc"));

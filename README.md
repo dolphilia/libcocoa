@@ -17,7 +17,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
 | 二つのビューの分割配置と区切り位置の復元 | `split_view.h` |
-| ウィンドウの復元・対応するファイル・未保存状態、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
+| ウィンドウの復元・対応ファイル・未保存状態・外観・副題、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
 | タブ表示、スクロール領域、ポップオーバー | `tab_view.h`、`scroll_view.h`、`popover.h` |
 | 文字列一覧の表示、差し替え、行選択の通知 | `table_view.h` |
 | 検索欄・チェックボックス・ポップアップ・色見本 | `search_field.h`、`interface.h`、`popup_button.h`、`color_well.h` |
@@ -25,6 +25,9 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | ステッパー・セグメント選択・日時ピッカー | `stepper.h`、`segmented_control.h`、`date_picker.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
 | 画像のプレビュー・ファイルのドロップ・パスの階層表示 | `image_view.h`、`file_drop.h`、`path_control.h` |
+| アプリの最近使ったファイルとファイル情報 | `recent_documents.h`、`file_info.h` |
+| タイトル付きの枠・右クリックメニュー | `box.h`、`context_menu.h` |
+| マスク入力・プレーンテキストの編集履歴 | `secure_entry.h`、`text_editor.h` |
 | URL の既定アプリを調べる・指定アプリで開く・ファイルを Finder で選択する | `workspace.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
@@ -222,7 +225,7 @@ libcocoa/
 
 `file_icon` はファイルやフォルダに対応するシステムアイコンを表示します。
 
-`file_details` はファイルの種類と、通常ファイルの場合はバイト数を表示します。Refresh で変更を読み直せます。
+`file_details` はファイルの種類と、通常ファイルの場合はバイト数を表示します。macOS 11 以降ではタイトルバーの副題に表示し、それ以前はウィンドウ内に表示します。Refresh で変更を読み直せます。
 
 `drop_image` は Finder などからプレビュー領域にドロップしたファイルのうち、最初に読み込めた画像を表示します。
 

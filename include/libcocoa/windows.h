@@ -78,6 +78,9 @@ typedef enum {
  * System clears the override so the window inherits its appearance.
  * An unavailable mode leaves the current appearance in place. */
 bool libcocoa_window_set_appearance(libcocoa_ref window, libcocoa_window_appearance appearance);
+/* Main thread, macOS 11+. Copies a UTF-8 title-bar subtitle. NULL or an
+ * empty string clears it. Invalid input leaves the subtitle unchanged. */
+bool libcocoa_window_set_subtitle(libcocoa_ref window, const char *subtitle);
 void libcocoa_window_content_origin(libcocoa_ref window, double x, double y);
 libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
 /* The parent window and content view are borrowed. */

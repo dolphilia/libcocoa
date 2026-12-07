@@ -13,18 +13,27 @@ typedef struct {
     libcocoa_ref label;
 } Example;
 
+static void show_info(Example *example, const char *detail)
+{
+    if (example->label) {
+        libcocoa_control_text(example->label, detail);
+    } else {
+        libcocoa_window_set_subtitle(example->window, detail);
+    }
+}
+
 static void refresh(void *context)
 {
     Example *example = context;
     libcocoa_file_info info;
     if (!libcocoa_file_read_info(example->url, &info)) {
-        libcocoa_control_text(example->label, "File unavailable");
+        show_info(example, "File unavailable");
     } else if (info.kind == LIBCOCOA_FILE_REGULAR) {
         char detail[64];
         snprintf(detail, sizeof(detail), "File · %" PRIu64 " bytes", info.size_bytes);
-        libcocoa_control_text(example->label, detail);
+        show_info(example, detail);
     } else {
-        libcocoa_control_text(example->label, info.kind == LIBCOCOA_FILE_DIRECTORY ? "Folder" : "Other file type");
+        show_info(example, info.kind == LIBCOCOA_FILE_DIRECTORY ? "Folder" : "Other file type");
     }
 }
 
@@ -34,12 +43,18 @@ static void start(void *context)
     libcocoa_ref path = libcocoa_string_from_utf8(example->path);
     example->url = path ? libcocoa_retain(libcocoa_url_from_path(path)) : NULL;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 320, 110, "File Details");
-    example->label = libcocoa_control_label("");
     libcocoa_ref button = libcocoa_control_button("Refresh", refresh, example);
-    if (!example->url || !example->label || !button ||
+    if (!example->url || !button ||
         !libcocoa_window_set_represented_file(example->window, example->url)) {
         fputs("Could not create the file details window.\n", stderr);
         exit(EXIT_FAILURE);
+    }
+    if (!libcocoa_window_set_subtitle(example->window, NULL)) {
+        example->label = libcocoa_control_label("");
+        if (!example->label) {
+            fputs("Could not create the file details label.\n", stderr);
+            exit(EXIT_FAILURE);
+        }
     }
     refresh(example);
     libcocoa_window_layout(example->window, button, example->label, 12, 8);

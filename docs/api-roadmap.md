@@ -12,7 +12,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [分割ビュー](../include/libcocoa/split_view.h) | 二つのビューを横または縦に並べ、区切り位置を割合で指定する。区切り位置を次回起動時に復元できる。 |
-| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | フレームの復元、対応ファイルと未保存状態の表示、名前付き設定への UTF-8 文字列の保存。 |
+| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | フレームの復元、対応ファイルと未保存状態の表示、外観と副題、名前付き設定への UTF-8 文字列の保存。 |
 | [タブ](../include/libcocoa/tab_view.h)、[スクロール](../include/libcocoa/scroll_view.h)、[ポップオーバー](../include/libcocoa/popover.h) | 子ビューの切り替え、指定領域の表示、基準ビューに付随する詳細の表示と終了。 |
 | [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示・差し替えし、単一行の選択と選択解除を C に通知する。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
@@ -23,6 +23,9 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
 | [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ドロップのファイル URL を C に通知し、ローカル画像を縦横比を保って表示する。 |
+| [ファイル履歴](../include/libcocoa/recent_documents.h)と[ファイル情報](../include/libcocoa/file_info.h) | 最近開いたファイルの登録と一覧取得、種類とバイト数の読み出し。 |
+| [グループ枠](../include/libcocoa/box.h)と[コンテキストメニュー](../include/libcocoa/context_menu.h) | コントロールのグループ化と、ビューのメニューから C アクションを実行。 |
+| [マスク入力](../include/libcocoa/secure_entry.h)と[テキスト編集](../include/libcocoa/text_editor.h) | マスク入力の読み出し・消去、プレーンテキスト編集と Undo・Redo。 |
 | [ワークスペース](../include/libcocoa/workspace.h)と[パス表示](../include/libcocoa/path_control.h) | URL の既定アプリの取得と起動、ファイルのアイコン取得と Finder での選択、パスの構成要素の選択。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
@@ -105,7 +108,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 47 | 入力をマスクするフォーム欄を作り、C で入力の有無を確認して消去する。 `NSSecureTextField`。 | 完了 | [第47サイクルの結果](#第47サイクルの結果)を参照。 |
 | 48 | ウィンドウごとにシステム設定・ライト・ダークの外観を選ぶ。 `NSWindow.appearance` と `NSAppearance`。 | 完了 | [第48サイクルの結果](#第48サイクルの結果)を参照。 |
 | 49 | プレーンテキストの編集を C アプリのボタンで取り消し、やり直す。 `NSTextView.allowsUndo` と `NSUndoManager`。 | 完了 | [第49サイクルの結果](#第49サイクルの結果)を参照。 |
-| 50 | ファイルの状態をウィンドウの副題に表示し、再読み込みで更新する。 `NSWindow.subtitle`。 | 候補 | 次回は UTF-8 の副題の設定・消去と、タイトルを維持したままファイル情報が更新されることを確認する。 |
+| 50 | ファイルの状態をウィンドウの副題に表示し、再読み込みで更新する。 `NSWindow.subtitle`。 | 完了 | [第50サイクルの結果](#第50サイクルの結果)を参照。 |
+| 51 | プレーンテキスト編集欄でネイティブの検索バーを開く。 `NSTextView.usesFindBar` と `NSTextFinder` の検索アクション。 | 候補 | 次回は編集ビューに検索バーが表示され、ユーザーが検索結果へ移動できるかを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -447,3 +451,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全41件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。画面のネイティブエディタに日本語と空白を含む文字列を入力し、Undo で空欄に戻り、Redo で元の文字列が復元されることを確認した。履歴が空の場合や無効な参照で処理しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第50サイクルの結果
+
+`libcocoa_window_set_subtitle` は macOS 11 以降で、メインスレッドからタイトルバーの副題に UTF-8 文字列をコピーする。NULL と空文字は副題を消去する。不正な文字列や未対応 OS では false を返す。 [Apple のウィンドウ副題リファレンス](https://developer.apple.com/documentation/appkit/nswindow/subtitle) · [利用例](../examples/file_details.c) · [テスト](../tests/window_subtitle.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全42件が通過した。Refresh で 4 バイトから 11 バイトに副題を更新し、削除後は取得できない旨が副題に表示されることを確認した。元のタイトルの保持、UTF-8 のコピー、不正な入力の拒否、NULL での消去もテストした。旧版向けの本文表示は実機未確認。 旧版 macOS と Intel 実機は実行未確認。
