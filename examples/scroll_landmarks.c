@@ -12,18 +12,31 @@ typedef struct {
     libcocoa_ref scroll;
     libcocoa_ref horizontal;
     libcocoa_ref vertical;
+    libcocoa_ref viewport;
 } Example;
+
+static void show_viewport(Example *example)
+{
+    libcocoa_scroll_rect visible;
+    if (!libcocoa_scroll_view_get_visible_rect(example->scroll, &visible)) return;
+    char text[100];
+    snprintf(text, sizeof(text), "Visible origin (%.0f, %.0f), %.0f × %.0f pt",
+        visible.x, visible.y, visible.width, visible.height);
+    libcocoa_control_text(example->viewport, text);
+}
 
 static void show_start(void *context)
 {
     Example *example = context;
     libcocoa_scroll_view_reveal(example->scroll, 16, 744, 170, 24);
+    show_viewport(example);
 }
 
 static void show_end(void *context)
 {
     Example *example = context;
     libcocoa_scroll_view_reveal(example->scroll, 16, 24, 170, 24);
+    show_viewport(example);
 }
 
 static void change_bars(void *context)
@@ -31,6 +44,7 @@ static void change_bars(void *context)
     Example *example = context;
     libcocoa_scroll_view_set_scrollers(example->scroll, libcocoa_checkbox_checked(example->horizontal),
                                        libcocoa_checkbox_checked(example->vertical));
+    show_viewport(example);
 }
 
 static void start(void *context)
@@ -52,7 +66,8 @@ static void start(void *context)
     libcocoa_release(document);
     example->horizontal = libcocoa_control_checkbox("Horizontal Bar", false, change_bars, example);
     example->vertical = libcocoa_control_checkbox("Vertical Bar", true, change_bars, example);
-    if (!example->window || !example->scroll || !example->horizontal || !example->vertical) {
+    example->viewport = libcocoa_control_label("");
+    if (!example->window || !example->scroll || !example->horizontal || !example->vertical || !example->viewport) {
         fputs("Could not create the scroll window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -64,8 +79,8 @@ static void start(void *context)
     libcocoa_ref row = libcocoa_stack_create(false, 8, buttons, 2);
     const libcocoa_ref choices[] = {example->horizontal, example->vertical};
     libcocoa_ref bar_options = libcocoa_stack_create(false, 8, choices, 2);
-    const libcocoa_ref header_items[] = {row, bar_options};
-    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    const libcocoa_ref header_items[] = {row, bar_options, example->viewport};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 3);
     libcocoa_window_layout(example->window, header, example->scroll, 12, 8);
     libcocoa_release(header);
     libcocoa_release(bar_options);
@@ -84,6 +99,7 @@ static void shutdown(void *context)
     libcocoa_release(example->scroll);
     libcocoa_release(example->horizontal);
     libcocoa_release(example->vertical);
+    libcocoa_release(example->viewport);
 }
 
 int main(void)

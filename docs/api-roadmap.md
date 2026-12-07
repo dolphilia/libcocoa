@@ -148,7 +148,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 85 | ポップアップの操作を C に伝え、選択した項目を画面に反映する。対象は `NSPopUpButton` のターゲット・アクション。 | 完了 | [第85サイクルの結果](#第85サイクルの結果)を参照。 |
 | 86 | 検索文字列が確定したときだけ C へ通知するモードを用意する。対象は `NSSearchField.sendsWholeSearchString`。 | 完了 | [第86サイクルの結果](#第86サイクルの結果)を参照。 |
 | 87 | 表示中のスクロールビューで縦横のスクロールバーを個別に切り替える。対象は `hasHorizontalScroller` と `hasVerticalScroller`。 | 完了 | [第87サイクルの結果](#第87サイクルの結果)を参照。 |
-| 88 | 文書のどこが見えているかを座標と寸法で読み出す。対象は `NSScrollView.documentVisibleRect`。 | 候補 | 次回は文書の見出しへ移動した後の表示矩形を AppKit と照合する。 |
+| 88 | 文書のどこが見えているかを座標と寸法で読み出す。対象は `NSScrollView.documentVisibleRect`。 | 完了 | [第88サイクルの結果](#第88サイクルの結果)を参照。 |
+| 89 | 分割ビューの区切りの太さを切り替える。対象は `NSSplitView.dividerStyle`。 | 候補 | 次回は太い区切りと細い区切りを切り替え、左右のビューを保持することを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -756,3 +757,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中の文書で縦バーを隠し、横バーを表示できた。文書ビューが維持され、縦バーを隠した状態でも Show End で末尾へ移動できた。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第88サイクルの結果
+
+`libcocoa_scroll_view_get_visible_rect` は、スクロールビューが表示している部分を文書自身の座標と寸法で返す。 [表示中の文書矩形](https://developer.apple.com/documentation/appkit/nsscrollview/documentvisiblerect) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Start と Show End を操作し、文書のスクロール後の座標と画面の表示値が AppKit の矩形と一致した。無効な入力で出力先が変更されないことを確認した。 旧版 macOS と Intel 実機は実行未確認。

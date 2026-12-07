@@ -209,7 +209,7 @@ libcocoa/
 
 `tabbed_views` は一覧とノートをタブで切り替え、Print Active Tab でその番号を出力します。
 
-`scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。
+`scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。
 
 `checkbox_options` は Preview Options の枠内に関連するコントロールをまとめ、Show Details のオン・オフに合わせて説明欄を更新します。
 

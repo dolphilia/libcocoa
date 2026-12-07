@@ -46,6 +46,11 @@ int main(void)
     CHECK(CGRectContainsRect(visible_rect(scroll), first));
     CHECK(libcocoa_scroll_view_reveal(scroll, 700, 700, 40, 40));
     CHECK(CGRectContainsRect(visible_rect(scroll), last));
+    libcocoa_scroll_rect visible = {77, 0, 0, 0};
+    CHECK(!libcocoa_scroll_view_get_visible_rect(NULL, &visible) && visible.x == 77);
+    CHECK(!libcocoa_scroll_view_get_visible_rect(scroll, NULL));
+    CHECK(libcocoa_scroll_view_get_visible_rect(scroll, &visible));
+    CHECK(CGRectEqualToRect(CGRectMake(visible.x, visible.y, visible.width, visible.height), visible_rect(scroll)));
     CHECK(!libcocoa_scroll_view_reveal(scroll, 700, 700, 40, 40));
     CHECK(!libcocoa_scroll_view_reveal(scroll, NAN, 20, 20, 20));
     CHECK(!libcocoa_scroll_view_reveal(scroll, 20, 20, 20, -1));

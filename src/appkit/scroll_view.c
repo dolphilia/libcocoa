@@ -31,6 +31,22 @@ bool libcocoa_scroll_view_set_scrollers(libcocoa_ref scroll, bool horizontal, bo
     return true;
 }
 
+bool libcocoa_scroll_view_get_visible_rect(libcocoa_ref scroll, libcocoa_scroll_rect *visible)
+{
+    if (!visible || !is_kind_of(scroll, "NSScrollView") ||
+        !((id (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("documentView"))) {
+        return false;
+    }
+    SEL selector = sel_registerName("documentVisibleRect");
+#if defined(__x86_64__)
+    CGRect rect = ((CGRect (*)(id, SEL))objc_msgSend_stret)((id)scroll, selector);
+#else
+    CGRect rect = ((CGRect (*)(id, SEL))objc_msgSend)((id)scroll, selector);
+#endif
+    *visible = (libcocoa_scroll_rect){rect.origin.x, rect.origin.y, rect.size.width, rect.size.height};
+    return true;
+}
+
 bool libcocoa_scroll_view_reveal(libcocoa_ref scroll, double x, double y, double width, double height)
 {
     if (!isfinite(x) || !isfinite(y) || !isfinite(width) || !isfinite(height) ||
