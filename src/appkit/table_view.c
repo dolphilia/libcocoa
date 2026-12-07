@@ -66,6 +66,10 @@ static NSInteger selectedRow(id table) {
     return ((NSInteger (*)(id, SEL))objc_msgSend)(table, sel_registerName("selectedRow"));
 }
 
+static NSUInteger indexCount(id indexes) {
+    return ((NSUInteger (*)(id, SEL))objc_msgSend)(indexes, sel_registerName("count"));
+}
+
 static void notifySelection(id delegate, id table) {
     SelectionRegistration registration = *(SelectionRegistration *)object_getIndexedIvars(delegate);
     if (registration.callback && !registration.replacingRows) {
@@ -203,10 +207,8 @@ bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, si
 }
 
 ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table) {
-    if (table == NULL) {
-        return -1;
-    }
-    return selectedRow(objectProperty((id)table, "documentView"));
+    id document = tableDocument(table);
+    return document ? selectedRow(document) : -1;
 }
 
 bool libcocoa_table_set_selection_callback(libcocoa_ref table,
@@ -223,23 +225,62 @@ bool libcocoa_table_set_selection_callback(libcocoa_ref table,
 }
 
 bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row) {
-    if (table == NULL || row < -1) {
-        return false;
-    }
-    id document = objectProperty((id)table, "documentView");
-    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(document, sel_registerName("numberOfRows"));
-    if (row >= count) {
+    if (row < -1) {
         return false;
     }
     if (row == -1) {
-        setObjectProperty(document, "deselectAll:", nil);
-    } else {
-        id indexes = ((id (*)(id, SEL, NSUInteger))objc_msgSend)((id)objc_getClass("NSIndexSet"),
-            sel_registerName("indexSetWithIndex:"), (NSUInteger)row);
-        ((void (*)(id, SEL, id, BOOL))objc_msgSend)(document, sel_registerName("selectRowIndexes:byExtendingSelection:"),
-            indexes, NO);
+        return libcocoa_table_select_rows(table, NULL, 0);
     }
+    size_t index = (size_t)row;
+    return libcocoa_table_select_rows(table, &index, 1);
+}
+
+bool libcocoa_table_set_multiple_selection(libcocoa_ref table, bool allowed) {
+    id document = tableDocument(table);
+    if (!document) {
+        return false;
+    }
+    if (!allowed && indexCount(objectProperty(document, "selectedRowIndexes")) > 1) {
+        libcocoa_table_select_row(table, selectedRow(document));
+    }
+    setBoolProperty(document, "setAllowsMultipleSelection:", allowed);
     return true;
+}
+
+bool libcocoa_table_select_rows(libcocoa_ref table, const size_t *rows, size_t count) {
+    id document = tableDocument(table);
+    if (!document || (!rows && count) || count > LONG_MAX) {
+        return false;
+    }
+    if (count == 0) {
+        setObjectProperty(document, "deselectAll:", nil);
+        return true;
+    }
+    size_t limit = (size_t)numberOfRows(nil, NULL, document);
+    id indexes = objectProperty((id)objc_getClass("NSMutableIndexSet"), "indexSet");
+    SEL add = sel_registerName("addIndex:");
+    for (size_t i = 0; i < count; ++i) {
+        if (rows[i] >= limit) return false;
+        ((void (*)(id, SEL, NSUInteger))objc_msgSend)(indexes, add, rows[i]);
+    }
+    if (indexCount(indexes) > 1 &&
+        !((BOOL (*)(id, SEL))objc_msgSend)(document, sel_registerName("allowsMultipleSelection"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, id, BOOL))objc_msgSend)(document, sel_registerName("selectRowIndexes:byExtendingSelection:"),
+        indexes, NO);
+    return true;
+}
+
+size_t libcocoa_table_selected_rows(libcocoa_ref table, size_t *rows, size_t capacity) {
+    id indexes = objectProperty(tableDocument(table), "selectedRowIndexes");
+    NSUInteger count = indexCount(indexes);
+    if (rows && capacity && count) {
+        ((NSUInteger (*)(id, SEL, NSUInteger *, NSUInteger, void *))objc_msgSend)(
+            indexes, sel_registerName("getIndexes:maxCount:inIndexRange:"),
+            rows, capacity < count ? capacity : count, NULL);
+    }
+    return count;
 }
 
 bool libcocoa_table_reveal_row(libcocoa_ref table, ptrdiff_t row) {

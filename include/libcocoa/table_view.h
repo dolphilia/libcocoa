@@ -16,7 +16,7 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count);
  * empties the table. On failure the data and selection stay unchanged. */
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count);
 
-/* Zero-based row index, or -1 when there is no selection. */
+/* Index of the last row added to the selection, or -1 if it is empty. */
 ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table);
 /* Pass -1 to clear selection. An out-of-range row returns false and
  * leaves the selection unchanged. */
@@ -24,11 +24,21 @@ bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row);
 /* Scrolls the zero-based row into view while preserving the selection.
  * Returns false for an invalid table or row. */
 bool libcocoa_table_reveal_row(libcocoa_ref table, ptrdiff_t row);
+/* Allows multiple selected rows. Disabling retains only the last selected
+ * row. Tables start in single-selection mode. */
+bool libcocoa_table_set_multiple_selection(libcocoa_ref table, bool allowed);
+/* Replaces selection with the given row indexes. Duplicates collapse to
+ * one row. Selecting several distinct rows requires multiple-selection
+ * mode. Pass NULL and zero to clear. Invalid input leaves selection alone. */
+bool libcocoa_table_select_rows(libcocoa_ref table, const size_t *rows, size_t count);
+/* Returns the total selected count and copies up to capacity indexes in
+ * ascending order. Pass NULL to read only the count. */
+size_t libcocoa_table_selected_rows(libcocoa_ref table, size_t *rows, size_t capacity);
 
 typedef void (*libcocoa_table_selection_callback)(void *context, ptrdiff_t row);
-/* Sets one main-thread callback for selection changes. The row is -1 when
- * cleared. Keep context alive while registered. A NULL callback removes
- * the registration, including from inside the callback. */
+/* Sets one main-thread callback for selection changes. The row is the last
+ * selected index, or -1 when cleared. Keep context alive while registered.
+ * A NULL callback removes the registration, including inside the callback. */
 bool libcocoa_table_set_selection_callback(libcocoa_ref table,
                                           libcocoa_table_selection_callback callback, void *context);
 

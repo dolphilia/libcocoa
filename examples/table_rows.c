@@ -30,12 +30,16 @@ static void selectionChanged(void *context, ptrdiff_t row) {
 
 static void printSelection(void *context) {
     Example *example = context;
-    ptrdiff_t row = libcocoa_table_selected_row(example->table);
-    if (row < 0) {
+    size_t selected[sizeof(rows) / sizeof(rows[0])];
+    size_t capacity = sizeof(selected) / sizeof(selected[0]);
+    size_t count = libcocoa_table_selected_rows(example->table, selected, capacity);
+    if (!count) {
         puts("No selection");
     } else {
         const char *const *visible = example->showingReplacement ? replacement : rows;
-        printf("Row %td: %s\n", row, visible[row]);
+        for (size_t i = 0; i < count && i < capacity; ++i) {
+            printf("Row %zu: %s\n", selected[i], visible[selected[i]]);
+        }
     }
     fflush(stdout);
 }
@@ -57,7 +61,7 @@ static void revealLastRow(void *context) {
 static void start(void *context) {
     Example *example = context;
     example->table = libcocoa_table_create(rows, rowCount(false));
-    if (example->table == NULL) {
+    if (example->table == NULL || !libcocoa_table_set_multiple_selection(example->table, true)) {
         fputs("Could not create the table. macOS 10.12 or later is required.\n", stderr);
         exit(EXIT_FAILURE);
     }
