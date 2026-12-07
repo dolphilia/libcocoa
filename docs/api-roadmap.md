@@ -91,7 +91,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 34 | 進捗率が分からない処理の状態をスピナーで表示する。 `NSProgressIndicator` のスピナースタイルと開始・停止。 | 完了 | [第34サイクルの結果](#第34サイクルの結果)を参照。 |
 | 35 | 上・下の矢印で数値を一段ずつ調整する。 `NSStepper`。 | 完了 | [第35サイクルの結果](#第35サイクルの結果)を参照。 |
 | 36 | 横並びのセグメントから表示単位を切り替える。 `NSSegmentedControl`。 | 完了 | [第36サイクルの結果](#第36サイクルの結果)を参照。 |
-| 37 | 使用量を通常・警告・危険のしきい値付きで表示する。 `NSLevelIndicator` の連続容量スタイル。 | 候補 | 次回はしきい値を設定し、C から反映する使用量が警告域と危険域に達することを確認する。 |
+| 37 | 使用量を通常・警告・危険のしきい値付きで表示する。 `NSLevelIndicator` の連続容量スタイル。 | 完了 | [第37サイクルの結果](#第37サイクルの結果)を参照。 |
+| 38 | ローカル時刻で日時を編集し、C で絶対時刻として取得する。 `NSDatePicker` と `CFDate`。 | 候補 | 次回は日時の往復、基準日より前の日時、UTC 表示への変換を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -342,3 +343,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全30件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。cm と in を順にクリックし、同じ長さが 25.4 cm と 10.0 in の間で切り替わることを確認し、Quit で終了した。入力文字列の寿命、範囲外の選択、プログラムからの選択で通知しないこと、コールバックの解除もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第37サイクルの結果
+
+`libcocoa_capacity_indicator_create` は macOS 10.10 以降で、警告と危険のしきい値を持つ所有参照の連続容量インジケータを返す。メインスレッドで `libcocoa_capacity_indicator_set_fraction` に 0〜1 の有限値を渡す。 [Apple の容量インジケータリファレンス](https://developer.apple.com/documentation/appkit/nslevelindicator) · [利用例](../examples/capacity_level.c) · [テスト](../tests/level_indicator.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全31件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。通常域の 45% から Apply Usage で 80%、続いて 95% に更新し、表示中のネイティブコントロールが警告と危険の各しきい値を超えたことを確認した。無効なしきい値と範囲外の値の拒否、Quit での終了も確認した。 旧版 macOS と Intel 実機は実行未確認。

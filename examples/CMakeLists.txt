@@ -34,6 +34,9 @@ target_link_libraries(progress_meter PRIVATE libcocoa)
 add_executable(spinner_status spinner_status.c)
 target_link_libraries(spinner_status PRIVATE libcocoa)
 
+add_executable(capacity_level capacity_level.c)
+target_link_libraries(capacity_level PRIVATE libcocoa)
+
 add_executable(slider_progress slider_progress.c)
 target_link_libraries(slider_progress PRIVATE libcocoa)
 

@@ -40,6 +40,11 @@ target_link_libraries(libcocoa_progress_indicator PRIVATE libcocoa)
 add_test(NAME libcocoa_progress_indicator COMMAND libcocoa_progress_indicator)
 set_tests_properties(libcocoa_progress_indicator PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_level_indicator level_indicator.c)
+target_link_libraries(libcocoa_level_indicator PRIVATE libcocoa)
+add_test(NAME libcocoa_level_indicator COMMAND libcocoa_level_indicator)
+set_tests_properties(libcocoa_level_indicator PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_slider slider.c)
 target_link_libraries(libcocoa_slider PRIVATE libcocoa)
 add_test(NAME libcocoa_slider COMMAND libcocoa_slider)

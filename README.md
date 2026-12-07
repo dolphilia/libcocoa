@@ -133,6 +133,7 @@ libcocoa/
 ./build/examples/popup_choices
 ./build/examples/progress_meter
 ./build/examples/spinner_status
+./build/examples/capacity_level
 ./build/examples/slider_progress
 ./build/examples/stepper_quantity
 ./build/examples/segment_units
@@ -179,6 +180,8 @@ libcocoa/
 `progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
 
 `spinner_status` は Start でスピナーを表示して回転させ、Stop で停止して隠します。
+
+`capacity_level` はスライダーで選んだ使用量を Apply Usage で反映します。70% と 90% が警告と危険のしきい値です。
 
 `slider_progress` はスライダーで選んだ値を Apply で進捗バーに反映します。
 

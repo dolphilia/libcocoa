@@ -1,0 +1,53 @@
+#include "libcocoa/level_indicator.h"
+#include "libcocoa/common/types.h"
+
+#include <math.h>
+
+enum { ContinuousCapacity = 1 };
+
+static bool valid_fraction(double fraction)
+{
+    return isfinite(fraction) && fraction >= 0 && fraction <= 1;
+}
+
+static void set_value(id indicator, const char *selector, double value)
+{
+    ((void (*)(id, SEL, double))objc_msgSend)(indicator, sel_registerName(selector), value);
+}
+
+libcocoa_ref libcocoa_capacity_indicator_create(double warning, double critical)
+{
+    if (!valid_fraction(warning) || !valid_fraction(critical) || warning > critical) {
+        return NULL;
+    }
+    Class cls = objc_getClass("NSLevelIndicator");
+    SEL set_style = sel_registerName("setLevelIndicatorStyle:");
+    if (!class_getInstanceMethod(cls, set_style)) {
+        return NULL;
+    }
+    id level = ((id (*)(Class, SEL))objc_msgSend)(cls, sel_registerName("alloc"));
+    level = ((id (*)(id, SEL, CGRect))objc_msgSend)(level, sel_registerName("initWithFrame:"),
+        CGRectMake(0, 0, 160, 20));
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(level, set_style, ContinuousCapacity);
+    SEL set_editable = sel_registerName("setEditable:");
+    if (class_getInstanceMethod(cls, set_editable)) {
+        ((void (*)(id, SEL, BOOL))objc_msgSend)(level, set_editable, NO);
+    }
+    set_value(level, "setMinValue:", 0);
+    set_value(level, "setMaxValue:", 1);
+    set_value(level, "setDoubleValue:", 0);
+    set_value(level, "setWarningValue:", warning);
+    set_value(level, "setCriticalValue:", critical);
+    return (libcocoa_ref)level;
+}
+
+bool libcocoa_capacity_indicator_set_fraction(libcocoa_ref indicator, double fraction)
+{
+    id level = (id)indicator;
+    if (!valid_fraction(fraction) || !((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        level, sel_registerName("isKindOfClass:"), objc_getClass("NSLevelIndicator"))) {
+        return false;
+    }
+    set_value(level, "setDoubleValue:", fraction);
+    return true;
+}
