@@ -132,6 +132,7 @@ libcocoa/
 ./build/examples/window_details
 ./build/examples/popup_choices
 ./build/examples/progress_meter
+./build/examples/spinner_status
 ./build/examples/slider_progress
 ./build/examples/color_sample
 ./build/examples/image_preview IMAGE_PATH
@@ -174,6 +175,8 @@ libcocoa/
 `popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。
 
 `progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
+
+`spinner_status` は Start でスピナーを表示して回転させ、Stop で停止して隠します。
 
 `slider_progress` はスライダーで選んだ値を Apply で進捗バーに反映します。
 

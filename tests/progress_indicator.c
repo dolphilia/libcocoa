@@ -30,6 +30,18 @@ int main(void)
     CHECK(libcocoa_progress_indicator_fraction(progress) == 1);
     CHECK(libcocoa_progress_indicator_set_fraction(progress, 0));
     CHECK(libcocoa_progress_indicator_fraction(progress) == 0);
+    CHECK(!libcocoa_progress_spinner_set_running(progress, true));
+
+    libcocoa_ref spinner = libcocoa_progress_spinner_create();
+    BOOL (*flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL hidden = sel_registerName("isHidden");
+    CHECK(spinner && flag((id)spinner, hidden));
+    CHECK(flag((id)spinner, sel_registerName("isIndeterminate")));
+    CHECK(libcocoa_progress_spinner_set_running(spinner, true));
+    CHECK(!flag((id)spinner, hidden));
+    CHECK(libcocoa_progress_spinner_set_running(spinner, false));
+    CHECK(flag((id)spinner, hidden));
+    libcocoa_release(spinner);
     libcocoa_release(progress);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

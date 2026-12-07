@@ -3,19 +3,26 @@
 
 #include <math.h>
 
+enum { BarStyle = 0, SpinningStyle = 1 };
+
 static void set_value(id indicator, const char *selector, double value)
 {
     ((void (*)(id, SEL, double))objc_msgSend)(indicator, sel_registerName(selector), value);
 }
 
-libcocoa_ref libcocoa_progress_indicator_create(void)
+static id create_indicator(CGRect frame, NSUInteger style)
 {
     Class cls = objc_getClass("NSProgressIndicator");
     id indicator = ((id (*)(Class, SEL))objc_msgSend)(cls, sel_registerName("alloc"));
     indicator = ((id (*)(id, SEL, CGRect))objc_msgSend)(indicator, sel_registerName("initWithFrame:"),
-        CGRectMake(0, 0, 160, 20));
-    const NSUInteger bar_style = 0; /* NSProgressIndicatorStyleBar */
-    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(indicator, sel_registerName("setStyle:"), bar_style);
+        frame);
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(indicator, sel_registerName("setStyle:"), style);
+    return indicator;
+}
+
+libcocoa_ref libcocoa_progress_indicator_create(void)
+{
+    id indicator = create_indicator(CGRectMake(0, 0, 160, 20), BarStyle);
     ((void (*)(id, SEL, BOOL))objc_msgSend)(indicator, sel_registerName("setIndeterminate:"), NO);
     set_value(indicator, "setMinValue:", 0);
     set_value(indicator, "setMaxValue:", 1);
@@ -35,4 +42,27 @@ bool libcocoa_progress_indicator_set_fraction(libcocoa_ref indicator, double fra
 double libcocoa_progress_indicator_fraction(libcocoa_ref indicator)
 {
     return indicator ? ((double (*)(id, SEL))objc_msgSend)((id)indicator, sel_registerName("doubleValue")) : NAN;
+}
+
+libcocoa_ref libcocoa_progress_spinner_create(void)
+{
+    id spinner = create_indicator(CGRectMake(0, 0, 24, 24), SpinningStyle);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(spinner, sel_registerName("setIndeterminate:"), YES);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(spinner, sel_registerName("setHidden:"), YES);
+    return (libcocoa_ref)spinner;
+}
+
+bool libcocoa_progress_spinner_set_running(libcocoa_ref spinner, bool running)
+{
+    id view = (id)spinner;
+    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(
+            view, sel_registerName("isKindOfClass:"), objc_getClass("NSProgressIndicator")) ||
+        ((NSUInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("style")) != SpinningStyle ||
+        !((BOOL (*)(id, SEL))objc_msgSend)(view, sel_registerName("isIndeterminate"))) {
+        return false;
+    }
+    SEL animation = sel_registerName(running ? "startAnimation:" : "stopAnimation:");
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(view, sel_registerName("setHidden:"), !running);
+    ((void (*)(id, SEL, id))objc_msgSend)(view, animation, nil);
+    return true;
 }
