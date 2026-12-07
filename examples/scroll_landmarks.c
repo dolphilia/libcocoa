@@ -10,6 +10,8 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref scroll;
+    libcocoa_ref horizontal;
+    libcocoa_ref vertical;
 } Example;
 
 static void show_start(void *context)
@@ -22,6 +24,13 @@ static void show_end(void *context)
 {
     Example *example = context;
     libcocoa_scroll_view_reveal(example->scroll, 16, 24, 170, 24);
+}
+
+static void change_bars(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_set_scrollers(example->scroll, libcocoa_checkbox_checked(example->horizontal),
+                                       libcocoa_checkbox_checked(example->vertical));
 }
 
 static void start(void *context)
@@ -41,7 +50,9 @@ static void start(void *context)
     libcocoa_release(landmarks[1]);
     example->scroll = libcocoa_scroll_view_create(document, false, true);
     libcocoa_release(document);
-    if (!example->window || !example->scroll) {
+    example->horizontal = libcocoa_control_checkbox("Horizontal Bar", false, change_bars, example);
+    example->vertical = libcocoa_control_checkbox("Vertical Bar", true, change_bars, example);
+    if (!example->window || !example->scroll || !example->horizontal || !example->vertical) {
         fputs("Could not create the scroll window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -51,7 +62,13 @@ static void start(void *context)
         libcocoa_control_button("Show End", show_end, example),
     };
     libcocoa_ref row = libcocoa_stack_create(false, 8, buttons, 2);
-    libcocoa_window_layout(example->window, row, example->scroll, 12, 8);
+    const libcocoa_ref choices[] = {example->horizontal, example->vertical};
+    libcocoa_ref bar_options = libcocoa_stack_create(false, 8, choices, 2);
+    const libcocoa_ref header_items[] = {row, bar_options};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    libcocoa_window_layout(example->window, header, example->scroll, 12, 8);
+    libcocoa_release(header);
+    libcocoa_release(bar_options);
     libcocoa_release(row);
     libcocoa_release(buttons[0]);
     libcocoa_release(buttons[1]);
@@ -65,6 +82,8 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
+    libcocoa_release(example->horizontal);
+    libcocoa_release(example->vertical);
 }
 
 int main(void)

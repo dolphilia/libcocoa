@@ -147,7 +147,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 84 | ポップアップ内の選択肢を個別に無効化する。対象は `NSMenuItem.enabled` と `NSPopUpButton.autoenablesItems`。 | 完了 | [第84サイクルの結果](#第84サイクルの結果)を参照。 |
 | 85 | ポップアップの操作を C に伝え、選択した項目を画面に反映する。対象は `NSPopUpButton` のターゲット・アクション。 | 完了 | [第85サイクルの結果](#第85サイクルの結果)を参照。 |
 | 86 | 検索文字列が確定したときだけ C へ通知するモードを用意する。対象は `NSSearchField.sendsWholeSearchString`。 | 完了 | [第86サイクルの結果](#第86サイクルの結果)を参照。 |
-| 87 | 表示中のスクロールビューで縦横のスクロールバーを個別に切り替える。対象は `hasHorizontalScroller` と `hasVerticalScroller`。 | 候補 | 次回はバーの有無を変更しても同じ文書ビューが保持され、見出しへ移動できることを確認する。 |
+| 87 | 表示中のスクロールビューで縦横のスクロールバーを個別に切り替える。対象は `hasHorizontalScroller` と `hasVerticalScroller`。 | 完了 | [第87サイクルの結果](#第87サイクルの結果)を参照。 |
+| 88 | 文書のどこが見えているかを座標と寸法で読み出す。対象は `NSScrollView.documentVisibleRect`。 | 候補 | 次回は文書の見出しへ移動した後の表示矩形を AppKit と照合する。 |
 
 ## 初回サイクルの結果
 
@@ -748,3 +749,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Search on Return を選んで Orange を入力すると4件が残り、Return で確定した時点で1件に絞り込まれた。C テストは設定を解除して即時モードへ戻れることも確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第87サイクルの結果
+
+`libcocoa_scroll_view_set_scrollers` は、スクロールビューが縦横のバーを提供するかどうかを設定する。 [横スクロールバー](https://developer.apple.com/documentation/appkit/nsscrollview/hashorizontalscroller) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中の文書で縦バーを隠し、横バーを表示できた。文書ビューが維持され、縦バーを隠した状態でも Show End で末尾へ移動できた。 旧版 macOS と Intel 実機は実行未確認。

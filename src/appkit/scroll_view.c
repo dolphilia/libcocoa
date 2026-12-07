@@ -18,10 +18,17 @@ libcocoa_ref libcocoa_scroll_view_create(libcocoa_ref document, bool horizontal,
     id scroll = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSScrollView"), sel_registerName("alloc"));
     scroll = ((id (*)(id, SEL, CGRect))objc_msgSend)(scroll, sel_registerName("initWithFrame:"),
         CGRectMake(0, 0, 320, 200));
-    ((void (*)(id, SEL, BOOL))objc_msgSend)(scroll, sel_registerName("setHasHorizontalScroller:"), horizontal);
-    ((void (*)(id, SEL, BOOL))objc_msgSend)(scroll, sel_registerName("setHasVerticalScroller:"), vertical);
+    libcocoa_scroll_view_set_scrollers((libcocoa_ref)scroll, horizontal, vertical);
     ((void (*)(id, SEL, id))objc_msgSend)(scroll, sel_registerName("setDocumentView:"), (id)document);
     return (libcocoa_ref)scroll;
+}
+
+bool libcocoa_scroll_view_set_scrollers(libcocoa_ref scroll, bool horizontal, bool vertical)
+{
+    if (!is_kind_of(scroll, "NSScrollView")) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, sel_registerName("setHasHorizontalScroller:"), horizontal);
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, sel_registerName("setHasVerticalScroller:"), vertical);
+    return true;
 }
 
 bool libcocoa_scroll_view_reveal(libcocoa_ref scroll, double x, double y, double width, double height)

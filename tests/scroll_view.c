@@ -31,6 +31,13 @@ int main(void)
     CHECK(document && !libcocoa_scroll_view_create(NULL, true, true));
     libcocoa_ref scroll = libcocoa_scroll_view_create(document, true, true);
     CHECK(scroll && !libcocoa_scroll_view_create(document, true, true));
+    CHECK(!libcocoa_scroll_view_set_scrollers(document, true, true));
+    CHECK(libcocoa_scroll_view_set_scrollers(scroll, true, false));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasHorizontalScroller")));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasVerticalScroller")));
+    CHECK(libcocoa_scroll_view_set_scrollers(scroll, false, true));
+    CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasHorizontalScroller")));
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasVerticalScroller")));
     libcocoa_release(document);
 
     CGRect first = CGRectMake(10, 10, 20, 20);

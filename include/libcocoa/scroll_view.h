@@ -11,6 +11,9 @@ extern "C" {
  * document view. Size the document larger than the visible area for scrolling.
  * The flags control whether the corresponding scrollbars are provided. */
 libcocoa_ref libcocoa_scroll_view_create(libcocoa_ref document, bool horizontal, bool vertical);
+/* Configures which scrollbar controls are provided, leaving the document
+ * attached and available for programmatic scrolling. */
+bool libcocoa_scroll_view_set_scrollers(libcocoa_ref scroll, bool horizontal, bool vertical);
 /* Reveals a rectangle in the document's local coordinates. Returns true
  * if AppKit scrolled. Invalid or already visible rectangles return false. */
 bool libcocoa_scroll_view_reveal(libcocoa_ref scroll, double x, double y, double width, double height);
