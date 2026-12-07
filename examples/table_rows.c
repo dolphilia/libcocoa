@@ -4,12 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-
-typedef struct {
-    libcocoa_ref window;
-    libcocoa_ref table;
-    bool showingReplacement;
-} Example;
+#include <string.h>
 
 static const char *const rows[] = {
     "りんご", "Pear 🍐", "Orange", "Peach", "Plum", "Cherry", "Lemon", "Lime",
@@ -18,8 +13,44 @@ static const char *const rows[] = {
 };
 static const char *const replacement[] = {"Kiwi", "Mango"};
 
-static size_t rowCount(bool replaced) {
-    return replaced ? sizeof(replacement) / sizeof(replacement[0]) : sizeof(rows) / sizeof(rows[0]);
+typedef enum { ORIGINAL_ORDER, ASCENDING, DESCENDING } RowOrder;
+
+typedef struct {
+    libcocoa_ref window;
+    libcocoa_ref table;
+    bool showingReplacement;
+    RowOrder order;
+    size_t count;
+    const char *visible[sizeof(rows) / sizeof(rows[0])];
+} Example;
+
+static int compareRows(const void *left, const void *right) {
+    return strcmp(*(const char *const *)left, *(const char *const *)right);
+}
+
+static int compareRowsReversed(const void *left, const void *right) {
+    return compareRows(right, left);
+}
+
+static bool showRows(Example *example, bool replaced, RowOrder order) {
+    const char *const *source = replaced ? replacement : rows;
+    size_t count = replaced ? sizeof(replacement) / sizeof(replacement[0]) : sizeof(rows) / sizeof(rows[0]);
+    const char *next[sizeof(rows) / sizeof(rows[0])];
+    memcpy(next, source, count * sizeof(next[0]));
+    if (order != ORIGINAL_ORDER) {
+        qsort(next, count, sizeof(next[0]), order == ASCENDING ? compareRows : compareRowsReversed);
+    }
+    if (!libcocoa_table_replace_rows(example->table, next, count)) return false;
+    memcpy(example->visible, next, count * sizeof(next[0]));
+    example->count = count;
+    example->order = order;
+    example->showingReplacement = replaced;
+    return true;
+}
+
+static void sortRows(void *context, bool ascending) {
+    Example *example = context;
+    showRows(example, example->showingReplacement, ascending ? ASCENDING : DESCENDING);
 }
 
 static void selectionChanged(void *context, ptrdiff_t row) {
@@ -30,8 +61,7 @@ static void selectionChanged(void *context, ptrdiff_t row) {
 
 static void activateRow(void *context, size_t row) {
     Example *example = context;
-    const char *const *visible = example->showingReplacement ? replacement : rows;
-    printf("Activated row %zu: %s\n", row, visible[row]);
+    printf("Activated row %zu: %s\n", row, example->visible[row]);
     fflush(stdout);
 }
 
@@ -43,9 +73,8 @@ static void printSelection(void *context) {
     if (!count) {
         puts("No selection");
     } else {
-        const char *const *visible = example->showingReplacement ? replacement : rows;
         for (size_t i = 0; i < count && i < capacity; ++i) {
-            printf("Row %zu: %s\n", selected[i], visible[selected[i]]);
+            printf("Row %zu: %s\n", selected[i], example->visible[selected[i]]);
         }
     }
     fflush(stdout);
@@ -53,23 +82,21 @@ static void printSelection(void *context) {
 
 static void replaceRows(void *context) {
     Example *example = context;
-    const char *const *next = example->showingReplacement ? rows : replacement;
-    size_t count = rowCount(!example->showingReplacement);
-    if (libcocoa_table_replace_rows(example->table, next, count)) {
-        example->showingReplacement = !example->showingReplacement;
-    }
+    showRows(example, !example->showingReplacement, example->order);
 }
 
 static void revealLastRow(void *context) {
     Example *example = context;
-    libcocoa_table_reveal_row(example->table, (ptrdiff_t)rowCount(example->showingReplacement) - 1);
+    libcocoa_table_reveal_row(example->table, (ptrdiff_t)example->count - 1);
 }
 
 static void start(void *context) {
     Example *example = context;
-    example->table = libcocoa_table_create(rows, rowCount(false));
+    example->table = libcocoa_table_create(NULL, 0);
     if (example->table == NULL || !libcocoa_table_set_multiple_selection(example->table, true) ||
-        !libcocoa_table_set_column_title(example->table, "Fruit")) {
+        !libcocoa_table_set_column_title(example->table, "Fruit") ||
+        !libcocoa_table_set_sort_callback(example->table, sortRows, example) ||
+        !showRows(example, false, ORIGINAL_ORDER)) {
         fputs("Could not create the table. macOS 10.12 or later is required.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -95,6 +122,7 @@ static void shutdown(void *context) {
     Example *example = context;
     libcocoa_table_set_selection_callback(example->table, NULL, NULL);
     libcocoa_table_set_activation_callback(example->table, NULL, NULL);
+    libcocoa_table_set_sort_callback(example->table, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->table);
 }

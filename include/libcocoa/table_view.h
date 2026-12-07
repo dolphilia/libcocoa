@@ -17,6 +17,13 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count);
  * leaves the header unchanged. */
 bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title);
 
+typedef void (*libcocoa_table_sort_callback)(void *context, bool ascending);
+/* Enables sorting requests from the column header when it is visible.
+ * The callback controls the order of the rows, for example by replacing
+ * them. Keep context alive while registered. Pass NULL to remove sorting
+ * and its indicator, including from inside the callback. */
+bool libcocoa_table_set_sort_callback(libcocoa_ref table, libcocoa_table_sort_callback callback, void *context);
+
 /* Copies the replacement rows and clears selection. NULL with count zero
  * empties the table. On failure the data and selection stay unchanged. */
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count);

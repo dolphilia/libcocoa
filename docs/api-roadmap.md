@@ -131,7 +131,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 68 | 一覧の離れた複数行を選択し、C へ選択番号を読み出す。対象は `allowsMultipleSelection`、`selectRowIndexes:byExtendingSelection:` と `selectedRowIndexes`。 | 完了 | [第68サイクルの結果](#第68サイクルの結果)を参照。 |
 | 69 | 表の行をダブルクリックして C の処理を呼び出す。対象は `NSTableView.doubleAction` と `clickedRow`。 | 完了 | [第69サイクルの結果](#第69サイクルの結果)を参照。 |
 | 70 | 一覧の列の意味をネイティブの見出しで示す。対象は `NSTableColumn.title` と `NSTableView.headerView`。 | 完了 | [第70サイクルの結果](#第70サイクルの結果)を参照。 |
-| 71 | 列見出しをクリックして行の並び順を切り替える。対象は `NSTableColumn.sortDescriptorPrototype` と `tableView:sortDescriptorsDidChange:`。 | 候補 | 次回は見出しから昇順・降順を切り替え、並べ替え後の行番号と表示内容が一致することを確認する。 |
+| 71 | 列見出しをクリックして行の並び順を切り替える。対象は `NSTableColumn.sortDescriptorPrototype` と `tableView:sortDescriptorsDidChange:`。 | 完了 | [第71サイクルの結果](#第71サイクルの結果)を参照。 |
+| 72 | 表の行に用途に合った高さを指定する。対象は `NSTableView.rowHeight` と `rowSizeStyle`。 | 候補 | 次回は表示中の行の高さを切り替え、行内容と選択が維持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -620,3 +621,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Fruit 見出しの表示、日本語の列名への変更、非表示と再表示を確認した。見出しの切り替え後も選択と行数が維持され、末尾へのスクロール・複数選択・ダブルクリックが動作した。全47件のテストが Rosetta でも通過した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第71サイクルの結果
+
+`libcocoa_table_set_sort_callback` は列見出しが指定した昇順・降順を C に渡す。`table_rows` はその方向で行データを並べ替え、表示行と選択・アクティベーション時に参照する行の順序をそろえる。 [列のソート記述子](https://developer.apple.com/documentation/appkit/nstablecolumn/sortdescriptorprototype) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。列見出しをクリックして昇順と降順を切り替え、入れ替えた一覧にも同じ順序が反映されることを確認した。解除後のクリックに反応せず、コールバック内でも解除できることをテストした。 旧版 macOS と Intel 実機は実行未確認。

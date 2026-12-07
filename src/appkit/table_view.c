@@ -15,6 +15,8 @@ typedef struct {
     bool replacingRows;
     libcocoa_table_activation_callback activate;
     void *activationContext;
+    libcocoa_table_sort_callback sort;
+    void *sortContext;
 } TableRegistration;
 
 static id objectProperty(id object, const char *selector) {
@@ -95,6 +97,17 @@ static void activateRow(id self, SEL command, id table) {
     }
 }
 
+static void sortDescriptorsDidChange(id self, SEL command, id table, id previous) {
+    (void)command;
+    (void)previous;
+    TableRegistration *registration = object_getIndexedIvars(self);
+    id descriptor = objectProperty(objectProperty(table, "sortDescriptors"), "firstObject");
+    if (registration->sort && descriptor) {
+        BOOL ascending = ((BOOL (*)(id, SEL))objc_msgSend)(descriptor, sel_registerName("ascending"));
+        registration->sort(registration->sortContext, ascending);
+    }
+}
+
 static Class tableDelegateClass(void) {
     static Class cls;
     if (cls != Nil) {
@@ -107,7 +120,9 @@ static Class tableDelegateClass(void) {
     if (!class_addMethod(candidate, sel_registerName("numberOfRowsInTableView:"), (IMP)numberOfRows, "q@:@") ||
         !class_addMethod(candidate, sel_registerName("tableView:viewForTableColumn:row:"), (IMP)viewForRow, "@@:@@q") ||
         !class_addMethod(candidate, sel_registerName("tableViewSelectionDidChange:"), (IMP)selectionDidChange, "v@:@") ||
-        !class_addMethod(candidate, sel_registerName("libcocoaActivateRow:"), (IMP)activateRow, "v@:@")) {
+        !class_addMethod(candidate, sel_registerName("libcocoaActivateRow:"), (IMP)activateRow, "v@:@") ||
+        !class_addMethod(candidate, sel_registerName("tableView:sortDescriptorsDidChange:"),
+            (IMP)sortDescriptorsDidChange, "v@:@@")) {
         objc_disposeClassPair(candidate);
         return Nil;
     }
@@ -222,6 +237,30 @@ bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title) {
         setObjectProperty(document, "setHeaderView:", header);
     }
     setBoolProperty(header, "setNeedsDisplay:", YES);
+    return true;
+}
+
+bool libcocoa_table_set_sort_callback(libcocoa_ref table, libcocoa_table_sort_callback callback, void *context) {
+    id document = tableDocument(table);
+    id column = objectProperty(objectProperty(document, "tableColumns"), "firstObject");
+    if (!column) {
+        return false;
+    }
+    id prototype = nil;
+    if (callback) {
+        prototype = ((id (*)(id, SEL, id, BOOL, SEL))objc_msgSend)((id)objc_getClass("NSSortDescriptor"),
+            sel_registerName("sortDescriptorWithKey:ascending:selector:"),
+            objectProperty(column, "identifier"), YES, sel_registerName("compare:"));
+        if (!prototype) return false;
+    }
+    id delegate = objc_getAssociatedObject(document, &delegateKey);
+    TableRegistration *registration = object_getIndexedIvars(delegate);
+    registration->sort = callback;
+    registration->sortContext = callback ? context : NULL;
+    setObjectProperty(column, "setSortDescriptorPrototype:", prototype);
+    if (!callback) {
+        setObjectProperty(document, "setSortDescriptors:", objectProperty((id)objc_getClass("NSArray"), "array"));
+    }
     return true;
 }
 

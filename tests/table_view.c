@@ -34,6 +34,26 @@ static void recordActivation(void *context, size_t row) {
     ++*(unsigned *)context;
 }
 
+typedef struct {
+    libcocoa_ref table;
+    unsigned calls;
+    bool ascending;
+    bool cleared;
+} Sorting;
+
+static void recordSort(void *context, bool ascending) {
+    Sorting *sorting = context;
+    ++sorting->calls;
+    sorting->ascending = ascending;
+    if (!ascending) sorting->cleared = libcocoa_table_set_sort_callback(sorting->table, NULL, NULL);
+}
+
+static void setSortDescriptor(id document, id descriptor) {
+    id array = ((id (*)(id, SEL, id))objc_msgSend)((id)objc_getClass("NSArray"),
+        sel_registerName("arrayWithObject:"), descriptor);
+    ((void (*)(id, SEL, id))objc_msgSend)(document, sel_registerName("setSortDescriptors:"), array);
+}
+
 int main(void) {
     id pool = NSAutoreleasePool_new();
     CHECK(NSApplication_sharedApplication() != nil);
@@ -76,6 +96,18 @@ int main(void) {
     CHECK(!getObject(document, getHeader));
     CHECK(libcocoa_table_set_column_title(table, "Rows"));
     CHECK(getObject(document, getHeader) == header);
+    Sorting sorting = {.table = table};
+    CHECK(!libcocoa_table_set_sort_callback(NULL, recordSort, &sorting));
+    CHECK(libcocoa_table_set_sort_callback(table, recordSort, &sorting));
+    SEL getPrototype = sel_registerName("sortDescriptorPrototype");
+    id prototype = getObject(column, getPrototype);
+    CHECK(prototype);
+    setSortDescriptor(document, prototype);
+    CHECK(sorting.calls == 1 && sorting.ascending);
+    setSortDescriptor(document, getObject(prototype, sel_registerName("reversedSortDescriptor")));
+    CHECK(sorting.calls == 2 && !sorting.ascending && sorting.cleared && !getObject(column, getPrototype));
+    setSortDescriptor(document, prototype);
+    CHECK(sorting.calls == 2);
     CHECK(libcocoa_table_set_column_title(table, NULL));
     CHECK(!getObject(document, getHeader));
     unsigned activations = 0;
