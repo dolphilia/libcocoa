@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -48,6 +49,13 @@ int main(void)
     CHECK(!libcocoa_control_set_size(state.button, (libcocoa_control_size)99));
     CHECK(get_size((id)state.button, control_size) == 2);
     CHECK(libcocoa_control_set_size(state.button, LIBCOCOA_CONTROL_SIZE_REGULAR));
+    char title[] = "新しい表示名";
+    CHECK(libcocoa_button_set_title(state.button, title));
+    memset(title, 'x', sizeof(title) - 1);
+    CHECK(!libcocoa_button_set_title(state.button, "\xff"));
+    CHECK(!libcocoa_button_set_title(NULL, "Untitled"));
+    id actual_title = ((id (*)(id, SEL))objc_msgSend)((id)state.button, sel_registerName("title"));
+    CHECK(strcmp(NSString_UTF8String(actual_title), "新しい表示名") == 0);
     libcocoa_checkbox_set_checked(state.button, false);
     CHECK(!libcocoa_checkbox_checked(state.button) && state.calls == 0);
     click(state.button);

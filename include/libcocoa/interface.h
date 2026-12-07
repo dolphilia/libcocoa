@@ -49,6 +49,8 @@ void libcocoa_timer_stop(libcocoa_ref timer);
 libcocoa_ref libcocoa_control_label(const char *value);
 libcocoa_ref libcocoa_control_entry(const char *placeholder, double width);
 libcocoa_ref libcocoa_control_button(const char *title, libcocoa_callback invoke, void *context);
+/* Main thread. Copies a UTF-8 title onto an NSButton and keeps its action. */
+bool libcocoa_button_set_title(libcocoa_ref button, const char *title);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

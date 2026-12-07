@@ -1,3 +1,4 @@
+#include "libcocoa/appkit/button.h"
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/interface.h"
 #include "control_action.h"
@@ -8,6 +9,21 @@ typedef struct {
 } ControlAction;
 
 static char action_key;
+
+static bool is_button(libcocoa_ref button)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)button, sel_registerName("isKindOfClass:"),
+        objc_getClass("NSButton"));
+}
+
+bool libcocoa_button_set_title(libcocoa_ref button, const char *title)
+{
+    if (!is_button(button) || !title) return false;
+    libcocoa_ref text = libcocoa_string_from_utf8(title);
+    if (!text) return false;
+    NSButton_setTitle((id)button, (id)text);
+    return true;
+}
 
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled)
 {

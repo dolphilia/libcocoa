@@ -9,18 +9,18 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref spinner;
     libcocoa_ref visible;
+    libcocoa_ref toggle;
+    bool running;
 } Example;
 
-static void show_spinner(void *context)
+static void toggle_spinner(void *context)
 {
     Example *example = context;
-    libcocoa_progress_spinner_set_running(example->spinner, true);
-}
-
-static void hide_spinner(void *context)
-{
-    Example *example = context;
-    libcocoa_progress_spinner_set_running(example->spinner, false);
+    bool running = !example->running;
+    if (libcocoa_progress_spinner_set_running(example->spinner, running)) {
+        example->running = running;
+        libcocoa_button_set_title(example->toggle, running ? "Stop" : "Start");
+    }
 }
 
 static void change_visibility(void *context)
@@ -34,18 +34,15 @@ static void start(void *context)
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 300, 100, "Progress Spinner");
     example->spinner = libcocoa_progress_spinner_create();
-    libcocoa_ref begin = libcocoa_control_button("Start", show_spinner, example);
-    libcocoa_ref stop = libcocoa_control_button("Stop", hide_spinner, example);
+    example->toggle = libcocoa_control_button("Start", toggle_spinner, example);
     example->visible = libcocoa_control_checkbox("Show When Stopped", false, change_visibility, example);
-    if (!example->window || !example->spinner || !begin || !stop || !example->visible) {
+    if (!example->window || !example->spinner || !example->toggle || !example->visible) {
         fputs("Could not create the spinner window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {begin, stop, example->spinner, example->visible};
-    libcocoa_ref row = libcocoa_stack_create(false, 8, controls, 4);
+    const libcocoa_ref controls[] = {example->toggle, example->spinner, example->visible};
+    libcocoa_ref row = libcocoa_stack_create(false, 8, controls, 3);
     libcocoa_window_layout(example->window, row, NULL, 12, 8);
-    libcocoa_release(begin);
-    libcocoa_release(stop);
     libcocoa_release(row);
     libcocoa_window_minimum(example->window, 285, 80);
     libcocoa_window_center(example->window);
@@ -55,10 +52,11 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
-    hide_spinner(example);
+    libcocoa_progress_spinner_set_running(example->spinner, false);
     libcocoa_release(example->window);
     libcocoa_release(example->spinner);
     libcocoa_release(example->visible);
+    libcocoa_release(example->toggle);
 }
 
 int main(void)
