@@ -29,6 +29,7 @@ set(LIBCOCOA_SOURCES
     appkit/popover.c
     appkit/color_well.c
     appkit/image_view.c
+    appkit/file_drop.c
     appkit/progress_indicator.c
     appkit/slider.c
     appkit/alert.c

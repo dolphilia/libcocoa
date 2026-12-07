@@ -16,10 +16,13 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | --- | --- |
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
-| 二つのビューの分割配置と区切り位置 | `split_view.h` |
+| 二つのビューの分割配置と区切り位置の復元 | `split_view.h` |
+| ウィンドウ位置・サイズの復元、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
+| タブ表示、スクロール領域、ポップオーバー | `tab_view.h`、`scroll_view.h`、`popover.h` |
 | 文字列一覧の表示、差し替え、行選択の通知 | `table_view.h` |
-| 検索欄・ポップアップ・スライダー・進捗バー | `search_field.h`、`popup_button.h`、`slider.h`、`progress_indicator.h` |
+| 検索欄・チェックボックス・ポップアップ・スライダー・進捗バー・色見本 | `search_field.h`、`interface.h`、`popup_button.h`、`slider.h`、`progress_indicator.h`、`color_well.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
+| 画像のプレビューとファイルのドロップ | `image_view.h`、`file_drop.h` |
 | URL の既定アプリを調べる・指定アプリで開く | `workspace.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
@@ -132,6 +135,7 @@ libcocoa/
 ./build/examples/slider_progress
 ./build/examples/color_sample
 ./build/examples/image_preview IMAGE_PATH
+./build/examples/drop_image
 ./build/examples/text_input
 ./build/examples/table_rows
 ./build/examples/search_rows
@@ -175,6 +179,8 @@ libcocoa/
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
 
 `image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。
+
+`drop_image` は Finder などからプレビュー領域にドロップしたファイルのうち、最初に読み込めた画像を表示します。
 
 `inset_view` は `libcocoa_view_attach_inset` で一覧をウィンドウの内側に配置します。ウィンドウをリサイズしても、上・右・下・左の余白はそれぞれ 24・32・40・16 ポイントです。関数自体は macOS 10.11 以降、一覧を使うサンプルは macOS 10.12 以降で実行できます。
 

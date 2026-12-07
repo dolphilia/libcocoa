@@ -11,13 +11,17 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
-| [分割ビュー](../include/libcocoa/split_view.h) | 二つのビューを横または縦に並べ、区切り位置を割合で指定する。 |
+| [分割ビュー](../include/libcocoa/split_view.h) | 二つのビューを横または縦に並べ、区切り位置を割合で指定する。区切り位置を次回起動時に復元できる。 |
+| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウのフレームを復元し、名前付きの設定に UTF-8 文字列を保存する。 |
+| [タブ](../include/libcocoa/tab_view.h)、[スクロール](../include/libcocoa/scroll_view.h)、[ポップオーバー](../include/libcocoa/popover.h) | 子ビューの切り替え、指定領域の表示、基準ビューに付随する詳細の表示と終了。 |
 | [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示・差し替えし、単一行の選択と選択解除を C に通知する。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 編集中の検索文字列の通知、選択肢の登録、選択番号とタイトルの取得。 |
 | [スライダー](../include/libcocoa/slider.h)と[進捗バー](../include/libcocoa/progress_indicator.h) | 指定した範囲の数値や進捗割合の読み書き。 |
+| [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態を読み書きして変更を C に通知する。選んだ色を sRGB RGBA で読み書きする。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
+| [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ドロップのファイル URL を C に通知し、ローカル画像を縦横比を保って表示する。 |
 | [ワークスペース](../include/libcocoa/workspace.h) | URL の既定アプリを調べる。既定のアプリで開くか、アプリを指定して複数の URL を開き、結果を C に通知する。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
@@ -80,7 +84,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 27 | ボタンなどに付随する詳細をポップオーバーで表示する。`NSPopover` と `NSViewController`。 | 完了 | [第27サイクルの結果](#第27サイクルの結果)を参照。 |
 | 28 | 色見本で選んだ色を C の sRGB RGBA 成分として読み書きする。`NSColorWell` と `NSColor`。 | 完了 | [第28サイクルの結果](#第28サイクルの結果)を参照。 |
 | 29 | ローカル画像ファイルをアスペクト比を保って表示する。 `NSImageView` と `NSImage.initWithContentsOfURL:`。 | 完了 | [第29サイクルの結果](#第29サイクルの結果)を参照。 |
-| 30 | ドロップされたファイル URL を C で受け取り、画像プレビューを更新する。 `NSView.registerForDraggedTypes:` と `NSDraggingDestination`。 | 候補 | 次回はファイル URL の登録、コピーを許可するドロップ、C コールバックの結果と登録解除を確認する。 |
+| 30 | ドロップされたファイル URL を C で受け取り、画像プレビューを更新する。 `NSView.registerForDraggedTypes:` と `NSDraggingDestination`。 | 完了 | [第30サイクルの結果](#第30サイクルの結果)を参照。 |
+| 31 | 表示中の画像ファイルを Finder で選択して表示する。 `NSWorkspace.activateFileViewerSelectingURLs:`。 | 候補 | 次回はファイル URL の検証と所有権を確認し、プレビューの画像を Finder で選択できるかを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -282,3 +287,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全24件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と空白を含むファイル名の PNG を表示し、リサイズ後に画像ビューがウィンドウの大きさに追従することを確認した。破損ファイルや存在しないファイル、ファイル以外の URL で前の画像が維持されることと消去、サンプルでの不正なパスと UTF-8 のエラー応答も検証した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第30サイクルの結果
+
+`libcocoa_file_drop_view_create` は所有参照の `NSView` を返す。macOS 10.13 以降の `NSPasteboardTypeFileURL` をメインスレッドで登録し、コピー可能なドロップで、ファイル URL の借用配列をペーストボードの順序で C のコールバックへ渡す。コールバックの戻り値を AppKit に返す。NULL による解除はコールバック内からも行える。 [Apple のドロップ先リファレンス](https://developer.apple.com/documentation/appkit/nsdraggingdestination) · [Apple のファイル URL 型リファレンス](https://developer.apple.com/documentation/appkit/nspasteboard/pasteboardtype/fileurl) · [利用例](../examples/drop_image.c) · [テスト](../tests/file_drop.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全25件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全25件が通過した。表示中のサンプルにテスト用のドラッグ情報と専用ペーストボードを渡して、最初に読み込める画像の表示、読めないファイルでの表示維持、Quit による終了を確認した。複数 URL の順序、テキストと移動のみの操作の拒否、コールバック内での解除もテストした。Finder からのマウス操作によるドロップは未確認。 旧版 macOS と Intel 実機は実行未確認。

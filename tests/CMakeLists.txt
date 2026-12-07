@@ -90,6 +90,11 @@ target_link_libraries(libcocoa_image_view PRIVATE libcocoa)
 add_test(NAME libcocoa_image_view COMMAND libcocoa_image_view)
 set_tests_properties(libcocoa_image_view PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_file_drop file_drop.c)
+target_link_libraries(libcocoa_file_drop PRIVATE libcocoa)
+add_test(NAME libcocoa_file_drop COMMAND libcocoa_file_drop)
+set_tests_properties(libcocoa_file_drop PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)
