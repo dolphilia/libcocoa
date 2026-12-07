@@ -1,0 +1,60 @@
+#include "libcocoa/segmented_control.h"
+#include "libcocoa/common/types.h"
+#include "control_action.h"
+
+enum { SelectOne = 0, MaximumSegments = 2049 };
+
+static bool is_segmented_control(libcocoa_ref control)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)control, sel_registerName("isKindOfClass:"), objc_getClass("NSSegmentedControl"));
+}
+
+libcocoa_ref libcocoa_segmented_control_create(const char *const *labels, size_t count)
+{
+    if (!labels || !count || count > MaximumSegments) {
+        return NULL;
+    }
+    Class cls = objc_getClass("NSSegmentedControl");
+    SEL create = sel_registerName("segmentedControlWithLabels:trackingMode:target:action:");
+    if (!class_getClassMethod(cls, create)) {
+        return NULL;
+    }
+    id texts = ((id (*)(Class, SEL, NSUInteger))objc_msgSend)(
+        objc_getClass("NSMutableArray"), sel_registerName("arrayWithCapacity:"), count);
+    for (size_t index = 0; index < count; ++index) {
+        libcocoa_ref text = labels[index] ? libcocoa_string_from_utf8(labels[index]) : NULL;
+        if (!text) {
+            return NULL;
+        }
+        ((void (*)(id, SEL, id))objc_msgSend)(texts, sel_registerName("addObject:"), (id)text);
+    }
+    id control = ((id (*)(Class, SEL, id, NSUInteger, id, SEL))objc_msgSend)(
+        cls, create, texts, SelectOne, nil, NULL);
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(control, sel_registerName("setSelectedSegment:"), 0);
+    return libcocoa_retain((libcocoa_ref)control);
+}
+
+long libcocoa_segmented_control_selection(libcocoa_ref control)
+{
+    return is_segmented_control(control)
+        ? ((NSInteger (*)(id, SEL))objc_msgSend)((id)control, sel_registerName("selectedSegment")) : -1;
+}
+
+bool libcocoa_segmented_control_select(libcocoa_ref control, size_t index)
+{
+    if (!is_segmented_control(control)) {
+        return false;
+    }
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)control, sel_registerName("segmentCount"));
+    if (index >= (size_t)count) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)control, sel_registerName("setSelectedSegment:"), index);
+    return true;
+}
+
+bool libcocoa_segmented_control_set_callback(libcocoa_ref control, libcocoa_callback callback, void *context)
+{
+    return is_segmented_control(control) && libcocoa_control_bind_action(control, callback, context);
+}

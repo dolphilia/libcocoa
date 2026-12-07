@@ -33,6 +33,7 @@ set(LIBCOCOA_SOURCES
     appkit/progress_indicator.c
     appkit/slider.c
     appkit/stepper.c
+    appkit/segmented_control.c
     appkit/alert.c
     appkit/menu.c
     appkit/open_panel.c

@@ -90,7 +90,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 33 | ファイルの種類やフォルダに対応するシステムアイコンを C アプリで表示する。 `NSWorkspace.iconForFile:` と `NSImageView.image`。 | 完了 | [第33サイクルの結果](#第33サイクルの結果)を参照。 |
 | 34 | 進捗率が分からない処理の状態をスピナーで表示する。 `NSProgressIndicator` のスピナースタイルと開始・停止。 | 完了 | [第34サイクルの結果](#第34サイクルの結果)を参照。 |
 | 35 | 上・下の矢印で数値を一段ずつ調整する。 `NSStepper`。 | 完了 | [第35サイクルの結果](#第35サイクルの結果)を参照。 |
-| 36 | 横並びのセグメントから表示単位を切り替える。 `NSSegmentedControl`。 | 候補 | 次回はラベルの所有権と単一選択を確認し、ユーザー操作で C 側の表示が切り替わることを検証する。 |
+| 36 | 横並びのセグメントから表示単位を切り替える。 `NSSegmentedControl`。 | 完了 | [第36サイクルの結果](#第36サイクルの結果)を参照。 |
+| 37 | 使用量を通常・警告・危険のしきい値付きで表示する。 `NSLevelIndicator` の連続容量スタイル。 | 候補 | 次回はしきい値を設定し、C から反映する使用量が警告域と危険域に達することを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -334,3 +335,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全29件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。矢印を AppKit のマウスイベントで操作し、増減した数量が表示され、下限より小さくならず、Quit で終了することを確認した。小数の値、範囲外の拒否、プログラムからの変更で通知しないこと、コールバックの解除もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第36サイクルの結果
+
+`libcocoa_segmented_control_create` は macOS 10.12 以降で、UTF-8 ラベルを保持する所有参照の単一選択コントロールを返す。メインスレッドで選択番号を読み書きし、ユーザー操作を C コールバックで受け取る。NULL で購読を解除できる。 [Apple のセグメントコントロールリファレンス](https://developer.apple.com/documentation/appkit/nssegmentedcontrol) · [利用例](../examples/segment_units.c) · [テスト](../tests/segmented_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全30件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。cm と in を順にクリックし、同じ長さが 25.4 cm と 10.0 in の間で切り替わることを確認し、Quit で終了した。入力文字列の寿命、範囲外の選択、プログラムからの選択で通知しないこと、コールバックの解除もテストした。 旧版 macOS と Intel 実機は実行未確認。

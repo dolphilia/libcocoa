@@ -1,0 +1,47 @@
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/segmented_control.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+static void update(void *context)
+{
+    ++*(unsigned *)context;
+}
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    CHECK(!libcocoa_segmented_control_create(NULL, 1));
+    const char *invalid[] = {"\xff"};
+    CHECK(!libcocoa_segmented_control_create(invalid, 1));
+    char first[] = "cm";
+    const char *labels[] = {first, "インチ"};
+    libcocoa_ref temporary = libcocoa_pool_create();
+    libcocoa_ref control = libcocoa_segmented_control_create(labels, 2);
+    libcocoa_pool_drain(temporary);
+    first[0] = 'm';
+    CHECK(control && libcocoa_segmented_control_selection(control) == 0);
+    id native = (id)control;
+    id text = ((id (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("labelForSegment:"), 0);
+    CHECK(text && strcmp(NSString_UTF8String(text), "cm") == 0);
+    unsigned calls = 0;
+    CHECK(libcocoa_segmented_control_set_callback(control, update, &calls));
+    CHECK(libcocoa_segmented_control_select(control, 1));
+    CHECK(!libcocoa_segmented_control_select(control, 2));
+    CHECK(libcocoa_segmented_control_selection(control) == 1 && calls == 0);
+    CHECK(libcocoa_segmented_control_set_callback(control, NULL, NULL));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action")));
+    libcocoa_release(control);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}
