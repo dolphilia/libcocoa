@@ -31,6 +31,9 @@ bool libcocoa_view_set_opacity(libcocoa_ref view, double opacity);
 /* Copies a UTF-8 tool tip onto an AppKit view. Pass NULL to remove it.
  * Invalid input leaves any existing tool tip in place. */
 bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip);
+/* macOS 10.10+. Sets a UTF-8 name for assistive technologies.
+ * Pass NULL to remove the override. */
+bool libcocoa_view_set_accessibility_label(libcocoa_ref view, const char *label);
 
 #ifdef __cplusplus
 }

@@ -181,7 +181,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 114 | 通常の入力欄の文字の配置を切り替える。対象は `NSControl.alignment`。 | 完了 | [第114サイクルの結果](#第114サイクルの結果)を参照。 |
 | 115 | 表示済みの補足ビューを必要なときだけ見せる。対象は `NSView.hidden`。 | 完了 | [第115サイクルの結果](#第115サイクルの結果)を参照。 |
 | 116 | 同じウィンドウ内で補足ビューの濃さを調整する。対象は `NSView.alphaValue`。 | 完了 | [第116サイクルの結果](#第116サイクルの結果)を参照。 |
-| 117 | フォームの各入力欄に支援技術へ渡す名前を設定する。対象は `NSAccessibility.accessibilityLabel`。 | 候補 | 次回は入力例や値と独立して、メール欄のアクセシビリティ名を確認する。 |
+| 117 | フォームの各入力欄に支援技術へ渡す名前を設定する。対象は `NSAccessibility.accessibilityLabel`。 | 完了 | [第117サイクルの結果](#第117サイクルの結果)を参照。 |
+| 118 | このフォームの入力欄を UI テストから安定して参照する。対象は `accessibilityIdentifier`。 | 候補 | 次回は表示名や入力例を切り替えた後も、別々の欄を識別できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -992,3 +993,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Dim Details で詳細だけが半透明になり、解除で元に戻った。無効な値では直前の不透明度が維持された。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第117サイクルの結果
+
+`libcocoa_view_set_accessibility_label` は macOS 10.10 以降でビューにアクセシビリティ名を設定する。 [NSAccessibility の名前](https://developer.apple.com/documentation/appkit/nsaccessibilityprotocol/accessibilitylabel()) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Work Address に連動してアクセシビリティ名が変わり、メールの値と氏名欄の名前が維持された。日本語の名前と無効な UTF-8 の扱いも確認した。 旧版 macOS と Intel 実機は実行未確認。

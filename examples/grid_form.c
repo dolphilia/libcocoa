@@ -105,6 +105,7 @@ static void change_placeholder(void *context)
     bool work = libcocoa_checkbox_checked(example->work);
     libcocoa_entry_set_placeholder(example->email, work ? "name@company.example" : "name@example.com");
     libcocoa_view_set_tooltip(example->email, work ? "Use your company email address." : "Return previews the address.");
+    libcocoa_view_set_accessibility_label(example->email, work ? "Work email address" : "Email address");
 }
 
 static void change_alignment(void *context)
@@ -145,6 +146,7 @@ static void start(void *context)
     }
     mark_email_edit(example);
     change_placeholder(example);
+    libcocoa_view_set_accessibility_label(example->name, "Contact name");
     const libcocoa_ref buttons[] = {example->preview, example->clear, example->right_align};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 3);
     const libcocoa_ref ranges[] = {example->select, domain, replace};

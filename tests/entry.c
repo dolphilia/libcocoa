@@ -56,6 +56,11 @@ int main(void)
     CHECK(!libcocoa_entry_select_all(NULL) && !libcocoa_entry_select_all(secure));
     CHECK(!libcocoa_entry_select_all(field));
     CHECK(!libcocoa_view_set_tooltip(NULL, "Help"));
+    CHECK(libcocoa_view_set_accessibility_label(field, "メール欄"));
+    CHECK(!libcocoa_view_set_accessibility_label(field, "\xff"));
+    id accessible = ((id (*)(id, SEL))objc_msgSend)((id)field, sel_registerName("accessibilityLabel"));
+    CHECK(accessible && strcmp(libcocoa_string_utf8((libcocoa_ref)accessible), "メール欄") == 0);
+    CHECK(libcocoa_view_set_accessibility_label(field, NULL));
     char tip[] = "メール欄";
     CHECK(libcocoa_view_set_tooltip(field, tip));
     memset(tip, 'x', sizeof(tip) - 1);

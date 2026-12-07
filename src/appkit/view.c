@@ -99,3 +99,20 @@ bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip)
     ((void (*)(id, SEL, id))objc_msgSend)((id)view, sel_registerName("setToolTip:"), (id)text);
     return true;
 }
+
+static bool set_accessibility_string(libcocoa_ref view, SEL setter, const char *text)
+{
+    id native = (id)view;
+    if (!is_view(view) || !((BOOL (*)(id, SEL, SEL))objc_msgSend)(native, sel_registerName("respondsToSelector:"), setter)) {
+        return false;
+    }
+    libcocoa_ref value = text ? libcocoa_string_from_utf8(text) : NULL;
+    if (text && !value) return false;
+    ((void (*)(id, SEL, id))objc_msgSend)(native, setter, (id)value);
+    return true;
+}
+
+bool libcocoa_view_set_accessibility_label(libcocoa_ref view, const char *label)
+{
+    return set_accessibility_string(view, sel_registerName("setAccessibilityLabel:"), label);
+}
