@@ -14,6 +14,7 @@ set(LIBCOCOA_SOURCES
     appkit/box.c
     appkit/scroll_view.c
     appkit/stack_view.c
+    appkit/grid_view.m
     appkit/split_view.c
     appkit/tab_view.c
     appkit/table_view.c

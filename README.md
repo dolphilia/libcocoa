@@ -16,6 +16,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | --- | --- |
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
+| ラベルと入力欄のグリッド配置 | `grid_view.h` |
 | 二つのビューの分割配置と区切り位置の復元 | `split_view.h` |
 | ウィンドウの復元・対応ファイル・未保存状態・外観・副題、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
 | タブ表示、スクロール領域、ポップオーバー | `tab_view.h`、`scroll_view.h`、`popover.h` |
@@ -137,6 +138,7 @@ libcocoa/
 ./build/examples/checkbox_options
 ./build/examples/window_details
 ./build/examples/window_zoom
+./build/examples/grid_form
 ./build/examples/popup_choices
 ./build/examples/progress_meter
 ./build/examples/spinner_status
@@ -193,6 +195,8 @@ libcocoa/
 `text_selection` は選択が変わるたびに位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。
 
 `window_zoom` は Toggle Zoom でウィンドウを AppKit の標準サイズに広げ、もう一度押すと元のサイズと位置に戻します。
+
+`grid_form` は macOS 10.12 以降で、氏名とメールアドレスのラベルと入力欄を行と列にそろえます。
 
 `text_file` は UTF-8 ファイルを編集します。Save で保存し、Reload で読み直せます。未保存の変更があるときは、ウィンドウを閉じる場合とアプリを終了する場合に、保存・破棄・キャンセルを選べます。
 

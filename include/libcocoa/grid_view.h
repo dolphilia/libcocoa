@@ -1,0 +1,21 @@
+#ifndef LIBCOCOA_GRID_VIEW_H
+#define LIBCOCOA_GRID_VIEW_H
+
+#include "native.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Main thread, macOS 10.12+. Creates an owned grid and retains the views
+ * in the row-major array of rows * columns elements. Each cell requires a
+ * distinct detached view. Spacing is in points, finite and nonnegative.
+ * On invalid input returns NULL without moving any views. */
+libcocoa_ref libcocoa_grid_create(size_t rows, size_t columns, const libcocoa_ref *views,
+                                  double row_spacing, double column_spacing);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
