@@ -33,6 +33,9 @@ libcocoa_ref libcocoa_file_types(const char *const *extensions, size_t count);
 libcocoa_ref libcocoa_directory_url(libcocoa_ref path);
 const char *libcocoa_url_native_path(libcocoa_ref url);
 libcocoa_ref libcocoa_file_panel(bool open, bool multiple);
+/* Sets the initial visibility of hidden entries in an open or save
+ * panel before presentation (macOS 10.6+). Uses the main thread. */
+bool libcocoa_file_panel_set_shows_hidden_files(libcocoa_ref panel, bool shows_hidden_files);
 void libcocoa_file_panel_configure(libcocoa_ref panel, libcocoa_ref title, libcocoa_ref directory,
                                    libcocoa_ref filename, libcocoa_ref types);
 libcocoa_ref libcocoa_file_panel_urls(libcocoa_ref panel, bool open);

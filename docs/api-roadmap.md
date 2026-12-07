@@ -10,27 +10,27 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | --- | --- |
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
 | [アプリとウィンドウの終了制御](../include/libcocoa/interface.h) | 保存・破棄・キャンセルを確認するシート、アプリ終了要求の決定・保留・応答。 |
-| [ビュー](../include/libcocoa/views.h)と[コントロール](../include/libcocoa/interface.h) | サブビューの追加と余白付きの配置、ツールチップ、ボタンの生成・アクション・操作可否の設定。 |
+| [ビュー](../include/libcocoa/views.h)と[コントロール](../include/libcocoa/interface.h) | サブビューの配置・表示・不透明度、アクセシビリティ名と識別子、ボタンのタイトル・操作可否・ショートカット、コントロールのサイズ。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [グリッドビュー](../include/libcocoa/grid_view.h) | 行と列を指定してビューを整列し、行間と列間を設定する。 |
-| [分割ビュー](../include/libcocoa/split_view.h) | 左右または上下の2ペイン、区切りのスタイル、位置の読み書きと復元。 |
-| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウのズームと復元、コンテンツの縦横比と寸法制限、対応ファイルと未保存状態、外観と副題、UTF-8 の設定保存。 |
-| [タブ](../include/libcocoa/tab_view.h) | 内容ビューの切り替え、タブの改名、選択変更の通知。 |
-| [スクロール](../include/libcocoa/scroll_view.h) | 指定領域への移動、拡大縮小、縦横のスクロールバー、文書に対する表示範囲の取得。 |
-| [ポップオーバー](../include/libcocoa/popover.h) | 基準ビューに付随する詳細の表示、表示に使う辺、閉じ方の指定。 |
-| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧、列見出しと並べ替え、行の高さ・背景・区切り線、指定行への移動と表示行範囲、複数行選択、選択とダブルクリックの通知。 |
+| [分割ビュー](../include/libcocoa/split_view.h) | 2ペインの左右・上下の切り替え、区切りのスタイルと位置の読み書き・復元。 |
+| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウの位置・寸法・比率・リサイズ刻み、対応ファイルと未保存状態、初期フォーカスと既定ボタン、タイトル・外観・影・背景色、UTF-8 の設定保存。 |
+| [タブ](../include/libcocoa/tab_view.h) | タブの追加・削除・改名、ストリップの位置、ページの切り替えと選択通知。 |
+| [スクロール](../include/libcocoa/scroll_view.h) | 文書座標での移動と表示範囲の取得、拡大縮小、スクロールバーと自動非表示、枠と背景の描画。 |
+| [ポップオーバー](../include/libcocoa/popover.h) | 基準ビューに付随する詳細の表示、表示に使う辺、閉じ方とアニメーションの指定。 |
+| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧と行テキストの取得、列見出しと並べ替え、行の高さ・間隔・背景・区切り線、指定行への移動と表示行範囲、複数行選択とダブルクリックの通知。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
-| [通常の入力欄](../include/libcocoa/entry.h) | 編集中の値の取得と置き換え、編集・確定通知、読み取り専用、入力例、全選択。 |
-| [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 入力時・確定時の検索通知、ポップアップ項目の有効化と選択通知、選択番号とタイトルの取得。 |
-| [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値の調整と目盛りへのスナップ、操作中の通知、進捗と停止中のスピナー表示、警告と危険のしきい値の更新。 |
-| [ステッパー](../include/libcocoa/stepper.h)と[セグメント](../include/libcocoa/segmented_control.h) | 数値の増減・回り込み・自動反復、セグメントの選択・有効化・ツールチップ。 |
-| [日時](../include/libcocoa/date_picker.h) | 日時の上下限、日付・時刻の表示項目、フィールドとカレンダーの切り替え、確定通知。 |
-| [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態の読み書きと変更通知、色選択の通知と sRGB RGBA の読み書き。 |
-| [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
+| [通常の入力欄](../include/libcocoa/entry.h) | 編集値と選択文字列の取得・置き換え、編集・確定通知、読み取り専用、入力例、文字配置、UTF-16 の範囲選択。 |
+| [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 入力時・確定時の検索通知、ポップアップ項目の追加・削除・改名と有効化、選択通知と選択値の取得。 |
+| [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値範囲の変更と目盛りへのスナップ、操作中の通知、進捗と停止中のスピナー表示、警告と危険のしきい値の更新。 |
+| [ステッパー](../include/libcocoa/stepper.h)と[セグメント](../include/libcocoa/segmented_control.h) | 数値の増減幅・回り込み・自動反復、セグメントの選択・有効化・ツールチップ。 |
+| [日時](../include/libcocoa/date_picker.h) | 日時の上下限、表示タイムゾーン、日付・時刻の表示項目、フィールドとカレンダーの切り替え、確定通知。 |
+| [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態の読み書きと変更通知、sRGB RGBA の読み書きと色選択の通知、色見本での透明度調整の可否。 |
+| [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダと初期ファイル名、[C の非同期シート](../include/libcocoa/panels.h)での隠しファイル表示、選択した URL とキャンセル応答の取得、パスのコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
-| [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ファイル URL のドロップ通知、ローカル画像の拡大縮小・枠・配置の設定。 |
+| [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ファイル URL のドロップ通知、ローカル画像の拡大縮小・枠・配置、GIF の自動再生。 |
 | [ファイル履歴](../include/libcocoa/recent_documents.h)と[ファイル情報](../include/libcocoa/file_info.h) | 最近開いたファイルの登録と一覧取得、種類とバイト数の読み出し。 |
-| [グループ枠](../include/libcocoa/box.h)と[コンテキストメニュー](../include/libcocoa/context_menu.h) | コントロールのグループ化と、ビューのメニューから C アクションを実行。 |
+| [グループ枠](../include/libcocoa/box.h)と[コンテキストメニュー](../include/libcocoa/context_menu.h) | コントロールのグループ化、コンテキストメニューの C アクションと個別項目の利用可否・タイトル。 |
 | [マスク入力](../include/libcocoa/secure_entry.h)と[テキスト編集](../include/libcocoa/text_editor.h) | マスク入力の読み出し・消去。プレーンテキストの Undo・Redo、検索、選択と置換、UTF-8 ファイル入出力、閲覧モードと表示設定、本文と選択の変更通知。 |
 | [ワークスペース](../include/libcocoa/workspace.h)と[パス表示](../include/libcocoa/path_control.h) | URL の既定アプリの取得と起動、ファイルのアイコン取得と Finder での選択、パスの構成要素の選択。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
@@ -214,7 +214,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 147 | 日時ピッカーの表示タイムゾーンを明示する。対象は `NSDatePicker.timeZone`。 | 完了 | [第147サイクルの結果](#第147サイクルの結果)を参照。 |
 | 148 | 画像ビューでアニメーション GIF の自動再生を切り替える。対象は `NSImageView.animates`。 | 完了 | [第148サイクルの結果](#第148サイクルの結果)を参照。 |
 | 149 | 色見本のカラーパネルで透明度を選べるようにする。対象は `NSColorWell.supportsAlpha`。 | 完了 | [第149サイクルの結果](#第149サイクルの結果)を参照。 |
-| 150 | ファイル選択・保存シートに隠しファイルを表示する。対象は `NSSavePanel.showsHiddenFiles`。 | 候補 | シートごとに表示設定を渡し、確定とキャンセルの応答を確認する。 |
+| 150 | ファイル選択・保存シートに隠しファイルを表示する。対象は `NSSavePanel.showsHiddenFiles`。 | 完了 | [第150サイクルの結果](#第150サイクルの結果)を参照。 |
+| 151 | ファイルパネルでフォルダを選択できるようにする。対象は `NSOpenPanel.canChooseDirectories` と `canChooseFiles`。 | 候補 | 親ウィンドウの非同期シートでフォルダの URL が返り、キャンセルも処理できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1256,3 +1257,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。色見本のカラーパネルを開いて Allow Opacity に応じて透明度の設定が切り替わることを確認した。既存の sRGB RGBA 読み書きとアクションの呼び出しもテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第150サイクルの結果
+
+`libcocoa_file_panel_set_shows_hidden_files` は macOS 10.6 以降で Open／Save パネルを表示する前に隠し項目を一覧に含めるかを指定する。サンプルでは非同期シートを開くたびに設定する。 [AppKit の隠しファイル表示](https://developer.apple.com/documentation/appkit/nssavepanel/showshiddenfiles) · [利用例](../examples/file_sheets.c) · [テスト](../tests/open_panel.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。両アーキテクチャで Show Hidden Files の設定を開くシートに反映し、キャンセル応答を確認した。保存シートの一覧に検証用の隠しファイルが現れ、Save ボタンから選択したパスが C に戻った。両アーキテクチャで全48件のテストを実行した。 旧版 macOS と Intel 実機は実行未確認。

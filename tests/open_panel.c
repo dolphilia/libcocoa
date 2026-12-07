@@ -1,4 +1,5 @@
 #include <libcocoa/libcocoa.h>
+#include <libcocoa/panels.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,6 +46,19 @@ int main(void) {
     CHECK(getFlag(panel, "canChooseFiles"));
     CHECK(!getFlag(panel, "canChooseDirectories"));
     CHECK(!getFlag(panel, "allowsMultipleSelection"));
+
+    CHECK(!libcocoa_file_panel_set_shows_hidden_files(NULL, true));
+    CHECK(!libcocoa_file_panel_set_shows_hidden_files((libcocoa_ref)url, true));
+    CHECK(libcocoa_file_panel_set_shows_hidden_files((libcocoa_ref)panel, true));
+    CHECK(getFlag(panel, "showsHiddenFiles"));
+    CHECK(libcocoa_file_panel_set_shows_hidden_files((libcocoa_ref)panel, false));
+    CHECK(!getFlag(panel, "showsHiddenFiles"));
+    libcocoa_ref save = libcocoa_file_panel(false, false);
+    CHECK(save && libcocoa_file_panel_set_shows_hidden_files(save, true));
+    CHECK(getFlag((id)save, "showsHiddenFiles"));
+    CHECK(libcocoa_file_panel_set_shows_hidden_files(save, false));
+    CHECK(!getFlag((id)save, "showsHiddenFiles"));
+    libcocoa_release(save);
 
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

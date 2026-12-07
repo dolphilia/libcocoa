@@ -267,7 +267,7 @@ libcocoa/
 
 `choose_save_path` は保存先を選び、確定したパスを端末へ出力します。第1引数に開始フォルダ、第2引数に初期ファイル名を指定できます。パネルが `NSModalResponseOK` を返すと、`NSSavePanel_URL` から保存先の借用 URL を取得できます。ファイルの書き込みは、その URL を受け取った利用側が行います。
 
-`file_sheets` はCから親窓にOpen／Saveシートを非同期に表示します。選択したパスまたは取消しを画面と端末に表示します。Saveで選んだパスへの書き込みは利用側が行います。
+`file_sheets` は C から親ウィンドウに Open／Save シートを非同期に表示します。Show Hidden Files で隠しファイルを一覧に含めます。引数で開始フォルダを指定できます。選択したパスまたはキャンセルを画面と端末に表示します。Save で受け取ったパスへの書き込みは利用側が行います。
 
 `preference_text DOMAIN KEY VALUE` は指定した設定領域に文字列を保存します。`preference_text DOMAIN KEY` は読み出し、`preference_text --remove DOMAIN KEY` はその設定を削除します。
 
