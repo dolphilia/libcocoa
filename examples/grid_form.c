@@ -169,6 +169,7 @@ static void start(void *context)
     libcocoa_release(grid);
     libcocoa_window_minimum(example->window, 390, 230);
     libcocoa_window_center(example->window);
+    libcocoa_window_set_initial_focus(example->window, example->email);
     libcocoa_window_focus(example->window);
 }
 

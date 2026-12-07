@@ -14,6 +14,17 @@ static bool is_kind_of(libcocoa_ref object, const char *class_name)
         (id)object, sel_registerName("isKindOfClass:"), objc_getClass(class_name));
 }
 
+bool libcocoa_window_set_initial_focus(libcocoa_ref window, libcocoa_ref view)
+{
+    if (!is_kind_of(window, "NSWindow")) return false;
+    if (view && (!is_kind_of(view, "NSView") ||
+        ((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("window")) != (id)window)) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)window, sel_registerName("setInitialFirstResponder:"), (id)view);
+    return true;
+}
+
 bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height)
 {
     if (!is_kind_of(window, "NSWindow")) return false;

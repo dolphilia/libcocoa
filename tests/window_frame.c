@@ -1,5 +1,6 @@
 #include <libcocoa/libcocoa.h>
 #include <libcocoa/interface.h>
+#include <libcocoa/views.h>
 #include <libcocoa/windows.h>
 
 #include <stdio.h>
@@ -28,6 +29,17 @@ int main(void)
     libcocoa_ref first = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "First");
     libcocoa_ref second = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "Second");
     CHECK(first && second);
+    libcocoa_ref entry = libcocoa_control_entry("Email", 120);
+    CHECK(entry && !libcocoa_window_set_initial_focus(first, entry));
+    libcocoa_view_attach(entry, libcocoa_window_content(first));
+    CHECK(!libcocoa_window_set_initial_focus(second, entry));
+    CHECK(libcocoa_window_set_initial_focus(first, entry));
+    SEL initial = sel_registerName("initialFirstResponder");
+    CHECK(((id (*)(id, SEL))objc_msgSend)((id)first, initial) == (id)entry);
+    CHECK(libcocoa_window_set_initial_focus(first, NULL));
+    CHECK(!((id (*)(id, SEL))objc_msgSend)((id)first, initial));
+    libcocoa_view_detach(entry);
+    libcocoa_release(entry);
     SEL ratio = sel_registerName("contentAspectRatio");
     CGSize (*get_size)(id, SEL) = (CGSize (*)(id, SEL))objc_msgSend;
     CHECK(!libcocoa_window_set_content_aspect_ratio(NULL, 4, 3));
