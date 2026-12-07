@@ -146,6 +146,7 @@ libcocoa/
 ./build/examples/image_preview IMAGE_PATH
 ./build/examples/recent_preview.app/Contents/MacOS/recent_preview [IMAGE_PATH]
 ./build/examples/file_icon PATH
+./build/examples/file_details PATH
 ./build/examples/drop_image
 ./build/examples/text_input
 ./build/examples/table_rows
@@ -208,6 +209,8 @@ libcocoa/
 `recent_preview` は開いた画像をアプリの履歴に登録します。引数なしで起動すると、履歴から画像を選んで Reopen で開けます。ローカルでビルドした未署名のアプリを Rosetta で検証する場合は、`codesign --force --sign - build/examples/recent_preview.app` でアドホック署名してから起動できます。
 
 `file_icon` はファイルやフォルダに対応するシステムアイコンを表示します。
+
+`file_details` はファイルの種類と、通常ファイルの場合はバイト数を表示します。Refresh で変更を読み直せます。
 
 `drop_image` は Finder などからプレビュー領域にドロップしたファイルのうち、最初に読み込めた画像を表示します。
 

@@ -26,6 +26,9 @@ set_target_properties(recent_preview PROPERTIES MACOSX_BUNDLE_GUI_IDENTIFIER org
 add_executable(file_icon file_icon.c)
 target_link_libraries(file_icon PRIVATE libcocoa)
 
+add_executable(file_details file_details.c)
+target_link_libraries(file_details PRIVATE libcocoa)
+
 add_executable(drop_image drop_image.c)
 target_link_libraries(drop_image PRIVATE libcocoa)
 

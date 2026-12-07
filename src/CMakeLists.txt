@@ -45,6 +45,7 @@ set(LIBCOCOA_SOURCES
     appkit/panels.m
     appkit/save_panel.c
     foundation/preferences.c
+    foundation/file_info.c
     foundation/url.c
 )
 

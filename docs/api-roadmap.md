@@ -97,7 +97,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 39 | ファイルパスを階層ごとに表示し、クリックした構成要素の URL を C に渡す。 `NSPathControl` と `clickedPathItem`。 | 完了 | [第39サイクルの結果](#第39サイクルの結果)を参照。 |
 | 40 | 設定が未保存かをウィンドウの標準インジケータに反映する。 `NSWindow.documentEdited`。 | 完了 | [第40サイクルの結果](#第40サイクルの結果)を参照。 |
 | 41 | 最近開いたファイルをアプリから開き直せるようにする。 `NSDocumentController.noteNewRecentDocumentURL:` と `recentDocumentURLs`。 | 完了 | [第41サイクルの結果](#第41サイクルの結果)を参照。 |
-| 42 | ファイルの種類とバイト数を C の画面で確認する。 `CFURLCopyResourcePropertiesForKeys` とファイルのリソースキー。 | 候補 | 次回は通常ファイルとフォルダを区別し、同じ URL から変更後のサイズを再取得できるかを検証する。 |
+| 42 | ファイルの種類とバイト数を C の画面で確認する。 `CFURLCopyResourcePropertiesForKeys` とファイルのリソースキー。 | 完了 | [第42サイクルの結果](#第42サイクルの結果)を参照。 |
+| 43 | 画像プレビューを表示枠に合わせるモードと原寸表示の間で切り替える。 `NSImageView.imageScaling`。 | 候補 | 次回はアスペクト比を保つ拡大縮小とポイント単位の原寸表示を切り替え、同じ読み込み済み画像が保たれるかを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -383,3 +384,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全35件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。アドホック署名した一時アプリで画像を別々の起動で登録し、引数なしで再起動して古いほうの日本語名の画像を選び直した。未署名の x86_64 実行では AppKit の履歴が空になることを確認したため、Rosetta の利用手順を README に記録した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第42サイクルの結果
+
+`libcocoa_file_read_info` は macOS 10.6 以降で、ファイル URL から通常ファイル・フォルダ・その他の区別と、通常ファイルの論理サイズを取得する。出力先は成功時だけ更新する。呼び出しごとに別の URL を使うため、渡された URL のキャッシュに影響を与えず、変更後の情報を読める。 [Apple のリソース情報リファレンス](https://developer.apple.com/documentation/corefoundation/cfurlcopyresourcepropertiesforkeys(_:_:_:)) · [利用例](../examples/file_details.c) · [テスト](../tests/file_info.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全36件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と空白を含む検証ファイルを表示してから、Refresh で 4 バイトから 11 バイトへの更新と削除後の表示を確認した。空ファイル、フォルダと通常ファイルの区別、取得失敗時の出力保持もテストした。 旧版 macOS と Intel 実機は実行未確認。
