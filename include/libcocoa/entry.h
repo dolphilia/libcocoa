@@ -43,6 +43,11 @@ bool libcocoa_entry_select_all(libcocoa_ref field);
  * field when needed. Zero length places the caret. An invalid range
  * leaves the current selection in place. */
 bool libcocoa_entry_select_range(libcocoa_ref field, libcocoa_text_range range);
+/* Submits UTF-8 text to the active editable field editor, replacing its
+ * selection or inserting at the caret through the native edit path.
+ * Empty text deletes the selection. Invalid text, including line breaks,
+ * leaves the field untouched. AppKit may reject the edit. */
+bool libcocoa_entry_replace_selection(libcocoa_ref field, const char *replacement);
 
 #ifdef __cplusplus
 }

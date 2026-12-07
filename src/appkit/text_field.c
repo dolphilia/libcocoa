@@ -136,6 +136,26 @@ bool libcocoa_entry_select_range(libcocoa_ref field, libcocoa_text_range range)
     return true;
 }
 
+bool libcocoa_entry_replace_selection(libcocoa_ref field, const char *replacement)
+{
+    if (!replacement || !is_entry(field)) return false;
+    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id editor = get((id)field, sel_registerName("currentEditor"));
+    if (!editor || !((BOOL (*)(id, SEL))objc_msgSend)(editor, sel_registerName("isEditable"))) return false;
+    CFStringRef text = (CFStringRef)libcocoa_string_from_utf8(replacement);
+    if (!text) return false;
+    CFRange input = CFRangeMake(0, CFStringGetLength(text));
+    if (CFStringFindCharacterFromSet(text, CFCharacterSetGetPredefined(kCFCharacterSetNewline), input, 0, NULL)) {
+        return false;
+    }
+    libcocoa_text_range selection = ((libcocoa_text_range (*)(id, SEL))objc_msgSend)(
+        editor, sel_registerName("selectedRange"));
+    if (!text_range_valid((CFStringRef)get(editor, sel_registerName("string")), selection)) return false;
+    ((void (*)(id, SEL, id, libcocoa_text_range))objc_msgSend)(editor,
+        sel_registerName("insertText:replacementRange:"), (id)text, selection);
+    return true;
+}
+
 static id createTextField(SEL selector, id value) {
     id cls = (id)objc_getClass("NSTextField");
     SEL responds = sel_registerName("respondsToSelector:");

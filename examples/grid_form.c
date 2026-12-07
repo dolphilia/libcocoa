@@ -52,9 +52,9 @@ static void select_email(void *context)
     libcocoa_entry_select_all(example->email);
 }
 
-static void select_domain(void *context)
+static bool select_domain_range(Example *example)
 {
-    Example *example = context;
+    bool selected = false;
     libcocoa_ref text = libcocoa_entry_copy_text(example->email);
     const char *bytes = libcocoa_string_utf8(text);
     const char *separator = bytes ? strrchr(bytes, '@') : NULL;
@@ -63,10 +63,22 @@ static void select_domain(void *context)
         if (prefix) {
             size_t start = (size_t)CFStringGetLength((CFStringRef)prefix);
             size_t length = (size_t)CFStringGetLength((CFStringRef)text);
-            libcocoa_entry_select_range(example->email, (libcocoa_text_range){start, length - start});
+            selected = libcocoa_entry_select_range(example->email, (libcocoa_text_range){start, length - start});
         }
     }
     libcocoa_release(text);
+    return selected;
+}
+
+static void select_domain(void *context)
+{
+    select_domain_range(context);
+}
+
+static void replace_domain(void *context)
+{
+    Example *example = context;
+    if (select_domain_range(example)) libcocoa_entry_replace_selection(example->email, "example.org");
 }
 
 static void clear_form(void *context)
@@ -110,11 +122,12 @@ static void start(void *context)
     example->clear = libcocoa_control_button("Clear Form", clear_form, example);
     example->select = libcocoa_control_button("Select Email", select_email, example);
     libcocoa_ref domain = libcocoa_control_button("Select Domain", select_domain, example);
+    libcocoa_ref replace = libcocoa_control_button("Use Example Domain", replace_domain, example);
     example->review = libcocoa_control_checkbox("Review Only", false, change_review_mode, example);
     example->work = libcocoa_control_checkbox("Work Address", false, change_placeholder, example);
     example->preview_selection = libcocoa_control_checkbox("Selection Only", false, NULL, NULL);
     if (!example->window || !grid || !example->preview || !example->clear || !example->select || !example->review ||
-        !example->work || !example->status || !example->preview_selection || !domain ||
+        !example->work || !example->status || !example->preview_selection || !domain || !replace ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example) ||
         !libcocoa_entry_set_submit_callback(example->email, preview_email, example)) {
         fputs("Could not create the contact form.\n", stderr);
@@ -124,8 +137,8 @@ static void start(void *context)
     change_placeholder(example);
     const libcocoa_ref buttons[] = {example->preview, example->clear};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 2);
-    const libcocoa_ref ranges[] = {example->select, domain};
-    libcocoa_ref selection = libcocoa_stack_create(false, 8, ranges, 2);
+    const libcocoa_ref ranges[] = {example->select, domain, replace};
+    libcocoa_ref selection = libcocoa_stack_create(false, 8, ranges, 3);
     const libcocoa_ref choices[] = {example->review, example->work, example->preview_selection};
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
     const libcocoa_ref items[] = {grid, actions, selection, options, example->status};
@@ -136,6 +149,7 @@ static void start(void *context)
     libcocoa_release(options);
     libcocoa_release(selection);
     libcocoa_release(domain);
+    libcocoa_release(replace);
     libcocoa_release(cells[0]);
     libcocoa_release(cells[2]);
     libcocoa_release(grid);

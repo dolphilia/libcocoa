@@ -86,6 +86,8 @@ int main(void)
     CHECK(!libcocoa_entry_set_text(NULL, "Text"));
     CHECK(libcocoa_entry_set_text(field, "日本語 🍐"));
     CHECK(!libcocoa_entry_select_range(field, (libcocoa_text_range){0, 3}));
+    CHECK(!libcocoa_entry_replace_selection(field, "Inactive"));
+    CHECK(!libcocoa_entry_replace_selection(NULL, "Invalid"));
     CHECK(!libcocoa_entry_select_range(field, (libcocoa_text_range){~(size_t)0, 1}));
     libcocoa_ref selection = libcocoa_entry_copy_selected_text(field);
     CHECK(selection && strcmp(libcocoa_string_utf8(selection), "") == 0);
