@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_POPUP_BUTTON_H
 #define LIBCOCOA_POPUP_BUTTON_H
 
-#include "native.h"
+#include "panels.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -21,6 +21,10 @@ bool libcocoa_popup_button_select(libcocoa_ref button, ptrdiff_t index);
 /* Controls whether the user can choose the item at the zero-based index.
  * Invalid indexes leave the menu unchanged. Does not select another item. */
 bool libcocoa_popup_button_set_item_enabled(libcocoa_ref button, size_t index, bool enabled);
+/* Invokes a C callback for the pop-up button's user action. Keep context
+ * alive while registered. Pass NULL to clear. Selecting an index from C
+ * does not invoke the callback. */
+bool libcocoa_popup_button_set_callback(libcocoa_ref button, libcocoa_callback callback, void *context);
 
 #ifdef __cplusplus
 }

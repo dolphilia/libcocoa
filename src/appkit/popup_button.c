@@ -1,8 +1,15 @@
 #include "libcocoa/popup_button.h"
 #include "libcocoa/appkit/menu.h"
 #include "libcocoa/common/objc_utils.h"
+#include "control_action.h"
 
 #include <limits.h>
+
+static bool is_popup_button(libcocoa_ref button)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)button, sel_registerName("isKindOfClass:"), objc_getClass("NSPopUpButton"));
+}
 
 libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t count)
 {
@@ -65,13 +72,15 @@ bool libcocoa_popup_button_select(libcocoa_ref button, ptrdiff_t index)
 bool libcocoa_popup_button_set_item_enabled(libcocoa_ref button, size_t index, bool enabled)
 {
     id native = (id)button;
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
-            objc_getClass("NSPopUpButton"))) {
-        return false;
-    }
+    if (!is_popup_button(button)) return false;
     NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("numberOfItems"));
     if (index >= (size_t)count) return false;
     id item = ((id (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("itemAtIndex:"), (NSInteger)index);
     ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setEnabled:"), enabled);
     return true;
+}
+
+bool libcocoa_popup_button_set_callback(libcocoa_ref button, libcocoa_callback callback, void *context)
+{
+    return is_popup_button(button) && libcocoa_control_bind_action(button, callback, context);
 }

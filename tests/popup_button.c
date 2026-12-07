@@ -12,6 +12,11 @@
     } \
 } while (0)
 
+static void count_action(void *context)
+{
+    ++*(unsigned *)context;
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -43,6 +48,18 @@ int main(void)
     CHECK(libcocoa_popup_button_selected_index(popup) == 0);
     CHECK(libcocoa_popup_button_set_item_enabled(popup, 2, true));
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)(third, enabled));
+    unsigned calls = 0;
+    CHECK(libcocoa_popup_button_set_callback(popup, count_action, &calls));
+    CHECK(libcocoa_popup_button_select(popup, 2) && calls == 0);
+    id target = ((id (*)(id, SEL))objc_msgSend)((id)popup, sel_registerName("target"));
+    SEL get_action = sel_registerName("action");
+    SEL action = ((SEL (*)(id, SEL))objc_msgSend)((id)popup, get_action);
+    CHECK(target && action);
+    ((void (*)(id, SEL, id))objc_msgSend)(target, action, (id)popup);
+    CHECK(calls == 1);
+    CHECK(libcocoa_popup_button_set_callback(popup, NULL, NULL));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)((id)popup, get_action));
+    CHECK(libcocoa_popup_button_select(popup, 0));
     const char *title = libcocoa_popup_button_selected_title(popup);
     CHECK(title && strcmp(title, "抹茶") == 0);
     CHECK(libcocoa_popup_button_select(popup, 1));
