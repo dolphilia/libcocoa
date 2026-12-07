@@ -76,7 +76,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 23 | アプリの名前付き設定に UTF-8 文字列を保存し、次回起動時に読み出す。`CFPreferences`。 | 完了 | [第23サイクルの結果](#第23サイクルの結果)を参照。 |
 | 24 | チェックボックスの状態を C で読み書きし、ユーザーの切り替えで表示を更新する。`NSButton` のチェックボックスタイプと `state`。 | 完了 | [第24サイクルの結果](#第24サイクルの結果)を参照。 |
 | 25 | 複数の子ビューをラベル付きタブで切り替え、選択を C から扱う。`NSTabView` と `NSTabViewItem`。 | 完了 | [第25サイクルの結果](#第25サイクルの結果)を参照。 |
-| 26 | 長い子ビューをスクロール領域に入れ、C から指定の領域を表示する。`NSScrollView` と `scrollRectToVisible:`。 | 候補 | 次回はドキュメント座標と戻り値の意味を確認し、最初と最後の見出しへ実際に移動することを検証する。 |
+| 26 | 長い子ビューをスクロール領域に入れ、C から指定の領域を表示する。`NSScrollView` と `scrollRectToVisible:`。 | 完了 | [第26サイクルの結果](#第26サイクルの結果)を参照。 |
+| 27 | ボタンなどに付随する詳細をポップオーバーで表示する。`NSPopover` と `NSViewController`。 | 候補 | 次回は表示先ビューの条件と内容ビューの所有権を確認し、実際の画面で開閉を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -250,3 +251,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全20件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示したタブをクリックして一覧とノートを切り替え、選択番号と内容を確認した。空のタブビュー、ラベルのコピー、重複した子ビュー、範囲外の番号も検証した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第26サイクルの結果
+
+`libcocoa_scroll_view_create` は、配置前のドキュメントビューを保持する `NSScrollView` を返す。C からドキュメント座標の矩形を `libcocoa_scroll_view_reveal` に渡すと、AppKit が必要な距離だけスクロールする。戻り値は実際にスクロールしたかを示す。 [Apple の矩形表示リファレンス](https://developer.apple.com/documentation/appkit/nsview/scrolltovisible(_:)) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全21件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示した文書で先頭から末尾へ移動し、再び先頭が表示された。二軸の移動、表示済みの矩形、不正な座標、子ビューの保持もテストした。 旧版 macOS と Intel 実機は実行未確認。

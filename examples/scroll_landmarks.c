@@ -1,0 +1,79 @@
+#include <libcocoa/appkit/view.h>
+#include <libcocoa/interface.h>
+#include <libcocoa/scroll_view.h>
+#include <libcocoa/views.h>
+#include <libcocoa/windows.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    libcocoa_ref window;
+    libcocoa_ref scroll;
+} Example;
+
+static void show_start(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_reveal(example->scroll, 16, 744, 170, 24);
+}
+
+static void show_end(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_reveal(example->scroll, 16, 24, 170, 24);
+}
+
+static void start(void *context)
+{
+    Example *example = context;
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 410, 250, "Scroll Landmarks");
+    libcocoa_ref document = libcocoa_view_create(0, 0, 450, 800);
+    const libcocoa_ref landmarks[] = {
+        libcocoa_control_label("First section"),
+        libcocoa_control_label("Last section"),
+    };
+    NSView_setFrame((id)landmarks[0], CGRectMake(16, 744, 170, 24));
+    NSView_setFrame((id)landmarks[1], CGRectMake(16, 24, 170, 24));
+    libcocoa_view_attach(landmarks[0], document);
+    libcocoa_view_attach(landmarks[1], document);
+    libcocoa_release(landmarks[0]);
+    libcocoa_release(landmarks[1]);
+    example->scroll = libcocoa_scroll_view_create(document, false, true);
+    libcocoa_release(document);
+    if (!example->window || !example->scroll) {
+        fputs("Could not create the scroll window.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+
+    const libcocoa_ref buttons[] = {
+        libcocoa_control_button("Show Start", show_start, example),
+        libcocoa_control_button("Show End", show_end, example),
+    };
+    libcocoa_ref row = libcocoa_stack_create(false, 8, buttons, 2);
+    libcocoa_window_layout(example->window, row, example->scroll, 12, 8);
+    libcocoa_release(row);
+    libcocoa_release(buttons[0]);
+    libcocoa_release(buttons[1]);
+    libcocoa_window_center(example->window);
+    libcocoa_window_focus(example->window);
+    show_start(example);
+}
+
+static void shutdown(void *context)
+{
+    Example *example = context;
+    libcocoa_release(example->window);
+    libcocoa_release(example->scroll);
+}
+
+int main(void)
+{
+    Example example = {0};
+    const libcocoa_application_callbacks callbacks = {
+        .quit_title = "Quit Scroll Landmarks", .quit_after_last_window = true,
+        .start = start, .shutdown = shutdown, .context = &example,
+    };
+    libcocoa_application_run(&callbacks);
+    return EXIT_SUCCESS;
+}

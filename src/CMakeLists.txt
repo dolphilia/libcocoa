@@ -10,6 +10,7 @@ set(LIBCOCOA_SOURCES
     appkit/workspace_open.m
     appkit/windows.m
     appkit/view.c
+    appkit/scroll_view.c
     appkit/stack_view.c
     appkit/split_view.c
     appkit/tab_view.c
