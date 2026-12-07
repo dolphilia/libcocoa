@@ -6,6 +6,7 @@ set(LIBCOCOA_SOURCES
     appkit/canvas.m
     appkit/lifecycle.c
     appkit/window.c
+    appkit/workspace.c
     appkit/windows.m
     appkit/view.c
     appkit/stack_view.c

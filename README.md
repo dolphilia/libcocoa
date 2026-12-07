@@ -18,6 +18,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
 | 文字列の一覧表示と行選択 | `table_view.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
+| 既定のアプリで URL を開く | `workspace.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
 | ファイル記述子と排他的リネーム | `darwin_files.h` |
@@ -126,6 +127,7 @@ libcocoa/
 ./build/examples/table_rows
 ./build/examples/inset_view
 ./build/examples/pasteboard_text
+./build/examples/open_location 'file:///Applications'
 ./build/examples/open_file
 ./build/examples/choose_save_path
 ./build/examples/file_sheets.app/Contents/MacOS/file_sheets
@@ -140,6 +142,8 @@ libcocoa/
 `inset_view` は `libcocoa_view_attach_inset` で一覧をウィンドウの内側に配置します。ウィンドウをリサイズしても、上・右・下・左の余白はそれぞれ 24・32・40・16 ポイントです。関数自体は macOS 10.11 以降、一覧を使うサンプルは macOS 10.12 以降で実行できます。
 
 `pasteboard_text` は引数なしで専用のペーストボードに日本語・絵文字・改行を含むテキストを書き、読み戻して端末に出力します。`pasteboard_text copy "文字列"` はシステムのクリップボードを置き換え、`pasteboard_text paste` は保存されたプレーンテキストをそのまま出力します。
+
+`open_location` は引数に指定した絶対 URL を既定のアプリで開きます。`libcocoa_workspace_open_url` に渡す URL は `libcocoa_url_from_string` または `libcocoa_url_from_path` で作成できます。サンプルの終了コードは成功時に 0、開けなかった場合に 1 です。
 
 `text_input` は編集欄と Print ボタンを横向きの `NSStackView` に並べます。ウィンドウの幅を変えると編集欄も伸縮し、Print ボタンを押すと入力値を端末に出力します。スタックの生成と子ビューの追加は macOS 10.11 以降、ラベルと編集欄の生成は macOS 10.12 以降で使えます。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 

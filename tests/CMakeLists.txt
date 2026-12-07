@@ -35,6 +35,11 @@ target_link_libraries(libcocoa_pasteboard_text PRIVATE libcocoa)
 add_test(NAME libcocoa_pasteboard_text COMMAND libcocoa_pasteboard_text)
 set_tests_properties(libcocoa_pasteboard_text PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_workspace workspace.c)
+target_link_libraries(libcocoa_workspace PRIVATE libcocoa)
+add_test(NAME libcocoa_workspace COMMAND libcocoa_workspace)
+set_tests_properties(libcocoa_workspace PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_text_layout text_layout.c)
 target_link_libraries(libcocoa_text_layout PRIVATE libcocoa)
 add_test(NAME libcocoa_text_layout COMMAND libcocoa_text_layout)

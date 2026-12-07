@@ -15,6 +15,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストをコピーして読み戻す。項目、型、バイナリデータも扱える。 |
+| [ワークスペース](../include/libcocoa/workspace.h) | 絶対 URL を既定のアプリで開き、C で成功・失敗を取得する。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
 
@@ -56,7 +57,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 7 | C の文字列一覧を表示し、選択した行の番号を取得する。`NSTableView`、`NSTableViewDataSource`、`NSTableViewDelegate`。 | 完了 | [第7サイクルの結果](#第7サイクルの結果)を参照。 |
 | 8 | 親ビューの四辺から指定した余白を保って子ビューを配置する。`NSLayoutAnchor` と `NSLayoutConstraint`。 | 完了 | [第8サイクルの結果](#第8サイクルの結果)を参照。 |
 | 9 | C からプレーンテキストをコピーして読み戻す。`NSPasteboardTypeString` と `stringForType:`。 | 完了 | [第9サイクルの結果](#第9サイクルの結果)を参照。 |
-| 10 | C から既定のアプリで URL を開く。`NSWorkspace` の `sharedWorkspace` と `openURL:`。 | 候補 | 次回は SDK で引数と戻り値を確認し、一時的なローカルアプリの起動と開けない URL の失敗を検証する。 |
+| 10 | C から既定のアプリで URL を開く。`NSWorkspace` の `sharedWorkspace` と `openURL:`。 | 完了 | [第10サイクルの結果](#第10サイクルの結果)を参照。 |
+| 11 | URL を開くアプリを指定し、処理結果を C で受け取る。`openURLs:withApplicationAtURL:configuration:completionHandler:`。 | 候補 | 次回は `NSWorkspaceOpenConfiguration`、完了ハンドラの実行キューとオブジェクトの寿命を SDK で確認し、指定したアプリへの受け渡しを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -118,3 +120,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全10件が通過し、同じ10本を `arch -x86_64` でも実行した。専用ペーストボードで空文字、プレーンテキストのない項目、複数項目、無効な UTF-8 を渡した際の既存内容の保持を確認した。
 - `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の両方で専用ペーストボードに日本語、絵文字、改行を含むテキストを書き、読み戻した全バイトと終了コード 0 を確認した。旧版 macOS と Intel 実機は実行未確認。
+
+## 第10サイクルの結果
+
+`libcocoa_workspace_open_url` を追加した。呼び出し中だけ `NSURL` を借用し、`NSWorkspace` の `openURL:` が返す `BOOL` を C の `bool` で返す。URL が空参照か相対 URL の場合は `false` を返す。Apple の資料では macOS 10.6 以降、任意のスレッドから呼べる。 [Apple の URL オープンリファレンス](https://developer.apple.com/documentation/appkit/nsworkspace/open(_:)) · [利用例](../examples/open_location.c) · [テスト](../tests/workspace.c)
+
+- macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全11件が通過し、同じ11本を `arch -x86_64` でも実行した。ワークスペースのテストでは空参照と相対 URL の拒否を確認した。
+- `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の各サンプルから、パスに空白がある一時アプリを `file:` URL で開いた。終了コード 0 に加えて受け取り側プロセスが起動記録を書いたことを確認した。存在しないアプリの URL では終了コード 1 を確認した。旧版 macOS と Intel 実機は実行未確認。
