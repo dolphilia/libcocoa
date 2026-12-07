@@ -191,7 +191,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 124 | ウィンドウのタイトル表示を切り替える。対象は `NSWindow.titleVisibility`。 | 完了 | [第124サイクルの結果](#第124サイクルの結果)を参照。 |
 | 125 | 手動でのウィンドウリサイズを指定の寸法刻みに揃える。対象は `NSWindow.contentResizeIncrements`。 | 完了 | [第125サイクルの結果](#第125サイクルの結果)を参照。 |
 | 126 | スクロール領域の境界線を切り替える。対象は `NSScrollView.borderType`。 | 完了 | [第126サイクルの結果](#第126サイクルの結果)を参照。 |
-| 127 | 不要なスクロールバーを自動で隠す。対象は `NSScrollView.autohidesScrollers`。 | 候補 | 文書が横方向に収まる場合、従来型のバーが場所を取らなくなることを確認する。 |
+| 127 | 不要なスクロールバーを自動で隠す。対象は `NSScrollView.autohidesScrollers`。 | 完了 | [第127サイクルの結果](#第127サイクルの結果)を参照。 |
+| 128 | スクロール領域の背景を描くか選ぶ。対象は `NSScrollView.drawsBackground`。 | 候補 | 背景を切り替えても文書のラベルを表示し続けることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1072,3 +1073,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Border で枠が追加され、Show End で同じ文書の末尾へ移動できることを確認した。枠を解除するとビューポートの幅が広がる。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第127サイクルの結果
+
+`libcocoa_scroll_view_set_autohides_scrollers` は macOS 10.3 以降で内容が収まる軸の従来型スクロールバーを自動で隠す。オーバーレイ型の表示方法は AppKit 側で管理する。 [スクロールバーの自動非表示](https://developer.apple.com/documentation/appkit/nsscrollview/autohidesscrollers) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。横方向に収まる文書で Horizontal Bar をオンにし、Auto Hide Bars を切り替えた。不要な横バーの場所が空いて表示領域が広がり、必要な縦バーが残ることを確認した。 旧版 macOS と Intel 実機は実行未確認。

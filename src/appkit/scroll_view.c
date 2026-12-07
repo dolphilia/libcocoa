@@ -41,6 +41,14 @@ bool libcocoa_scroll_view_set_border(libcocoa_ref scroll, libcocoa_scroll_border
     return true;
 }
 
+bool libcocoa_scroll_view_set_autohides_scrollers(libcocoa_ref scroll, bool autohide)
+{
+    SEL set = sel_registerName("setAutohidesScrollers:");
+    if (!is_kind_of(scroll, "NSScrollView") || !class_getInstanceMethod(object_getClass((id)scroll), set)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, set, autohide);
+    return true;
+}
+
 bool libcocoa_scroll_view_get_visible_rect(libcocoa_ref scroll, libcocoa_scroll_rect *visible)
 {
     if (!visible || !is_kind_of(scroll, "NSScrollView") ||

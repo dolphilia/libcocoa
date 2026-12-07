@@ -46,6 +46,13 @@ int main(void)
     CHECK(!libcocoa_scroll_view_set_border(scroll, (libcocoa_scroll_border)50));
     CHECK(get_border((id)scroll, border) == 3);
     CHECK(libcocoa_scroll_view_set_border(scroll, LIBCOCOA_SCROLL_BORDER_NONE));
+    SEL hides_bars = sel_registerName("autohidesScrollers");
+    BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_scroll_view_set_autohides_scrollers(document, true));
+    CHECK(libcocoa_scroll_view_set_autohides_scrollers(scroll, true));
+    CHECK(get_flag((id)scroll, hides_bars));
+    CHECK(libcocoa_scroll_view_set_autohides_scrollers(scroll, false));
+    CHECK(!get_flag((id)scroll, hides_bars));
     libcocoa_release(document);
 
     CGRect first = CGRectMake(10, 10, 20, 20);

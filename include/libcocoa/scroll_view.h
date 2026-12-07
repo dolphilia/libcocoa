@@ -22,6 +22,9 @@ typedef enum {
 } libcocoa_scroll_border;
 /* Sets the visual border around the viewport. Invalid styles return false. */
 bool libcocoa_scroll_view_set_border(libcocoa_ref scroll, libcocoa_scroll_border border);
+/* Allows legacy-style scrollers to hide when the document fits. AppKit
+ * ignores this setting for overlay scrollers (macOS 10.3+). */
+bool libcocoa_scroll_view_set_autohides_scrollers(libcocoa_ref scroll, bool autohide);
 typedef struct {
     double x, y, width, height;
 } libcocoa_scroll_rect;
