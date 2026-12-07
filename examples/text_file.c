@@ -12,7 +12,27 @@ typedef struct {
     libcocoa_ref editor;
     libcocoa_ref file;
     libcocoa_ref feedback;
+    libcocoa_ref saved_text;
 } Example;
+
+static void mark_saved(Example *example)
+{
+    libcocoa_ref snapshot = libcocoa_text_editor_copy_text(example->editor);
+    if (snapshot) {
+        libcocoa_release(example->saved_text);
+        example->saved_text = snapshot;
+        libcocoa_window_set_document_edited(example->window, false);
+    }
+}
+
+static void update_edited(void *context)
+{
+    Example *example = context;
+    libcocoa_ref text = libcocoa_text_editor_copy_text(example->editor);
+    libcocoa_window_set_document_edited(example->window, !libcocoa_string_equal(text, example->saved_text));
+    libcocoa_release(text);
+    libcocoa_control_text(example->feedback, "");
+}
 
 static void reload(void *context)
 {
@@ -20,6 +40,7 @@ static void reload(void *context)
     bool loaded = libcocoa_text_editor_import_utf8_file(example->editor, example->file);
     libcocoa_control_text(example->feedback, loaded ? "" : "Could not read a UTF-8 text file");
     if (loaded) {
+        mark_saved(example);
         libcocoa_text_editor_select(example->editor, (libcocoa_text_range){0, 0});
     }
 }
@@ -28,6 +49,9 @@ static void save(void *context)
 {
     Example *example = context;
     bool saved = libcocoa_text_editor_save_utf8_file(example->editor, example->file);
+    if (saved) {
+        mark_saved(example);
+    }
     libcocoa_control_text(example->feedback, saved ? "Saved" : "Could not save the file");
 }
 
@@ -43,6 +67,11 @@ static void start(void *context)
     libcocoa_ref save_button = libcocoa_control_button("Save", save, example);
     if (!example->file || !example->window || !example->scroll || !example->feedback || !button || !save_button) {
         fputs("Could not create the text file window.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    mark_saved(example);
+    if (!libcocoa_text_editor_set_change_callback(example->editor, update_edited, example)) {
+        fputs("Could not monitor text changes.\n", stderr);
         exit(EXIT_FAILURE);
     }
     const libcocoa_ref controls[] = {button, save_button, example->feedback};
@@ -62,10 +91,12 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_text_editor_set_change_callback(example->editor, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
     libcocoa_release(example->feedback);
     libcocoa_release(example->file);
+    libcocoa_release(example->saved_text);
 }
 
 int main(int argc, char **argv)

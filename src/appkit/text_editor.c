@@ -288,3 +288,11 @@ bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points)
     }
     return true;
 }
+
+libcocoa_ref libcocoa_text_editor_copy_text(libcocoa_ref editor)
+{
+    if (!is_text_view(editor)) {
+        return NULL;
+    }
+    return (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)((id)editor_string(editor), sel_registerName("copy"));
+}

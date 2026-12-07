@@ -60,6 +60,12 @@ bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points);
  * editor destruction and until any active callback returns. */
 bool libcocoa_text_editor_set_selection_callback(libcocoa_ref editor, libcocoa_callback callback, void *context);
 
+/* Main thread, macOS 10.11+. Observes AppKit text-change notifications.
+ * Independent of the selection callback, with the same lifetime rules. */
+bool libcocoa_text_editor_set_change_callback(libcocoa_ref editor, libcocoa_callback callback, void *context);
+/* Main thread. Returns an owned, immutable copy of the current string. */
+libcocoa_ref libcocoa_text_editor_copy_text(libcocoa_ref editor);
+
 #ifdef __cplusplus
 }
 #endif

@@ -25,7 +25,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ドロップのファイル URL を C に通知し、ローカル画像を縦横比を保って表示する。 |
 | [ファイル履歴](../include/libcocoa/recent_documents.h)と[ファイル情報](../include/libcocoa/file_info.h) | 最近開いたファイルの登録と一覧取得、種類とバイト数の読み出し。 |
 | [グループ枠](../include/libcocoa/box.h)と[コンテキストメニュー](../include/libcocoa/context_menu.h) | コントロールのグループ化と、ビューのメニューから C アクションを実行。 |
-| [マスク入力](../include/libcocoa/secure_entry.h)と[テキスト編集](../include/libcocoa/text_editor.h) | マスク入力の読み出し・消去、プレーンテキスト編集と Undo・Redo。 |
+| [マスク入力](../include/libcocoa/secure_entry.h)と[テキスト編集](../include/libcocoa/text_editor.h) | マスク入力の読み出し・消去。プレーンテキストの Undo・Redo、検索、選択と置換、UTF-8 ファイル入出力、閲覧モードと表示設定、本文と選択の変更通知。 |
 | [ワークスペース](../include/libcocoa/workspace.h)と[パス表示](../include/libcocoa/path_control.h) | URL の既定アプリの取得と起動、ファイルのアイコン取得と Finder での選択、パスの構成要素の選択。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
 | [共通の補助関数](../include/libcocoa/common/objc_utils.h) | Objective-C ランタイムのクラス・メソッド登録、オブジェクトの解放、オートリリースプール、UTF-8 からの `NSString` 生成。 |
@@ -118,7 +118,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 57 | テキストを選択できる閲覧モードと編集モードを切り替える。 `NSTextView.isEditable`。 | 完了 | [第57サイクルの結果](#第57サイクルの結果)を参照。 |
 | 58 | フォントの種類を保ったままエディタの文字サイズをポイント単位で変える。 `NSFontManager.convertFont:toSize:` と `NSFont.pointSize`。 | 完了 | [第58サイクルの結果](#第58サイクルの結果)を参照。 |
 | 59 | ユーザーの選択が確定したときに C アプリへ通知する。 `NSTextViewDidChangeSelectionNotification`。 | 完了 | [第59サイクルの結果](#第59サイクルの結果)を参照。 |
-| 60 | 本文の変更を C に通知し、保存済みの本文との違いをウィンドウに表示する。 `NSTextDidChangeNotification` と `NSWindow.documentEdited`。 | 候補 | 次回は編集・保存・保存失敗で未保存表示が正しく切り替わることと、選択通知との独立性を確認する。 |
+| 60 | 本文の変更を C に通知し、保存済みの本文との違いをウィンドウに表示する。 `NSTextDidChangeNotification` と `NSWindow.documentEdited`。 | 完了 | [第60サイクルの結果](#第60サイクルの結果)を参照。 |
+| 61 | 未保存の本文があるウィンドウを閉じる前に、保存・破棄・キャンセルを選ぶ。 `NSWindowDelegate.windowShouldClose:` と `NSAlert` のシート応答。 | 候補 | 次回は各応答がウィンドウの終了とファイルの保存にどう反映されるか、失敗を含めて確認する。 |
 
 ## 初回サイクルの結果
 
@@ -530,3 +531,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全44件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。選択開始位置の移動と絵文字を含む選択範囲の拡張に合わせて、画面の位置と長さが自動で更新された。発信元ごとの分離、登録の置換、コールバック中の解除と解除後の動作もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第60サイクルの結果
+
+`libcocoa_text_editor_set_change_callback` は macOS 10.11 以降で、本文変更に関する AppKit の通知を選択通知と独立して C に届ける。`libcocoa_text_editor_copy_text` は所有参照の本文スナップショットを返す。サンプルは保存または読み込みに成功した時点の本文と比較して、`NSWindow` の未保存状態を更新する。 [Apple の本文変更通知リファレンス](https://developer.apple.com/documentation/appkit/nstext/didchangenotification) · [利用例](../examples/text_file.c) · [テスト](../tests/text_observers.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全44件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全44件が通過した。選択だけでは未保存状態にならず、編集で未保存表示が付き、保存の成功または保存済み本文への復帰で消えることを確認した。保存や読み込みが失敗した場合は表示を維持した。通知の独立した解除とスナップショットの保持もテストした。 旧版 macOS と Intel 実機は実行未確認。

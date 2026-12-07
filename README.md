@@ -28,6 +28,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | アプリの最近使ったファイルとファイル情報 | `recent_documents.h`、`file_info.h` |
 | タイトル付きの枠・右クリックメニュー | `box.h`、`context_menu.h` |
 | マスク入力・プレーンテキストの編集履歴 | `secure_entry.h`、`text_editor.h` |
+| プレーンテキストの検索・選択・置換、UTF-8 ファイル入出力、表示設定と変更通知 | `text_editor.h` |
 | URL の既定アプリを調べる・指定アプリで開く・ファイルを Finder で選択する | `workspace.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
@@ -190,7 +191,7 @@ libcocoa/
 
 `text_selection` は選択が変わるたびに位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。
 
-`text_file` は UTF-8 ファイルを編集します。Save で同じファイルに保存し、Reload でディスクから読み直せます。
+`text_file` は UTF-8 ファイルを編集し、保存済みの内容と異なる間はウィンドウに未保存状態を表示します。Save で保存し、Reload でディスクから読み直せます。
 
 `editor_options` は折り返し・閲覧モードを切り替え、Text Size の矢印でフォントサイズを調整します。
 

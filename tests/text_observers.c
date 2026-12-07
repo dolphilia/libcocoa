@@ -25,6 +25,11 @@ static void handler(void *context)
     observation->removed = libcocoa_text_editor_set_selection_callback(observation->editor, NULL, NULL);
 }
 
+static void count(void *context)
+{
+    ++*(unsigned *)context;
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -45,6 +50,26 @@ int main(void)
     CHECK(!original.calls && replacement.calls == 1 && replacement.removed);
     CHECK(libcocoa_text_editor_select(first, (libcocoa_text_range){0, 0}));
     CHECK(replacement.calls == 1);
+    unsigned selection_calls = 0, change_calls = 0;
+    CHECK(libcocoa_text_editor_set_selection_callback(first, count, &selection_calls));
+    CHECK(libcocoa_text_editor_set_change_callback(first, count, &change_calls));
+    CHECK(libcocoa_text_editor_select(first, (libcocoa_text_range){1, 0}));
+    CHECK(selection_calls == 1 && change_calls == 0);
+    libcocoa_ref snapshot = libcocoa_text_editor_copy_text(first);
+    CHECK(snapshot);
+    CHECK(libcocoa_text_editor_replace_selection(second, "Other"));
+    CHECK(change_calls == 0);
+    CHECK(libcocoa_text_editor_replace_selection(first, "X"));
+    CHECK(change_calls == 1);
+    CHECK(libcocoa_string_equal(snapshot, libcocoa_string_from_utf8("first")));
+    libcocoa_release(snapshot);
+    CHECK(libcocoa_text_editor_set_change_callback(first, NULL, NULL));
+    CHECK(libcocoa_text_editor_replace_selection(first, "Y"));
+    CHECK(change_calls == 1);
+    unsigned before = selection_calls;
+    CHECK(libcocoa_text_editor_select(first, (libcocoa_text_range){0, 0}));
+    CHECK(selection_calls == before + 1);
+    CHECK(libcocoa_text_editor_set_selection_callback(first, NULL, NULL));
     libcocoa_release(second_scroll);
     libcocoa_release(first_scroll);
     libcocoa_pool_drain(pool);

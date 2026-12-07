@@ -2,6 +2,7 @@
 #include "libcocoa/common/types.h"
 
 extern id const NSTextViewDidChangeSelectionNotification;
+extern id const NSTextDidChangeNotification;
 
 typedef struct {
     libcocoa_callback callback;
@@ -9,6 +10,7 @@ typedef struct {
 } TextObserver;
 
 static char selection_key;
+static char change_key;
 
 static void notify_observer(id observer, SEL command, id notification)
 {
@@ -84,4 +86,9 @@ static bool set_observer(libcocoa_ref editor, const void *key, id name,
 bool libcocoa_text_editor_set_selection_callback(libcocoa_ref editor, libcocoa_callback callback, void *context)
 {
     return set_observer(editor, &selection_key, NSTextViewDidChangeSelectionNotification, callback, context);
+}
+
+bool libcocoa_text_editor_set_change_callback(libcocoa_ref editor, libcocoa_callback callback, void *context)
+{
+    return set_observer(editor, &change_key, NSTextDidChangeNotification, callback, context);
 }
