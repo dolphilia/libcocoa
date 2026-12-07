@@ -40,6 +40,8 @@ int main(void)
     CHECK(controller);
     CHECK(((id (*)(id, SEL))objc_msgSend)(controller, ObjC_selRegisterName("view")) == (id)content);
     CHECK(!libcocoa_popover_show(popover, anchor));
+    CHECK(!libcocoa_popover_show_at_edge(popover, anchor, LIBCOCOA_POPOVER_BELOW));
+    CHECK(!libcocoa_popover_show_at_edge(popover, anchor, (libcocoa_popover_edge)99));
     CHECK(!libcocoa_popover_show(popover, NULL));
     libcocoa_popover_close(popover);
     CHECK(!libcocoa_popover_is_shown(popover));

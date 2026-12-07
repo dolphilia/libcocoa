@@ -51,7 +51,13 @@ bool libcocoa_popover_set_behavior(libcocoa_ref popover, libcocoa_popover_behavi
 
 bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor)
 {
-    if (!is_kind_of(popover, "NSPopover") || !is_kind_of(anchor, "NSView")) {
+    return libcocoa_popover_show_at_edge(popover, anchor, LIBCOCOA_POPOVER_RIGHT);
+}
+
+bool libcocoa_popover_show_at_edge(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge)
+{
+    if (!is_kind_of(popover, "NSPopover") || !is_kind_of(anchor, "NSView") ||
+        edge < LIBCOCOA_POPOVER_LEFT || edge > LIBCOCOA_POPOVER_ABOVE) {
         return false;
     }
     id window = ((id (*)(id, SEL))objc_msgSend)((id)anchor, sel_registerName("window"));
@@ -59,9 +65,16 @@ bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor)
         ((BOOL (*)(id, SEL))objc_msgSend)((id)anchor, sel_registerName("isHiddenOrHasHiddenAncestor"))) {
         return false;
     }
-    const NSUInteger max_x_edge = 2; /* NSMaxXEdge */
+    NSInteger behavior = ((NSInteger (*)(id, SEL))objc_msgSend)((id)popover, sel_registerName("behavior"));
+    if (behavior == LIBCOCOA_POPOVER_SEMITRANSIENT && libcocoa_window_parent((libcocoa_ref)window)) {
+        return false;
+    }
+    NSUInteger preferred = (NSUInteger)edge;
+    BOOL flipped = ((BOOL (*)(id, SEL))objc_msgSend)((id)anchor, sel_registerName("isFlipped"));
+    if (flipped && edge == LIBCOCOA_POPOVER_BELOW) preferred = CGRectMaxYEdge;
+    if (flipped && edge == LIBCOCOA_POPOVER_ABOVE) preferred = CGRectMinYEdge;
     ((void (*)(id, SEL, CGRect, id, NSUInteger))objc_msgSend)((id)popover,
-        sel_registerName("showRelativeToRect:ofView:preferredEdge:"), CGRectZero, (id)anchor, max_x_edge);
+        sel_registerName("showRelativeToRect:ofView:preferredEdge:"), CGRectZero, (id)anchor, preferred);
     return libcocoa_popover_is_shown(popover);
 }
 

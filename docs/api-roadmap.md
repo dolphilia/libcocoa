@@ -159,7 +159,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 96 | スピナーを止めたときに表示を残せるようにする。対象は `NSProgressIndicator.displayedWhenStopped`。 | 完了 | [第96サイクルの結果](#第96サイクルの結果)を参照。 |
 | 97 | 容量表示の利用中に警告と危険のしきい値を更新する。対象は `NSLevelIndicator.warningValue` と `criticalValue`。 | 完了 | [第97サイクルの結果](#第97サイクルの結果)を参照。 |
 | 98 | ポップオーバーの自動終了方法を用途に合わせて選べるようにする。対象は `NSPopover.behavior`。 | 完了 | [第98サイクルの結果](#第98サイクルの結果)を参照。 |
-| 99 | ポップオーバーを表示する基準ビューの辺を指定する。対象は `showRelativeToRect:ofView:preferredEdge:`。 | 候補 | 次回は同じボタンの右側と下側にポップオーバーを開き、実際のウィンドウ位置を比較する。 |
+| 99 | ポップオーバーを表示する基準ビューの辺を指定する。対象は `showRelativeToRect:ofView:preferredEdge:`。 | 完了 | [第99サイクルの結果](#第99サイクルの結果)を参照。 |
+| 100 | 画像を見るウィンドウを指定の縦横比でリサイズできるようにする。対象は `NSWindow.contentAspectRatio`。 | 候補 | 次回はコンテンツの縦横比を設定・解除し、画像の拡大操作が独立して動くことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -844,3 +845,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Details で一時表示のポップオーバーを開き、Keep Details Open の選択後はアプリが終了を管理するモードで開くことを確認した。両方で Close Details が機能し、半一時表示の設定と無効な値の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第99サイクルの結果
+
+`libcocoa_popover_show_at_edge` は、基準ビューのどの辺にポップオーバーを表示するか指定する。上下の指定は基準ビューの座標系に合わせて AppKit の辺へ変換する。画面に収まる辺の最終選択は AppKit が行う。 [表示する辺の指定](https://developer.apple.com/documentation/appkit/nspopover/show(relativeTo:of:preferredEdge:)) · [ビューの座標方向](https://developer.apple.com/documentation/appkit/nsview/isflipped) · [利用例](../examples/window_details.c) · [テスト](../tests/popover.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ボタンの右側と下側にポップオーバーが表示され、座標方向が異なる通常のビューでは上側にも表示できた。基準ビューとポップオーバーの実際の画面位置を比較した。 旧版 macOS と Intel 実機は実行未確認。

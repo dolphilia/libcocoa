@@ -13,6 +13,7 @@ typedef struct {
     libcocoa_ref panel;
     libcocoa_ref message;
     libcocoa_ref keep_open;
+    libcocoa_ref below;
 } Example;
 
 static void hide_details(void *context)
@@ -28,7 +29,8 @@ static void show_details(void *context)
     char text[96];
     snprintf(text, sizeof(text), "Content size: %.0f × %.0f pt", metrics.width, metrics.height);
     libcocoa_control_text(example->message, text);
-    libcocoa_popover_show(example->panel, example->anchor);
+    libcocoa_popover_show_at_edge(example->panel, example->anchor, libcocoa_checkbox_checked(example->below)
+        ? LIBCOCOA_POPOVER_BELOW : LIBCOCOA_POPOVER_RIGHT);
 }
 
 static void change_dismissal(void *context)
@@ -41,9 +43,10 @@ static void change_dismissal(void *context)
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 150, "Window Details");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 150, "Window Details");
     example->anchor = libcocoa_control_button("Details", show_details, example);
     example->keep_open = libcocoa_control_checkbox("Keep Details Open", false, change_dismissal, example);
+    example->below = libcocoa_control_checkbox("Show Below", false, NULL, NULL);
     example->message = libcocoa_control_label("");
     libcocoa_ref content = libcocoa_view_create(0, 0, 250, 90);
     libcocoa_ref close = libcocoa_control_button("Close Details", hide_details, example);
@@ -54,13 +57,13 @@ static void start(void *context)
     example->panel = libcocoa_popover_create(content, 250, 90);
     libcocoa_release(close);
     libcocoa_release(content);
-    if (!example->window || !example->anchor || !example->panel || !example->keep_open) {
+    if (!example->window || !example->anchor || !example->panel || !example->keep_open || !example->below) {
         fputs("Could not create the details popover.\n", stderr);
         exit(EXIT_FAILURE);
     }
 
-    const libcocoa_ref controls[] = {example->anchor, example->keep_open};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
+    const libcocoa_ref controls[] = {example->anchor, example->keep_open, example->below};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
     libcocoa_window_layout(example->window, toolbar, NULL, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_window_center(example->window);
@@ -76,6 +79,7 @@ static void shutdown(void *context)
     libcocoa_release(example->anchor);
     libcocoa_release(example->message);
     libcocoa_release(example->keep_open);
+    libcocoa_release(example->below);
 }
 
 int main(void)

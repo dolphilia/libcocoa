@@ -22,6 +22,16 @@ bool libcocoa_popover_set_behavior(libcocoa_ref popover, libcocoa_popover_behavi
 /* Shows the popover next to a view in a visible window. Returns whether
  * the popover is shown after the request. */
 bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor);
+typedef enum {
+    LIBCOCOA_POPOVER_LEFT,
+    LIBCOCOA_POPOVER_BELOW,
+    LIBCOCOA_POPOVER_RIGHT,
+    LIBCOCOA_POPOVER_ABOVE
+} libcocoa_popover_edge;
+/* Shows a popover beside the visible anchor, independent of the anchor's
+ * coordinate direction. AppKit can choose another edge to fit the screen.
+ * Semitransient popovers require an anchor in an ordinary window. */
+bool libcocoa_popover_show_at_edge(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge);
 bool libcocoa_popover_is_shown(libcocoa_ref popover);
 void libcocoa_popover_close(libcocoa_ref popover);
 
