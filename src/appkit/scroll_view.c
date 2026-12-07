@@ -35,3 +35,56 @@ bool libcocoa_scroll_view_reveal(libcocoa_ref scroll, double x, double y, double
     return ((BOOL (*)(id, SEL, CGRect))objc_msgSend)(document,
         sel_registerName("scrollRectToVisible:"), CGRectMake(x, y, width, height));
 }
+
+static bool supports_magnification(libcocoa_ref scroll)
+{
+    return is_kind_of(scroll, "NSScrollView") &&
+        class_getInstanceMethod(objc_getClass("NSScrollView"), sel_registerName("setMagnification:"));
+}
+
+static CGFloat get_factor(libcocoa_ref scroll, const char *selector)
+{
+    return ((CGFloat (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName(selector));
+}
+
+static void set_factor(libcocoa_ref scroll, const char *selector, CGFloat value)
+{
+    ((void (*)(id, SEL, CGFloat))objc_msgSend)((id)scroll, sel_registerName(selector), value);
+}
+
+bool libcocoa_scroll_view_enable_magnification(libcocoa_ref scroll, double minimum, double maximum)
+{
+    if (!isfinite(minimum) || !isfinite(maximum) || minimum <= 0 || maximum < minimum ||
+        !supports_magnification(scroll)) {
+        return false;
+    }
+    CGFloat previous = get_factor(scroll, "magnification");
+    if (minimum > get_factor(scroll, "maxMagnification")) {
+        set_factor(scroll, "setMaxMagnification:", maximum);
+        set_factor(scroll, "setMinMagnification:", minimum);
+    } else {
+        set_factor(scroll, "setMinMagnification:", minimum);
+        set_factor(scroll, "setMaxMagnification:", maximum);
+    }
+    CGFloat bounded = fmin(fmax(previous, minimum), maximum);
+    if (get_factor(scroll, "magnification") != bounded) {
+        set_factor(scroll, "setMagnification:", bounded);
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, sel_registerName("setAllowsMagnification:"), YES);
+    return true;
+}
+
+double libcocoa_scroll_view_magnification(libcocoa_ref scroll)
+{
+    return supports_magnification(scroll) ? get_factor(scroll, "magnification") : NAN;
+}
+
+bool libcocoa_scroll_view_set_magnification(libcocoa_ref scroll, double factor)
+{
+    if (!isfinite(factor) || factor <= 0 || !supports_magnification(scroll) ||
+        factor < get_factor(scroll, "minMagnification") || factor > get_factor(scroll, "maxMagnification")) {
+        return false;
+    }
+    set_factor(scroll, "setMagnification:", factor);
+    return true;
+}

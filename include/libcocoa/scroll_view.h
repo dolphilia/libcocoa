@@ -15,6 +15,14 @@ libcocoa_ref libcocoa_scroll_view_create(libcocoa_ref document, bool horizontal,
  * if AppKit scrolled. Invalid or already visible rectangles return false. */
 bool libcocoa_scroll_view_reveal(libcocoa_ref scroll, double x, double y, double width, double height);
 
+/* Main thread, macOS 10.8+. Enables user magnification with finite, positive
+ * limits. If necessary, moves the current factor within the new limits. */
+bool libcocoa_scroll_view_enable_magnification(libcocoa_ref scroll, double minimum, double maximum);
+/* Returns the factor, or NaN when magnification is unavailable. */
+double libcocoa_scroll_view_magnification(libcocoa_ref scroll);
+/* A factor outside the native limits leaves the current factor unchanged. */
+bool libcocoa_scroll_view_set_magnification(libcocoa_ref scroll, double factor);
+
 #ifdef __cplusplus
 }
 #endif

@@ -99,7 +99,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 41 | 最近開いたファイルをアプリから開き直せるようにする。 `NSDocumentController.noteNewRecentDocumentURL:` と `recentDocumentURLs`。 | 完了 | [第41サイクルの結果](#第41サイクルの結果)を参照。 |
 | 42 | ファイルの種類とバイト数を C の画面で確認する。 `CFURLCopyResourcePropertiesForKeys` とファイルのリソースキー。 | 完了 | [第42サイクルの結果](#第42サイクルの結果)を参照。 |
 | 43 | 画像プレビューを表示枠に合わせるモードと原寸表示の間で切り替える。 `NSImageView.imageScaling`。 | 完了 | [第43サイクルの結果](#第43サイクルの結果)を参照。 |
-| 44 | スクロール領域内の画像を倍率付きで拡大して確認する。 `NSScrollView.magnification` と倍率の上下限。 | 候補 | 次回は C から拡大して表示範囲が狭くなることと、倍率の上限・リセットを検証する。 |
+| 44 | スクロール領域内の画像を倍率付きで拡大して確認する。 `NSScrollView.magnification` と倍率の上下限。 | 完了 | [第44サイクルの結果](#第44サイクルの結果)を参照。 |
+| 45 | 画像プレビューの右クリックメニューから表示方法を選ぶ。 `NSView.menu` と `NSMenuItem` のターゲット・アクション。 | 候補 | 次回はメニューと項目が保持されること、選んだ項目が C の表示切り替えを呼び出すことを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -399,3 +400,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全36件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中の Fit と Actual Size をクリックし、AppKit の倍率設定が往復して同じ `NSImage` が保持されることを確認した。無効なモードが設定を変えないこともテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第44サイクルの結果
+
+`libcocoa_scroll_view_enable_magnification` は macOS 10.8 以降で、倍率の上下限を設定し、ユーザーの拡大縮小を有効にする。倍率の読み書きはメインスレッドで行い、範囲外の値で表示は変わらない。 [Apple のスクロール倍率リファレンス](https://developer.apple.com/documentation/appkit/nsscrollview/magnification) · [利用例](../examples/image_zoom.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全36件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Zoom In で倍率が上がり、画面に見える文書座標の幅が狭くなることを確認した。上限の4倍を超えず、Reset Zoom で元の表示幅に戻った。表示中の倍率を含まない範囲への変更と、不正な範囲の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。

@@ -45,6 +45,17 @@ int main(void)
     CHECK(CGRectContainsRect(visible_rect(scroll), last));
     CHECK(libcocoa_scroll_view_reveal(scroll, 10, 10, 20, 20));
     CHECK(CGRectContainsRect(visible_rect(scroll), first));
+    CHECK(libcocoa_scroll_view_enable_magnification(scroll, 0.5, 4));
+    CHECK(libcocoa_scroll_view_magnification(scroll) == 1);
+    CHECK(libcocoa_scroll_view_set_magnification(scroll, 2));
+    CHECK(!libcocoa_scroll_view_set_magnification(scroll, 4.1));
+    CHECK(!libcocoa_scroll_view_enable_magnification(scroll, 2, 1));
+    CHECK(libcocoa_scroll_view_magnification(scroll) == 2);
+    CHECK(libcocoa_scroll_view_enable_magnification(scroll, 5, 6));
+    CHECK(libcocoa_scroll_view_magnification(scroll) == 5);
+    CHECK(libcocoa_scroll_view_enable_magnification(scroll, 0.5, 1.25));
+    CHECK(libcocoa_scroll_view_magnification(scroll) == 1.25);
+    CHECK(!libcocoa_scroll_view_set_magnification(scroll, NAN));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
