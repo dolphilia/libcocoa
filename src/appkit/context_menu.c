@@ -57,6 +57,15 @@ bool libcocoa_context_menu_set_item_enabled(libcocoa_ref menu, size_t index, boo
     return true;
 }
 
+bool libcocoa_context_menu_set_item_title(libcocoa_ref menu, size_t index, const char *title)
+{
+    id item = context_menu_item_at(menu, index);
+    id text = item && title ? NSString_stringWithUTF8String(title) : nil;
+    if (!text) return false;
+    ((void (*)(id, SEL, id))objc_msgSend)(item, sel_registerName("setTitle:"), text);
+    return true;
+}
+
 bool libcocoa_view_set_context_menu(libcocoa_ref view, libcocoa_ref menu)
 {
     if (!is_kind_of(view, "NSView") || (menu && !is_kind_of(menu, "NSMenu"))) {

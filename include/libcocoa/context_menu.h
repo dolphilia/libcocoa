@@ -19,6 +19,8 @@ libcocoa_ref libcocoa_context_menu_create(const libcocoa_context_menu_item *item
 /* Sets the enabled state of a zero-based item. Created menus use manual
  * enablement. Native menus with automatic validation return false. */
 bool libcocoa_context_menu_set_item_enabled(libcocoa_ref menu, size_t index, bool enabled);
+/* Copies a UTF-8 title for the given item. Invalid text or index is rejected. */
+bool libcocoa_context_menu_set_item_title(libcocoa_ref menu, size_t index, const char *title);
 /* Main thread. The view retains the menu. Pass NULL to remove it. */
 bool libcocoa_view_set_context_menu(libcocoa_ref view, libcocoa_ref menu);
 

@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -45,6 +46,13 @@ int main(void)
     CHECK(!get_flag(item, sel_registerName("isEnabled")));
     CHECK(libcocoa_context_menu_set_item_enabled(menu, 1, true));
     CHECK(get_flag(item, sel_registerName("isEnabled")));
+    char title[] = "元の大きさ";
+    CHECK(libcocoa_context_menu_set_item_title(menu, 1, title));
+    memset(title, 'x', sizeof(title) - 1);
+    CHECK(!libcocoa_context_menu_set_item_title(menu, 2, "Bad index"));
+    CHECK(!libcocoa_context_menu_set_item_title(menu, 1, "\xff"));
+    id actual = ((id (*)(id, SEL))objc_msgSend)(item, sel_registerName("title"));
+    CHECK(strcmp(NSString_UTF8String(actual), "元の大きさ") == 0);
     libcocoa_release(menu);
     CHECK(view_menu(view));
     ((void (*)(id, SEL, NSInteger))objc_msgSend)(view_menu(view), sel_registerName("performActionForItemAtIndex:"), 1);

@@ -200,7 +200,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 133 | タブを番号で削除する。対象は `NSTabView.removeTabViewItem:`。 | 完了 | [第133サイクルの結果](#第133サイクルの結果)を参照。 |
 | 134 | ポップオーバーのアニメーションを切り替える。対象は `NSPopover.animates`。 | 完了 | [第134サイクルの結果](#第134サイクルの結果)を参照。 |
 | 135 | 右クリックメニューの項目を有効・無効にする。対象は `NSMenuItem.enabled`。 | 完了 | [第135サイクルの結果](#第135サイクルの結果)を参照。 |
-| 136 | 右クリックメニューの項目名を変更する。対象は `NSMenuItem.title`。 | 候補 | タイトルを切り替えても同じ項目から画像の表示方法を変更できることを確認する。 |
+| 136 | 右クリックメニューの項目名を変更する。対象は `NSMenuItem.title`。 | 完了 | [第136サイクルの結果](#第136サイクルの結果)を参照。 |
+| 137 | コントロールをコンパクトな表示に切り替える。対象は `NSControl.controlSize`。 | 候補 | 実際のウィンドウで標準と小型表示を切り替え、従来の操作が使えることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1144,3 +1145,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。画像の表示方法に応じて現在の項目が無効になることを確認した。AppKit のキー操作で有効な項目を実行し、無効になった同じ項目が次の入力を受け付けないことを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第136サイクルの結果
+
+`libcocoa_context_menu_set_item_title` は選んだ番号のメニュー項目に UTF-8 のタイトルをコピーする。アクションの登録は保持する。 [AppKit のメニュー項目タイトル](https://developer.apple.com/documentation/appkit/nsmenuitem/title) · [利用例](../examples/image_preview.c) · [テスト](../tests/context_menu.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Descriptive Menu で右クリックメニューの項目名を更新し、同じ項目から原寸へ切り替えられることを確認した。無効なタイトルや範囲外の番号を与えても変更されない。 旧版 macOS と Intel 実機は実行未確認。
