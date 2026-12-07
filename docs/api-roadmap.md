@@ -93,7 +93,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 36 | 横並びのセグメントから表示単位を切り替える。 `NSSegmentedControl`。 | 完了 | [第36サイクルの結果](#第36サイクルの結果)を参照。 |
 | 37 | 使用量を通常・警告・危険のしきい値付きで表示する。 `NSLevelIndicator` の連続容量スタイル。 | 完了 | [第37サイクルの結果](#第37サイクルの結果)を参照。 |
 | 38 | ローカル時刻で日時を編集し、C で絶対時刻として取得する。 `NSDatePicker` と `CFDate`。 | 完了 | [第38サイクルの結果](#第38サイクルの結果)を参照。 |
-| 39 | ファイルパスを階層ごとに表示し、クリックした構成要素の URL を C に渡す。 `NSPathControl` と `clickedPathItem`。 | 候補 | 次回はファイル URL の設定と解除、階層をクリックしたときの C コールバックを確認する。 |
+| 39 | ファイルパスを階層ごとに表示し、クリックした構成要素の URL を C に渡す。 `NSPathControl` と `clickedPathItem`。 | 完了 | [第39サイクルの結果](#第39サイクルの結果)を参照。 |
+| 40 | 設定が未保存かをウィンドウの標準インジケータに反映する。 `NSWindow.documentEdited`。 | 候補 | 次回は C の設定画面で値を変更し、保存が成功した時だけウィンドウの未保存状態が解除されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -358,3 +359,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全32件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。画面のピッカーに既知の日時を設定し、Read UTC を押すと `2001-01-02 02:03:04 UTC` と表示され、Quit で終了した。基準日より前の値、小数秒、非有限値の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第39サイクルの結果
+
+`libcocoa_path_control_create` は macOS 10.10 以降で、ファイル URL の階層を示す所有参照の `NSPathControl` を返す。メインスレッドで URL と C コールバックを設定できる。コールバック中に `libcocoa_path_control_clicked_file` から借用 URL を取得する。 [Apple のパスコントロールリファレンス](https://developer.apple.com/documentation/appkit/nspathcontrol) · [利用例](../examples/path_components.c) · [テスト](../tests/path_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全33件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示した `/Applications` の親階層と末尾をマウスイベントでクリックし、対応するパスが C のコールバックを経由して画面に表示され、Quit で終了することを確認した。ファイル URL の設定と消去、無効な URL の拒否、コールバック解除もテストした。 旧版 macOS と Intel 実機は実行未確認。

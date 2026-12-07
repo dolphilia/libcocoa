@@ -50,6 +50,11 @@ target_link_libraries(libcocoa_date_picker PRIVATE libcocoa)
 add_test(NAME libcocoa_date_picker COMMAND libcocoa_date_picker)
 set_tests_properties(libcocoa_date_picker PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_path_control path_control.c)
+target_link_libraries(libcocoa_path_control PRIVATE libcocoa)
+add_test(NAME libcocoa_path_control COMMAND libcocoa_path_control)
+set_tests_properties(libcocoa_path_control PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_slider slider.c)
 target_link_libraries(libcocoa_slider PRIVATE libcocoa)
 add_test(NAME libcocoa_slider COMMAND libcocoa_slider)

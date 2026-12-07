@@ -135,6 +135,7 @@ libcocoa/
 ./build/examples/spinner_status
 ./build/examples/capacity_level
 ./build/examples/date_choice
+./build/examples/path_components PATH
 ./build/examples/slider_progress
 ./build/examples/stepper_quantity
 ./build/examples/segment_units
@@ -185,6 +186,8 @@ libcocoa/
 `capacity_level` はスライダーで選んだ使用量を Apply Usage で反映します。70% と 90% が警告と危険のしきい値です。
 
 `date_choice` はローカル時刻で日時を選び、Read UTC で UTC に換算して表示します。
+
+`path_components` はファイルパスを階層ごとに表示します。任意の階層をクリックすると、その構成要素のパスを表示します。
 
 `slider_progress` はスライダーで選んだ値を Apply で進捗バーに反映します。
 

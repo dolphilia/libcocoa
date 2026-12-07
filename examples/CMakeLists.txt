@@ -40,6 +40,9 @@ target_link_libraries(capacity_level PRIVATE libcocoa)
 add_executable(date_choice date_choice.c)
 target_link_libraries(date_choice PRIVATE libcocoa)
 
+add_executable(path_components path_components.c)
+target_link_libraries(path_components PRIVATE libcocoa)
+
 add_executable(slider_progress slider_progress.c)
 target_link_libraries(slider_progress PRIVATE libcocoa)
 
