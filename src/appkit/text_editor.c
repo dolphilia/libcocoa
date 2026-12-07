@@ -185,3 +185,10 @@ bool libcocoa_text_editor_import_utf8_file(libcocoa_ref editor, libcocoa_ref fil
     libcocoa_release((libcocoa_ref)text);
     return true;
 }
+
+bool libcocoa_text_editor_save_utf8_file(libcocoa_ref editor, libcocoa_ref file_url)
+{
+    return is_text_view(editor) && is_file_url(file_url) &&
+        ((BOOL (*)(id, SEL, id, BOOL, NSUInteger, id *))objc_msgSend)((id)editor_string(editor),
+            sel_registerName("writeToURL:atomically:encoding:error:"), (id)file_url, YES, utf8_encoding, NULL);
+}

@@ -24,6 +24,13 @@ static void reload(void *context)
     }
 }
 
+static void save(void *context)
+{
+    Example *example = context;
+    bool saved = libcocoa_text_editor_save_utf8_file(example->editor, example->file);
+    libcocoa_control_text(example->feedback, saved ? "Saved" : "Could not save the file");
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -33,17 +40,19 @@ static void start(void *context)
     example->scroll = libcocoa_text_editor_create(&example->editor);
     example->feedback = libcocoa_control_label("");
     libcocoa_ref button = libcocoa_control_button("Reload", reload, example);
-    if (!example->file || !example->window || !example->scroll || !example->feedback || !button) {
+    libcocoa_ref save_button = libcocoa_control_button("Save", save, example);
+    if (!example->file || !example->window || !example->scroll || !example->feedback || !button || !save_button) {
         fputs("Could not create the text file window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {button, example->feedback};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
+    const libcocoa_ref controls[] = {button, save_button, example->feedback};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
     libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_release(button);
+    libcocoa_release(save_button);
     libcocoa_window_set_represented_file(example->window, example->file);
-    libcocoa_window_minimum(example->window, 300, 150);
+    libcocoa_window_minimum(example->window, 350, 150);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->editor);

@@ -36,6 +36,9 @@ bool libcocoa_text_editor_replace_selection(libcocoa_ref editor, const char *rep
 /* Main thread. Reads a UTF-8 file URL and submits its contents as an edit
  * replacing the entire buffer. Read and decoding errors leave it untouched. */
 bool libcocoa_text_editor_import_utf8_file(libcocoa_ref editor, libcocoa_ref file_url);
+/* Main thread. Writes the current buffer as UTF-8 to a local file URL,
+ * requesting an atomic replacement. Returns false if writing fails. */
+bool libcocoa_text_editor_save_utf8_file(libcocoa_ref editor, libcocoa_ref file_url);
 
 #ifdef __cplusplus
 }

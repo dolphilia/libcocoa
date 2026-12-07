@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #define CHECK(condition) do { \
@@ -42,6 +43,18 @@ int main(void)
     CHECK(!libcocoa_text_editor_import_utf8_file(editor, web));
     CHECK(unlink(malformed) == 0);
     CHECK(libcocoa_string_equal(current_text(editor), libcocoa_string_from_utf8(contents)));
+    CHECK(!libcocoa_text_editor_save_utf8_file(editor, web));
+    CHECK(libcocoa_text_editor_save_utf8_file(editor, file));
+    FILE *saved = fopen(path, "rb");
+    CHECK(saved);
+    char bytes[sizeof(contents)];
+    CHECK(fread(bytes, 1, sizeof(bytes), saved) == sizeof(contents) - 1);
+    CHECK(feof(saved) && fclose(saved) == 0 && memcmp(bytes, contents, sizeof(contents) - 1) == 0);
+    CHECK(unlink(path) == 0);
+    char folder[] = "/tmp/libcocoa-text-folder.XXXXXX";
+    CHECK(mkdtemp(folder));
+    CHECK(!libcocoa_text_editor_save_utf8_file(editor, libcocoa_url_from_path(libcocoa_string_from_utf8(folder))));
+    CHECK(rmdir(folder) == 0);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
