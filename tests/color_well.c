@@ -24,6 +24,18 @@ int main(void)
     CHECK(!libcocoa_color_well_create((libcocoa_rgba){NAN, 0, 0, 1}));
     libcocoa_ref well = libcocoa_color_well_create((libcocoa_rgba){0.125, 0.375, 0.75, 0.5});
     CHECK(well);
+    CHECK(!libcocoa_color_well_set_supports_alpha(NULL, true));
+    SEL alpha_support = sel_registerName("supportsAlpha");
+    if (class_getInstanceMethod(object_getClass((id)well), alpha_support)) {
+        BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+        CHECK(libcocoa_color_well_set_supports_alpha(well, false));
+        CHECK(!get_flag((id)well, alpha_support));
+        CHECK(libcocoa_color_well_set_supports_alpha(well, true));
+        Class color_class = ObjC_getClass("NSColor");
+        if (!get_flag((id)color_class, sel_registerName("ignoresAlpha"))) CHECK(get_flag((id)well, alpha_support));
+    } else {
+        CHECK(!libcocoa_color_well_set_supports_alpha(well, true));
+    }
     libcocoa_rgba color;
     CHECK(!libcocoa_color_well_get_rgba(well, NULL));
     CHECK(!libcocoa_color_well_set_rgba(well, (libcocoa_rgba){0, 0, 0, 1.5}));

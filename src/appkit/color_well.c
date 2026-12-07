@@ -59,6 +59,14 @@ bool libcocoa_color_well_set_rgba(libcocoa_ref well, libcocoa_rgba color)
     return true;
 }
 
+bool libcocoa_color_well_set_supports_alpha(libcocoa_ref well, bool supports_alpha)
+{
+    SEL set = sel_registerName("setSupportsAlpha:");
+    if (!is_color_well(well) || !class_getInstanceMethod(object_getClass((id)well), set)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)well, set, supports_alpha);
+    return true;
+}
+
 bool libcocoa_color_well_get_rgba(libcocoa_ref well, libcocoa_rgba *color)
 {
     if (!color || !is_color_well(well)) {

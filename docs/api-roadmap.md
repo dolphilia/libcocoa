@@ -213,7 +213,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 146 | 表の行の間隔を設定する。対象は `NSTableView.intercellSpacing`。 | 完了 | [第146サイクルの結果](#第146サイクルの結果)を参照。 |
 | 147 | 日時ピッカーの表示タイムゾーンを明示する。対象は `NSDatePicker.timeZone`。 | 完了 | [第147サイクルの結果](#第147サイクルの結果)を参照。 |
 | 148 | 画像ビューでアニメーション GIF の自動再生を切り替える。対象は `NSImageView.animates`。 | 完了 | [第148サイクルの結果](#第148サイクルの結果)を参照。 |
-| 149 | 色見本のカラーパネルで透明度を選べるようにする。対象は `NSColorWell.supportsAlpha`。 | 候補 | macOS 14 以降で透明度の設定を切り替え、色見本のカラーパネルを開いて確認する。 |
+| 149 | 色見本のカラーパネルで透明度を選べるようにする。対象は `NSColorWell.supportsAlpha`。 | 完了 | [第149サイクルの結果](#第149サイクルの結果)を参照。 |
+| 150 | ファイル選択・保存シートに隠しファイルを表示する。対象は `NSSavePanel.showsHiddenFiles`。 | 候補 | シートごとに表示設定を渡し、確定とキャンセルの応答を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1248,3 +1249,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。異なる色の2フレームを持つ GIF を使い、Animate GIF のオンでフレームが切り替わり、オフで止まることを確認した。同じ画像を再読み込みせずに自動再生を再開できる。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第149サイクルの結果
+
+`libcocoa_color_well_set_supports_alpha` は macOS 14 以降で色見本のカラーパネルに透明度の調整を表示できる。アプリ全体で透明度を無効にしている場合は AppKit がその設定を優先する。 [AppKit の色見本の透明度](https://developer.apple.com/documentation/appkit/nscolorwell/supportsalpha) · [利用例](../examples/color_sample.c) · [テスト](../tests/color_well.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。色見本のカラーパネルを開いて Allow Opacity に応じて透明度の設定が切り替わることを確認した。既存の sRGB RGBA 読み書きとアクションの呼び出しもテストした。 旧版 macOS と Intel 実機は実行未確認。
