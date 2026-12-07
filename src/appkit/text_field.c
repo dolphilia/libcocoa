@@ -52,6 +52,22 @@ bool libcocoa_entry_set_submit_callback(libcocoa_ref field, libcocoa_callback ca
     return true;
 }
 
+bool libcocoa_entry_set_read_only(libcocoa_ref field, bool read_only)
+{
+    if (!is_entry(field)) return false;
+    id native = (id)field;
+    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    if (read_only && get(native, sel_registerName("currentEditor"))) {
+        id window = get(native, sel_registerName("window"));
+        BOOL resigned = ((BOOL (*)(id, SEL, id))objc_msgSend)(window, sel_registerName("makeFirstResponder:"), nil);
+        if (!resigned) return false;
+    }
+    void (*set_flag)(id, SEL, BOOL) = (void (*)(id, SEL, BOOL))objc_msgSend;
+    set_flag(native, sel_registerName("setEditable:"), !read_only);
+    set_flag(native, sel_registerName("setSelectable:"), YES);
+    return true;
+}
+
 static id createTextField(SEL selector, id value) {
     id cls = (id)objc_getClass("NSTextField");
     SEL responds = sel_registerName("respondsToSelector:");

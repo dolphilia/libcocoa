@@ -56,6 +56,13 @@ int main(void)
     SEL is_enabled = sel_registerName("isEnabled");
     CHECK(!enabled((id)field, is_enabled));
     CHECK(libcocoa_control_set_enabled(field, true) && enabled((id)field, is_enabled));
+    SEL editable = sel_registerName("isEditable");
+    SEL selectable = sel_registerName("isSelectable");
+    CHECK(!libcocoa_entry_set_read_only(secure, true));
+    CHECK(libcocoa_entry_set_read_only(field, true));
+    CHECK(!enabled((id)field, editable) && enabled((id)field, selectable));
+    CHECK(libcocoa_entry_set_read_only(field, false));
+    CHECK(enabled((id)field, editable) && enabled((id)field, selectable));
     Change change = {.field = field};
     CHECK(!libcocoa_entry_set_change_callback(secure, change_once, &change));
     CHECK(libcocoa_entry_set_change_callback(field, change_once, &change));

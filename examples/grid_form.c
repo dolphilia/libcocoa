@@ -12,6 +12,8 @@ typedef struct {
     libcocoa_ref email;
     libcocoa_ref status;
     libcocoa_ref preview;
+    libcocoa_ref clear;
+    libcocoa_ref review;
 } Example;
 
 static void preview_email(void *context)
@@ -42,10 +44,19 @@ static void clear_form(void *context)
     mark_email_edit(example);
 }
 
+static void change_review_mode(void *context)
+{
+    Example *example = context;
+    bool reviewing = libcocoa_checkbox_checked(example->review);
+    libcocoa_entry_set_read_only(example->name, reviewing);
+    libcocoa_entry_set_read_only(example->email, reviewing);
+    libcocoa_control_set_enabled(example->clear, !reviewing);
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 380, 185, "Contact Form");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 380, 220, "Contact Form");
     example->name = libcocoa_control_entry("Your name", 170);
     example->email = libcocoa_control_entry("name@example.com", 170);
     example->status = libcocoa_control_label("");
@@ -55,26 +66,26 @@ static void start(void *context)
     };
     libcocoa_ref grid = libcocoa_grid_create(2, 2, cells, 10, 12);
     example->preview = libcocoa_control_button("Preview Email", preview_email, example);
-    libcocoa_ref clear = libcocoa_control_button("Clear Form", clear_form, example);
-    if (!example->window || !grid || !example->preview || !clear || !example->status ||
+    example->clear = libcocoa_control_button("Clear Form", clear_form, example);
+    example->review = libcocoa_control_checkbox("Review Only", false, change_review_mode, example);
+    if (!example->window || !grid || !example->preview || !example->clear || !example->review || !example->status ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example) ||
         !libcocoa_entry_set_submit_callback(example->email, preview_email, example)) {
         fputs("Could not create the contact form.\n", stderr);
         exit(EXIT_FAILURE);
     }
     mark_email_edit(example);
-    const libcocoa_ref buttons[] = {example->preview, clear};
+    const libcocoa_ref buttons[] = {example->preview, example->clear};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 2);
-    const libcocoa_ref items[] = {grid, actions, example->status};
-    libcocoa_ref body = libcocoa_stack_create(true, 8, items, 3);
+    const libcocoa_ref items[] = {grid, actions, example->review, example->status};
+    libcocoa_ref body = libcocoa_stack_create(true, 8, items, 4);
     libcocoa_window_layout(example->window, body, NULL, 12, 0);
     libcocoa_release(body);
     libcocoa_release(actions);
     libcocoa_release(cells[0]);
     libcocoa_release(cells[2]);
     libcocoa_release(grid);
-    libcocoa_release(clear);
-    libcocoa_window_minimum(example->window, 320, 165);
+    libcocoa_window_minimum(example->window, 320, 200);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -89,6 +100,8 @@ static void shutdown(void *context)
     libcocoa_release(example->email);
     libcocoa_release(example->status);
     libcocoa_release(example->preview);
+    libcocoa_release(example->clear);
+    libcocoa_release(example->review);
 }
 
 int main(void)

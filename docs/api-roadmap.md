@@ -170,7 +170,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 104 | 通常の入力欄をユーザーが編集したときに C に知らせる。対象は `NSControlTextDidChangeNotification`。 | 完了 | [第104サイクルの結果](#第104サイクルの結果)を参照。 |
 | 105 | 入力内容があるときだけフォームの操作を有効にする。対象は `NSControl.enabled`。 | 完了 | [第105サイクルの結果](#第105サイクルの結果)を参照。 |
 | 106 | 入力欄で Return を押して確定した操作を C に通知する。対象は `NSTextField` のターゲット・アクションと `sendsActionOnEndEditing`。 | 完了 | [第106サイクルの結果](#第106サイクルの結果)を参照。 |
-| 107 | フォームを内容が選択できる読み取り専用の状態に切り替える。対象は `NSTextField.editable` と `selectable`。 | 候補 | 次回は編集中に切り替えても入力を保持し、読み取り専用で選択でき、解除後に再編集できることを確認する。 |
+| 107 | フォームを内容が選択できる読み取り専用の状態に切り替える。対象は `NSTextField.editable` と `selectable`。 | 完了 | [第107サイクルの結果](#第107サイクルの結果)を参照。 |
+| 108 | フォームの用途に合わせて空欄の入力例を切り替える。対象は `NSTextField.placeholderString`。 | 候補 | 次回は編集内容を保持して入力例を切り替え、空欄になったときに新しい入力例が設定されていることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -911,3 +912,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄から氏名欄にフォーカスを移してもプレビューが更新されず、メール欄で Return を押すと値が表示された。解除後の Return と編集通知からは確定コールバックが呼ばれないことを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第107サイクルの結果
+
+`libcocoa_entry_set_read_only` は入力欄を読み取り専用に切り替え、テキスト選択は使える状態に保つ。編集中の切り替えは AppKit の編集終了処理を経由する。 [編集可能状態](https://developer.apple.com/documentation/appkit/nstextfield/iseditable) · [選択可能状態](https://developer.apple.com/documentation/appkit/nstextfield/isselectable) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。編集中に Review Only へ切り替えても入力値が保持され、読み取り専用のフィールドエディタでテキストを選択できた。解除後に再編集できることも確認した。 旧版 macOS と Intel 実機は実行未確認。

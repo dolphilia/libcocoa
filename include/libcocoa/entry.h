@@ -24,6 +24,10 @@ bool libcocoa_entry_set_change_callback(libcocoa_ref field, libcocoa_callback ca
  * ends the edit. Keep context alive while registered and until any current
  * callback returns. Pass NULL to clear. */
 bool libcocoa_entry_set_submit_callback(libcocoa_ref field, libcocoa_callback callback, void *context);
+/* Changes whether the user can edit the text while keeping it selectable.
+ * Switching to read-only ends a current edit and returns false if AppKit
+ * refuses to end it. Programmatic writes remain available. */
+bool libcocoa_entry_set_read_only(libcocoa_ref field, bool read_only);
 
 #ifdef __cplusplus
 }
