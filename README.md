@@ -127,6 +127,7 @@ libcocoa/
 ./build/examples/table_rows
 ./build/examples/inset_view
 ./build/examples/pasteboard_text
+./build/examples/pasteboard_files PATH [PATH ...]
 ./build/examples/open_location 'file:///Applications'
 ./build/examples/open_in_app APP_PATH ABSOLUTE_URL [ABSOLUTE_URL ...]
 ./build/examples/open_file
@@ -143,6 +144,8 @@ libcocoa/
 `inset_view` は `libcocoa_view_attach_inset` で一覧をウィンドウの内側に配置します。ウィンドウをリサイズしても、上・右・下・左の余白はそれぞれ 24・32・40・16 ポイントです。関数自体は macOS 10.11 以降、一覧を使うサンプルは macOS 10.12 以降で実行できます。
 
 `pasteboard_text` は引数なしで専用のペーストボードに日本語・絵文字・改行を含むテキストを書き、読み戻して端末に出力します。`pasteboard_text copy "文字列"` はシステムのクリップボードを置き換え、`pasteboard_text paste` は保存されたプレーンテキストをそのまま出力します。
+
+`pasteboard_files` は指定したパスをファイル URL として専用のペーストボードに書き、同じ順序で読み戻します。
 
 `open_location` は引数に指定した絶対 URL を既定のアプリで開きます。`libcocoa_workspace_open_url` に渡す URL は `libcocoa_url_from_string` または `libcocoa_url_from_path` で作成できます。サンプルの終了コードは成功時に 0、開けなかった場合に 1 です。`--handler` を付けると、起動せずに既定アプリのパスを出力します。
 

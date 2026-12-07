@@ -51,11 +51,43 @@ static int testText(libcocoa_ref board) {
     return EXIT_SUCCESS;
 }
 
+static int testFiles(libcocoa_ref board) {
+    libcocoa_ref first = libcocoa_url_from_path(libcocoa_string_from_utf8("/tmp/first file"));
+    libcocoa_ref last = libcocoa_url_from_path(libcocoa_string_from_utf8("/tmp/日本語"));
+    libcocoa_ref web = libcocoa_url_from_string(libcocoa_string_from_utf8("https://example.invalid/"));
+    const libcocoa_ref files[] = {first, last};
+    libcocoa_ref urls = libcocoa_array_create(files, 2);
+    CHECK(libcocoa_pasteboard_read_file_urls(NULL) == NULL);
+    CHECK(libcocoa_array_count(libcocoa_pasteboard_read_file_urls(board)) == 0);
+    CHECK(libcocoa_pasteboard_write_file_urls(board, urls));
+    libcocoa_ref result = libcocoa_pasteboard_read_file_urls(board);
+    CHECK(libcocoa_array_count(result) == 2);
+    CHECK(libcocoa_string_equal(libcocoa_url_path(libcocoa_array_at(result, 0)), libcocoa_url_path(first)));
+    CHECK(libcocoa_string_equal(libcocoa_url_path(libcocoa_array_at(result, 1)), libcocoa_url_path(last)));
+
+    int64_t change = libcocoa_pasteboard_change_count(board);
+    const libcocoa_ref mixed[] = {first, web, last};
+    libcocoa_ref items = libcocoa_array_create(mixed, 3);
+    CHECK(!libcocoa_pasteboard_write_file_urls(board, items));
+    CHECK(!libcocoa_pasteboard_write_file_urls(board, libcocoa_array_create(NULL, 0)));
+    CHECK(libcocoa_pasteboard_change_count(board) == change);
+    libcocoa_pasteboard_clear(board);
+    CHECK(libcocoa_pasteboard_write(board, items));
+    result = libcocoa_pasteboard_read_file_urls(board);
+    CHECK(libcocoa_array_count(result) == 2);
+    CHECK(libcocoa_string_equal(libcocoa_url_path(libcocoa_array_at(result, 0)), libcocoa_url_path(first)));
+    CHECK(libcocoa_string_equal(libcocoa_url_path(libcocoa_array_at(result, 1)), libcocoa_url_path(last)));
+    return EXIT_SUCCESS;
+}
+
 int main(void) {
     libcocoa_ref pool = libcocoa_pool_create();
     libcocoa_ref board = libcocoa_pasteboard_unique();
     CHECK(board != NULL);
     int result = testText(board);
+    if (result == EXIT_SUCCESS) {
+        result = testFiles(board);
+    }
     libcocoa_pasteboard_release_globally(board);
     libcocoa_pool_drain(pool);
     return result;

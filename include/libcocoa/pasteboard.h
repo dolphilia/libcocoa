@@ -31,6 +31,13 @@ libcocoa_ref libcocoa_pasteboard_read_text(libcocoa_ref board);
  * failure after clearing can leave the board empty. */
 bool libcocoa_pasteboard_write_text(libcocoa_ref board, const char *text);
 
+/* macOS 10.6+. Returns an unowned array of file NSURLs in pasteboard order,
+ * which may be empty, or NULL if reading fails. */
+libcocoa_ref libcocoa_pasteboard_read_file_urls(libcocoa_ref board);
+/* Replaces the board with a nonempty NSArray of file NSURLs. Invalid input
+ * leaves the board untouched. A write failure after clearing can leave it empty. */
+bool libcocoa_pasteboard_write_file_urls(libcocoa_ref board, libcocoa_ref urls);
+
 #ifdef __cplusplus
 }
 #endif

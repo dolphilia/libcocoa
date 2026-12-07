@@ -19,6 +19,9 @@ target_link_libraries(inset_view PRIVATE libcocoa)
 add_executable(pasteboard_text pasteboard_text.c)
 target_link_libraries(pasteboard_text PRIVATE libcocoa)
 
+add_executable(pasteboard_files pasteboard_files.c)
+target_link_libraries(pasteboard_files PRIVATE libcocoa)
+
 add_executable(open_location open_location.c)
 target_link_libraries(open_location PRIVATE libcocoa)
 

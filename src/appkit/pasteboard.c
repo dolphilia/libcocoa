@@ -4,6 +4,7 @@
 /* AppKit owns the string constant, which also guarantees a framework reference. */
 extern id const NSPasteboardTypeFileURL;
 extern id const NSPasteboardTypeString;
+extern id const NSPasteboardURLReadingFileURLsOnlyKey;
 
 static libcocoa_ref object_get(libcocoa_ref object, const char *name)
 {
@@ -92,4 +93,43 @@ bool libcocoa_pasteboard_write_text(libcocoa_ref board, const char *text)
     }
     libcocoa_pasteboard_clear(board);
     return libcocoa_pasteboard_write(board, items);
+}
+
+libcocoa_ref libcocoa_pasteboard_read_file_urls(libcocoa_ref board)
+{
+    if (!board) {
+        return NULL;
+    }
+    const libcocoa_ref url_class = libcocoa_class_named("NSURL");
+    libcocoa_ref classes = libcocoa_array_create(&url_class, 1);
+    id options = ((id (*)(Class, SEL, id, id))objc_msgSend)(
+        objc_getClass("NSDictionary"), sel_registerName("dictionaryWithObject:forKey:"),
+        (id)kCFBooleanTrue, NSPasteboardURLReadingFileURLsOnlyKey);
+    return (libcocoa_ref)((id (*)(id, SEL, id, id))objc_msgSend)(
+        (id)board, sel_registerName("readObjectsForClasses:options:"), (id)classes, options);
+}
+
+static bool is_kind_of(libcocoa_ref object, Class cls)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)object, sel_registerName("isKindOfClass:"), cls);
+}
+
+bool libcocoa_pasteboard_write_file_urls(libcocoa_ref board, libcocoa_ref urls)
+{
+    if (!board || !is_kind_of(urls, objc_getClass("NSArray"))) {
+        return false;
+    }
+    size_t count = libcocoa_array_count(urls);
+    if (count == 0) {
+        return false;
+    }
+    Class url_class = objc_getClass("NSURL");
+    for (size_t index = 0; index < count; ++index) {
+        libcocoa_ref url = libcocoa_array_at(urls, index);
+        if (!is_kind_of(url, url_class) || !libcocoa_url_is_file(url)) {
+            return false;
+        }
+    }
+    libcocoa_pasteboard_clear(board);
+    return libcocoa_pasteboard_write(board, urls);
 }

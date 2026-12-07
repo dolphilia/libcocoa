@@ -60,7 +60,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 10 | C から既定のアプリで URL を開く。`NSWorkspace` の `sharedWorkspace` と `openURL:`。 | 完了 | [第10サイクルの結果](#第10サイクルの結果)を参照。 |
 | 11 | URL を開くアプリを指定し、処理結果を C で受け取る。`openURLs:withApplicationAtURL:configuration:completionHandler:`。 | 完了 | [第11サイクルの結果](#第11サイクルの結果)を参照。 |
 | 12 | URL を開く既定のアプリを起動前に調べる。`URLForApplicationToOpenURL:`。 | 完了 | [第12サイクルの結果](#第12サイクルの結果)を参照。 |
-| 13 | 一つ以上のファイル URL をペーストボードから受け渡す。`readObjectsForClasses:options:` と `NSPasteboardURLReadingFileURLsOnlyKey`。 | 候補 | 次回は URL の項目順、ファイル URL の絞り込み、所有権を調べ、専用ペーストボードで往復を確認する。 |
+| 13 | 一つ以上のファイル URL をペーストボードから受け渡す。`readObjectsForClasses:options:` と `NSPasteboardURLReadingFileURLsOnlyKey`。 | 完了 | [第13サイクルの結果](#第13サイクルの結果)を参照。 |
+| 14 | 表示中のテーブルの文字列行をまとめて入れ替える。`NSTableView.reloadData` と `deselectAll:`。 | 候補 | 次回はデータソースと選択状態の更新順序を確認し、行数が減る場合と空の一覧への切り替えを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -143,3 +144,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と空白を含む一時ファイルについて TextEdit.app の実在するパスが得られ、存在しないファイルと相対 URL では失敗を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第13サイクルの結果
+
+`libcocoa_pasteboard_read_file_urls` と `libcocoa_pasteboard_write_file_urls` を追加した。メインスレッドで macOS 10.6 以降の型付き読み取りを使い、ファイル URL のみを順に含む借用配列を返す。書き込みは全項目を確認してからボードを置き換える。 [Apple のペーストボード読み取りリファレンス](https://developer.apple.com/documentation/appkit/nspasteboard/readobjects(forclasses:options:)) · [利用例](../examples/pasteboard_files.c) · [テスト](../tests/pasteboard_text.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全11件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。専用ペーストボードで、空白と日本語を含む二つのパスの往復、項目の順序、一般の URL が混在する場合の絞り込み、不正な書き込みが既存内容を保持することを確認した。 旧版 macOS と Intel 実機は実行未確認。
