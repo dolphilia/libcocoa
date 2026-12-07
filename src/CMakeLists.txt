@@ -9,6 +9,7 @@ set(LIBCOCOA_SOURCES
     appkit/windows.m
     appkit/view.c
     appkit/stack_view.c
+    appkit/table_view.c
     appkit/control.c
     appkit/drawing.c
     appkit/raster_view.m

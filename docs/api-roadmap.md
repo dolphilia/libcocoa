@@ -11,6 +11,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
+| [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧を表示し、単一行の選択と選択解除を C から扱う。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダ、単一ファイルの選択、初期ファイル名を設定し、モーダル応答と選択した URL を取得。パスを C のバッファへコピー。 |
 | [メニュー](../include/libcocoa/appkit/menu.h)と[アラート](../include/libcocoa/appkit/alert.h) | アプリケーションメニューと項目の生成、モーダルアラートの表示、選択結果の取得。 |
@@ -51,7 +52,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 4 | 保存先を選ぶ。`NSSavePanel` の初期ファイル名と選択した URL。 | 完了 | [第4サイクルの結果](#第4サイクルの結果)を参照。 |
 | 5 | コントロールを縦横に並べる。`NSStackView`、並びの方向、間隔。 | 完了 | [第5サイクルの結果](#第5サイクルの結果)を参照。 |
 | 6 | 独自のデリゲートを持つアプリでも、終了を C に通知する。`NSApplicationWillTerminateNotification`。 | 完了 | [第6サイクルの結果](#第6サイクルの結果)を参照。 |
-| 7 | C の文字列一覧を表示し、選択した行の番号を取得する。`NSTableView`、`NSTableViewDataSource`、`NSTableViewDelegate`。 | 候補 | 次回は SDK で `numberOfRowsInTableView:`、`tableView:viewForTableColumn:row:`、`selectedRow` の型と所有権を確認し、1列の一覧で選択と選択解除を検証する。 |
+| 7 | C の文字列一覧を表示し、選択した行の番号を取得する。`NSTableView`、`NSTableViewDataSource`、`NSTableViewDelegate`。 | 完了 | [第7サイクルの結果](#第7サイクルの結果)を参照。 |
+| 8 | 親ビューの四辺から指定した余白を保って子ビューを配置する。`NSLayoutAnchor` と `NSLayoutConstraint`。 | 候補 | 次回は制約の取り付けと取り外しを SDK で確認し、親のリサイズ後も異なる四辺の余白を維持できるか検証する。 |
 
 ## 初回サイクルの結果
 
@@ -92,3 +94,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3 と macOS 15.5 SDK で、`-DCMAKE_OSX_ARCHITECTURES='arm64;x86_64'` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全7件が通過し、同じ7本を `arch -x86_64` でも実行した。ライフサイクルテストでは通知名と通知元の絞り込み、複数の購読、明示的な解除とコールバック内の解除、既存デリゲートとの併用を確認した。
 - `cmake --install` でインストールし、別の CMake プロジェクトで `find_package(libcocoa CONFIG REQUIRED)` から `simple_window` とライフサイクルテストをリンクした。インストール済みライブラリとサンプルのソースを使ったデスクトップ検証では、最初の Quit をデリゲートが取り消すと通知なしでウィンドウが表示され続けた。ウィンドウを閉じてから次の Quit を承認すると、デリゲートと C の購読コールバックが各1回呼ばれ、終了コードは 0 だった。Apple Silicon と Rosetta の両方で確認した。旧版 macOS と Intel 実機は実行未確認。
+
+## 第7サイクルの結果
+
+`libcocoa_table_create` が UTF-8 の行をコピーし、所有参照としてスクロールビューを返す。C で登録したデータソースとデリゲートが `NSInteger` の行番号を使い、AppKit のビューを返す。ラベルの生成には macOS 10.12 以降が必要。メインスレッドで使い、選択行は0始まり、未選択は `-1` で表す。 [Apple のセルビュー取得リファレンス](https://developer.apple.com/documentation/appkit/nstableviewdelegate/tableview(_:viewfor:row:)) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3 と macOS 15.5 SDK で、`arm64;x86_64` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全8件が通過し、同じ8本を `arch -x86_64` でも実行した。テストではコピー後の文字列、空の一覧、無効な UTF-8、行の選択と解除、範囲外の指定を確認した。
+- `cmake --install` の後、別の CMake プロジェクトから `find_package(libcocoa CONFIG REQUIRED)` で利用例とテストをリンクした。Apple Silicon と Rosetta の両方で同じサンプルを使い、表示された文字列、マウスによる行選択、選択解除、Print Selection の出力、Quit を確認した。macOS 10.12 と Intel 実機は実行未確認。

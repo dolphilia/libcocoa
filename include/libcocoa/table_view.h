@@ -1,0 +1,25 @@
+#ifndef LIBCOCOA_TABLE_VIEW_H
+#define LIBCOCOA_TABLE_VIEW_H
+
+#include "native.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Main thread, macOS 10.12+. Returns an owned scrollable single-column
+ * view. It copies the UTF-8 rows; NULL rows is valid when count is zero.
+ * Returns NULL for invalid input or if the view cannot be created. */
+libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count);
+
+/* Zero-based row index, or -1 when there is no selection. */
+ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table);
+/* Pass -1 to clear selection. An out-of-range row returns false and
+ * leaves the selection unchanged. */
+bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

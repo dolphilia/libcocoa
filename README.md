@@ -16,6 +16,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | --- | --- |
 | 起動・ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
+| 文字列の一覧表示と行選択 | `table_view.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
@@ -122,6 +123,7 @@ libcocoa/
 ./build/examples/simple_window
 ./build/examples/button_example
 ./build/examples/text_input
+./build/examples/table_rows
 ./build/examples/open_file
 ./build/examples/choose_save_path
 ./build/examples/file_sheets.app/Contents/MacOS/file_sheets
@@ -130,6 +132,8 @@ libcocoa/
 `minimal_window` は、アプリの起動完了時とウィンドウのクローズ時に端末へメッセージを出力します。ウィンドウを閉じた後は、アプリケーションメニューの Quit で終了できます。
 
 `simple_window` は、Quit で終了すると、独自のアプリデリゲートと C の購読コールバックの両方から端末へメッセージを出力します。
+
+`table_rows` は macOS 10.12 以降で C の UTF-8 文字列を1列の一覧に表示します。行を選び、Print Selection を押すと、0から始まる行番号と文字列を端末に出力します。
 
 `text_input` は編集欄と Print ボタンを横向きの `NSStackView` に並べます。ウィンドウの幅を変えると編集欄も伸縮し、Print ボタンを押すと入力値を端末に出力します。スタックの生成と子ビューの追加は macOS 10.11 以降、ラベルと編集欄の生成は macOS 10.12 以降で使えます。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 

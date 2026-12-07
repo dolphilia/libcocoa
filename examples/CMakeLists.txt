@@ -10,6 +10,9 @@ target_link_libraries(button_example PRIVATE libcocoa)
 add_executable(text_input text_input.c)
 target_link_libraries(text_input PRIVATE libcocoa)
 
+add_executable(table_rows table_rows.c)
+target_link_libraries(table_rows PRIVATE libcocoa)
+
 add_executable(open_file open_file.c)
 target_link_libraries(open_file PRIVATE libcocoa)
 
