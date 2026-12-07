@@ -1,0 +1,26 @@
+#ifndef LIBCOCOA_POPUP_BUTTON_H
+#define LIBCOCOA_POPUP_BUTTON_H
+
+#include "native.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Main thread. Returns an owned pop-up button and copies the UTF-8 titles
+ * in order, including duplicates. The first item starts selected.
+ * A zero count creates an empty button, and invalid UTF-8 returns NULL. */
+libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t count);
+
+ptrdiff_t libcocoa_popup_button_selected_index(libcocoa_ref button);
+/* Returns borrowed UTF-8 bytes for the current choice, or NULL if unselected. */
+const char *libcocoa_popup_button_selected_title(libcocoa_ref button);
+/* Uses a zero-based index, or -1 to deselect. Out-of-range input returns
+ * false and preserves the selection. */
+bool libcocoa_popup_button_select(libcocoa_ref button, ptrdiff_t index);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

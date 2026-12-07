@@ -123,6 +123,7 @@ libcocoa/
 ./build/examples/minimal_window
 ./build/examples/simple_window
 ./build/examples/button_example
+./build/examples/popup_choices
 ./build/examples/text_input
 ./build/examples/table_rows
 ./build/examples/search_rows
@@ -143,6 +144,8 @@ libcocoa/
 `table_rows` は macOS 10.12 以降で C の UTF-8 文字列を1列の一覧に表示します。行を選び、Print Selection を押すと、0から始まる行番号と文字列を端末に出力します。 Replace Rows を押すと一覧が切り替わり、選択が解除されます。 選択の変化も C コールバックから端末に出力します。
 
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
+
+`popup_choices` はポップアップの選択を、Print Choice で番号とタイトルとして端末に出力します。同じタイトルの項目も番号で区別できます。
 
 `inset_view` は `libcocoa_view_attach_inset` で一覧をウィンドウの内側に配置します。ウィンドウをリサイズしても、上・右・下・左の余白はそれぞれ 24・32・40・16 ポイントです。関数自体は macOS 10.11 以降、一覧を使うサンプルは macOS 10.12 以降で実行できます。
 

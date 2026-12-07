@@ -1,0 +1,51 @@
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/popup_button.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    CHECK(!libcocoa_popup_button_create(NULL, 1));
+    const char *const invalid[] = {"valid", "\xff"};
+    CHECK(!libcocoa_popup_button_create(invalid, 2));
+    libcocoa_ref empty = libcocoa_popup_button_create(NULL, 0);
+    CHECK(empty && libcocoa_popup_button_selected_index(empty) == -1);
+    CHECK(!libcocoa_popup_button_selected_title(empty));
+    CHECK(!libcocoa_popup_button_select(empty, 0));
+    libcocoa_release(empty);
+
+    char text[] = "抹茶";
+    const char *const labels[] = {text, "", "抹茶"};
+    libcocoa_ref popup = libcocoa_popup_button_create(labels, 3);
+    CHECK(popup);
+    memset(text, 'x', sizeof(text) - 1);
+    CHECK(libcocoa_popup_button_selected_index(popup) == 0);
+    const char *title = libcocoa_popup_button_selected_title(popup);
+    CHECK(title && strcmp(title, "抹茶") == 0);
+    CHECK(libcocoa_popup_button_select(popup, 1));
+    title = libcocoa_popup_button_selected_title(popup);
+    CHECK(title && title[0] == '\0');
+    CHECK(libcocoa_popup_button_select(popup, 2));
+    CHECK(!libcocoa_popup_button_select(popup, 3));
+    CHECK(!libcocoa_popup_button_select(popup, -2));
+    CHECK(libcocoa_popup_button_selected_index(popup) == 2);
+    title = libcocoa_popup_button_selected_title(popup);
+    CHECK(title && strcmp(title, "抹茶") == 0);
+    CHECK(libcocoa_popup_button_select(popup, -1));
+    CHECK(libcocoa_popup_button_selected_index(popup) == -1);
+    CHECK(!libcocoa_popup_button_selected_title(popup));
+    libcocoa_release(popup);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

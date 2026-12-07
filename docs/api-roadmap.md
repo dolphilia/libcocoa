@@ -64,7 +64,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 14 | 表示中のテーブルの文字列行をまとめて入れ替える。`NSTableView.reloadData` と `deselectAll:`。 | 完了 | [第14サイクルの結果](#第14サイクルの結果)を参照。 |
 | 15 | テーブルの行選択・選択解除を C コールバックで通知する。`tableViewSelectionDidChange:`。 | 完了 | [第15サイクルの結果](#第15サイクルの結果)を参照。 |
 | 16 | 検索欄の入力を C で受け取り、文字列一覧を絞り込む。`NSSearchField` のターゲット・アクション。 | 完了 | [第16サイクルの結果](#第16サイクルの結果)を参照。 |
-| 17 | ポップアップメニューの選択肢を C で指定し、選択を読み出す。`NSPopUpButton`。 | 候補 | 次回はタイトルと項目番号の対応および未選択状態を確認し、同名項目と範囲外の番号を検証する。 |
+| 17 | ポップアップメニューの選択肢を C で指定し、選択を読み出す。`NSPopUpButton`。 | 完了 | [第17サイクルの結果](#第17サイクルの結果)を参照。 |
+| 18 | C で進捗割合を設定してバーに反映する。`NSProgressIndicator` の `doubleValue`。 | 候補 | 次回は確定進捗の有効範囲を SDK で確認し、進捗の更新、完了、リセットを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -175,3 +176,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全12件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ウィンドウで「梨」を入力すると4行から1行になり、正しいラベルが表示された。入力を消すと全行が戻った。空文字の通知と購読解除もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第17サイクルの結果
+
+`libcocoa_popup_button_create` で所有参照の `NSPopUpButton` を生成する。UTF-8 のタイトルを `NSMenu` に個別に追加し、同名の項目も入力順のまま選択できる。選択はゼロ始まりの番号と借用 UTF-8 タイトルで取得できる。作成、選択、解放はメインスレッドで行う。 [Apple のポップアップメニューリファレンス](https://developer.apple.com/documentation/appkit/nspopupbutton/additems(withtitles:)) · [利用例](../examples/popup_choices.c) · [テスト](../tests/popup_button.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全13件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示したメニューから同名項目の2番目を選び、対応する番号とタイトルを C で読み取った。空タイトル、未選択、範囲外指定時の選択保持もテストした。 旧版 macOS と Intel 実機は実行未確認。

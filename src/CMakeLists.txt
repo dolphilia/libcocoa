@@ -22,6 +22,7 @@ set(LIBCOCOA_SOURCES
     appkit/text_input_client.m
     appkit/text_layout.m
     appkit/button.c
+    appkit/popup_button.c
     appkit/alert.c
     appkit/menu.c
     appkit/open_panel.c
