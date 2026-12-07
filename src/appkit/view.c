@@ -84,6 +84,13 @@ bool libcocoa_view_set_hidden(libcocoa_ref view, bool hidden)
     return true;
 }
 
+bool libcocoa_view_set_opacity(libcocoa_ref view, double opacity)
+{
+    if (!is_view(view) || !isfinite(opacity) || opacity < 0 || opacity > 1) return false;
+    ((void (*)(id, SEL, CGFloat))objc_msgSend)((id)view, sel_registerName("setAlphaValue:"), opacity);
+    return true;
+}
+
 bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip)
 {
     if (!is_view(view)) return false;

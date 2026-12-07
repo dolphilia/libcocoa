@@ -55,6 +55,11 @@ int main(void) {
     libcocoa_ref child = libcocoa_view_create(1, 2, 3, 4);
     libcocoa_ref descendant = libcocoa_view_create(0, 0, 1, 1);
     CHECK(window && parent && child && descendant);
+    CHECK(!libcocoa_view_set_opacity(NULL, 0.5));
+    CHECK(libcocoa_view_set_opacity(child, 0.4));
+    CHECK(!libcocoa_view_set_opacity(child, INFINITY));
+    CHECK(fabs(((CGFloat (*)(id, SEL))objc_msgSend)((id)child, sel_registerName("alphaValue")) - 0.4) < 0.001);
+    CHECK(libcocoa_view_set_opacity(child, 1));
     BOOL (*flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
     SEL effective = sel_registerName("isHiddenOrHasHiddenAncestor");
     libcocoa_view_attach(descendant, child);

@@ -25,6 +25,9 @@ void libcocoa_view_detach(libcocoa_ref view);
 libcocoa_ref libcocoa_view_parent(libcocoa_ref view);
 /* Sets whether AppKit hides this view and its descendants. */
 bool libcocoa_view_set_hidden(libcocoa_ref view, bool hidden);
+/* macOS 10.5+. Sets opacity from 0 (transparent) to 1 (opaque).
+ * Invalid input leaves the current opacity in place. */
+bool libcocoa_view_set_opacity(libcocoa_ref view, double opacity);
 /* Copies a UTF-8 tool tip onto an AppKit view. Pass NULL to remove it.
  * Invalid input leaves any existing tool tip in place. */
 bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip);
