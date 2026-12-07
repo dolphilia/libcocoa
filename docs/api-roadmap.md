@@ -111,7 +111,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 50 | ファイルの状態をウィンドウの副題に表示し、再読み込みで更新する。 `NSWindow.subtitle`。 | 完了 | [第50サイクルの結果](#第50サイクルの結果)を参照。 |
 | 51 | プレーンテキスト編集欄でネイティブの検索バーを開く。 `NSTextView.usesFindBar` と `NSTextFinder` の検索アクション。 | 完了 | [第51サイクルの結果](#第51サイクルの結果)を参照。 |
 | 52 | C からテキストの選択範囲を読み、カーソルや選択範囲を移動する。 `NSTextView.selectedRange`。 | 完了 | [第52サイクルの結果](#第52サイクルの結果)を参照。 |
-| 53 | 選択範囲を C が渡す UTF-8 テキストに置き換える。 `NSTextView.insertText:replacementRange:`。 | 候補 | 次回は置換・削除をネイティブの編集経路に通し、Undo で元の内容が戻ることを確認する。 |
+| 53 | 選択範囲を C が渡す UTF-8 テキストに置き換える。 `NSTextView.insertText:replacementRange:`。 | 完了 | [第53サイクルの結果](#第53サイクルの結果)を参照。 |
+| 54 | UTF-8 のローカルファイルをプレーンテキストエディタに読み込む。 `NSString.initWithContentsOfURL:encoding:error:`。 | 候補 | 次回は日本語・改行の読み込みと、不正なファイルで既存の内容が変わらないことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -474,3 +475,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。絵文字を選び、Inspect Selection で位置1・長さ2と表示されることを確認した。Start of Text でカーソルと表示が文頭に戻った。サロゲートペアや結合文字の途中、範囲のオーバーフローもテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第53サイクルの結果
+
+`libcocoa_text_editor_replace_selection` は、主選択範囲の UTF-8 置換をメインスレッドから AppKit の編集経路へ渡す。空文字列は削除を要求する。アプリの編集デリゲートによる検証が適用される。 [Apple のテキスト入力リファレンス](https://developer.apple.com/documentation/appkit/nstextinputclient/inserttext(_:replacementrange:)) · [利用例](../examples/edit_history.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。絵文字を選び、入力欄に入力した日本語に Replace Selection で置き換えた。Undo で元の絵文字を含む内容が復元されることを確認した。空文字列による削除と不正な UTF-8 の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。

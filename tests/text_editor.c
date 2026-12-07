@@ -42,6 +42,11 @@ int main(void)
     CHECK(selection.location == 1 && selection.length == 4);
     CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){6, 0}));
     CHECK(libcocoa_text_editor_selection(editor, &selection) && selection.location == 6 && selection.length == 0);
+    CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){1, 2}));
+    CHECK(!libcocoa_text_editor_replace_selection(editor, "\xff"));
+    CHECK(libcocoa_text_editor_replace_selection(editor, ""));
+    libcocoa_ref text = (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("string"));
+    CHECK(libcocoa_string_equal(text, libcocoa_string_from_utf8("Ae\u0301日")));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

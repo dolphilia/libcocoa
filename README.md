@@ -184,7 +184,7 @@ libcocoa/
 
 `window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。
 
-`edit_history` はプレーンテキストを編集し、Undo と Redo で直前の編集を取り消し・やり直しできます。Find でネイティブの検索バーを開けます。
+`edit_history` は Undo・Redo とネイティブの検索バーを備えたプレーンテキストエディタです。Replace Selection は選択箇所を Replacement Text で置き換えます。
 
 `text_selection` は選択位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。
 

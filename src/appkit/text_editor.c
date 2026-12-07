@@ -20,6 +20,14 @@ static bool is_boundary(CFStringRef text, size_t index, size_t length)
         CFStringGetRangeOfComposedCharactersAtIndex(text, (CFIndex)index).location == (CFIndex)index;
 }
 
+static bool valid_range(CFStringRef text, libcocoa_text_range range)
+{
+    size_t length = (size_t)CFStringGetLength(text);
+    return range.location <= length && range.length <= length - range.location &&
+        is_boundary(text, range.location, length) &&
+        is_boundary(text, range.location + range.length, length);
+}
+
 libcocoa_ref libcocoa_text_editor_create(libcocoa_ref *editor)
 {
     if (editor) {
@@ -116,17 +124,27 @@ bool libcocoa_text_editor_selection(libcocoa_ref editor, libcocoa_text_range *se
 
 bool libcocoa_text_editor_select(libcocoa_ref editor, libcocoa_text_range selection)
 {
-    if (!is_text_view(editor)) {
-        return false;
-    }
-    CFStringRef text = editor_string(editor);
-    size_t length = (size_t)CFStringGetLength(text);
-    if (selection.location > length || selection.length > length - selection.location ||
-        !is_boundary(text, selection.location, length) ||
-        !is_boundary(text, selection.location + selection.length, length)) {
+    if (!is_text_view(editor) || !valid_range(editor_string(editor), selection)) {
         return false;
     }
     ((void (*)(id, SEL, libcocoa_text_range))objc_msgSend)(
         (id)editor, sel_registerName("setSelectedRange:"), selection);
+    return true;
+}
+
+bool libcocoa_text_editor_replace_selection(libcocoa_ref editor, const char *replacement)
+{
+    libcocoa_text_range selection;
+    if (!replacement || !libcocoa_text_editor_selection(editor, &selection) ||
+        !valid_range(editor_string(editor), selection) ||
+        !((BOOL (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("isEditable"))) {
+        return false;
+    }
+    libcocoa_ref text = libcocoa_string_from_utf8(replacement);
+    if (!text) {
+        return false;
+    }
+    ((void (*)(id, SEL, id, libcocoa_text_range))objc_msgSend)(
+        (id)editor, sel_registerName("insertText:replacementRange:"), (id)text, selection);
     return true;
 }

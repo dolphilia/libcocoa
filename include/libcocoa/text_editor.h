@@ -28,6 +28,11 @@ bool libcocoa_text_editor_selection(libcocoa_ref editor, libcocoa_text_range *se
  * leaves the selection unchanged. */
 bool libcocoa_text_editor_select(libcocoa_ref editor, libcocoa_text_range selection);
 
+/* Main thread. Submits a UTF-8 replacement for the primary selection
+ * through AppKit's normal editing and undo path. An empty string deletes
+ * the selection. The editor's delegate can still reject the edit. */
+bool libcocoa_text_editor_replace_selection(libcocoa_ref editor, const char *replacement);
+
 #ifdef __cplusplus
 }
 #endif
