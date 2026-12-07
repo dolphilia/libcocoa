@@ -1,6 +1,7 @@
 #include "libcocoa/appkit/text_field.h"
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/entry.h"
+#include "libcocoa/windows.h"
 #include "control_action.h"
 #include "text_observer.h"
 
@@ -76,6 +77,27 @@ bool libcocoa_entry_set_placeholder(libcocoa_ref field, const char *placeholder)
     if (placeholder && !string) return false;
     ((void (*)(id, SEL, id))objc_msgSend)((id)field, setter, (id)string);
     return true;
+}
+
+bool libcocoa_entry_select_all(libcocoa_ref field)
+{
+    if (!is_entry(field)) return false;
+    id native = (id)field;
+    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    BOOL (*flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    libcocoa_ref window = (libcocoa_ref)get(native, sel_registerName("window"));
+    if (!libcocoa_window_visible(window) || flag(native, sel_registerName("isHiddenOrHasHiddenAncestor")) ||
+        !flag(native, sel_registerName("isEnabled")) || !flag(native, sel_registerName("isSelectable"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)(native, sel_registerName("selectText:"), nil);
+    id editor = get(native, sel_registerName("currentEditor"));
+    if (!editor) return false;
+    typedef struct { NSUInteger location, length; } NativeRange;
+    NativeRange selection = ((NativeRange (*)(id, SEL))objc_msgSend)(editor, sel_registerName("selectedRange"));
+    id text = get(editor, sel_registerName("string"));
+    NSUInteger length = ((NSUInteger (*)(id, SEL))objc_msgSend)(text, sel_registerName("length"));
+    return selection.location == 0 && selection.length == length;
 }
 
 static id createTextField(SEL selector, id value) {

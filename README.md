@@ -17,7 +17,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | 起動と終了の制御、保存確認、ウィンドウ・ビュー・コントロール | `interface.h`、`windows.h`、`views.h` |
 | スタックの方向・間隔・子ビューの追加 | `appkit/stack_view.h` |
 | ラベルと入力欄のグリッド配置 | `grid_view.h` |
-| 通常の入力欄のテキスト取得・設定、編集通知 | `entry.h` |
+| 通常の入力欄のテキスト取得・設定、編集・確定通知、読み取り専用、入力例、全選択 | `entry.h` |
 | 二つのビューの分割配置と区切り位置の復元 | `split_view.h` |
 | ウィンドウの復元・対応ファイル・未保存状態・外観・副題、UTF-8 の設定保存 | `windows.h`、`preferences.h` |
 | タブ表示、スクロール領域、ポップオーバー | `tab_view.h`、`scroll_view.h`、`popover.h` |
@@ -200,7 +200,7 @@ libcocoa/
 
 `window_zoom` は Toggle Zoom でウィンドウを AppKit の標準サイズに広げ、もう一度押すと元のサイズと位置に戻します。
 
-`grid_form` は macOS 10.12 以降で、氏名とメールアドレスを入力するフォームです。Preview Email または Return で値を表示し、Clear Form で消去します。Review Only では値を編集せずに選択できます。Work Address は空欄の入力例とメール欄のツールチップを切り替えます。
+`grid_form` は macOS 10.12 以降で、氏名とメールアドレスを入力するフォームです。Preview Email または Return で値を表示し、Clear Form で消去します。Select Email はメール欄の文字列全体を選択します。Review Only では編集を無効にし、Work Address は空欄の入力例とツールチップを切り替えます。
 
 `text_file` は UTF-8 ファイルを編集します。Save で保存し、Reload で読み直せます。未保存の変更があるときは、ウィンドウを閉じる場合とアプリを終了する場合に、保存・破棄・キャンセルを選べます。
 

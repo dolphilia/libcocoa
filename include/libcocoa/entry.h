@@ -31,6 +31,9 @@ bool libcocoa_entry_set_read_only(libcocoa_ref field, bool read_only);
 /* macOS 10.10+. Copies a UTF-8 hint displayed when the field is empty.
  * Pass NULL to remove the hint. Leaves the current text in place. */
 bool libcocoa_entry_set_placeholder(libcocoa_ref field, const char *placeholder);
+/* Focuses a visible, enabled and selectable entry and selects all of its
+ * text. Works in read-only mode. Returns false if AppKit cannot select it. */
+bool libcocoa_entry_select_all(libcocoa_ref field);
 
 #ifdef __cplusplus
 }

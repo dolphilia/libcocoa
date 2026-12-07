@@ -51,6 +51,8 @@ int main(void)
     libcocoa_ref field = libcocoa_control_entry("Email", 150);
     libcocoa_ref secure = libcocoa_secure_entry_create("Password", 150);
     CHECK(field && secure && !libcocoa_entry_copy_text(NULL) && !libcocoa_entry_copy_text(secure));
+    CHECK(!libcocoa_entry_select_all(NULL) && !libcocoa_entry_select_all(secure));
+    CHECK(!libcocoa_entry_select_all(field));
     CHECK(!libcocoa_view_set_tooltip(NULL, "Help"));
     char tip[] = "メール欄";
     CHECK(libcocoa_view_set_tooltip(field, tip));

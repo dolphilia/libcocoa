@@ -10,16 +10,17 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | --- | --- |
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
 | [アプリとウィンドウの終了制御](../include/libcocoa/interface.h) | 保存・破棄・キャンセルを確認するシート、アプリ終了要求の決定・保留・応答。 |
-| [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。[views.h](../include/libcocoa/views.h) から親の四辺に余白を指定して子ビューを配置できる。 |
+| [ビュー](../include/libcocoa/views.h)と[コントロール](../include/libcocoa/interface.h) | サブビューの追加と余白付きの配置、ツールチップ、ボタンの生成・アクション・操作可否の設定。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [グリッドビュー](../include/libcocoa/grid_view.h) | 行と列を指定してビューを整列し、行間と列間を設定する。 |
 | [分割ビュー](../include/libcocoa/split_view.h) | 左右または上下の2ペイン、区切りのスタイル、位置の読み書きと復元。 |
-| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウのズームと復元、コンテンツの縦横比、対応ファイルと未保存状態、外観と副題、UTF-8 の設定保存。 |
+| [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウのズームと復元、コンテンツの縦横比と寸法制限、対応ファイルと未保存状態、外観と副題、UTF-8 の設定保存。 |
 | [タブ](../include/libcocoa/tab_view.h) | 内容ビューの切り替え、タブの改名、選択変更の通知。 |
 | [スクロール](../include/libcocoa/scroll_view.h) | 指定領域への移動、拡大縮小、縦横のスクロールバー、文書に対する表示範囲の取得。 |
 | [ポップオーバー](../include/libcocoa/popover.h) | 基準ビューに付随する詳細の表示、表示に使う辺、閉じ方の指定。 |
 | [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧、列見出しと並べ替え、行の高さ・背景・区切り線、指定行への移動と表示行範囲、複数行選択、選択とダブルクリックの通知。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
+| [通常の入力欄](../include/libcocoa/entry.h) | 編集中の値の取得と置き換え、編集・確定通知、読み取り専用、入力例、全選択。 |
 | [検索欄](../include/libcocoa/search_field.h)と[ポップアップ](../include/libcocoa/popup_button.h) | 入力時・確定時の検索通知、ポップアップ項目の有効化と選択通知、選択番号とタイトルの取得。 |
 | [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | 数値の調整と目盛りへのスナップ、操作中の通知、進捗と停止中のスピナー表示、警告と危険のしきい値の更新。 |
 | [ステッパー](../include/libcocoa/stepper.h)と[セグメント](../include/libcocoa/segmented_control.h) | 数値の増減・回り込み・自動反復、セグメントの選択・有効化・ツールチップ。 |
@@ -173,7 +174,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 107 | フォームを内容が選択できる読み取り専用の状態に切り替える。対象は `NSTextField.editable` と `selectable`。 | 完了 | [第107サイクルの結果](#第107サイクルの結果)を参照。 |
 | 108 | フォームの用途に合わせて空欄の入力例を切り替える。対象は `NSTextField.placeholderString`。 | 完了 | [第108サイクルの結果](#第108サイクルの結果)を参照。 |
 | 109 | フォームの欄に用途に合わせたツールチップを付ける。対象は `NSView.toolTip`。 | 完了 | [第109サイクルの結果](#第109サイクルの結果)を参照。 |
-| 110 | フォームの指定欄の文字列全体を C から選択する。対象は `NSTextField.selectText:`。 | 候補 | 次回は日本語と絵文字を含む文字列を、編集可能と読み取り専用の両方で選択する。 |
+| 110 | フォームの指定欄の文字列全体を C から選択する。対象は `NSTextField.selectText:`。 | 完了 | [第110サイクルの結果](#第110サイクルの結果)を参照。 |
+| 111 | 通常の入力欄から選択された部分だけを C で取得する。対象はフィールドエディタの `selectedRange` と `NSString.substringWithRange:`。 | 候補 | 次回は一部選択・全選択・空選択を扱い、日本語と絵文字を含む値で結果を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -935,3 +937,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Work Address でメール欄のツールチップが切り替わり、解除してから再設定できた。氏名欄には影響せず、日本語のコピーと不正な UTF-8 の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第110サイクルの結果
+
+`libcocoa_entry_select_all` は、表示中で選択可能な入力欄にフォーカスを移し、現在のテキスト全体を選択する。読み取り専用でも選択できる。 [NSTextField.selectText](https://developer.apple.com/documentation/appkit/nstextfield/selecttext(_:)) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Select Email で日本語と絵文字を含むメール欄の文字列全体を選択した。Review Only でも同じ範囲が選択され、無効な欄では選択要求を拒否した。Rosetta でも全48件のテストが通過した。 旧版 macOS と Intel 実機は実行未確認。
