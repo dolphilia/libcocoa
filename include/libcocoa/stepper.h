@@ -14,6 +14,9 @@ libcocoa_ref libcocoa_stepper_create(double minimum, double maximum, double valu
 double libcocoa_stepper_value(libcocoa_ref stepper);
 /* Returns false for invalid values. A programmatic change sends no action. */
 bool libcocoa_stepper_set_value(libcocoa_ref stepper, double value);
+/* Sets a positive, finite amount for subsequent arrow actions. The
+ * current value is preserved, and no action is sent. */
+bool libcocoa_stepper_set_increment(libcocoa_ref stepper, double increment);
 /* Lets the arrows continue at the opposite end of the range. Directly
  * setting a value still requires a value inside the range. */
 bool libcocoa_stepper_set_wraps(libcocoa_ref stepper, bool wraps);

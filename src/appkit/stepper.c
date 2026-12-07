@@ -53,6 +53,13 @@ bool libcocoa_stepper_set_value(libcocoa_ref stepper, double value)
     return true;
 }
 
+bool libcocoa_stepper_set_increment(libcocoa_ref stepper, double increment)
+{
+    if (!is_stepper(stepper) || !isfinite(increment) || increment <= 0) return false;
+    set_value((id)stepper, "setIncrement:", increment);
+    return true;
+}
+
 bool libcocoa_stepper_set_callback(libcocoa_ref stepper, libcocoa_callback callback, void *context)
 {
     return is_stepper(stepper) && libcocoa_control_bind_action(stepper, callback, context);

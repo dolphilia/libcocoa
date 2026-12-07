@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref label;
     libcocoa_ref wraps;
     libcocoa_ref autorepeat;
+    libcocoa_ref double_step;
 } Example;
 
 static void update_quantity(void *context)
@@ -33,6 +34,12 @@ static void change_repeat(void *context)
     libcocoa_stepper_set_autorepeat(example->stepper, libcocoa_checkbox_checked(example->autorepeat));
 }
 
+static void change_increment(void *context)
+{
+    Example *example = context;
+    libcocoa_stepper_set_increment(example->stepper, libcocoa_checkbox_checked(example->double_step) ? 2 : 1);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -41,16 +48,24 @@ static void start(void *context)
     example->label = libcocoa_control_label("");
     example->wraps = libcocoa_control_checkbox("Wrap at Limits", false, change_wraps, example);
     example->autorepeat = libcocoa_control_checkbox("Repeat While Held", false, change_repeat, example);
+    example->double_step = libcocoa_control_checkbox("Step by Two", false, change_increment, example);
     if (!example->window || !example->label || !example->wraps || !example->autorepeat ||
+        !example->double_step ||
         !libcocoa_stepper_set_callback(example->stepper, update_quantity, example) ||
         !libcocoa_stepper_set_autorepeat(example->stepper, false)) {
         fputs("Could not create the quantity controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
     update_quantity(example);
-    const libcocoa_ref items[] = {example->label, example->stepper, example->wraps, example->autorepeat};
-    libcocoa_ref row = libcocoa_stack_create(false, 10, items, 4);
-    libcocoa_window_layout(example->window, row, NULL, 12, 8);
+    const libcocoa_ref items[] = {example->label, example->stepper};
+    libcocoa_ref row = libcocoa_stack_create(false, 10, items, 2);
+    const libcocoa_ref options[] = {example->wraps, example->autorepeat, example->double_step};
+    libcocoa_ref toggles = libcocoa_stack_create(false, 10, options, 3);
+    const libcocoa_ref rows[] = {row, toggles};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 2);
+    libcocoa_window_layout(example->window, header, NULL, 12, 8);
+    libcocoa_release(header);
+    libcocoa_release(toggles);
     libcocoa_release(row);
     libcocoa_window_minimum(example->window, 355, 80);
     libcocoa_window_center(example->window);
@@ -66,6 +81,7 @@ static void shutdown(void *context)
     libcocoa_release(example->label);
     libcocoa_release(example->wraps);
     libcocoa_release(example->autorepeat);
+    libcocoa_release(example->double_step);
 }
 
 int main(void)

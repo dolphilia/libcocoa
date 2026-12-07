@@ -208,7 +208,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 141 | 選択肢を末尾へ追加する。対象は `NSMenu.addItem:`。 | 完了 | [第141サイクルの結果](#第141サイクルの結果)を参照。 |
 | 142 | 選択肢を番号で削除する。対象は `NSPopUpButton.removeItemAtIndex:`。 | 完了 | [第142サイクルの結果](#第142サイクルの結果)を参照。 |
 | 143 | スライダーを作り直さず値の範囲を変える。対象は `NSSlider.minValue` と `maxValue`。 | 完了 | [第143サイクルの結果](#第143サイクルの結果)を参照。 |
-| 144 | ステッパーの増減幅を変更する。対象は `NSStepper.increment`。 | 候補 | 現在値を保ったまま、次の矢印操作から増減幅が変わることを確認する。 |
+| 144 | ステッパーの増減幅を変更する。対象は `NSStepper.increment`。 | 完了 | [第144サイクルの結果](#第144サイクルの結果)を参照。 |
+| 145 | 表の指定行の文字列を C で所有して取得する。対象はテーブルデータソースの UTF-8 行。 | 候補 | 一覧で選んだ行を印字し、表データを差し替えても取得済み文字列が残ることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1208,3 +1209,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。スライダーを50より大きい値に動かして Limit to 50% を選び、値と進捗バーが50%に揃うことを確認した。範囲を戻すと元の目盛りが使える。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第144サイクルの結果
+
+`libcocoa_stepper_set_increment` は次回以降の矢印操作で増減する値を設定する。正の有限値を取り、設定時点の値は変えない。 [AppKit のステッパー増減幅](https://developer.apple.com/documentation/appkit/nsstepper/increment) · [利用例](../examples/stepper_quantity.c) · [テスト](../tests/stepper.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Step by Two をオンにしてから上下の矢印で数量が2ずつ動き、オフに戻すと1ずつ動くことを確認した。設定を切り替えた時点では数量が保持される。 旧版 macOS と Intel 実機は実行未確認。
