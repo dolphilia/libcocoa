@@ -12,7 +12,9 @@ typedef struct {
     libcocoa_table_selection_callback callback;
     void *context;
     bool replacingRows;
-} SelectionRegistration;
+    libcocoa_table_activation_callback activate;
+    void *activationContext;
+} TableRegistration;
 
 static id objectProperty(id object, const char *selector) {
     return ((id (*)(id, SEL))objc_msgSend)(object, sel_registerName(selector));
@@ -71,7 +73,7 @@ static NSUInteger indexCount(id indexes) {
 }
 
 static void notifySelection(id delegate, id table) {
-    SelectionRegistration registration = *(SelectionRegistration *)object_getIndexedIvars(delegate);
+    TableRegistration registration = *(TableRegistration *)object_getIndexedIvars(delegate);
     if (registration.callback && !registration.replacingRows) {
         registration.callback(registration.context, selectedRow(table));
     }
@@ -80,6 +82,16 @@ static void notifySelection(id delegate, id table) {
 static void selectionDidChange(id self, SEL command, id notification) {
     (void)command;
     notifySelection(self, objectProperty(notification, "object"));
+}
+
+static void activateRow(id self, SEL command, id table) {
+    (void)command;
+    TableRegistration *registration = object_getIndexedIvars(self);
+    NSInteger row = ((NSInteger (*)(id, SEL))objc_msgSend)(table, sel_registerName("clickedRow"));
+    if (registration->activate && !registration->replacingRows &&
+        row >= 0 && row < numberOfRows(nil, NULL, table)) {
+        registration->activate(registration->activationContext, (size_t)row);
+    }
 }
 
 static Class tableDelegateClass(void) {
@@ -93,7 +105,8 @@ static Class tableDelegateClass(void) {
     }
     if (!class_addMethod(candidate, sel_registerName("numberOfRowsInTableView:"), (IMP)numberOfRows, "q@:@") ||
         !class_addMethod(candidate, sel_registerName("tableView:viewForTableColumn:row:"), (IMP)viewForRow, "@@:@@q") ||
-        !class_addMethod(candidate, sel_registerName("tableViewSelectionDidChange:"), (IMP)selectionDidChange, "v@:@")) {
+        !class_addMethod(candidate, sel_registerName("tableViewSelectionDidChange:"), (IMP)selectionDidChange, "v@:@") ||
+        !class_addMethod(candidate, sel_registerName("libcocoaActivateRow:"), (IMP)activateRow, "v@:@")) {
         objc_disposeClassPair(candidate);
         return Nil;
     }
@@ -147,7 +160,7 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
     CGRect frame = CGRectMake(0, 0, 200, 120);
     id scroll = createView("NSScrollView", frame);
     id table = createView("NSTableView", frame);
-    id delegate = class_createInstance(cls, sizeof(SelectionRegistration));
+    id delegate = class_createInstance(cls, sizeof(TableRegistration));
     id identifier = (id)CFSTR("Text");
     id column = objectProperty((id)objc_getClass("NSTableColumn"), "alloc");
     column = ((id (*)(id, SEL, id))objc_msgSend)(column, sel_registerName("initWithIdentifier:"), identifier);
@@ -185,7 +198,7 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count) {
     id document = objectProperty((id)table, "documentView");
     id delegate = objc_getAssociatedObject(document, &delegateKey);
-    SelectionRegistration *registration = object_getIndexedIvars(delegate);
+    TableRegistration *registration = object_getIndexedIvars(delegate);
     if (!registration || registration->replacingRows) {
         return false;
     }
@@ -215,12 +228,36 @@ bool libcocoa_table_set_selection_callback(libcocoa_ref table,
                                           libcocoa_table_selection_callback callback, void *context) {
     id document = objectProperty((id)table, "documentView");
     id delegate = objc_getAssociatedObject(document, &delegateKey);
-    SelectionRegistration *registration = object_getIndexedIvars(delegate);
+    TableRegistration *registration = object_getIndexedIvars(delegate);
     if (!registration) {
         return false;
     }
     registration->callback = callback;
     registration->context = callback ? context : NULL;
+    return true;
+}
+
+bool libcocoa_table_set_activation_callback(libcocoa_ref table,
+                                           libcocoa_table_activation_callback callback, void *context) {
+    id document = tableDocument(table);
+    id delegate = objc_getAssociatedObject(document, &delegateKey);
+    if (!delegate) {
+        return false;
+    }
+    TableRegistration *registration = object_getIndexedIvars(delegate);
+    registration->activate = callback;
+    registration->activationContext = callback ? context : NULL;
+    SEL action = sel_registerName("libcocoaActivateRow:");
+    void (*setDoubleAction)(id, SEL, SEL) = (void (*)(id, SEL, SEL))objc_msgSend;
+    SEL setter = sel_registerName("setDoubleAction:");
+    if (callback) {
+        setObjectProperty(document, "setTarget:", delegate);
+        setDoubleAction(document, setter, action);
+    } else if (objectProperty(document, "target") == delegate &&
+               ((SEL (*)(id, SEL))objc_msgSend)(document, sel_registerName("doubleAction")) == action) {
+        setDoubleAction(document, setter, NULL);
+        setObjectProperty(document, "setTarget:", nil);
+    }
     return true;
 }
 

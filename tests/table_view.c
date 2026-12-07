@@ -29,6 +29,11 @@ static void recordSelection(void *context, ptrdiff_t row) {
     }
 }
 
+static void recordActivation(void *context, size_t row) {
+    (void)row;
+    ++*(unsigned *)context;
+}
+
 int main(void) {
     id pool = NSAutoreleasePool_new();
     CHECK(NSApplication_sharedApplication() != nil);
@@ -52,6 +57,17 @@ int main(void) {
     memset(first, 'x', sizeof(first) - 1);
 
     id document = ((id (*)(id, SEL))objc_msgSend)((id)table, ObjC_selRegisterName("documentView"));
+    unsigned activations = 0;
+    CHECK(!libcocoa_table_set_activation_callback(NULL, recordActivation, &activations));
+    CHECK(libcocoa_table_set_activation_callback(table, recordActivation, &activations));
+    SEL getAction = sel_registerName("doubleAction");
+    SEL action = ((SEL (*)(id, SEL))objc_msgSend)(document, getAction);
+    id target = ((id (*)(id, SEL))objc_msgSend)(document, sel_registerName("target"));
+    CHECK(action && target);
+    ((void (*)(id, SEL, id))objc_msgSend)(target, action, document);
+    CHECK(activations == 0);
+    CHECK(libcocoa_table_set_activation_callback(table, NULL, NULL));
+    CHECK(!((SEL (*)(id, SEL))objc_msgSend)(document, getAction));
     SEL viewAt = ObjC_selRegisterName("viewAtColumn:row:makeIfNecessary:");
     id view = ((id (*)(id, SEL, NSInteger, NSInteger, BOOL))objc_msgSend)(document, viewAt, 0, 0, YES);
     const char *value = NSString_UTF8String(NSControl_stringValue(view));

@@ -28,6 +28,13 @@ static void selectionChanged(void *context, ptrdiff_t row) {
     fflush(stdout);
 }
 
+static void activateRow(void *context, size_t row) {
+    Example *example = context;
+    const char *const *visible = example->showingReplacement ? replacement : rows;
+    printf("Activated row %zu: %s\n", row, visible[row]);
+    fflush(stdout);
+}
+
 static void printSelection(void *context) {
     Example *example = context;
     size_t selected[sizeof(rows) / sizeof(rows[0])];
@@ -66,6 +73,7 @@ static void start(void *context) {
         exit(EXIT_FAILURE);
     }
     libcocoa_table_set_selection_callback(example->table, selectionChanged, NULL);
+    libcocoa_table_set_activation_callback(example->table, activateRow, example);
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 220, "Table Rows");
     const libcocoa_ref buttons[] = {
         libcocoa_control_button("Print Selection", printSelection, example),
@@ -85,6 +93,7 @@ static void start(void *context) {
 static void shutdown(void *context) {
     Example *example = context;
     libcocoa_table_set_selection_callback(example->table, NULL, NULL);
+    libcocoa_table_set_activation_callback(example->table, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->table);
 }

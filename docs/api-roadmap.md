@@ -127,7 +127,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 66 | スライダーで連続値と段階値を選べるようにする。対象は `NSSlider.numberOfTickMarks` と `allowsTickMarkValuesOnly`。 | 完了 | [第66サイクルの結果](#第66サイクルの結果)を参照。 |
 | 67 | 長い一覧の目的行を選択を変えずに表示する。対象は `NSTableView.scrollRowToVisible:`。 | 完了 | [第67サイクルの結果](#第67サイクルの結果)を参照。 |
 | 68 | 一覧の離れた複数行を選択し、C へ選択番号を読み出す。対象は `allowsMultipleSelection`、`selectRowIndexes:byExtendingSelection:` と `selectedRowIndexes`。 | 完了 | [第68サイクルの結果](#第68サイクルの結果)を参照。 |
-| 69 | 表の行をダブルクリックして C の処理を呼び出す。対象は `NSTableView.doubleAction` と `clickedRow`。 | 候補 | 次回は選択通知と個別に登録できることと、行の範囲外や登録解除後に呼び出されないことを確認する。 |
+| 69 | 表の行をダブルクリックして C の処理を呼び出す。対象は `NSTableView.doubleAction` と `clickedRow`。 | 完了 | [第69サイクルの結果](#第69サイクルの結果)を参照。 |
+| 70 | 一覧の列の意味をネイティブの見出しで示す。対象は `NSTableColumn.title` と `NSTableView.headerView`。 | 候補 | 次回は UTF-8 の列名を表示し、見出しを表示・変更・非表示にしても一覧の内容と選択が維持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -602,3 +603,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Command を使って離れた2行を選択し、Print Selection で両方の文字列が行番号順に出力された。Replace Rows で選択が解除された。無効な選択要求の拒否、重複番号の統合、短い取得バッファ、単一選択への復帰をテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第69サイクルの結果
+
+`libcocoa_table_set_activation_callback` は AppKit の行ダブルクリックを C へ渡す。イベントの `clickedRow` を使い、列見出しや行のない領域を除外する。選択通知とは個別に登録・解除できる。 [ダブルクリックのアクション](https://developer.apple.com/documentation/appkit/nstableview/doubleaction) · [クリックした行](https://developer.apple.com/documentation/appkit/nstableview/clickedrow) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Pear の行をダブルクリックすると C サンプルが行番号と文字列を一度だけ出力した。登録を解除した後のダブルクリックと、行が特定できないアクションでは通知が出ないことを確認した。 旧版 macOS と Intel 実機は実行未確認。

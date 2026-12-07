@@ -42,6 +42,12 @@ typedef void (*libcocoa_table_selection_callback)(void *context, ptrdiff_t row);
 bool libcocoa_table_set_selection_callback(libcocoa_ref table,
                                           libcocoa_table_selection_callback callback, void *context);
 
+typedef void (*libcocoa_table_activation_callback)(void *context, size_t row);
+/* Handles double-clicks on data rows, using the clicked index. Keep context
+ * alive while registered. Pass NULL to clear, including during the callback. */
+bool libcocoa_table_set_activation_callback(libcocoa_ref table,
+                                           libcocoa_table_activation_callback callback, void *context);
+
 #ifdef __cplusplus
 }
 #endif
