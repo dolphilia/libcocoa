@@ -211,7 +211,7 @@ libcocoa/
 
 `tabbed_views` は一覧とノートをタブで切り替え、現在のタブを画面に示します。Long Tab Titles で表示中のタブを選び直さずに、タイトルを切り替えられます。
 
-`scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。 Show Border で枠線を切り替えます。 Auto Hide Bars は文書が収まる方向の従来型スクロールバーを隠します。 Fill Background でスクロール領域の背景を切り替えます。
+`scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。 Show Border で枠線を切り替えます。 Auto Hide Bars は文書が収まる方向の従来型スクロールバーを隠します。 Fill Background でスクロール領域の背景を切り替えます。 Show Middle は文書座標で指定した位置に移動します。
 
 `checkbox_options` は Show Details で詳細ラベルの表示を切り替え、Dim Details でラベルを半透明にします。Reset Options または Return で初期状態に戻します。
 

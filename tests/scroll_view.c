@@ -78,6 +78,15 @@ int main(void)
     CHECK(CGRectContainsRect(visible_rect(scroll), last));
     CHECK(libcocoa_scroll_view_reveal(scroll, 10, 10, 20, 20));
     CHECK(CGRectContainsRect(visible_rect(scroll), first));
+    CHECK(!libcocoa_scroll_view_scroll_to(NULL, 0, 0));
+    CHECK(libcocoa_scroll_view_scroll_to(scroll, 60, 360));
+    CHECK(libcocoa_scroll_view_get_visible_rect(scroll, &visible) && visible.x == 60 && visible.y == 360);
+    CHECK(!libcocoa_scroll_view_scroll_to(scroll, NAN, 360));
+    CHECK(CGRectGetMinX(visible_rect(scroll)) == 60);
+    CHECK(libcocoa_scroll_view_scroll_to(scroll, -800, -800));
+    CHECK(CGRectGetMinX(visible_rect(scroll)) == 0 && CGRectGetMinY(visible_rect(scroll)) == 0);
+    CHECK(libcocoa_scroll_view_scroll_to(scroll, 4000, 4000));
+    CHECK(CGRectGetMaxX(visible_rect(scroll)) == 800 && CGRectGetMaxY(visible_rect(scroll)) == 800);
     CHECK(libcocoa_scroll_view_enable_magnification(scroll, 0.5, 4));
     CHECK(libcocoa_scroll_view_magnification(scroll) == 1);
     CHECK(libcocoa_scroll_view_set_magnification(scroll, 2));

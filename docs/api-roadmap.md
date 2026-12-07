@@ -193,7 +193,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 126 | スクロール領域の境界線を切り替える。対象は `NSScrollView.borderType`。 | 完了 | [第126サイクルの結果](#第126サイクルの結果)を参照。 |
 | 127 | 不要なスクロールバーを自動で隠す。対象は `NSScrollView.autohidesScrollers`。 | 完了 | [第127サイクルの結果](#第127サイクルの結果)を参照。 |
 | 128 | スクロール領域の背景を描くか選ぶ。対象は `NSScrollView.drawsBackground`。 | 完了 | [第128サイクルの結果](#第128サイクルの結果)を参照。 |
-| 129 | 文書座標でビューポートの移動先を直接指示する。対象は `NSView.scrollPoint:`。 | 候補 | 離れた座標へ移動し、文書の端で AppKit が範囲を制限することを確認する。 |
+| 129 | 文書座標でビューポートの移動先を直接指示する。対象は `NSView.scrollPoint:`。 | 完了 | [第129サイクルの結果](#第129サイクルの結果)を参照。 |
+| 130 | 2ペインを左右と上下の間で切り替える。対象は `NSSplitView.vertical`。 | 候補 | 項目と詳細の選択を維持してペインだけを並べ替えることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1088,3 +1089,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Fill Background を解除してクリップ領域が背景を描かない状態にし、文書はそのまま末尾までスクロールできることを確認した。再度チェックすると背景の塗りつぶしが復帰する。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第129サイクルの結果
+
+`libcocoa_scroll_view_scroll_to` は文書ビュー自身の座標で指定した点をクリップ領域の原点に揃える。AppKit が文書の端で調整する。 [ビューの座標を指定するスクロール](https://developer.apple.com/documentation/appkit/nsview/scroll(_:)) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Middle で文書座標の y=360 に移動し、前後のランドマークへ引き続き移動できることを確認した。テストは領域を外れた座標が上下左右の端で制限されることを確認する。 旧版 macOS と Intel 実機は実行未確認。

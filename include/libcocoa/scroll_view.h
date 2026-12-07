@@ -34,6 +34,9 @@ typedef struct {
 /* Writes the portion of the document exposed by the clip view, in the
  * document's own coordinates. On failure, leaves the output untouched. */
 bool libcocoa_scroll_view_get_visible_rect(libcocoa_ref scroll, libcocoa_scroll_rect *visible);
+/* Places a document-local point at the clip view's origin, subject to
+ * AppKit's scroll limits. Returns true when the request is accepted. */
+bool libcocoa_scroll_view_scroll_to(libcocoa_ref scroll, double x, double y);
 /* Reveals a rectangle in the document's local coordinates. Returns true
  * if AppKit scrolled. Invalid or already visible rectangles return false. */
 bool libcocoa_scroll_view_reveal(libcocoa_ref scroll, double x, double y, double width, double height);

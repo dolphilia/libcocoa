@@ -42,6 +42,13 @@ static void show_end(void *context)
     show_viewport(example);
 }
 
+static void show_middle(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_scroll_to(example->scroll, 0, 360);
+    show_viewport(example);
+}
+
 static void change_bars(void *context)
 {
     Example *example = context;
@@ -108,9 +115,10 @@ static void start(void *context)
 
     const libcocoa_ref buttons[] = {
         libcocoa_control_button("Show Start", show_start, example),
+        libcocoa_control_button("Show Middle", show_middle, example),
         libcocoa_control_button("Show End", show_end, example),
     };
-    libcocoa_ref row = libcocoa_stack_create(false, 8, buttons, 2);
+    libcocoa_ref row = libcocoa_stack_create(false, 8, buttons, 3);
     const libcocoa_ref choices[] = {example->horizontal, example->vertical, example->autohide};
     libcocoa_ref bar_options = libcocoa_stack_create(false, 8, choices, 3);
     const libcocoa_ref style_choices[] = {example->border, example->background};
@@ -124,6 +132,7 @@ static void start(void *context)
     libcocoa_release(row);
     libcocoa_release(buttons[0]);
     libcocoa_release(buttons[1]);
+    libcocoa_release(buttons[2]);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     show_start(example);

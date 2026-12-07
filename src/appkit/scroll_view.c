@@ -73,6 +73,15 @@ bool libcocoa_scroll_view_get_visible_rect(libcocoa_ref scroll, libcocoa_scroll_
     return true;
 }
 
+bool libcocoa_scroll_view_scroll_to(libcocoa_ref scroll, double x, double y)
+{
+    if (!isfinite(x) || !isfinite(y) || !is_kind_of(scroll, "NSScrollView")) return false;
+    id document = ((id (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("documentView"));
+    if (!document) return false;
+    ((void (*)(id, SEL, CGPoint))objc_msgSend)(document, sel_registerName("scrollPoint:"), CGPointMake(x, y));
+    return true;
+}
+
 bool libcocoa_scroll_view_reveal(libcocoa_ref scroll, double x, double y, double width, double height)
 {
     if (!isfinite(x) || !isfinite(y) || !isfinite(width) || !isfinite(height) ||
