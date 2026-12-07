@@ -149,7 +149,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 86 | 検索文字列が確定したときだけ C へ通知するモードを用意する。対象は `NSSearchField.sendsWholeSearchString`。 | 完了 | [第86サイクルの結果](#第86サイクルの結果)を参照。 |
 | 87 | 表示中のスクロールビューで縦横のスクロールバーを個別に切り替える。対象は `hasHorizontalScroller` と `hasVerticalScroller`。 | 完了 | [第87サイクルの結果](#第87サイクルの結果)を参照。 |
 | 88 | 文書のどこが見えているかを座標と寸法で読み出す。対象は `NSScrollView.documentVisibleRect`。 | 完了 | [第88サイクルの結果](#第88サイクルの結果)を参照。 |
-| 89 | 分割ビューの区切りの太さを切り替える。対象は `NSSplitView.dividerStyle`。 | 候補 | 次回は太い区切りと細い区切りを切り替え、左右のビューを保持することを確認する。 |
+| 89 | 分割ビューの区切りの太さを切り替える。対象は `NSSplitView.dividerStyle`。 | 完了 | [第89サイクルの結果](#第89サイクルの結果)を参照。 |
+| 90 | レイアウト済みの区切りの位置を割合で読み出す。対象は分割ビューの許容範囲とペインのフレーム。 | 候補 | 次回は位置の変更と中央への復帰後に、読み取った割合を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -764,3 +765,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Start と Show End を操作し、文書のスクロール後の座標と画面の表示値が AppKit の矩形と一致した。無効な入力で出力先が変更されないことを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第89サイクルの結果
+
+`libcocoa_split_view_set_divider_style` は AppKit の細い区切り・太い区切り・パネル区切りから選ぶ。 [分割ビューの区切りスタイル](https://developer.apple.com/documentation/appkit/nssplitview/dividerstyle-swift.property) · [利用例](../examples/split_details.c) · [テスト](../tests/split_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Wide Divider でネイティブの区切りの厚さが増え、解除すると戻った。左右のビューが維持され、パネル区切りの設定と無効な値の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。

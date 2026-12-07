@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref split;
     libcocoa_ref table;
     libcocoa_ref editor;
+    libcocoa_ref wide;
 } Example;
 
 static const char *const rows[] = {"りんご", "梨", "Orange"};
@@ -33,6 +34,13 @@ static void center_divider(void *context)
     libcocoa_split_view_set_divider_fraction(example->split, 0.5);
 }
 
+static void change_divider_style(void *context)
+{
+    Example *example = context;
+    libcocoa_split_view_set_divider_style(example->split, libcocoa_checkbox_checked(example->wide)
+        ? LIBCOCOA_SPLIT_DIVIDER_THICK : LIBCOCOA_SPLIT_DIVIDER_THIN);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -40,15 +48,19 @@ static void start(void *context)
     example->table = libcocoa_table_create(rows, sizeof(rows) / sizeof(rows[0]));
     libcocoa_ref log = libcocoa_text_log("Item Details", 14, 10, &example->editor);
     example->split = libcocoa_split_view_create(example->table, log, true);
+    example->wide = libcocoa_control_checkbox("Wide Divider", false, change_divider_style, example);
     libcocoa_release(log);
-    if (!example->window || !example->split) {
+    if (!example->window || !example->split || !example->wide) {
         fputs("Could not create the split window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_table_set_selection_callback(example->table, show_details, example);
     show_details(example, -1);
     libcocoa_ref button = libcocoa_control_button("Center Divider", center_divider, example);
-    libcocoa_window_layout(example->window, button, example->split, 12, 8);
+    const libcocoa_ref controls[] = {button, example->wide};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
+    libcocoa_window_layout(example->window, toolbar, example->split, 12, 8);
+    libcocoa_release(toolbar);
     libcocoa_release(button);
     libcocoa_window_center(example->window);
     libcocoa_window_set_frame_autosave_name(example->window, "SplitDetailsWindow");
@@ -63,6 +75,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->split);
     libcocoa_release(example->table);
+    libcocoa_release(example->wide);
 }
 
 int main(void)

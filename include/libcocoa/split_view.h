@@ -11,6 +11,13 @@ extern "C" {
  * distinct, detached NSViews. Side by side uses a vertical divider.
  * Otherwise it stacks the panes vertically. The panes start equal. */
 libcocoa_ref libcocoa_split_view_create(libcocoa_ref first, libcocoa_ref second, bool side_by_side);
+typedef enum {
+    LIBCOCOA_SPLIT_DIVIDER_THIN,
+    LIBCOCOA_SPLIT_DIVIDER_THICK,
+    LIBCOCOA_SPLIT_DIVIDER_PANE
+} libcocoa_split_divider_style;
+/* Sets the native divider's appearance. New split views use thin dividers. */
+bool libcocoa_split_view_set_divider_style(libcocoa_ref split_view, libcocoa_split_divider_style style);
 /* Moves the divider to a fraction of its possible range, from 0 through 1.
  * AppKit applies any pane constraints. Returns false for invalid input or
  * if there is no movable divider. */

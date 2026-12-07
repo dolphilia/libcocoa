@@ -4,6 +4,12 @@
 
 #include <math.h>
 
+static bool is_split_view(libcocoa_ref view)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)view, sel_registerName("isKindOfClass:"),
+        objc_getClass("NSSplitView"));
+}
+
 static bool detached_view(libcocoa_ref view)
 {
     Class cls = objc_getClass("NSView");
@@ -25,12 +31,25 @@ libcocoa_ref libcocoa_split_view_create(libcocoa_ref first, libcocoa_ref second,
     id split = ((id (*)(Class, SEL))objc_msgSend)(cls, sel_registerName("alloc"));
     split = ((id (*)(id, SEL, CGRect))objc_msgSend)(split, sel_registerName("initWithFrame:"), CGRectMake(0, 0, 320, 200));
     ((void (*)(id, SEL, BOOL))objc_msgSend)(split, sel_registerName("setVertical:"), side_by_side);
-    const NSInteger divider_style_thin = 2; /* NSSplitViewDividerStyleThin */
-    ((void (*)(id, SEL, NSInteger))objc_msgSend)(split, sel_registerName("setDividerStyle:"), divider_style_thin);
+    libcocoa_split_view_set_divider_style((libcocoa_ref)split, LIBCOCOA_SPLIT_DIVIDER_THIN);
     ((void (*)(id, SEL, id))objc_msgSend)(split, add_pane, (id)first);
     ((void (*)(id, SEL, id))objc_msgSend)(split, add_pane, (id)second);
     libcocoa_split_view_set_divider_fraction((libcocoa_ref)split, 0.5);
     return (libcocoa_ref)split;
+}
+
+bool libcocoa_split_view_set_divider_style(libcocoa_ref split_view, libcocoa_split_divider_style style)
+{
+    NSInteger native;
+    switch (style) {
+        case LIBCOCOA_SPLIT_DIVIDER_THIN: native = 2; break;
+        case LIBCOCOA_SPLIT_DIVIDER_THICK: native = 1; break;
+        case LIBCOCOA_SPLIT_DIVIDER_PANE: native = 3; break;
+        default: return false;
+    }
+    if (!is_split_view(split_view)) return false;
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)split_view, sel_registerName("setDividerStyle:"), native);
+    return true;
 }
 
 bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fraction)
@@ -60,8 +79,7 @@ bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fr
 bool libcocoa_split_view_set_autosave_name(libcocoa_ref split_view, const char *name)
 {
     id split = (id)split_view;
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(split, sel_registerName("isKindOfClass:"),
-        objc_getClass("NSSplitView"))) {
+    if (!is_split_view(split_view)) {
         return false;
     }
     libcocoa_ref value = name && *name ? libcocoa_string_from_utf8(name) : NULL;

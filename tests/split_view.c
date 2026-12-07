@@ -49,6 +49,13 @@ static int check_split(bool side_by_side)
     libcocoa_ref split = libcocoa_split_view_create(first, second, side_by_side);
     CHECK(split != NULL);
     CHECK(libcocoa_view_parent(first) == split && libcocoa_view_parent(second) == split);
+    SEL style = sel_registerName("dividerStyle");
+    CHECK(!libcocoa_split_view_set_divider_style(first, LIBCOCOA_SPLIT_DIVIDER_THICK));
+    CHECK(libcocoa_split_view_set_divider_style(split, LIBCOCOA_SPLIT_DIVIDER_PANE));
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)split, style) == 3);
+    CHECK(!libcocoa_split_view_set_divider_style(split, (libcocoa_split_divider_style)99));
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)split, style) == 3);
+    CHECK(libcocoa_split_view_set_divider_style(split, LIBCOCOA_SPLIT_DIVIDER_THIN));
     CHECK(extent(first, side_by_side) > 0);
     CHECK(fabs(extent(first, side_by_side) - extent(second, side_by_side)) <= 2);
     libcocoa_view_attach_fill(split, parent);
