@@ -13,6 +13,9 @@ target_link_libraries(text_input PRIVATE libcocoa)
 add_executable(table_rows table_rows.c)
 target_link_libraries(table_rows PRIVATE libcocoa)
 
+add_executable(search_rows search_rows.c)
+target_link_libraries(search_rows PRIVATE libcocoa)
+
 add_executable(inset_view inset_view.c)
 target_link_libraries(inset_view PRIVATE libcocoa)
 

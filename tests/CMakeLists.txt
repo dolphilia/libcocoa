@@ -25,6 +25,11 @@ target_link_libraries(libcocoa_table_view PRIVATE libcocoa)
 add_test(NAME libcocoa_table_view COMMAND libcocoa_table_view)
 set_tests_properties(libcocoa_table_view PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_search_field search_field.c)
+target_link_libraries(libcocoa_search_field PRIVATE libcocoa)
+add_test(NAME libcocoa_search_field COMMAND libcocoa_search_field)
+set_tests_properties(libcocoa_search_field PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)

@@ -18,6 +18,7 @@ set(LIBCOCOA_SOURCES
     appkit/drawing_text.m
     appkit/editor_view.m
     appkit/text_field.c
+    appkit/search_field.c
     appkit/text_input_client.m
     appkit/text_layout.m
     appkit/button.c
