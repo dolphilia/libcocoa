@@ -188,7 +188,7 @@ libcocoa/
 
 `edit_history` は Undo・Redo とネイティブの検索バーを備えたプレーンテキストエディタです。Replace Selection は選択箇所を Replacement Text で置き換えます。
 
-`text_selection` は選択位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。
+`text_selection` は選択が変わるたびに位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。
 
 `text_file` は UTF-8 ファイルを編集します。Save で同じファイルに保存し、Reload でディスクから読み直せます。
 

@@ -2,6 +2,7 @@
 #define LIBCOCOA_TEXT_EDITOR_H
 
 #include "text_input.h"
+#include "panels.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -53,6 +54,11 @@ bool libcocoa_text_editor_editable(libcocoa_ref editor);
  * no font. The setter retains the current font's traits and changes its size. */
 double libcocoa_text_editor_font_size(libcocoa_ref editor);
 bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points);
+
+/* Main thread, macOS 10.11+. Replaces the callback for committed selection
+ * changes. Pass NULL to remove it. Keep context alive until removal or
+ * editor destruction and until any active callback returns. */
+bool libcocoa_text_editor_set_selection_callback(libcocoa_ref editor, libcocoa_callback callback, void *context);
 
 #ifdef __cplusplus
 }

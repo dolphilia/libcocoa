@@ -117,7 +117,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 56 | 長いテキスト行を折り返す表示と、横スクロールで読む表示を切り替える。 `NSTextContainer.widthTracksTextView` と `NSTextView.isHorizontallyResizable`。 | 完了 | [第56サイクルの結果](#第56サイクルの結果)を参照。 |
 | 57 | テキストを選択できる閲覧モードと編集モードを切り替える。 `NSTextView.isEditable`。 | 完了 | [第57サイクルの結果](#第57サイクルの結果)を参照。 |
 | 58 | フォントの種類を保ったままエディタの文字サイズをポイント単位で変える。 `NSFontManager.convertFont:toSize:` と `NSFont.pointSize`。 | 完了 | [第58サイクルの結果](#第58サイクルの結果)を参照。 |
-| 59 | ユーザーの選択が確定したときに C アプリへ通知する。 `NSTextViewDidChangeSelectionNotification`。 | 候補 | 次回は選択の表示が自動で更新されることと、購読の置換・解除を確認する。 |
+| 59 | ユーザーの選択が確定したときに C アプリへ通知する。 `NSTextViewDidChangeSelectionNotification`。 | 完了 | [第59サイクルの結果](#第59サイクルの結果)を参照。 |
+| 60 | 本文の変更を C に通知し、保存済みの本文との違いをウィンドウに表示する。 `NSTextDidChangeNotification` と `NSWindow.documentEdited`。 | 候補 | 次回は編集・保存・保存失敗で未保存表示が正しく切り替わることと、選択通知との独立性を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -522,3 +523,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全43件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Text Size の矢印で13ポイントから14ポイントに変更し、表示済みの文字と続けて入力した文字の両方に反映されることを確認した。フォントの種類の保持、小数のポイントサイズ、不正なサイズの拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第59サイクルの結果
+
+`libcocoa_text_editor_set_selection_callback` は macOS 10.11 以降で、AppKit の選択確定通知をメインスレッドの C コールバックにつなぐ。エディタごとに置換・解除でき、コールバック内での解除にも対応する。 [Apple の選択変更通知リファレンス](https://developer.apple.com/documentation/appkit/nstextview/didchangeselectionnotification) · [利用例](../examples/text_selection.c) · [テスト](../tests/text_observers.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全44件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。選択開始位置の移動と絵文字を含む選択範囲の拡張に合わせて、画面の位置と長さが自動で更新された。発信元ごとの分離、登録の置換、コールバック中の解除と解除後の動作もテストした。 旧版 macOS と Intel 実機は実行未確認。

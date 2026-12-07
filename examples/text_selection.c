@@ -38,27 +38,28 @@ static void start(void *context)
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 560, 240, "Text Selection");
     example->scroll = libcocoa_text_editor_create(&example->editor);
     example->status = libcocoa_control_label("");
-    libcocoa_ref info = libcocoa_control_button("Inspect Selection", inspect, example);
     libcocoa_ref start_button = libcocoa_control_button("Start of Text", move_to_start, example);
-    if (!example->window || !example->scroll || !example->status || !info || !start_button) {
+    if (!example->window || !example->scroll || !example->status || !start_button ||
+        !libcocoa_text_editor_set_selection_callback(example->editor, inspect, example)) {
         fputs("Could not create the text selection window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {info, start_button, example->status};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
+    const libcocoa_ref controls[] = {start_button, example->status};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
     libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
     libcocoa_release(toolbar);
-    libcocoa_release(info);
     libcocoa_release(start_button);
     libcocoa_window_minimum(example->window, 370, 140);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->editor);
+    inspect(example);
 }
 
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_text_editor_set_selection_callback(example->editor, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
     libcocoa_release(example->status);

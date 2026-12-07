@@ -25,6 +25,11 @@ target_link_libraries(libcocoa_text_editor PRIVATE libcocoa)
 add_test(NAME libcocoa_text_editor COMMAND libcocoa_text_editor)
 set_tests_properties(libcocoa_text_editor PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_text_observers text_observers.c)
+target_link_libraries(libcocoa_text_observers PRIVATE libcocoa)
+add_test(NAME libcocoa_text_observers COMMAND libcocoa_text_observers)
+set_tests_properties(libcocoa_text_observers PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_text_file text_file.c)
 target_link_libraries(libcocoa_text_file PRIVATE libcocoa)
 add_test(NAME libcocoa_text_file COMMAND libcocoa_text_file)
