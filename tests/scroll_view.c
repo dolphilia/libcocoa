@@ -38,6 +38,14 @@ int main(void)
     CHECK(libcocoa_scroll_view_set_scrollers(scroll, false, true));
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasHorizontalScroller")));
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasVerticalScroller")));
+    unsigned long (*get_border)(id, SEL) = (unsigned long (*)(id, SEL))objc_msgSend;
+    SEL border = sel_registerName("borderType");
+    CHECK(!libcocoa_scroll_view_set_border(document, LIBCOCOA_SCROLL_BORDER_LINE));
+    CHECK(libcocoa_scroll_view_set_border(scroll, LIBCOCOA_SCROLL_BORDER_GROOVE));
+    CHECK(get_border((id)scroll, border) == 3);
+    CHECK(!libcocoa_scroll_view_set_border(scroll, (libcocoa_scroll_border)50));
+    CHECK(get_border((id)scroll, border) == 3);
+    CHECK(libcocoa_scroll_view_set_border(scroll, LIBCOCOA_SCROLL_BORDER_NONE));
     libcocoa_release(document);
 
     CGRect first = CGRectMake(10, 10, 20, 20);

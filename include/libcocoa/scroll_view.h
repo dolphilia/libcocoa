@@ -14,6 +14,14 @@ libcocoa_ref libcocoa_scroll_view_create(libcocoa_ref document, bool horizontal,
 /* Configures which scrollbar controls are provided, leaving the document
  * attached and available for programmatic scrolling. */
 bool libcocoa_scroll_view_set_scrollers(libcocoa_ref scroll, bool horizontal, bool vertical);
+typedef enum {
+    LIBCOCOA_SCROLL_BORDER_NONE = 0,
+    LIBCOCOA_SCROLL_BORDER_LINE = 1,
+    LIBCOCOA_SCROLL_BORDER_BEZEL = 2,
+    LIBCOCOA_SCROLL_BORDER_GROOVE = 3
+} libcocoa_scroll_border;
+/* Sets the visual border around the viewport. Invalid styles return false. */
+bool libcocoa_scroll_view_set_border(libcocoa_ref scroll, libcocoa_scroll_border border);
 typedef struct {
     double x, y, width, height;
 } libcocoa_scroll_rect;

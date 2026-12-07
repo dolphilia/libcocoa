@@ -31,6 +31,16 @@ bool libcocoa_scroll_view_set_scrollers(libcocoa_ref scroll, bool horizontal, bo
     return true;
 }
 
+bool libcocoa_scroll_view_set_border(libcocoa_ref scroll, libcocoa_scroll_border border)
+{
+    if (!is_kind_of(scroll, "NSScrollView") || border < LIBCOCOA_SCROLL_BORDER_NONE ||
+        border > LIBCOCOA_SCROLL_BORDER_GROOVE) {
+        return false;
+    }
+    ((void (*)(id, SEL, unsigned long))objc_msgSend)((id)scroll, sel_registerName("setBorderType:"), border);
+    return true;
+}
+
 bool libcocoa_scroll_view_get_visible_rect(libcocoa_ref scroll, libcocoa_scroll_rect *visible)
 {
     if (!visible || !is_kind_of(scroll, "NSScrollView") ||
