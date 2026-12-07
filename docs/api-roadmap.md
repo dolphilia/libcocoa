@@ -185,7 +185,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 118 | このフォームの入力欄を UI テストから安定して参照する。対象は `accessibilityIdentifier`。 | 完了 | [第118サイクルの結果](#第118サイクルの結果)を参照。 |
 | 119 | ウィンドウを最初に開いたときの入力フォーカスを選ぶ。対象は `NSWindow.initialFirstResponder`。 | 完了 | [第119サイクルの結果](#第119サイクルの結果)を参照。 |
 | 120 | Return で実行するウィンドウの既定ボタンを設定する。対象は `NSWindow.defaultButtonCell`。 | 完了 | [第120サイクルの結果](#第120サイクルの結果)を参照。 |
-| 121 | 表示中のウィンドウのタイトルを C で変える。対象は `NSWindow.title`。 | 候補 | 次回は外観選択に応じてタイトルを変更し、不正な UTF-8 では以前のタイトルが維持されることを確認する。 |
+| 121 | 表示中のウィンドウのタイトルを C で変える。対象は `NSWindow.title`。 | 完了 | [第121サイクルの結果](#第121サイクルの結果)を参照。 |
+| 122 | ウィンドウの影を用途に応じて有効・無効にする。対象は `NSWindow.hasShadow`。 | 候補 | 次回は表示中のウィンドウの影を切り替え、フレームを維持することを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1024,3 +1025,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Return で Reset Options が実行され、二つのチェックボックスが初期状態に戻った。別のウィンドウのボタンを拒否し、既定の指定を解除できることも確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第121サイクルの結果
+
+`libcocoa_window_set_title` は有効な UTF-8 タイトルを AppKit のウィンドウへコピーする。 [NSWindow.title](https://developer.apple.com/documentation/appkit/nswindow/title) · [利用例](../examples/window_appearance.c) · [テスト](../tests/window_frame.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。外観を Dark にすると同じウィンドウのタイトルが変わり、System へ戻すと元に戻った。日本語のタイトルがコピーされ、無効な UTF-8 で値が維持された。 旧版 macOS と Intel 実機は実行未確認。

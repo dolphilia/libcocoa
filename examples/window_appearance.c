@@ -17,8 +17,11 @@ static void change(void *context)
         LIBCOCOA_APPEARANCE_SYSTEM, LIBCOCOA_APPEARANCE_LIGHT, LIBCOCOA_APPEARANCE_DARK,
     };
     long index = libcocoa_segmented_control_selection(example->choices);
-    if (index >= 0 && (size_t)index < sizeof(modes) / sizeof(modes[0]) &&
-        !libcocoa_window_set_appearance(example->window, modes[index])) {
+    const char *const titles[] = {"Window Appearance", "Window Appearance — Light", "Window Appearance — Dark"};
+    if (index < 0 || (size_t)index >= sizeof(modes) / sizeof(modes[0])) return;
+    if (libcocoa_window_set_appearance(example->window, modes[index])) {
+        libcocoa_window_set_title(example->window, titles[index]);
+    } else {
         fputs("The selected appearance is unavailable.\n", stderr);
     }
 }

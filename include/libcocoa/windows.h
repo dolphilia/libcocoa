@@ -64,6 +64,8 @@ bool libcocoa_window_set_initial_focus(libcocoa_ref window, libcocoa_ref view);
 /* Makes an attached NSButton the window's default Return action.
  * Pass NULL to remove the default action. */
 bool libcocoa_window_set_default_button(libcocoa_ref window, libcocoa_ref button);
+/* Copies a UTF-8 window title. Invalid input leaves the title unchanged. */
+bool libcocoa_window_set_title(libcocoa_ref window, const char *title);
 void libcocoa_window_offset(libcocoa_ref window, double x, double y);
 long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
 void libcocoa_window_size(libcocoa_ref window, double width, double height);

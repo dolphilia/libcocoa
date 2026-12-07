@@ -29,6 +29,12 @@ int main(void)
     libcocoa_ref first = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "First");
     libcocoa_ref second = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "Second");
     CHECK(first && second);
+    char window_title[] = "連絡先";
+    CHECK(libcocoa_window_set_title(first, window_title));
+    memset(window_title, 'x', sizeof(window_title) - 1);
+    CHECK(!libcocoa_window_set_title(first, "\xff"));
+    id title = ((id (*)(id, SEL))objc_msgSend)((id)first, sel_registerName("title"));
+    CHECK(title && strcmp(NSString_UTF8String(title), "連絡先") == 0);
     libcocoa_ref entry = libcocoa_control_entry("Email", 120);
     CHECK(entry && !libcocoa_window_set_initial_focus(first, entry));
     libcocoa_view_attach(entry, libcocoa_window_content(first));

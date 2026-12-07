@@ -41,6 +41,15 @@ bool libcocoa_window_set_default_button(libcocoa_ref window, libcocoa_ref button
     return true;
 }
 
+bool libcocoa_window_set_title(libcocoa_ref window, const char *title)
+{
+    if (!is_kind_of(window, "NSWindow") || !title) return false;
+    id text = NSString_stringWithUTF8String(title);
+    if (!text) return false;
+    NSWindow_setTitle((id)window, text);
+    return true;
+}
+
 bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height)
 {
     if (!is_kind_of(window, "NSWindow")) return false;
