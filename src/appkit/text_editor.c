@@ -237,3 +237,17 @@ bool libcocoa_text_editor_set_line_wrap(libcocoa_ref editor, bool wrap)
     }
     return true;
 }
+
+bool libcocoa_text_editor_set_editable(libcocoa_ref editor, bool editable)
+{
+    if (!is_text_view(editor)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)editor, sel_registerName("setEditable:"), editable);
+    return true;
+}
+
+bool libcocoa_text_editor_editable(libcocoa_ref editor)
+{
+    return is_text_view(editor) && is_editable(editor);
+}

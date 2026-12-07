@@ -192,7 +192,7 @@ libcocoa/
 
 `text_file` は UTF-8 ファイルを編集します。Save で同じファイルに保存し、Reload でディスクから読み直せます。
 
-`editor_options` は Wrap Lines で行の折り返しと横スクロールを切り替えます。
+`editor_options` は Wrap Lines で折り返しを、Read Only で閲覧モードを切り替えます。
 
 `split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。 区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
 

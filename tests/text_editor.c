@@ -54,6 +54,14 @@ int main(void)
     CHECK(libcocoa_text_editor_set_line_wrap(editor, true));
     CHECK(!flag((id)editor, sel_registerName("isHorizontallyResizable")));
     CHECK(!flag((id)scroll, sel_registerName("hasHorizontalScroller")));
+    CHECK(libcocoa_text_editor_editable(editor));
+    CHECK(!libcocoa_text_editor_set_editable(NULL, false));
+    CHECK(libcocoa_text_editor_set_editable(editor, false));
+    CHECK(!libcocoa_text_editor_editable(editor));
+    CHECK(!libcocoa_text_editor_replace_selection(editor, "Blocked"));
+    CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){0, 1}));
+    CHECK(libcocoa_text_editor_set_editable(editor, true));
+    CHECK(libcocoa_text_editor_replace_selection(editor, "a"));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

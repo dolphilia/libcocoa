@@ -44,6 +44,11 @@ bool libcocoa_text_editor_save_utf8_file(libcocoa_ref editor, libcocoa_ref file_
  * long lines to scroll horizontally. Requires an enclosing scroll view. */
 bool libcocoa_text_editor_set_line_wrap(libcocoa_ref editor, bool wrap);
 
+/* Main thread. Controls whether the user can edit text. The selection
+ * remains available in a read-only editor created by this library. */
+bool libcocoa_text_editor_set_editable(libcocoa_ref editor, bool editable);
+bool libcocoa_text_editor_editable(libcocoa_ref editor);
+
 #ifdef __cplusplus
 }
 #endif
