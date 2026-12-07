@@ -25,6 +25,22 @@ bool libcocoa_window_set_initial_focus(libcocoa_ref window, libcocoa_ref view)
     return true;
 }
 
+bool libcocoa_window_set_default_button(libcocoa_ref window, libcocoa_ref button)
+{
+    if (!is_kind_of(window, "NSWindow")) return false;
+    id cell = nil;
+    if (button) {
+        if (!is_kind_of(button, "NSButton") ||
+            ((id (*)(id, SEL))objc_msgSend)((id)button, sel_registerName("window")) != (id)window) {
+            return false;
+        }
+        cell = ((id (*)(id, SEL))objc_msgSend)((id)button, sel_registerName("cell"));
+        if (!is_kind_of((libcocoa_ref)cell, "NSButtonCell")) return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)window, sel_registerName("setDefaultButtonCell:"), cell);
+    return true;
+}
+
 bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height)
 {
     if (!is_kind_of(window, "NSWindow")) return false;

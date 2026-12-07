@@ -40,6 +40,17 @@ int main(void)
     CHECK(!((id (*)(id, SEL))objc_msgSend)((id)first, initial));
     libcocoa_view_detach(entry);
     libcocoa_release(entry);
+    libcocoa_ref button = libcocoa_control_button("Default", libcocoa_application_terminate, NULL);
+    CHECK(button);
+    libcocoa_view_attach(button, libcocoa_window_content(first));
+    CHECK(!libcocoa_window_set_default_button(second, button));
+    CHECK(libcocoa_window_set_default_button(first, button));
+    SEL get_default = sel_registerName("defaultButtonCell");
+    CHECK(((id (*)(id, SEL))objc_msgSend)((id)first, get_default));
+    CHECK(libcocoa_window_set_default_button(first, NULL));
+    CHECK(!((id (*)(id, SEL))objc_msgSend)((id)first, get_default));
+    libcocoa_view_detach(button);
+    libcocoa_release(button);
     SEL ratio = sel_registerName("contentAspectRatio");
     CGSize (*get_size)(id, SEL) = (CGSize (*)(id, SEL))objc_msgSend;
     CHECK(!libcocoa_window_set_content_aspect_ratio(NULL, 4, 3));

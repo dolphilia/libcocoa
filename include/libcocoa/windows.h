@@ -61,6 +61,9 @@ void libcocoa_window_focus(libcocoa_ref window);
 /* Sets the first responder when a window first opens. Attach the view to
  * the window before registering it. NULL clears the preference. */
 bool libcocoa_window_set_initial_focus(libcocoa_ref window, libcocoa_ref view);
+/* Makes an attached NSButton the window's default Return action.
+ * Pass NULL to remove the default action. */
+bool libcocoa_window_set_default_button(libcocoa_ref window, libcocoa_ref button);
 void libcocoa_window_offset(libcocoa_ref window, double x, double y);
 long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
 void libcocoa_window_size(libcocoa_ref window, double width, double height);
