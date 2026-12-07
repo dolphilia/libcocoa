@@ -83,6 +83,9 @@ target_link_libraries(text_selection PRIVATE libcocoa)
 add_executable(text_file text_file.c)
 target_link_libraries(text_file PRIVATE libcocoa)
 
+add_executable(editor_options editor_options.c)
+target_link_libraries(editor_options PRIVATE libcocoa)
+
 add_executable(table_rows table_rows.c)
 target_link_libraries(table_rows PRIVATE libcocoa)
 

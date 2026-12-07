@@ -40,6 +40,10 @@ bool libcocoa_text_editor_import_utf8_file(libcocoa_ref editor, libcocoa_ref fil
  * requesting an atomic replacement. Returns false if writing fails. */
 bool libcocoa_text_editor_save_utf8_file(libcocoa_ref editor, libcocoa_ref file_url);
 
+/* Main thread, macOS 10.11+. Wraps at the scroll view's width or allows
+ * long lines to scroll horizontally. Requires an enclosing scroll view. */
+bool libcocoa_text_editor_set_line_wrap(libcocoa_ref editor, bool wrap);
+
 #ifdef __cplusplus
 }
 #endif

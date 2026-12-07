@@ -47,6 +47,13 @@ int main(void)
     CHECK(libcocoa_text_editor_replace_selection(editor, ""));
     libcocoa_ref text = (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("string"));
     CHECK(libcocoa_string_equal(text, libcocoa_string_from_utf8("Ae\u0301日")));
+    CHECK(!libcocoa_text_editor_set_line_wrap(NULL, false));
+    CHECK(libcocoa_text_editor_set_line_wrap(editor, false));
+    CHECK(flag((id)editor, sel_registerName("isHorizontallyResizable")));
+    CHECK(flag((id)scroll, sel_registerName("hasHorizontalScroller")));
+    CHECK(libcocoa_text_editor_set_line_wrap(editor, true));
+    CHECK(!flag((id)editor, sel_registerName("isHorizontallyResizable")));
+    CHECK(!flag((id)scroll, sel_registerName("hasHorizontalScroller")));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

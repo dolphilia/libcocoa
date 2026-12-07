@@ -3,6 +3,8 @@
 #include "libcocoa/interface.h"
 #include "libcocoa/appkit/menu.h"
 
+#include <float.h>
+
 static const NSUInteger utf8_encoding = 4; /* NSUTF8StringEncoding */
 
 static bool is_kind_of(libcocoa_ref object, const char *class_name)
@@ -191,4 +193,47 @@ bool libcocoa_text_editor_save_utf8_file(libcocoa_ref editor, libcocoa_ref file_
     return is_text_view(editor) && is_file_url(file_url) &&
         ((BOOL (*)(id, SEL, id, BOOL, NSUInteger, id *))objc_msgSend)((id)editor_string(editor),
             sel_registerName("writeToURL:atomically:encoding:error:"), (id)file_url, YES, utf8_encoding, NULL);
+}
+
+bool libcocoa_text_editor_set_line_wrap(libcocoa_ref editor, bool wrap)
+{
+    if (!is_text_view(editor)) {
+        return false;
+    }
+    id view = (id)editor;
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id scroll = get_object(view, sel_registerName("enclosingScrollView"));
+    id container = get_object(view, sel_registerName("textContainer"));
+    SEL set_size = sel_registerName("setSize:");
+    if (!scroll || !container || !class_getInstanceMethod(object_getClass(container), set_size)) {
+        return false;
+    }
+
+    void (*set_flag)(id, SEL, BOOL) = (void (*)(id, SEL, BOOL))objc_msgSend;
+    void (*set_dimensions)(id, SEL, CGSize) = (void (*)(id, SEL, CGSize))objc_msgSend;
+    CGSize (*get_dimensions)(id, SEL) = (CGSize (*)(id, SEL))objc_msgSend;
+    if (wrap) {
+        set_flag(view, sel_registerName("setHorizontallyResizable:"), NO);
+        set_flag(scroll, sel_registerName("setHasHorizontalScroller:"), NO);
+        set_flag(container, sel_registerName("setWidthTracksTextView:"), YES);
+        CGSize viewport = get_dimensions(scroll, sel_registerName("contentSize"));
+        if (viewport.width > 0) {
+            SEL frame = sel_registerName("frame");
+#if defined(__x86_64__)
+            CGRect current = ((CGRect (*)(id, SEL))objc_msgSend_stret)(view, frame);
+#else
+            CGRect current = ((CGRect (*)(id, SEL))objc_msgSend)(view, frame);
+#endif
+            set_dimensions(view, sel_registerName("setFrameSize:"), CGSizeMake(viewport.width, current.size.height));
+        }
+    } else {
+        set_flag(container, sel_registerName("setWidthTracksTextView:"), NO);
+        CGSize extent = get_dimensions(container, sel_registerName("size"));
+        set_dimensions(container, set_size, CGSizeMake(FLT_MAX, extent.height));
+        CGSize maximum = get_dimensions(view, sel_registerName("maxSize"));
+        set_dimensions(view, sel_registerName("setMaxSize:"), CGSizeMake(FLT_MAX, maximum.height));
+        set_flag(view, sel_registerName("setHorizontallyResizable:"), YES);
+        set_flag(scroll, sel_registerName("setHasHorizontalScroller:"), YES);
+    }
+    return true;
 }

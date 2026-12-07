@@ -114,7 +114,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 53 | 選択範囲を C が渡す UTF-8 テキストに置き換える。 `NSTextView.insertText:replacementRange:`。 | 完了 | [第53サイクルの結果](#第53サイクルの結果)を参照。 |
 | 54 | UTF-8 のローカルファイルをプレーンテキストエディタに読み込む。 `NSString.initWithContentsOfURL:encoding:error:`。 | 完了 | [第54サイクルの結果](#第54サイクルの結果)を参照。 |
 | 55 | エディタのプレーンテキストを UTF-8 ファイルへ保存する。 `NSString.writeToURL:atomically:encoding:error:`。 | 完了 | [第55サイクルの結果](#第55サイクルの結果)を参照。 |
-| 56 | 長いテキスト行を折り返す表示と、横スクロールで読む表示を切り替える。 `NSTextContainer.widthTracksTextView` と `NSTextView.isHorizontallyResizable`。 | 候補 | 次回は表示幅に合わせた折り返しを解除して横に移動できることと、折り返しへの復帰を確認する。 |
+| 56 | 長いテキスト行を折り返す表示と、横スクロールで読む表示を切り替える。 `NSTextContainer.widthTracksTextView` と `NSTextView.isHorizontallyResizable`。 | 完了 | [第56サイクルの結果](#第56サイクルの結果)を参照。 |
+| 57 | テキストを選択できる閲覧モードと編集モードを切り替える。 `NSTextView.isEditable`。 | 候補 | 次回は閲覧モードで入力が拒否され、選択は行え、編集モードに戻すと再び入力できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -498,3 +499,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全43件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語・絵文字・改行を含む編集内容を Save で保存し、ディスク上の内容と Reload 後の表示を確認した。バイト列の照合、フォルダとファイル以外の URL の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第56サイクルの結果
+
+`libcocoa_text_editor_set_line_wrap` は macOS 10.11 以降で、スクロールビュー内のエディタを折り返しと横スクロールの間で切り替える。メインスレッドで使用し、テキストコンテナと表示枠の幅を合わせる。 [Apple のスクロール付きテキストレイアウト資料](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/TextUILayer/Tasks/TextInScrollView.html) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全43件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。長い1行を表示し、Wrap Lines をオフにして文書が表示幅を超え、横にスクロールできることを確認した。オンに戻すと表示幅に収まり、内容は切り替え前と同じだった。 旧版 macOS と Intel 実機は実行未確認。

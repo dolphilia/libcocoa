@@ -158,6 +158,7 @@ libcocoa/
 ./build/examples/edit_history
 ./build/examples/text_selection
 ./build/examples/text_file PATH
+./build/examples/editor_options
 ./build/examples/table_rows
 ./build/examples/search_rows
 ./build/examples/split_details
@@ -190,6 +191,8 @@ libcocoa/
 `text_selection` は選択位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。
 
 `text_file` は UTF-8 ファイルを編集します。Save で同じファイルに保存し、Reload でディスクから読み直せます。
+
+`editor_options` は Wrap Lines で行の折り返しと横スクロールを切り替えます。
 
 `split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。 区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
 
