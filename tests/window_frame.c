@@ -29,6 +29,13 @@ int main(void)
     libcocoa_ref first = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "First");
     libcocoa_ref second = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 120, "Second");
     CHECK(first && second);
+    CHECK(!libcocoa_window_set_shadow(NULL, true));
+    BOOL (*get_shadow)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL has_shadow = sel_registerName("hasShadow");
+    CHECK(libcocoa_window_set_shadow(first, false));
+    CHECK(!get_shadow((id)first, has_shadow));
+    CHECK(libcocoa_window_set_shadow(first, true));
+    CHECK(get_shadow((id)first, has_shadow));
     char window_title[] = "連絡先";
     CHECK(libcocoa_window_set_title(first, window_title));
     memset(window_title, 'x', sizeof(window_title) - 1);

@@ -50,6 +50,13 @@ bool libcocoa_window_set_title(libcocoa_ref window, const char *title)
     return true;
 }
 
+bool libcocoa_window_set_shadow(libcocoa_ref window, bool has_shadow)
+{
+    if (!is_kind_of(window, "NSWindow")) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, sel_registerName("setHasShadow:"), has_shadow);
+    return true;
+}
+
 bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width, double height)
 {
     if (!is_kind_of(window, "NSWindow")) return false;

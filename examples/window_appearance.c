@@ -8,6 +8,7 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref choices;
+    libcocoa_ref shadow;
 } Example;
 
 static void change(void *context)
@@ -26,18 +27,28 @@ static void change(void *context)
     }
 }
 
+static void change_shadow(void *context)
+{
+    Example *example = context;
+    libcocoa_window_set_shadow(example->window, libcocoa_checkbox_checked(example->shadow));
+}
+
 static void start(void *context)
 {
     Example *example = context;
     const char *labels[] = {"System", "Light", "Dark"};
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 300, 100, "Window Appearance");
     example->choices = libcocoa_segmented_control_create(labels, 3);
-    if (!example->window ||
+    example->shadow = libcocoa_control_checkbox("Window Shadow", true, change_shadow, example);
+    const libcocoa_ref controls[] = {example->choices, example->shadow};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, controls, 2);
+    if (!example->window || !example->shadow || !header ||
         !libcocoa_segmented_control_set_callback(example->choices, change, example)) {
         fputs("Could not create the appearance window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    libcocoa_window_layout(example->window, example->choices, NULL, 16, 8);
+    libcocoa_window_layout(example->window, header, NULL, 16, 8);
+    libcocoa_release(header);
     libcocoa_window_minimum(example->window, 220, 80);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -49,6 +60,7 @@ static void shutdown(void *context)
     libcocoa_segmented_control_set_callback(example->choices, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->choices);
+    libcocoa_release(example->shadow);
 }
 
 int main(void)
