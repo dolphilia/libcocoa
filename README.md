@@ -239,7 +239,7 @@ libcocoa/
 
 `color_sample` は色見本からカラーパネルを開き、選んだ色の sRGB RGBA 成分をその場で表示します。
 
-`image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。画像の右クリックメニューでも切り替えられます。Photo Frame は画像の枠を切り替え、Align Top Left は画像を左上に寄せます。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
+`image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。画像の右クリックメニューでは現在の表示方法が無効になり、別の表示方法を選べます。Photo Frame は画像の枠を切り替え、Align Top Left は画像を左上に寄せます。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
 
 `image_zoom` はスクロール領域内の画像を Zoom In で最大4倍まで拡大し、Reset Zoom で元の倍率に戻します。Lock 4:3 Window は手動リサイズ時の比率を固定します。Limit Window Size を選ぶと、Enlarge Window で拡大する際もコンテンツ寸法が640×480ポイント以内に収まります。 16 pt Resize Steps は手動リサイズの刻みを16ポイントに設定します。
 

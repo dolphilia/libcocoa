@@ -35,6 +35,16 @@ int main(void)
     libcocoa_ref menu = libcocoa_context_menu_create(items, 2);
     CHECK(view && menu && libcocoa_view_set_context_menu(view, menu));
     CHECK(!libcocoa_view_set_context_menu(view, view));
+    BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    id (*item_at)(id, SEL, NSInteger) = (id (*)(id, SEL, NSInteger))objc_msgSend;
+    id item = item_at((id)menu, sel_registerName("itemAtIndex:"), 1);
+    CHECK(!get_flag((id)menu, sel_registerName("autoenablesItems")));
+    CHECK(!libcocoa_context_menu_set_item_enabled(view, 0, false));
+    CHECK(!libcocoa_context_menu_set_item_enabled(menu, 2, false));
+    CHECK(libcocoa_context_menu_set_item_enabled(menu, 1, false));
+    CHECK(!get_flag(item, sel_registerName("isEnabled")));
+    CHECK(libcocoa_context_menu_set_item_enabled(menu, 1, true));
+    CHECK(get_flag(item, sel_registerName("isEnabled")));
     libcocoa_release(menu);
     CHECK(view_menu(view));
     ((void (*)(id, SEL, NSInteger))objc_msgSend)(view_menu(view), sel_registerName("performActionForItemAtIndex:"), 1);

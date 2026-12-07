@@ -9,6 +9,14 @@ static bool is_kind_of(libcocoa_ref object, const char *class_name)
         (id)object, sel_registerName("isKindOfClass:"), objc_getClass(class_name));
 }
 
+static id context_menu_item_at(libcocoa_ref menu, size_t index)
+{
+    if (!is_kind_of(menu, "NSMenu")) return nil;
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)menu, sel_registerName("numberOfItems"));
+    if (index >= (size_t)count) return nil;
+    return ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)menu, sel_registerName("itemAtIndex:"), (NSInteger)index);
+}
+
 libcocoa_ref libcocoa_context_menu_create(const libcocoa_context_menu_item *items, size_t count)
 {
     if (!items || !count) {
@@ -19,6 +27,7 @@ libcocoa_ref libcocoa_context_menu_create(const libcocoa_context_menu_item *item
     if (!menu) {
         return NULL;
     }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(menu, sel_registerName("setAutoenablesItems:"), NO);
     for (size_t index = 0; index < count; ++index) {
         const libcocoa_context_menu_item *entry = &items[index];
         id title = entry->title ? NSString_stringWithUTF8String(entry->title) : nil;
@@ -36,6 +45,16 @@ libcocoa_ref libcocoa_context_menu_create(const libcocoa_context_menu_item *item
         ObjC_release(item);
     }
     return (libcocoa_ref)menu;
+}
+
+bool libcocoa_context_menu_set_item_enabled(libcocoa_ref menu, size_t index, bool enabled)
+{
+    id item = context_menu_item_at(menu, index);
+    if (!item || ((BOOL (*)(id, SEL))objc_msgSend)((id)menu, sel_registerName("autoenablesItems"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setEnabled:"), enabled);
+    return true;
 }
 
 bool libcocoa_view_set_context_menu(libcocoa_ref view, libcocoa_ref menu)

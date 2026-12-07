@@ -199,7 +199,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 132 | 既存のビューにタブを追加する。対象は `NSTabView.addTabViewItem:`。 | 完了 | [第132サイクルの結果](#第132サイクルの結果)を参照。 |
 | 133 | タブを番号で削除する。対象は `NSTabView.removeTabViewItem:`。 | 完了 | [第133サイクルの結果](#第133サイクルの結果)を参照。 |
 | 134 | ポップオーバーのアニメーションを切り替える。対象は `NSPopover.animates`。 | 完了 | [第134サイクルの結果](#第134サイクルの結果)を参照。 |
-| 135 | 右クリックメニューの項目を有効・無効にする。対象は `NSMenuItem.enabled`。 | 候補 | 現在適用中の画像表示項目を無効にし、別の項目を選べることを確認する。 |
+| 135 | 右クリックメニューの項目を有効・無効にする。対象は `NSMenuItem.enabled`。 | 完了 | [第135サイクルの結果](#第135サイクルの結果)を参照。 |
+| 136 | 右クリックメニューの項目名を変更する。対象は `NSMenuItem.title`。 | 候補 | タイトルを切り替えても同じ項目から画像の表示方法を変更できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1136,3 +1137,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Animate Details をオフにして Details を開き、AppKit のアニメーション設定を確認して Close Details で閉じた。オンに戻して表示できることも確認した。アニメーションのフレームや長さは計測していない。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第135サイクルの結果
+
+`libcocoa_context_menu_set_item_enabled` は C で作成したメニューの各項目を切り替える。このメニューは手動で項目の利用可否を管理する。 [AppKit のメニュー項目の有効化](https://developer.apple.com/documentation/appkit/nsmenuitem/isenabled) · [利用例](../examples/image_preview.c) · [テスト](../tests/context_menu.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。画像の表示方法に応じて現在の項目が無効になることを確認した。AppKit のキー操作で有効な項目を実行し、無効になった同じ項目が次の入力を受け付けないことを確認した。 旧版 macOS と Intel 実機は実行未確認。
