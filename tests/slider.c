@@ -72,6 +72,16 @@ int main(void)
     CHECK(libcocoa_slider_set_ticks(slider, 0, true));
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 0);
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
+    CHECK(!libcocoa_slider_set_range(NULL, 0, 100));
+    CHECK(!libcocoa_slider_set_range(slider, 20, 10));
+    CHECK(!libcocoa_slider_set_range(slider, -DBL_MAX, DBL_MAX));
+    CHECK(libcocoa_slider_value(slider) == -10);
+    CHECK(libcocoa_slider_set_callback(slider, false, count_action, &calls));
+    CHECK(libcocoa_slider_set_range(slider, 25, 50) && libcocoa_slider_value(slider) == 25);
+    CHECK(libcocoa_slider_set_range(slider, 0, 10) && libcocoa_slider_value(slider) == 10);
+    CHECK(libcocoa_slider_set_range(slider, 0, 20) && libcocoa_slider_value(slider) == 10);
+    CHECK(calls == 1);
+    CHECK(libcocoa_slider_set_callback(slider, false, NULL, NULL));
     libcocoa_release(slider);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

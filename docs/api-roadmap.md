@@ -207,7 +207,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 140 | ポップアップの項目名を選択中でも変更する。対象は `NSMenuItem.title` と選択ラベルの同期。 | 完了 | [第140サイクルの結果](#第140サイクルの結果)を参照。 |
 | 141 | 選択肢を末尾へ追加する。対象は `NSMenu.addItem:`。 | 完了 | [第141サイクルの結果](#第141サイクルの結果)を参照。 |
 | 142 | 選択肢を番号で削除する。対象は `NSPopUpButton.removeItemAtIndex:`。 | 完了 | [第142サイクルの結果](#第142サイクルの結果)を参照。 |
-| 143 | スライダーを作り直さず値の範囲を変える。対象は `NSSlider.minValue` と `maxValue`。 | 候補 | 範囲が狭くなったときに現在値を収め、目盛り操作を続けられることを確認する。 |
+| 143 | スライダーを作り直さず値の範囲を変える。対象は `NSSlider.minValue` と `maxValue`。 | 完了 | [第143サイクルの結果](#第143サイクルの結果)を参照。 |
+| 144 | ステッパーの増減幅を変更する。対象は `NSStepper.increment`。 | 候補 | 現在値を保ったまま、次の矢印操作から増減幅が変わることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1200,3 +1201,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Herbal Tea を選んで Remove Tea を押すと直前の抹茶に移り、再追加できることを確認した。 C テストでは同名項目の区別と、最後の項目を外したときの選択なしも確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第143サイクルの結果
+
+`libcocoa_slider_set_range` は有効な上下限へ変更し、必要なら現在値を範囲内に収める。既存の目盛り制約は AppKit が適用する。 [NSSlider](https://developer.apple.com/documentation/appkit/nsslider) · [利用例](../examples/slider_progress.c) · [テスト](../tests/slider.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。スライダーを50より大きい値に動かして Limit to 50% を選び、値と進捗バーが50%に揃うことを確認した。範囲を戻すと元の目盛りが使える。 旧版 macOS と Intel 実機は実行未確認。

@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref slider;
     libcocoa_ref progress;
     libcocoa_ref label;
+    libcocoa_ref limit;
 } Example;
 
 static void update_progress(void *context)
@@ -23,6 +24,16 @@ static void update_progress(void *context)
     libcocoa_control_text(example->label, text);
 }
 
+static void change_range(void *context)
+{
+    Example *example = context;
+    bool limited = libcocoa_checkbox_checked(example->limit);
+    if (libcocoa_slider_set_range(example->slider, 0, limited ? 50 : 100)) {
+        libcocoa_slider_set_ticks(example->slider, limited ? 3 : 5, true);
+        update_progress(example);
+    }
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -30,7 +41,8 @@ static void start(void *context)
     example->slider = libcocoa_slider_create(0, 100, 25);
     example->progress = libcocoa_progress_indicator_create();
     example->label = libcocoa_control_label("");
-    if (!example->window || !example->slider || !example->progress || !example->label ||
+    example->limit = libcocoa_control_checkbox("Limit to 50%", false, change_range, example);
+    if (!example->window || !example->slider || !example->progress || !example->label || !example->limit ||
         !libcocoa_slider_set_ticks(example->slider, 5, true) ||
         !libcocoa_slider_set_callback(example->slider, true, update_progress, example)) {
         fputs("Could not create the slider window.\n", stderr);
@@ -40,7 +52,10 @@ static void start(void *context)
     const libcocoa_ref controls[] = {example->slider, example->progress};
     libcocoa_ref body = libcocoa_stack_create(true, 8, controls, 2);
     libcocoa_stack_fill_equally(body, 0);
-    libcocoa_window_layout(example->window, example->label, body, 12, 8);
+    const libcocoa_ref controls_header[] = {example->label, example->limit};
+    libcocoa_ref header = libcocoa_stack_create(false, 8, controls_header, 2);
+    libcocoa_window_layout(example->window, header, body, 12, 8);
+    libcocoa_release(header);
     libcocoa_release(body);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -54,6 +69,7 @@ static void shutdown(void *context)
     libcocoa_release(example->slider);
     libcocoa_release(example->progress);
     libcocoa_release(example->label);
+    libcocoa_release(example->limit);
 }
 
 int main(void)
