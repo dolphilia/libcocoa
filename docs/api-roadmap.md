@@ -134,7 +134,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 71 | 列見出しをクリックして行の並び順を切り替える。対象は `NSTableColumn.sortDescriptorPrototype` と `tableView:sortDescriptorsDidChange:`。 | 完了 | [第71サイクルの結果](#第71サイクルの結果)を参照。 |
 | 72 | 表の行に用途に合った高さを指定する。対象は `NSTableView.rowHeight` と `rowSizeStyle`。 | 完了 | [第72サイクルの結果](#第72サイクルの結果)を参照。 |
 | 73 | 行の横方向を追いやすくするため、テーブルの背景色を交互に表示する。対象は `NSTableView.usesAlternatingRowBackgroundColors`。 | 完了 | [第73サイクルの結果](#第73サイクルの結果)を参照。 |
-| 74 | 必要な表だけに行の区切り線を表示する。対象は `NSTableView.gridStyleMask`。 | 候補 | 次回は表の行間に区切り線を設定し、背景色や行データを維持したまま解除できることを確認する。 |
+| 74 | 必要な表だけに行の区切り線を表示する。対象は `NSTableView.gridStyleMask`。 | 完了 | [第74サイクルの結果](#第74サイクルの結果)を参照。 |
+| 75 | スクロール領域に見えている行番号の範囲を C で読み出す。対象は `NSView.visibleRect` と `NSTableView.rowsInRect:`。 | 候補 | 次回は末尾への移動前後で C の行番号と AppKit の表示範囲を照合する。 |
 
 ## 初回サイクルの結果
 
@@ -644,3 +645,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Alternate Row Colors で交互色と単色を切り替え、同じ惑星名と選択行が維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第74サイクルの結果
+
+`libcocoa_table_set_row_separators` は、横方向の罫線を実線・破線・非表示から選ぶ。色は AppKit の表のグリッド色を使う。 [テーブルの罫線スタイル](https://developer.apple.com/documentation/appkit/nstableview/gridstylemask) · [利用例](../examples/table_style.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Row Separators で実線を表示・非表示にしても背景の交互色と行数が維持された。破線の設定と無効な値を渡したときの既存設定の維持をテストした。 旧版 macOS と Intel 実機は実行未確認。

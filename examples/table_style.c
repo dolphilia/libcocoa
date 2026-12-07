@@ -10,6 +10,7 @@ typedef struct {
     libcocoa_ref table;
     libcocoa_ref roomy;
     libcocoa_ref stripes;
+    libcocoa_ref separators;
 } Example;
 
 static void updateHeight(void *context)
@@ -24,26 +25,35 @@ static void updateStripes(void *context)
     libcocoa_table_set_alternating_rows(example->table, libcocoa_checkbox_checked(example->stripes));
 }
 
+static void updateSeparators(void *context)
+{
+    Example *example = context;
+    bool shown = libcocoa_checkbox_checked(example->separators);
+    libcocoa_table_set_row_separators(example->table,
+        shown ? LIBCOCOA_TABLE_SOLID_SEPARATORS : LIBCOCOA_TABLE_NO_SEPARATORS);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     const char *const rows[] = {"Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"};
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 380, 300, "Planet List");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 460, 300, "Planet List");
     example->table = libcocoa_table_create(rows, sizeof(rows) / sizeof(rows[0]));
     example->roomy = libcocoa_control_checkbox("Roomy Rows", false, updateHeight, example);
     example->stripes = libcocoa_control_checkbox("Alternate Row Colors", true, updateStripes, example);
-    if (!example->window || !example->table || !example->roomy || !example->stripes ||
+    example->separators = libcocoa_control_checkbox("Row Separators", false, updateSeparators, example);
+    if (!example->window || !example->table || !example->roomy || !example->stripes || !example->separators ||
         !libcocoa_table_set_column_title(example->table, "Planet") ||
         !libcocoa_table_set_row_height(example->table, 20) ||
         !libcocoa_table_set_alternating_rows(example->table, true)) {
         fputs("Could not create the planet list.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {example->roomy, example->stripes};
+    const libcocoa_ref controls[] = {example->roomy, example->stripes, example->separators};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
     libcocoa_window_layout(example->window, toolbar, example->table, 12, 8);
     libcocoa_release(toolbar);
-    libcocoa_window_minimum(example->window, 340, 200);
+    libcocoa_window_minimum(example->window, 435, 200);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -53,6 +63,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->roomy);
     libcocoa_release(example->stripes);
+    libcocoa_release(example->separators);
     libcocoa_release(example->window);
     libcocoa_release(example->table);
 }

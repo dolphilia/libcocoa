@@ -89,6 +89,15 @@ int main(void) {
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)(document, alternating));
     CHECK(libcocoa_table_set_alternating_rows(table, false));
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)(document, alternating));
+    SEL gridMask = sel_registerName("gridStyleMask");
+    CHECK(libcocoa_table_set_row_separators(table, LIBCOCOA_TABLE_SOLID_SEPARATORS));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)(document, gridMask) == (1u << 1));
+    CHECK(!libcocoa_table_set_row_separators(table, (libcocoa_table_row_separators)9));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)(document, gridMask) == (1u << 1));
+    CHECK(libcocoa_table_set_row_separators(table, LIBCOCOA_TABLE_DASHED_SEPARATORS));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)(document, gridMask) == (1u << 3));
+    CHECK(libcocoa_table_set_row_separators(table, LIBCOCOA_TABLE_NO_SEPARATORS));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)(document, gridMask) == 0);
     id (*getObject)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
     SEL getHeader = sel_registerName("headerView");
     CHECK(!getObject(document, getHeader));

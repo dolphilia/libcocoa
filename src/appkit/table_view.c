@@ -261,6 +261,21 @@ bool libcocoa_table_set_alternating_rows(libcocoa_ref table, bool enabled) {
     return true;
 }
 
+bool libcocoa_table_set_row_separators(libcocoa_ref table, libcocoa_table_row_separators style) {
+    id document = tableDocument(table);
+    if (!document || style < LIBCOCOA_TABLE_NO_SEPARATORS || style > LIBCOCOA_TABLE_DASHED_SEPARATORS) {
+        return false;
+    }
+    const NSUInteger solid = 1 << 1;  /* NSTableViewSolidHorizontalGridLineMask */
+    const NSUInteger dashed = 1 << 3; /* NSTableViewDashedHorizontalGridLineMask */
+    NSUInteger mask = ((NSUInteger (*)(id, SEL))objc_msgSend)(document, sel_registerName("gridStyleMask"));
+    mask &= ~(solid | dashed);
+    if (style == LIBCOCOA_TABLE_SOLID_SEPARATORS) mask |= solid;
+    if (style == LIBCOCOA_TABLE_DASHED_SEPARATORS) mask |= dashed;
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(document, sel_registerName("setGridStyleMask:"), mask);
+    return true;
+}
+
 bool libcocoa_table_set_sort_callback(libcocoa_ref table, libcocoa_table_sort_callback callback, void *context) {
     id document = tableDocument(table);
     id column = objectProperty(objectProperty(document, "tableColumns"), "firstObject");

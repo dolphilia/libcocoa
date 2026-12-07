@@ -21,6 +21,13 @@ bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title);
 bool libcocoa_table_set_row_height(libcocoa_ref table, double height);
 /* Uses AppKit's alternating background colors when enabled. */
 bool libcocoa_table_set_alternating_rows(libcocoa_ref table, bool enabled);
+typedef enum {
+    LIBCOCOA_TABLE_NO_SEPARATORS,
+    LIBCOCOA_TABLE_SOLID_SEPARATORS,
+    LIBCOCOA_TABLE_DASHED_SEPARATORS
+} libcocoa_table_row_separators;
+/* Configures horizontal separators using the table's native grid color. */
+bool libcocoa_table_set_row_separators(libcocoa_ref table, libcocoa_table_row_separators style);
 
 typedef void (*libcocoa_table_sort_callback)(void *context, bool ascending);
 /* Enables sorting requests from the column header when it is visible.
