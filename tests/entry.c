@@ -22,10 +22,16 @@ int main(void)
     libcocoa_ref secure = libcocoa_secure_entry_create("Password", 150);
     CHECK(field && secure && !libcocoa_entry_copy_text(NULL) && !libcocoa_entry_copy_text(secure));
     libcocoa_release(secure);
-    libcocoa_control_text(field, "日本語 🍐");
+    CHECK(!libcocoa_entry_set_text(NULL, "Text"));
+    CHECK(libcocoa_entry_set_text(field, "日本語 🍐"));
+    CHECK(!libcocoa_entry_set_text(field, "\xff"));
+    CHECK(!libcocoa_entry_set_text(field, NULL));
     libcocoa_ref snapshot = libcocoa_entry_copy_text(field);
     CHECK(snapshot);
-    libcocoa_control_text(field, "Changed");
+    CHECK(libcocoa_entry_set_text(field, ""));
+    libcocoa_ref empty = libcocoa_entry_copy_text(field);
+    CHECK(empty && strcmp(libcocoa_string_utf8(empty), "") == 0);
+    libcocoa_release(empty);
     libcocoa_release(field);
     CHECK(strcmp(libcocoa_string_utf8(snapshot), "日本語 🍐") == 0);
     libcocoa_release(snapshot);

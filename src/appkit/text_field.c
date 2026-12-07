@@ -22,6 +22,15 @@ libcocoa_ref libcocoa_entry_copy_text(libcocoa_ref field)
     return (libcocoa_ref)get(text, sel_registerName("copy"));
 }
 
+bool libcocoa_entry_set_text(libcocoa_ref field, const char *text)
+{
+    if (!is_entry(field) || !text) return false;
+    libcocoa_ref string = libcocoa_string_from_utf8(text);
+    if (!string) return false;
+    NSControl_setStringValue((id)field, (id)string);
+    return true;
+}
+
 static id createTextField(SEL selector, id value) {
     id cls = (id)objc_getClass("NSTextField");
     SEL responds = sel_registerName("respondsToSelector:");

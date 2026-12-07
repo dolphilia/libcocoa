@@ -166,7 +166,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 100 | 画像を見るウィンドウを指定の縦横比でリサイズできるようにする。対象は `NSWindow.contentAspectRatio`。 | 完了 | [第100サイクルの結果](#第100サイクルの結果)を参照。 |
 | 101 | プレビューのコンテンツを指定した最大寸法までに制限する。対象は `NSWindow.contentMaxSize`。 | 完了 | [第101サイクルの結果](#第101サイクルの結果)を参照。 |
 | 102 | フォームの通常の入力欄から編集中のテキストを取得する。対象は `NSControl.currentEditor` と `stringValue`。 | 完了 | [第102サイクルの結果](#第102サイクルの結果)を参照。 |
-| 103 | 通常の入力欄を書き換え、フォームをまとめてクリアする。対象は `NSControl.stringValue`。 | 候補 | 次回は入力欄が編集中でも消去が表示と値に反映され、不正な UTF-8 で値が失われないことを確認する。 |
+| 103 | 通常の入力欄を書き換え、フォームをまとめてクリアする。対象は `NSControl.stringValue`。 | 完了 | [第103サイクルの結果](#第103サイクルの結果)を参照。 |
+| 104 | 通常の入力欄をユーザーが編集したときに C に知らせる。対象は `NSControlTextDidChangeNotification`。 | 候補 | 次回はメール欄の編集だけで表示を更新し、別の欄の編集や解除後の編集では通知されないことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -879,3 +880,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄で日本語と絵文字を含む値を編集中に Preview Email を押すと、フォーカスを維持したまま値が表示された。続く編集とコントロールの解放後も、取得した文字列が保持された。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第103サイクルの結果
+
+`libcocoa_entry_set_text` は UTF-8 の文字列で入力欄を置き換える。空文字列を指定すると消去でき、不正な入力では以前の値が残る。 [NSControl.stringValue](https://developer.apple.com/documentation/appkit/nscontrol/stringvalue) · [利用例](../examples/grid_form.c) · [テスト](../tests/entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄を編集中に Clear Form を押すと氏名とメール欄が空になり、フォーカスを切り替えても下書きが復活しなかった。不正な UTF-8 と空文字列の扱いをテストした。 旧版 macOS と Intel 実機は実行未確認。
