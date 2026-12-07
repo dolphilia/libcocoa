@@ -204,7 +204,7 @@ libcocoa/
 
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
 
-`image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。タイトルバーのファイルメニューからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
+`image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
 
 `recent_preview` は開いた画像をアプリの履歴に登録します。引数なしで起動すると、履歴から画像を選んで Reopen で開けます。ローカルでビルドした未署名のアプリを Rosetta で検証する場合は、`codesign --force --sign - build/examples/recent_preview.app` でアドホック署名してから起動できます。
 

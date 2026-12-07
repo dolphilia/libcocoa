@@ -98,7 +98,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 40 | 設定が未保存かをウィンドウの標準インジケータに反映する。 `NSWindow.documentEdited`。 | 完了 | [第40サイクルの結果](#第40サイクルの結果)を参照。 |
 | 41 | 最近開いたファイルをアプリから開き直せるようにする。 `NSDocumentController.noteNewRecentDocumentURL:` と `recentDocumentURLs`。 | 完了 | [第41サイクルの結果](#第41サイクルの結果)を参照。 |
 | 42 | ファイルの種類とバイト数を C の画面で確認する。 `CFURLCopyResourcePropertiesForKeys` とファイルのリソースキー。 | 完了 | [第42サイクルの結果](#第42サイクルの結果)を参照。 |
-| 43 | 画像プレビューを表示枠に合わせるモードと原寸表示の間で切り替える。 `NSImageView.imageScaling`。 | 候補 | 次回はアスペクト比を保つ拡大縮小とポイント単位の原寸表示を切り替え、同じ読み込み済み画像が保たれるかを確認する。 |
+| 43 | 画像プレビューを表示枠に合わせるモードと原寸表示の間で切り替える。 `NSImageView.imageScaling`。 | 完了 | [第43サイクルの結果](#第43サイクルの結果)を参照。 |
+| 44 | スクロール領域内の画像を倍率付きで拡大して確認する。 `NSScrollView.magnification` と倍率の上下限。 | 候補 | 次回は C から拡大して表示範囲が狭くなることと、倍率の上限・リセットを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -391,3 +392,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全36件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と空白を含む検証ファイルを表示してから、Refresh で 4 バイトから 11 バイトへの更新と削除後の表示を確認した。空ファイル、フォルダと通常ファイルの区別、取得失敗時の出力保持もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第43サイクルの結果
+
+`libcocoa_image_view_set_scaling` は macOS 10.5 以降で、メインスレッドから `NSImageView` の倍率方針を切り替える。Fit は縦横比を保って表示枠に合わせ、Actual Size は画像のポイント寸法を使う。 [Apple の画像倍率リファレンス](https://developer.apple.com/documentation/appkit/nsimagescaling) · [利用例](../examples/image_preview.c) · [テスト](../tests/image_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全36件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中の Fit と Actual Size をクリックし、AppKit の倍率設定が往復して同じ `NSImage` が保持されることを確認した。無効なモードが設定を変えないこともテストした。 旧版 macOS と Intel 実機は実行未確認。

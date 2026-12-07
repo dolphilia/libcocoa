@@ -50,6 +50,14 @@ int main(void)
     CHECK(image);
     CGSize size = ((CGSize (*)(id, SEL))objc_msgSend)(image, sel_registerName("size"));
     CHECK(size.width == 2 && size.height == 1);
+    NSUInteger (*get_scaling)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    SEL scaling = sel_registerName("imageScaling");
+    CHECK(get_scaling((id)view, scaling) == 3);
+    CHECK(libcocoa_image_view_set_scaling(view, LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE));
+    CHECK(!libcocoa_image_view_set_scaling(view, (libcocoa_image_scaling)99));
+    CHECK(get_scaling((id)view, scaling) == 2 && current_image(view) == image);
+    CHECK(libcocoa_image_view_set_scaling(view, LIBCOCOA_IMAGE_SCALE_FIT));
+    CHECK(get_scaling((id)view, scaling) == 3);
 
     CHECK(unlink(path) == 0);
     CHECK(!libcocoa_image_view_set_file(view, url));

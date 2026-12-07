@@ -11,6 +11,15 @@ extern "C" {
  * preserving its aspect ratio. */
 libcocoa_ref libcocoa_image_view_create(void);
 
+typedef enum {
+    LIBCOCOA_IMAGE_SCALE_FIT,
+    LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE,
+} libcocoa_image_scaling;
+
+/* Main thread. Fits proportionally or displays at the image's own size
+ * in points. Invalid modes leave the current scaling unchanged. */
+bool libcocoa_image_view_set_scaling(libcocoa_ref view, libcocoa_image_scaling scaling);
+
 /* Main thread. Displays a borrowed NSImage, which the view retains.
  * Pass NULL to clear. Invalid objects leave the current image unchanged. */
 bool libcocoa_image_view_set_image(libcocoa_ref view, libcocoa_ref image);

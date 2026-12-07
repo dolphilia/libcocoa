@@ -1,5 +1,6 @@
 #include <libcocoa/image_view.h>
 #include <libcocoa/interface.h>
+#include <libcocoa/segmented_control.h>
 #include <libcocoa/windows.h>
 #include <libcocoa/workspace.h>
 
@@ -10,6 +11,8 @@ typedef struct {
     const char *path;
     libcocoa_ref window;
     libcocoa_ref file;
+    libcocoa_ref preview;
+    libcocoa_ref scaling;
 } Example;
 
 static void reveal(void *context)
@@ -21,30 +24,43 @@ static void reveal(void *context)
     }
 }
 
+static void change_scaling(void *context)
+{
+    Example *example = context;
+    bool actual = libcocoa_segmented_control_selection(example->scaling) == 1;
+    libcocoa_image_view_set_scaling(example->preview,
+        actual ? LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE : LIBCOCOA_IMAGE_SCALE_FIT);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     libcocoa_ref path = libcocoa_string_from_utf8(example->path);
     libcocoa_ref url = path ? libcocoa_url_from_path(path) : NULL;
-    libcocoa_ref preview = libcocoa_image_view_create();
-    if (!url || !libcocoa_image_view_set_file(preview, url)) {
+    example->preview = libcocoa_image_view_create();
+    if (!url || !libcocoa_image_view_set_file(example->preview, url)) {
         fprintf(stderr, "Could not open image: %s\n", example->path);
-        libcocoa_release(preview);
+        libcocoa_release(example->preview);
         exit(EXIT_FAILURE);
     }
 
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 270, "Image Preview");
     libcocoa_ref button = libcocoa_control_button("Show in Finder", reveal, example);
-    if (!button || !libcocoa_window_set_represented_file(example->window, url)) {
+    const char *modes[] = {"Fit", "Actual Size"};
+    example->scaling = libcocoa_segmented_control_create(modes, 2);
+    if (!button || !libcocoa_window_set_represented_file(example->window, url) ||
+        !libcocoa_segmented_control_set_callback(example->scaling, change_scaling, example)) {
         fputs("Could not create the image window.\n", stderr);
-        libcocoa_release(preview);
+        libcocoa_release(example->preview);
         exit(EXIT_FAILURE);
     }
     example->file = libcocoa_retain(url);
-    libcocoa_window_layout(example->window, button, preview, 12, 8);
+    const libcocoa_ref actions[] = {button, example->scaling};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 10, actions, 2);
+    libcocoa_window_layout(example->window, toolbar, example->preview, 12, 8);
+    libcocoa_release(toolbar);
     libcocoa_release(button);
-    libcocoa_release(preview);
-    libcocoa_window_minimum(example->window, 200, 120);
+    libcocoa_window_minimum(example->window, 330, 120);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -52,8 +68,11 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_segmented_control_set_callback(example->scaling, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->file);
+    libcocoa_release(example->preview);
+    libcocoa_release(example->scaling);
 }
 
 int main(int argc, char **argv)
