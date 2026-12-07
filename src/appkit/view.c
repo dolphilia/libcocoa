@@ -116,3 +116,8 @@ bool libcocoa_view_set_accessibility_label(libcocoa_ref view, const char *label)
 {
     return set_accessibility_string(view, sel_registerName("setAccessibilityLabel:"), label);
 }
+
+bool libcocoa_view_set_accessibility_identifier(libcocoa_ref view, const char *identifier)
+{
+    return set_accessibility_string(view, sel_registerName("setAccessibilityIdentifier:"), identifier);
+}

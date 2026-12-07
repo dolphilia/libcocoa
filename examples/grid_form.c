@@ -147,6 +147,8 @@ static void start(void *context)
     mark_email_edit(example);
     change_placeholder(example);
     libcocoa_view_set_accessibility_label(example->name, "Contact name");
+    libcocoa_view_set_accessibility_identifier(example->name, "contact.name");
+    libcocoa_view_set_accessibility_identifier(example->email, "contact.email");
     const libcocoa_ref buttons[] = {example->preview, example->clear, example->right_align};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, buttons, 3);
     const libcocoa_ref ranges[] = {example->select, domain, replace};

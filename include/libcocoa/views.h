@@ -34,6 +34,9 @@ bool libcocoa_view_set_tooltip(libcocoa_ref view, const char *tooltip);
 /* macOS 10.10+. Sets a UTF-8 name for assistive technologies.
  * Pass NULL to remove the override. */
 bool libcocoa_view_set_accessibility_label(libcocoa_ref view, const char *label);
+/* Sets a stable UTF-8 accessibility identifier for automation and testing.
+ * Pass NULL to remove it. Returns false if the view lacks this property. */
+bool libcocoa_view_set_accessibility_identifier(libcocoa_ref view, const char *identifier);
 
 #ifdef __cplusplus
 }
