@@ -8,7 +8,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 
 | 公開 API | 利用できる主な操作 |
 | --- | --- |
-| [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。 |
+| [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
 | [ビュー](../include/libcocoa/appkit/view.h)と[ボタン](../include/libcocoa/appkit/button.h) | サブビューの追加、ボタンの生成、ターゲットとアクションの設定。 |
 | [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
@@ -50,7 +50,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 3 | ファイルを一つ選び、結果を C で扱う。`NSOpenPanel` と選択結果に必要な Foundation の操作。 | 完了 | [第3サイクルの結果](#第3サイクルの結果)を参照。 |
 | 4 | 保存先を選ぶ。`NSSavePanel` の初期ファイル名と選択した URL。 | 完了 | [第4サイクルの結果](#第4サイクルの結果)を参照。 |
 | 5 | コントロールを縦横に並べる。`NSStackView`、並びの方向、間隔。 | 完了 | [第5サイクルの結果](#第5サイクルの結果)を参照。 |
-| 6 | 独自のデリゲートを持つアプリでも、終了を C に通知する。`NSApplicationWillTerminateNotification`。 | 候補 | 次回は SDK の終了通知の送出条件と既存のウィンドウ通知購読 API の解除処理を確認し、デリゲートとの併用と購読解除を C から検証する。 |
+| 6 | 独自のデリゲートを持つアプリでも、終了を C に通知する。`NSApplicationWillTerminateNotification`。 | 完了 | [第6サイクルの結果](#第6サイクルの結果)を参照。 |
+| 7 | C の文字列一覧を表示し、選択した行の番号を取得する。`NSTableView`、`NSTableViewDataSource`、`NSTableViewDelegate`。 | 候補 | 次回は SDK で `numberOfRowsInTableView:`、`tableView:viewForTableColumn:row:`、`selectedRow` の型と所有権を確認し、1列の一覧で選択と選択解除を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -84,3 +85,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3 と macOS 15.5 SDK で、`-DCMAKE_OSX_ARCHITECTURES='arm64;x86_64'` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全7件が通過し、同じ7本を `arch -x86_64` でも実行した。スタックのテストでは、子ビューの順番と保持、配置の間隔、縦横の切り替え、ウィンドウのサイズ変更への追従を検証した。
 - `cmake --install` でインストールし、別の CMake プロジェクトで `find_package(libcocoa CONFIG REQUIRED)` から C の利用例とテストをリンクした。Apple Silicon と Rosetta の両方でスタックのテストを実行した。同じインストール済みライブラリと `text_input` のソースを使った GUI 検証では、表示、横幅の拡大・縮小、日本語と絵文字および空欄の Print 出力、ウィンドウのクローズ、Quit による終了を両方で確認した。macOS 10.11 と Intel 実機は実行未確認。
+
+## 第6サイクルの結果
+
+`NSApplication_addWillTerminateObserver` と `NSApplication_removeWillTerminateObserver` を追加した。C から `NSNotificationCenter` のセレクタ形式で登録し、指定したアプリの `NSApplicationWillTerminateNotification` を受け取る。通常の終了が確定したときにメインスレッドで呼ばれ、通知元のアプリを借用参照として渡す。呼び出し側は購読中にコンテキストを保持し、解除時にトークンを渡す。コールバック内でも解除できる。使用する `objc_allocateClassPair` は SDK 上 macOS 10.5 以降で使える。 [Apple の終了通知リファレンス](https://developer.apple.com/documentation/appkit/nsapplication/willterminatenotification) · [利用例](../examples/simple_window.c) · [テスト](../tests/lifecycle.c)
+
+- macOS 15.8.3 と macOS 15.5 SDK で、`-DCMAKE_OSX_ARCHITECTURES='arm64;x86_64'` と `-Wall -Wextra -Werror` を指定して `cmake --build` を実行した。デスクトップセッションで `ctest --output-on-failure` の全7件が通過し、同じ7本を `arch -x86_64` でも実行した。ライフサイクルテストでは通知名と通知元の絞り込み、複数の購読、明示的な解除とコールバック内の解除、既存デリゲートとの併用を確認した。
+- `cmake --install` でインストールし、別の CMake プロジェクトで `find_package(libcocoa CONFIG REQUIRED)` から `simple_window` とライフサイクルテストをリンクした。インストール済みライブラリとサンプルのソースを使ったデスクトップ検証では、最初の Quit をデリゲートが取り消すと通知なしでウィンドウが表示され続けた。ウィンドウを閉じてから次の Quit を承認すると、デリゲートと C の購読コールバックが各1回呼ばれ、終了コードは 0 だった。Apple Silicon と Rosetta の両方で確認した。旧版 macOS と Intel 実機は実行未確認。

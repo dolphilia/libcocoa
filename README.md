@@ -79,6 +79,8 @@ AppKit の操作はメインスレッドで行います。`alloc` と `init` で
 
 起動完了の通知は `NSApplication_setDidFinishLaunchingCallback` で `NSApplication_finishLaunching` や `NSApplication_run` より前に登録します。ウィンドウが閉じる直前の通知は `NSWindow_setWillCloseCallback` で登録できます。コールバックと一緒に渡すコンテキストは登録中有効に保ち、解除する場合はコールバック引数に `NULL` を渡します。別のデリゲートが設定されているアプリやウィンドウへの登録は `NO` を返します。
 
+通常の終了が確定したときの通知は、独自のアプリデリゲートと併用できる `NSApplication_addWillTerminateObserver` で購読します。メインスレッドで登録と解除を行い、購読中はコンテキストを有効に保ちます。解除には、返されたトークンを `NSApplication_removeWillTerminateObserver` に渡します。コールバック内でも解除できます。
+
 ### 別の CMake プロジェクトから利用する
 
 ```bash
@@ -126,6 +128,8 @@ libcocoa/
 ```
 
 `minimal_window` は、アプリの起動完了時とウィンドウのクローズ時に端末へメッセージを出力します。ウィンドウを閉じた後は、アプリケーションメニューの Quit で終了できます。
+
+`simple_window` は、Quit で終了すると、独自のアプリデリゲートと C の購読コールバックの両方から端末へメッセージを出力します。
 
 `text_input` は編集欄と Print ボタンを横向きの `NSStackView` に並べます。ウィンドウの幅を変えると編集欄も伸縮し、Print ボタンを押すと入力値を端末に出力します。スタックの生成と子ビューの追加は macOS 10.11 以降、ラベルと編集欄の生成は macOS 10.12 以降で使えます。`NSControl_stringValue` が返す文字列と `NSString_UTF8String` が返す UTF-8 バイト列は借用値です。呼び出した範囲を超えてバイト列を保持する場合はコピーします。
 

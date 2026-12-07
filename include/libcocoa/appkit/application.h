@@ -17,6 +17,7 @@ enum {
 #endif
 
 typedef void (*NSApplicationDidFinishLaunchingCallback)(id app, void* context);
+typedef void (*NSApplicationWillTerminateCallback)(id app, void* context);
 
 /* Returns the shared application as a borrowed reference. */
 id NSApplication_sharedApplication(void);
@@ -29,6 +30,15 @@ void NSApplication_finishLaunching(id app);
  * during the callback. Keep context valid while registered. Returns NO for a nil
  * app, a delegate already set by the caller, or allocation failure. */
 BOOL NSApplication_setDidFinishLaunchingCallback(id app, NSApplicationDidFinishLaunchingCallback callback, void* context);
+/* Register on the main thread. AppKit delivers this notification on the main
+ * thread after a normal termination request is approved.
+ * Each call returns an owned observer token, or nil for a nil app, a NULL
+ * callback, or allocation failure. The app is borrowed during the callback.
+ * Keep context valid while registered. This works with any app delegate. */
+id NSApplication_addWillTerminateObserver(id app, NSApplicationWillTerminateCallback callback, void* context);
+/* Unregisters and consumes the token on the main thread. Nil is allowed.
+ * You may remove the observer from inside its callback. */
+void NSApplication_removeWillTerminateObserver(id observer);
 /* The application retains the menu. */
 void NSApplication_setMainMenu(id app, id menu);
 
