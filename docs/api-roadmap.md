@@ -112,7 +112,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 51 | プレーンテキスト編集欄でネイティブの検索バーを開く。 `NSTextView.usesFindBar` と `NSTextFinder` の検索アクション。 | 完了 | [第51サイクルの結果](#第51サイクルの結果)を参照。 |
 | 52 | C からテキストの選択範囲を読み、カーソルや選択範囲を移動する。 `NSTextView.selectedRange`。 | 完了 | [第52サイクルの結果](#第52サイクルの結果)を参照。 |
 | 53 | 選択範囲を C が渡す UTF-8 テキストに置き換える。 `NSTextView.insertText:replacementRange:`。 | 完了 | [第53サイクルの結果](#第53サイクルの結果)を参照。 |
-| 54 | UTF-8 のローカルファイルをプレーンテキストエディタに読み込む。 `NSString.initWithContentsOfURL:encoding:error:`。 | 候補 | 次回は日本語・改行の読み込みと、不正なファイルで既存の内容が変わらないことを確認する。 |
+| 54 | UTF-8 のローカルファイルをプレーンテキストエディタに読み込む。 `NSString.initWithContentsOfURL:encoding:error:`。 | 完了 | [第54サイクルの結果](#第54サイクルの結果)を参照。 |
+| 55 | エディタのプレーンテキストを UTF-8 ファイルへ保存する。 `NSString.writeToURL:atomically:encoding:error:`。 | 候補 | 次回は UTF-8 の書き込みと読み戻し、保存先を利用できない場合のエラーを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -482,3 +483,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全42件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。絵文字を選び、入力欄に入力した日本語に Replace Selection で置き換えた。Undo で元の絵文字を含む内容が復元されることを確認した。空文字列による削除と不正な UTF-8 の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第54サイクルの結果
+
+`libcocoa_text_editor_import_utf8_file` はメインスレッドでローカルのファイル URL を UTF-8 として読み、エディタ全体を置換する編集要求を AppKit に渡す。読み込みや UTF-8 のデコードに失敗した場合は現在の内容を保持する。 [Apple の UTF-8 読み込みリファレンス](https://developer.apple.com/documentation/foundation/nsstring/init(contentsof:encoding:)) · [利用例](../examples/text_file.c) · [テスト](../tests/text_file.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全43件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。日本語と改行を含むファイルを表示した。ディスク上で更新して Reload で表示を更新し、不正な UTF-8 に入れ替えた場合は前の内容が維持された。存在しないファイルとファイル以外の URL もテストした。 旧版 macOS と Intel 実機は実行未確認。

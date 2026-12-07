@@ -3,10 +3,22 @@
 #include "libcocoa/interface.h"
 #include "libcocoa/appkit/menu.h"
 
+static const NSUInteger utf8_encoding = 4; /* NSUTF8StringEncoding */
+
+static bool is_kind_of(libcocoa_ref object, const char *class_name)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)object,
+        sel_registerName("isKindOfClass:"), objc_getClass(class_name));
+}
+
 static bool is_text_view(libcocoa_ref editor)
 {
-    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)editor,
-        sel_registerName("isKindOfClass:"), objc_getClass("NSTextView"));
+    return is_kind_of(editor, "NSTextView");
+}
+
+static bool is_file_url(libcocoa_ref url)
+{
+    return is_kind_of(url, "NSURL") && libcocoa_url_is_file(url);
 }
 
 static CFStringRef editor_string(libcocoa_ref editor)
@@ -26,6 +38,17 @@ static bool valid_range(CFStringRef text, libcocoa_text_range range)
     return range.location <= length && range.length <= length - range.location &&
         is_boundary(text, range.location, length) &&
         is_boundary(text, range.location + range.length, length);
+}
+
+static bool is_editable(libcocoa_ref editor)
+{
+    return ((BOOL (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("isEditable"));
+}
+
+static void insert_text(libcocoa_ref editor, id text, libcocoa_text_range range)
+{
+    ((void (*)(id, SEL, id, libcocoa_text_range))objc_msgSend)(
+        (id)editor, sel_registerName("insertText:replacementRange:"), text, range);
 }
 
 libcocoa_ref libcocoa_text_editor_create(libcocoa_ref *editor)
@@ -136,15 +159,29 @@ bool libcocoa_text_editor_replace_selection(libcocoa_ref editor, const char *rep
 {
     libcocoa_text_range selection;
     if (!replacement || !libcocoa_text_editor_selection(editor, &selection) ||
-        !valid_range(editor_string(editor), selection) ||
-        !((BOOL (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("isEditable"))) {
+        !valid_range(editor_string(editor), selection) || !is_editable(editor)) {
         return false;
     }
     libcocoa_ref text = libcocoa_string_from_utf8(replacement);
     if (!text) {
         return false;
     }
-    ((void (*)(id, SEL, id, libcocoa_text_range))objc_msgSend)(
-        (id)editor, sel_registerName("insertText:replacementRange:"), (id)text, selection);
+    insert_text(editor, (id)text, selection);
+    return true;
+}
+
+bool libcocoa_text_editor_import_utf8_file(libcocoa_ref editor, libcocoa_ref file_url)
+{
+    if (!is_text_view(editor) || !is_editable(editor) || !is_file_url(file_url)) {
+        return false;
+    }
+    id text = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSString"), sel_registerName("alloc"));
+    text = ((id (*)(id, SEL, id, NSUInteger, id *))objc_msgSend)(text,
+        sel_registerName("initWithContentsOfURL:encoding:error:"), (id)file_url, utf8_encoding, NULL);
+    if (!text) {
+        return false;
+    }
+    insert_text(editor, text, (libcocoa_text_range){0, (size_t)CFStringGetLength(editor_string(editor))});
+    libcocoa_release((libcocoa_ref)text);
     return true;
 }

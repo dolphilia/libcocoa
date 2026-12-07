@@ -33,6 +33,10 @@ bool libcocoa_text_editor_select(libcocoa_ref editor, libcocoa_text_range select
  * the selection. The editor's delegate can still reject the edit. */
 bool libcocoa_text_editor_replace_selection(libcocoa_ref editor, const char *replacement);
 
+/* Main thread. Reads a UTF-8 file URL and submits its contents as an edit
+ * replacing the entire buffer. Read and decoding errors leave it untouched. */
+bool libcocoa_text_editor_import_utf8_file(libcocoa_ref editor, libcocoa_ref file_url);
+
 #ifdef __cplusplus
 }
 #endif
