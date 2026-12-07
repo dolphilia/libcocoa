@@ -23,7 +23,7 @@ AppKitの起動・ウィンドウ・ビュー・コントロール、ペース�
 | 検索欄・チェックボックス・ポップアップ・スライダー・進捗バー・色見本 | `search_field.h`、`interface.h`、`popup_button.h`、`slider.h`、`progress_indicator.h`、`color_well.h` |
 | ファイル選択・クリップボード | `panels.h`、`pasteboard.h` |
 | 画像のプレビューとファイルのドロップ | `image_view.h`、`file_drop.h` |
-| URL の既定アプリを調べる・指定アプリで開く | `workspace.h` |
+| URL の既定アプリを調べる・指定アプリで開く・ファイルを Finder で選択する | `workspace.h` |
 | カスタム編集欄・IME入力 | `editor_view.h`、`text_input.h`、`text_layout.h` |
 | 描画・アクセシビリティ | `canvas.h`、`drawing.h`、`raster_view.h` |
 | ファイル記述子と排他的リネーム | `darwin_files.h` |
@@ -178,7 +178,7 @@ libcocoa/
 
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
 
-`image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。
+`image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。Show in Finder で表示中の画像ファイルを Finder で選択できます。
 
 `drop_image` は Finder などからプレビュー領域にドロップしたファイルのうち、最初に読み込めた画像を表示します。
 

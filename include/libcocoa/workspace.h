@@ -18,6 +18,11 @@ bool libcocoa_workspace_open_url(libcocoa_ref url);
  * May be called from any thread. */
 libcocoa_ref libcocoa_workspace_default_app_url(libcocoa_ref url);
 
+/* macOS 10.6+. Asks Finder to select the files in a borrowed, nonempty
+ * NSArray of file NSURLs. Returns true when the request has been sent.
+ * Finder provides no result for the individual items. Any thread. */
+bool libcocoa_workspace_reveal_file_urls(libcocoa_ref urls);
+
 typedef void (*libcocoa_workspace_open_callback)(void *context, libcocoa_ref application,
                                                   const char *error_message);
 /* macOS 10.15+. Opens a nonempty NSArray of absolute NSURLs in the app at

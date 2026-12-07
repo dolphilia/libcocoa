@@ -85,7 +85,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 28 | 色見本で選んだ色を C の sRGB RGBA 成分として読み書きする。`NSColorWell` と `NSColor`。 | 完了 | [第28サイクルの結果](#第28サイクルの結果)を参照。 |
 | 29 | ローカル画像ファイルをアスペクト比を保って表示する。 `NSImageView` と `NSImage.initWithContentsOfURL:`。 | 完了 | [第29サイクルの結果](#第29サイクルの結果)を参照。 |
 | 30 | ドロップされたファイル URL を C で受け取り、画像プレビューを更新する。 `NSView.registerForDraggedTypes:` と `NSDraggingDestination`。 | 完了 | [第30サイクルの結果](#第30サイクルの結果)を参照。 |
-| 31 | 表示中の画像ファイルを Finder で選択して表示する。 `NSWorkspace.activateFileViewerSelectingURLs:`。 | 候補 | 次回はファイル URL の検証と所有権を確認し、プレビューの画像を Finder で選択できるかを検証する。 |
+| 31 | 表示中の画像ファイルを Finder で選択して表示する。 `NSWorkspace.activateFileViewerSelectingURLs:`。 | 完了 | [第31サイクルの結果](#第31サイクルの結果)を参照。 |
+| 32 | プレビューのウィンドウに対応するファイルを設定し、タイトルバーからファイルを参照できるようにする。 `NSWindow.representedURL`。 | 候補 | 次回はファイル URL の保持と解除を確認し、表示中の画像に対応するドキュメントアイコンを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -294,3 +295,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全25件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Rosetta でも全25件が通過した。表示中のサンプルにテスト用のドラッグ情報と専用ペーストボードを渡して、最初に読み込める画像の表示、読めないファイルでの表示維持、Quit による終了を確認した。複数 URL の順序、テキストと移動のみの操作の拒否、コールバック内での解除もテストした。Finder からのマウス操作によるドロップは未確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第31サイクルの結果
+
+`libcocoa_workspace_reveal_file_urls` は macOS 10.6 以降で、借用のファイル URL 配列を Finder に渡す。空の配列やファイル URL 以外を含む配列は拒否する。任意のスレッドから呼び出せる。戻り値は要求を送ったかを示す。 [Apple の Finder 選択リファレンス](https://developer.apple.com/documentation/appkit/nsworkspace/activatefileviewerselecting(_:)) · [利用例](../examples/image_preview.c) · [テスト](../tests/workspace_reveal.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全26件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show in Finder を押し、各アーキテクチャで別々の日本語と空白を含む検証用画像が実際に Finder で選択されたことを照合し、Quit で終了した。複数 URL を元の順序で渡すことと、無効な配列で要求しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。

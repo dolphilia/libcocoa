@@ -1,7 +1,7 @@
 #include <libcocoa/image_view.h>
 #include <libcocoa/interface.h>
-#include <libcocoa/views.h>
 #include <libcocoa/windows.h>
+#include <libcocoa/workspace.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,7 +9,17 @@
 typedef struct {
     const char *path;
     libcocoa_ref window;
+    libcocoa_ref file;
 } Example;
+
+static void reveal(void *context)
+{
+    Example *example = context;
+    libcocoa_ref urls = libcocoa_array_create(&example->file, 1);
+    if (!libcocoa_workspace_reveal_file_urls(urls)) {
+        fputs("Could not request Finder selection.\n", stderr);
+    }
+}
 
 static void start(void *context)
 {
@@ -24,13 +34,17 @@ static void start(void *context)
     }
 
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 270, "Image Preview");
-    if (!example->window) {
+    libcocoa_ref button = libcocoa_control_button("Show in Finder", reveal, example);
+    if (!example->window || !button) {
         fputs("Could not create the image window.\n", stderr);
         libcocoa_release(preview);
         exit(EXIT_FAILURE);
     }
-    libcocoa_view_attach_fill(preview, libcocoa_window_content(example->window));
+    example->file = libcocoa_retain(url);
+    libcocoa_window_layout(example->window, button, preview, 12, 8);
+    libcocoa_release(button);
     libcocoa_release(preview);
+    libcocoa_window_minimum(example->window, 200, 120);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -39,6 +53,7 @@ static void shutdown(void *context)
 {
     Example *example = context;
     libcocoa_release(example->window);
+    libcocoa_release(example->file);
 }
 
 int main(int argc, char **argv)
