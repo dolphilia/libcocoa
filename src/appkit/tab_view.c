@@ -126,6 +126,36 @@ ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs)
         (id)tabs, sel_registerName("indexOfTabViewItem:"), item) : -1;
 }
 
+static id tab_item_at(id tabs, size_t index)
+{
+    return ((id (*)(id, SEL, NSInteger))objc_msgSend)(tabs, sel_registerName("tabViewItemAtIndex:"), (NSInteger)index);
+}
+
+bool libcocoa_tab_view_append(libcocoa_ref tabs, libcocoa_tab tab)
+{
+    id view = (id)tabs;
+    id content = (id)tab.view;
+    if (!is_tab_view(tabs) || !((BOOL (*)(id, SEL, Class))objc_msgSend)(
+            content, sel_registerName("isKindOfClass:"), objc_getClass("NSView")) ||
+        content == view || ((BOOL (*)(id, SEL, id))objc_msgSend)(view, sel_registerName("isDescendantOf:"), content)) {
+        return false;
+    }
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("numberOfTabViewItems"));
+    for (NSInteger index = 0; index < count; ++index) {
+        id item = tab_item_at(view, (size_t)index);
+        if (((id (*)(id, SEL))objc_msgSend)(item, sel_registerName("view")) == (id)tab.view) return false;
+    }
+    id items = make_items(&tab, 1);
+    if (!items) return false;
+    id item = (id)libcocoa_array_at((libcocoa_ref)items, 0);
+    ((void (*)(id, SEL, id))objc_msgSend)(item, sel_registerName("setView:"), (id)tab.view);
+    ((void (*)(id, SEL, id))objc_msgSend)(view, sel_registerName("addTabViewItem:"), item);
+    if (!count && libcocoa_tab_view_selected_index(tabs) < 0) {
+        libcocoa_tab_view_select(tabs, 0);
+    }
+    return true;
+}
+
 bool libcocoa_tab_view_select(libcocoa_ref tabs, size_t index)
 {
     NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)tabs, sel_registerName("numberOfTabViewItems"));
@@ -144,7 +174,7 @@ bool libcocoa_tab_view_set_title(libcocoa_ref tabs, size_t index, const char *ti
     if (index >= (size_t)count) return false;
     id text = (id)libcocoa_string_from_utf8(title);
     if (!text) return false;
-    id item = ((id (*)(id, SEL, NSInteger))objc_msgSend)(view, sel_registerName("tabViewItemAtIndex:"), (NSInteger)index);
+    id item = tab_item_at(view, index);
     ((void (*)(id, SEL, id))objc_msgSend)(item, sel_registerName("setLabel:"), text);
     ((void (*)(id, SEL, BOOL))objc_msgSend)(view, sel_registerName("setNeedsDisplay:"), YES);
     return true;

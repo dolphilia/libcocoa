@@ -12,12 +12,14 @@ typedef struct {
     libcocoa_ref status;
     libcocoa_ref long_labels;
     libcocoa_ref bottom;
+    libcocoa_ref add_preview;
 } Example;
 
 static void show_tab(void *context, size_t index)
 {
     Example *example = context;
-    libcocoa_control_text(example->status, index == 0 ? "Items selected" : "Notes selected");
+    const char *const labels[] = {"Items selected", "Notes selected", "Preview selected"};
+    if (index < sizeof(labels) / sizeof(labels[0])) libcocoa_control_text(example->status, labels[index]);
 }
 
 static void rename_tabs(void *context)
@@ -35,6 +37,16 @@ static void move_tabs(void *context)
         LIBCOCOA_TAB_POSITION_BOTTOM : LIBCOCOA_TAB_POSITION_TOP);
 }
 
+static void add_preview(void *context)
+{
+    Example *example = context;
+    libcocoa_ref content = libcocoa_control_label("Review the fruit list in the Items tab.");
+    if (libcocoa_tab_view_append(example->tabs, (libcocoa_tab){"Preview", content})) {
+        libcocoa_control_set_enabled(example->add_preview, false);
+    }
+    libcocoa_release(content);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -48,17 +60,19 @@ static void start(void *context)
     example->status = libcocoa_control_label("");
     example->long_labels = libcocoa_control_checkbox("Long Tab Titles", false, rename_tabs, example);
     example->bottom = libcocoa_control_checkbox("Tabs Below", false, move_tabs, example);
+    example->add_preview = libcocoa_control_button("Add Preview", add_preview, example);
     libcocoa_release(rows);
     libcocoa_release(notes);
     if (!example->window || !example->tabs || !example->status || !example->long_labels || !example->bottom ||
+        !example->add_preview ||
         !libcocoa_tab_view_set_selection_callback(example->tabs, show_tab, example)) {
         fputs("Could not create the tabbed window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_text_log_write(editor, "Notes are retained when switching tabs.", false);
     show_tab(example, 0);
-    const libcocoa_ref controls[] = {example->status, example->long_labels, example->bottom};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 3);
+    const libcocoa_ref controls[] = {example->status, example->long_labels, example->bottom, example->add_preview};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 4);
     libcocoa_window_layout(example->window, toolbar, example->tabs, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_window_center(example->window);
@@ -74,6 +88,7 @@ static void shutdown(void *context)
     libcocoa_release(example->status);
     libcocoa_release(example->long_labels);
     libcocoa_release(example->bottom);
+    libcocoa_release(example->add_preview);
 }
 
 int main(void)

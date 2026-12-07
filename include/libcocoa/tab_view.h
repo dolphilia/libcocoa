@@ -16,6 +16,10 @@ typedef struct {
  * retained, distinct, detached child views. The first tab starts selected.
  * A zero count creates an empty tab view. Invalid input leaves views detached. */
 libcocoa_ref libcocoa_tab_view_create(const libcocoa_tab *tabs, size_t count);
+/* Appends a detached view and copies its UTF-8 title. The destination
+ * retains the view. The view must not already belong to a tab item.
+ * An empty tab view starts by selecting the new item. */
+bool libcocoa_tab_view_append(libcocoa_ref tabs, libcocoa_tab tab);
 typedef enum {
     LIBCOCOA_TAB_POSITION_TOP = 1,
     LIBCOCOA_TAB_POSITION_LEFT = 2,

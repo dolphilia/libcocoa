@@ -40,6 +40,13 @@ int main(void)
     libcocoa_ref empty = libcocoa_tab_view_create(NULL, 0);
     CHECK(empty && libcocoa_tab_view_selected_index(empty) == -1);
     CHECK(!libcocoa_tab_view_select(empty, 0));
+    libcocoa_ref first_page = libcocoa_view_create(0, 0, 40, 20);
+    CHECK(first_page);
+    CHECK(!libcocoa_tab_view_append(empty, (libcocoa_tab){"Bad", empty}));
+    CHECK(!libcocoa_tab_view_append(empty, (libcocoa_tab){"\xff", first_page}));
+    CHECK(libcocoa_tab_view_append(empty, (libcocoa_tab){"First Page", first_page}));
+    CHECK(libcocoa_tab_view_selected_index(empty) == 0);
+    libcocoa_release(first_page);
     libcocoa_release(empty);
 
     libcocoa_ref first = libcocoa_view_create(0, 0, 100, 60);
@@ -94,6 +101,18 @@ int main(void)
     CHECK(libcocoa_tab_view_select(tabs, 0));
     CHECK(selection.calls == 2 && selection.index == 0 && selection.cleared);
     CHECK(libcocoa_tab_view_select(tabs, 1) && selection.calls == 2);
+    CHECK(!libcocoa_tab_view_append(tabs, (libcocoa_tab){"Duplicate", first}));
+    libcocoa_ref preview = libcocoa_view_create(0, 0, 40, 20);
+    CHECK(preview);
+    char appended_title[] = "追加";
+    CHECK(libcocoa_tab_view_append(tabs, (libcocoa_tab){appended_title, preview}));
+    CHECK(libcocoa_tab_view_selected_index(tabs) == 1);
+    CHECK(libcocoa_tab_view_select(tabs, 2));
+    memset(appended_title, 'x', sizeof(appended_title) - 1);
+    id appended = property((id)tabs, "selectedTabViewItem");
+    CHECK(property(appended, "view") == (id)preview);
+    CHECK(strcmp(NSString_UTF8String(property(appended, "label")), "追加") == 0);
+    libcocoa_release(preview);
     libcocoa_release(tabs);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
