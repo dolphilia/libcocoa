@@ -150,6 +150,7 @@ libcocoa/
 ./build/examples/file_details PATH
 ./build/examples/drop_image
 ./build/examples/text_input
+./build/examples/masked_entry
 ./build/examples/table_rows
 ./build/examples/search_rows
 ./build/examples/split_details
@@ -172,6 +173,8 @@ libcocoa/
 `table_rows` は macOS 10.12 以降で C の UTF-8 文字列を1列の一覧に表示します。行を選び、Print Selection を押すと、0から始まる行番号と文字列を端末に出力します。 Replace Rows を押すと一覧が切り替わり、選択が解除されます。 選択の変化も C コールバックから端末に出力します。
 
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
+
+`masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。
 
 `split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。 区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
 

@@ -102,7 +102,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 44 | スクロール領域内の画像を倍率付きで拡大して確認する。 `NSScrollView.magnification` と倍率の上下限。 | 完了 | [第44サイクルの結果](#第44サイクルの結果)を参照。 |
 | 45 | 画像プレビューの右クリックメニューから表示方法を選ぶ。 `NSView.menu` と `NSMenuItem` のターゲット・アクション。 | 完了 | [第45サイクルの結果](#第45サイクルの結果)を参照。 |
 | 46 | 関連するコントロールをタイトル付きの枠にまとめる。 `NSBox.title` と `contentView`。 | 完了 | [第46サイクルの結果](#第46サイクルの結果)を参照。 |
-| 47 | 入力をマスクするフォーム欄を作り、C で入力の有無を確認して消去する。 `NSSecureTextField`。 | 候補 | 次回は実際の入力欄のマスクと、C が入力を読み取って空欄に戻せるかを確認する。 |
+| 47 | 入力をマスクするフォーム欄を作り、C で入力の有無を確認して消去する。 `NSSecureTextField`。 | 完了 | [第47サイクルの結果](#第47サイクルの結果)を参照。 |
+| 48 | ウィンドウごとにシステム設定・ライト・ダークの外観を選ぶ。 `NSWindow.appearance` と `NSAppearance`。 | 候補 | 次回は外観を切り替え、子コントロールへの反映とシステム設定への復帰を検証する。 |
 
 ## 初回サイクルの結果
 
@@ -423,3 +424,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全38件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Preview Options の枠を表示してウィンドウを拡大し、子ビューが枠内に残ることと Show Details で説明が更新されることを確認した。日本語タイトル、内容の保持、別の親を持つビューを拒否することもテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第47サイクルの結果
+
+`libcocoa_secure_entry_create` は macOS 10.11 以降で、マスク入力欄の所有参照を返す。メインスレッドで編集中の値を借用の `NSString` として読み出し、`libcocoa_secure_entry_clear` で消去できる。 [Apple のマスク入力欄リファレンス](https://developer.apple.com/documentation/appkit/nssecuretextfield) · [利用例](../examples/masked_entry.c) · [テスト](../tests/secure_entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全39件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。AppKit のマスク設定を確認し、表示中のフィールドエディタに検証用文字列を入力した。Check Entry が入力の有無を表示し、入力後は欄が空になることを確認した。不正な幅と UTF-8 の拒否もテストした。 旧版 macOS と Intel 実機は実行未確認。
