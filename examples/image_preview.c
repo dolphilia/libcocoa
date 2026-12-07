@@ -35,7 +35,7 @@ static void start(void *context)
 
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 270, "Image Preview");
     libcocoa_ref button = libcocoa_control_button("Show in Finder", reveal, example);
-    if (!example->window || !button) {
+    if (!button || !libcocoa_window_set_represented_file(example->window, url)) {
         fputs("Could not create the image window.\n", stderr);
         libcocoa_release(preview);
         exit(EXIT_FAILURE);

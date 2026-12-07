@@ -86,7 +86,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 29 | ローカル画像ファイルをアスペクト比を保って表示する。 `NSImageView` と `NSImage.initWithContentsOfURL:`。 | 完了 | [第29サイクルの結果](#第29サイクルの結果)を参照。 |
 | 30 | ドロップされたファイル URL を C で受け取り、画像プレビューを更新する。 `NSView.registerForDraggedTypes:` と `NSDraggingDestination`。 | 完了 | [第30サイクルの結果](#第30サイクルの結果)を参照。 |
 | 31 | 表示中の画像ファイルを Finder で選択して表示する。 `NSWorkspace.activateFileViewerSelectingURLs:`。 | 完了 | [第31サイクルの結果](#第31サイクルの結果)を参照。 |
-| 32 | プレビューのウィンドウに対応するファイルを設定し、タイトルバーからファイルを参照できるようにする。 `NSWindow.representedURL`。 | 候補 | 次回はファイル URL の保持と解除を確認し、表示中の画像に対応するドキュメントアイコンを検証する。 |
+| 32 | プレビューのウィンドウに対応するファイルを設定し、タイトルバーからファイルを参照できるようにする。 `NSWindow.representedURL`。 | 完了 | [第32サイクルの結果](#第32サイクルの結果)を参照。 |
+| 33 | ファイルの種類やフォルダに対応するシステムアイコンを C アプリで表示する。 `NSWorkspace.iconForFile:` と `NSImageView.image`。 | 候補 | 次回はファイルURLからアイコンを取得し、画像ビューが借用画像を保持できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -302,3 +303,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全26件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show in Finder を押し、各アーキテクチャで別々の日本語と空白を含む検証用画像が実際に Finder で選択されたことを照合し、Quit で終了した。複数 URL を元の順序で渡すことと、無効な配列で要求しないこともテストした。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第32サイクルの結果
+
+`libcocoa_window_set_represented_file` は macOS 10.5 以降で、ウィンドウのドキュメントアイコンとパスメニューにファイル URL を関連付ける。メインスレッドで使用する。NULL で関連付けを解除する。呼び出し元が URL を解放しても AppKit が関連付けを保持する。 [Apple のウィンドウのファイル関連付けリファレンス](https://developer.apple.com/documentation/appkit/nswindow/representedurl) · [利用例](../examples/image_preview.c) · [テスト](../tests/represented_file.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全27件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。プレビューを表示し、タイトルを保ったまま実際の画像パスがウィンドウに設定され、標準のドキュメントアイコンに有効な画像があることを確認した。別ファイルへの変更、解除、無効な URL での保持、Unicode 正規化を含むファイルパスの比較もテストした。 旧版 macOS と Intel 実機は実行未確認。

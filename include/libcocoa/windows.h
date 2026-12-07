@@ -60,6 +60,10 @@ void libcocoa_window_size(libcocoa_ref window, double width, double height);
  * initial positioning. NULL or an empty name disables automatic saving.
  * Returns false for an invalid window, invalid UTF-8 or a name in use. */
 bool libcocoa_window_set_frame_autosave_name(libcocoa_ref window, const char *name);
+/* Main thread, macOS 10.5+. Associates the window's document icon and path
+ * menu with a file NSURL retained by AppKit. NULL clears the association.
+ * Invalid input returns false without changing the association. */
+bool libcocoa_window_set_represented_file(libcocoa_ref window, libcocoa_ref file_url);
 void libcocoa_window_content_origin(libcocoa_ref window, double x, double y);
 libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
 /* The parent window and content view are borrowed. */

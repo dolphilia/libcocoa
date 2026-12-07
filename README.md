@@ -178,7 +178,7 @@ libcocoa/
 
 `color_sample` は色見本からカラーパネルを開き、Read Color で選んだ色の sRGB RGBA 成分を表示します。
 
-`image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。Show in Finder で表示中の画像ファイルを Finder で選択できます。
+`image_preview` は指定したローカル画像を表示します。ウィンドウをリサイズしても画像のアスペクト比を保ちます。タイトルバーのファイルメニューからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
 
 `drop_image` は Finder などからプレビュー領域にドロップしたファイルのうち、最初に読み込めた画像を表示します。
 

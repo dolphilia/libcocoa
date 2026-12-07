@@ -2,6 +2,12 @@
 #include "libcocoa/windows.h"
 #include "libcocoa/common/objc_utils.h"
 
+static bool is_kind_of(libcocoa_ref object, const char *class_name)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)object, sel_registerName("isKindOfClass:"), objc_getClass(class_name));
+}
+
 static bool frame_name_in_use(id window, libcocoa_ref name) {
     id app = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
     libcocoa_ref windows = (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)(app, sel_registerName("windows"));
@@ -21,8 +27,7 @@ static bool frame_name_in_use(id window, libcocoa_ref name) {
 
 bool libcocoa_window_set_frame_autosave_name(libcocoa_ref window, const char *name) {
     id native = (id)window;
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
-        objc_getClass("NSWindow"))) {
+    if (!is_kind_of(window, "NSWindow")) {
         return false;
     }
     id value = name && *name ? NSString_stringWithUTF8String(name) : (id)CFSTR("");
@@ -30,6 +35,16 @@ bool libcocoa_window_set_frame_autosave_name(libcocoa_ref window, const char *na
         return false;
     }
     return ((BOOL (*)(id, SEL, id))objc_msgSend)(native, sel_registerName("setFrameAutosaveName:"), value);
+}
+
+bool libcocoa_window_set_represented_file(libcocoa_ref window, libcocoa_ref file_url)
+{
+    if (!is_kind_of(window, "NSWindow") ||
+        (file_url && (!is_kind_of(file_url, "NSURL") || !libcocoa_url_is_file(file_url)))) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)window, sel_registerName("setRepresentedURL:"), (id)file_url);
+    return true;
 }
 
 id NSWindow_alloc(void) {
