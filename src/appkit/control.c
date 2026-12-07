@@ -25,6 +25,23 @@ bool libcocoa_button_set_title(libcocoa_ref button, const char *title)
     return true;
 }
 
+bool libcocoa_button_set_key_equivalent(libcocoa_ref button, const char *key, unsigned modifiers)
+{
+    const unsigned known = LIBCOCOA_BUTTON_KEY_CONTROL | LIBCOCOA_BUTTON_KEY_OPTION | LIBCOCOA_BUTTON_KEY_COMMAND;
+    if (!is_button(button) || (modifiers & ~known)) return false;
+    CFStringRef text = key ? (CFStringRef)libcocoa_string_from_utf8(key) : CFSTR("");
+    if (!text || CFStringGetLength(text) > 1) return false;
+
+    enum { control_mask = 1u << 18, option_mask = 1u << 19, command_mask = 1u << 20 };
+    NSUInteger mask = 0;
+    if (modifiers & LIBCOCOA_BUTTON_KEY_CONTROL) mask |= control_mask;
+    if (modifiers & LIBCOCOA_BUTTON_KEY_OPTION) mask |= option_mask;
+    if (modifiers & LIBCOCOA_BUTTON_KEY_COMMAND) mask |= command_mask;
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)button, sel_registerName("setKeyEquivalentModifierMask:"), mask);
+    ((void (*)(id, SEL, id))objc_msgSend)((id)button, sel_registerName("setKeyEquivalent:"), (id)text);
+    return true;
+}
+
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled)
 {
     id native = (id)control;

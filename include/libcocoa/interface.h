@@ -51,6 +51,14 @@ libcocoa_ref libcocoa_control_entry(const char *placeholder, double width);
 libcocoa_ref libcocoa_control_button(const char *title, libcocoa_callback invoke, void *context);
 /* Main thread. Copies a UTF-8 title onto an NSButton and keeps its action. */
 bool libcocoa_button_set_title(libcocoa_ref button, const char *title);
+typedef enum {
+    LIBCOCOA_BUTTON_KEY_CONTROL = 1u << 0,
+    LIBCOCOA_BUTTON_KEY_OPTION = 1u << 1,
+    LIBCOCOA_BUTTON_KEY_COMMAND = 1u << 2
+} libcocoa_button_key_modifier;
+/* Main thread. Copies a single UTF-16 key character supplied in UTF-8.
+ * Combine the modifier flags with bitwise OR. NULL or "" clears the key. */
+bool libcocoa_button_set_key_equivalent(libcocoa_ref button, const char *key, unsigned modifiers);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

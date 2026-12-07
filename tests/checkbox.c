@@ -56,6 +56,17 @@ int main(void)
     CHECK(!libcocoa_button_set_title(NULL, "Untitled"));
     id actual_title = ((id (*)(id, SEL))objc_msgSend)((id)state.button, sel_registerName("title"));
     CHECK(strcmp(NSString_UTF8String(actual_title), "新しい表示名") == 0);
+    CHECK(libcocoa_button_set_key_equivalent(state.button, "r", LIBCOCOA_BUTTON_KEY_OPTION | LIBCOCOA_BUTTON_KEY_COMMAND));
+    CHECK(!libcocoa_button_set_key_equivalent(state.button, "rr", 0));
+    CHECK(!libcocoa_button_set_key_equivalent(state.button, "x", 32));
+    CHECK(!libcocoa_button_set_key_equivalent(state.button, "\xff", 0));
+    SEL get_key = sel_registerName("keyEquivalent");
+    id (*get_text)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    CHECK(strcmp(NSString_UTF8String(get_text((id)state.button, get_key)), "r") == 0);
+    SEL key_mask = sel_registerName("keyEquivalentModifierMask");
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)state.button, key_mask) == ((1UL << 19) | (1UL << 20)));
+    CHECK(libcocoa_button_set_key_equivalent(state.button, NULL, 0));
+    CHECK(strcmp(NSString_UTF8String(get_text((id)state.button, get_key)), "") == 0);
     libcocoa_checkbox_set_checked(state.button, false);
     CHECK(!libcocoa_checkbox_checked(state.button) && state.calls == 0);
     click(state.button);

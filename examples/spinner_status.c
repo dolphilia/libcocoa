@@ -40,6 +40,7 @@ static void start(void *context)
         fputs("Could not create the spinner window.\n", stderr);
         exit(EXIT_FAILURE);
     }
+    libcocoa_button_set_key_equivalent(example->toggle, "r", LIBCOCOA_BUTTON_KEY_COMMAND);
     const libcocoa_ref controls[] = {example->toggle, example->spinner, example->visible};
     libcocoa_ref row = libcocoa_stack_create(false, 8, controls, 3);
     libcocoa_window_layout(example->window, row, NULL, 12, 8);

@@ -203,7 +203,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 136 | 右クリックメニューの項目名を変更する。対象は `NSMenuItem.title`。 | 完了 | [第136サイクルの結果](#第136サイクルの結果)を参照。 |
 | 137 | コントロールをコンパクトな表示に切り替える。対象は `NSControl.controlSize`。 | 完了 | [第137サイクルの結果](#第137サイクルの結果)を参照。 |
 | 138 | ボタンのタイトルを UTF-8 文字列で更新する。対象は `NSButton.title`。 | 完了 | [第138サイクルの結果](#第138サイクルの結果)を参照。 |
-| 139 | ボタンのキーボードショートカットを設定する。対象は `NSButton.keyEquivalent`。 | 候補 | マウスと同じ開始・停止操作をキーボードでも行う。 |
+| 139 | ボタンのキーボードショートカットを設定する。対象は `NSButton.keyEquivalent`。 | 完了 | [第139サイクルの結果](#第139サイクルの結果)を参照。 |
+| 140 | ポップアップの項目名を選択中でも変更する。対象は `NSMenuItem.title` と選択ラベルの同期。 | 候補 | 同名項目を別の番号のまま保持し、選択中のラベルも更新する。 |
 
 ## 初回サイクルの結果
 
@@ -1168,3 +1169,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Start を押すとスピナーが表示され、同じボタンのタイトルが Stop に変わることを確認した。もう一度押すと停止し、元のタイトルに戻る。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第139サイクルの結果
+
+`libcocoa_button_set_key_equivalent` はキー文字と Control、Option、Command の組み合わせを登録する。空文字列または `NULL` で解除する。 [AppKit のボタンショートカット](https://developer.apple.com/documentation/appkit/nsbutton/keyequivalent) · [利用例](../examples/spinner_status.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Command–R をウィンドウに送り、スピナーの開始・停止とボタンのタイトルがマウス操作と同様に切り替わることを確認した。無効な文字やフラグは現在の設定を保持する。 旧版 macOS と Intel 実機は実行未確認。
