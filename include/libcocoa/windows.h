@@ -61,6 +61,13 @@ void libcocoa_window_focus(libcocoa_ref window);
 void libcocoa_window_offset(libcocoa_ref window, double x, double y);
 long libcocoa_window_set_floating_level(libcocoa_ref window, long offset);
 void libcocoa_window_size(libcocoa_ref window, double width, double height);
+/* Sets the maximum content dimensions for interactive resizing. Each
+ * dimension must be finite and at least the current minimum. Pass zero on
+ * either axis to restore AppKit's default maximum for that axis. */
+bool libcocoa_window_set_content_maximum(libcocoa_ref window, double width, double height);
+/* Resizes the content, clamping each requested positive, finite dimension
+ * to its current minimum and maximum. Invalid limits or input return false. */
+bool libcocoa_window_size_within_limits(libcocoa_ref window, double width, double height);
 /* Constrains user resizing to the given content width-to-height ratio.
  * Use finite positive dimensions, or two zeros to clear the constraint.
  * Invalid input leaves the current constraint unchanged. */

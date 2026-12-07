@@ -239,7 +239,7 @@ libcocoa/
 
 `image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。画像の右クリックメニューでも切り替えられます。Photo Frame は画像の枠を切り替え、Align Top Left は画像を左上に寄せます。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。
 
-`image_zoom` はスクロール領域内の画像を Zoom In で最大4倍まで拡大し、Reset Zoom で元の倍率に戻します。Lock 4:3 Window を選ぶと、ドラッグでサイズを変える際にウィンドウのコンテンツ比率が4対3に固定されます。
+`image_zoom` はスクロール領域内の画像を Zoom In で最大4倍まで拡大し、Reset Zoom で元の倍率に戻します。Lock 4:3 Window は手動リサイズ時の比率を固定します。Limit Window Size を選ぶと、Enlarge Window で拡大する際もコンテンツ寸法が640×480ポイント以内に収まります。
 
 `recent_preview` は開いた画像をアプリの履歴に登録します。引数なしで起動すると、履歴から画像を選んで Reopen で開けます。ローカルでビルドした未署名のアプリを Rosetta で検証する場合は、`codesign --force --sign - build/examples/recent_preview.app` でアドホック署名してから起動できます。
 

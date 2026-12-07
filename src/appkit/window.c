@@ -2,6 +2,7 @@
 #include "libcocoa/windows.h"
 #include "libcocoa/common/objc_utils.h"
 
+#include <float.h>
 #include <math.h>
 
 extern id const NSAppearanceNameAqua __attribute__((weak_import));
@@ -23,6 +24,36 @@ bool libcocoa_window_set_content_aspect_ratio(libcocoa_ref window, double width,
     }
     ((void (*)(id, SEL, CGSize))objc_msgSend)((id)window, sel_registerName("setContentAspectRatio:"),
         CGSizeMake(width, height));
+    return true;
+}
+
+static CGSize content_size_property(libcocoa_ref window, const char *name)
+{
+    return ((CGSize (*)(id, SEL))objc_msgSend)((id)window, sel_registerName(name));
+}
+
+bool libcocoa_window_set_content_maximum(libcocoa_ref window, double width, double height)
+{
+    if (!is_kind_of(window, "NSWindow") || !isfinite(width) || !isfinite(height) || width < 0 || height < 0) {
+        return false;
+    }
+    CGSize minimum = content_size_property(window, "contentMinSize");
+    CGSize maximum = CGSizeMake(width == 0 ? FLT_MAX : width, height == 0 ? FLT_MAX : height);
+    if (maximum.width < minimum.width || maximum.height < minimum.height) return false;
+    ((void (*)(id, SEL, CGSize))objc_msgSend)((id)window, sel_registerName("setContentMaxSize:"), maximum);
+    return true;
+}
+
+bool libcocoa_window_size_within_limits(libcocoa_ref window, double width, double height)
+{
+    if (!is_kind_of(window, "NSWindow") || !isfinite(width) || !isfinite(height) || width <= 0 || height <= 0) {
+        return false;
+    }
+    CGSize minimum = content_size_property(window, "contentMinSize");
+    CGSize maximum = content_size_property(window, "contentMaxSize");
+    if (minimum.width > maximum.width || minimum.height > maximum.height) return false;
+    libcocoa_window_size(window, fmin(fmax(width, minimum.width), maximum.width),
+                         fmin(fmax(height, minimum.height), maximum.height));
     return true;
 }
 

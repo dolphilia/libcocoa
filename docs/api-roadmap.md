@@ -164,7 +164,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 98 | ポップオーバーの自動終了方法を用途に合わせて選べるようにする。対象は `NSPopover.behavior`。 | 完了 | [第98サイクルの結果](#第98サイクルの結果)を参照。 |
 | 99 | ポップオーバーを表示する基準ビューの辺を指定する。対象は `showRelativeToRect:ofView:preferredEdge:`。 | 完了 | [第99サイクルの結果](#第99サイクルの結果)を参照。 |
 | 100 | 画像を見るウィンドウを指定の縦横比でリサイズできるようにする。対象は `NSWindow.contentAspectRatio`。 | 完了 | [第100サイクルの結果](#第100サイクルの結果)を参照。 |
-| 101 | プレビューのコンテンツを指定した最大寸法までに制限する。対象は `NSWindow.contentMaxSize`。 | 候補 | 次回は最大寸法を設定・解除し、既存の最小寸法と組み合わせたサイズ変更を確認する。 |
+| 101 | プレビューのコンテンツを指定した最大寸法までに制限する。対象は `NSWindow.contentMaxSize`。 | 完了 | [第101サイクルの結果](#第101サイクルの結果)を参照。 |
+| 102 | フォームの通常の入力欄から編集中のテキストを取得する。対象は `NSControl.currentEditor` と `stringValue`。 | 候補 | 次回はフォーカスを外さずに編集中の値を読み、取得した文字列が続く編集に影響されないことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -863,3 +864,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Lock 4:3 Window でネイティブの縦横比が設定・解除され、切り替え自体でウィンドウのフレームが変わらず、画像のズームも独立して動作した。不正な入力で現在の比率を維持することをテストした。実マウスによるウィンドウ端のドラッグは未確認。Rosetta でも全47件のテストが通過した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第101サイクルの結果
+
+`libcocoa_window_set_content_maximum` はコンテンツの最大寸法を設定する。各寸法に `0` を指定すると、その軸の上限を AppKit の初期値に戻す。`libcocoa_window_size_within_limits` は C からのリサイズ要求を最小・最大寸法に収める。 [最大コンテンツ寸法](https://developer.apple.com/documentation/appkit/nswindow/contentmaxsize) · [最小コンテンツ寸法](https://developer.apple.com/documentation/appkit/nswindow/contentminsize) · [利用例](../examples/image_zoom.c) · [テスト](../tests/window_frame.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全47件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Enlarge Window で上限ありの640×480ポイント、解除後の800×560ポイントを確認した。幅の最小値と高さの最大値が同時に適用され、軸ごとの解除と最小寸法を下回る上限の拒否も確認した。 旧版 macOS と Intel 実機は実行未確認。

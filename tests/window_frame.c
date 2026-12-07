@@ -1,4 +1,5 @@
 #include <libcocoa/libcocoa.h>
+#include <libcocoa/interface.h>
 #include <libcocoa/windows.h>
 
 #include <stdio.h>
@@ -37,6 +38,22 @@ int main(void)
     CHECK(CGSizeEqualToSize(get_size((id)first, ratio), CGSizeMake(4, 3)));
     CHECK(libcocoa_window_set_content_aspect_ratio(first, 0, 0));
     CHECK(CGSizeEqualToSize(get_size((id)first, ratio), CGSizeZero));
+    SEL max_size = sel_registerName("contentMaxSize");
+    CGSize defaults = get_size((id)first, max_size);
+    libcocoa_window_minimum(first, 220, 100);
+    CHECK(libcocoa_window_set_content_maximum(first, 320, 200));
+    CHECK(!libcocoa_window_set_content_maximum(first, 210, 200));
+    CHECK(!libcocoa_window_set_content_maximum(first, 320, INFINITY));
+    CHECK(CGSizeEqualToSize(get_size((id)first, max_size), CGSizeMake(320, 200)));
+    CHECK(libcocoa_window_size_within_limits(first, 500, 50));
+    libcocoa_window_metrics metrics = libcocoa_window_get_metrics(first);
+    CHECK(metrics.width == 320 && metrics.height == 100);
+    CHECK(libcocoa_window_set_content_maximum(first, 0, 200));
+    CHECK(CGSizeEqualToSize(get_size((id)first, max_size), CGSizeMake(defaults.width, 200)));
+    CHECK(libcocoa_window_set_content_maximum(first, 0, 0));
+    CHECK(CGSizeEqualToSize(get_size((id)first, max_size), defaults));
+    CHECK(libcocoa_window_size_within_limits(first, 400, 170));
+    CHECK(libcocoa_window_get_metrics(first).width == 400);
     CHECK(!libcocoa_window_zoomed(NULL));
     CHECK(!libcocoa_window_set_zoomed(NULL, true));
     CHECK(!libcocoa_window_set_zoomed(first, true));
