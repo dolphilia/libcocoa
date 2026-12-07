@@ -75,7 +75,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 22 | ウィンドウの位置と大きさを次回起動時に復元する。`NSWindow.setFrameAutosaveName:`。 | 完了 | [第22サイクルの結果](#第22サイクルの結果)を参照。 |
 | 23 | アプリの名前付き設定に UTF-8 文字列を保存し、次回起動時に読み出す。`CFPreferences`。 | 完了 | [第23サイクルの結果](#第23サイクルの結果)を参照。 |
 | 24 | チェックボックスの状態を C で読み書きし、ユーザーの切り替えで表示を更新する。`NSButton` のチェックボックスタイプと `state`。 | 完了 | [第24サイクルの結果](#第24サイクルの結果)を参照。 |
-| 25 | 複数の子ビューをラベル付きタブで切り替え、選択を C から扱う。`NSTabView` と `NSTabViewItem`。 | 候補 | 次回は子ビューの所有権とタブ番号を確認し、表示された二つのタブを切り替えて内容と選択番号を検証する。 |
+| 25 | 複数の子ビューをラベル付きタブで切り替え、選択を C から扱う。`NSTabView` と `NSTabViewItem`。 | 完了 | [第25サイクルの結果](#第25サイクルの結果)を参照。 |
+| 26 | 長い子ビューをスクロール領域に入れ、C から指定の領域を表示する。`NSScrollView` と `scrollRectToVisible:`。 | 候補 | 次回はドキュメント座標と戻り値の意味を確認し、最初と最後の見出しへ実際に移動することを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -242,3 +243,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全19件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のチェックボックスをクリックし、オン・オフに応じて別の説明欄が更新された。プログラムからの状態変更、コールバックの解除、コールバックを指定しない場合も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第25サイクルの結果
+
+`libcocoa_tab_view_create` は `NSTabView` を所有参照で返し、各 `NSTabViewItem` にコピーした UTF-8 ラベルと子ビューを保持させる。メインスレッドで選択をゼロ始まりの番号で扱う。重複した子ビューや無効な入力は組み立て前に拒否する。 [Apple の NSTabView リファレンス](https://developer.apple.com/documentation/appkit/nstabview) · [利用例](../examples/tabbed_views.c) · [テスト](../tests/tab_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全20件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示したタブをクリックして一覧とノートを切り替え、選択番号と内容を確認した。空のタブビュー、ラベルのコピー、重複した子ビュー、範囲外の番号も検証した。 旧版 macOS と Intel 実機は実行未確認。

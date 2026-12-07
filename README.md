@@ -133,6 +133,7 @@ libcocoa/
 ./build/examples/table_rows
 ./build/examples/search_rows
 ./build/examples/split_details
+./build/examples/tabbed_views
 ./build/examples/inset_view
 ./build/examples/pasteboard_text
 ./build/examples/pasteboard_files PATH [PATH ...]
@@ -152,6 +153,8 @@ libcocoa/
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。入力を消すと、すべての行が表示されます。
 
 `split_details` は一覧と詳細を左右に並べます。左の一覧で行を選ぶと右に詳細が表示され、区切りを動かして各領域の幅を調整できます。Center Divider は区切りを中央に戻します。 区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。
+
+`tabbed_views` は一覧とノートをタブで切り替え、Print Active Tab でその番号を出力します。
 
 `checkbox_options` は Show Details のオン・オフに合わせて説明欄を更新します。
 

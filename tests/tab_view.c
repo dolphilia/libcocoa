@@ -1,0 +1,56 @@
+#include <libcocoa/libcocoa.h>
+#include <libcocoa/tab_view.h>
+#include <libcocoa/views.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(condition) do { \
+    if (!(condition)) { \
+        fprintf(stderr, "%s:%d: %s\n", __FILE__, __LINE__, #condition); \
+        return EXIT_FAILURE; \
+    } \
+} while (0)
+
+static id property(id object, const char *selector)
+{
+    return ((id (*)(id, SEL))objc_msgSend)(object, sel_registerName(selector));
+}
+
+int main(void)
+{
+    libcocoa_ref pool = libcocoa_pool_create();
+    CHECK(NSApplication_sharedApplication());
+    libcocoa_ref empty = libcocoa_tab_view_create(NULL, 0);
+    CHECK(empty && libcocoa_tab_view_selected_index(empty) == -1);
+    CHECK(!libcocoa_tab_view_select(empty, 0));
+    libcocoa_release(empty);
+
+    libcocoa_ref first = libcocoa_view_create(0, 0, 100, 60);
+    libcocoa_ref second = libcocoa_view_create(0, 0, 100, 60);
+    CHECK(first && second);
+    const libcocoa_tab duplicate[] = {{"One", first}, {"Two", first}};
+    CHECK(!libcocoa_tab_view_create(duplicate, 2));
+    const libcocoa_tab malformed[] = {{"One", first}, {"\xff", second}};
+    CHECK(!libcocoa_tab_view_create(malformed, 2));
+    CHECK(!libcocoa_view_parent(first) && !libcocoa_view_parent(second));
+
+    char label[] = "日本語";
+    const libcocoa_tab panes[] = {{label, first}, {"Notes", second}};
+    libcocoa_ref tabs = libcocoa_tab_view_create(panes, 2);
+    CHECK(tabs && libcocoa_tab_view_selected_index(tabs) == 0);
+    libcocoa_release(first);
+    libcocoa_release(second);
+    memset(label, 'x', sizeof(label) - 1);
+    id selected = property((id)tabs, "selectedTabViewItem");
+    CHECK((libcocoa_ref)property(selected, "view") == first);
+    CHECK(strcmp(NSString_UTF8String(property(selected, "label")), "日本語") == 0);
+    CHECK(libcocoa_tab_view_select(tabs, 1));
+    CHECK(!libcocoa_tab_view_select(tabs, 2));
+    CHECK(libcocoa_tab_view_selected_index(tabs) == 1);
+    CHECK((libcocoa_ref)property(property((id)tabs, "selectedTabViewItem"), "view") == second);
+    libcocoa_release(tabs);
+    libcocoa_pool_drain(pool);
+    return EXIT_SUCCESS;
+}

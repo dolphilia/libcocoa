@@ -12,6 +12,7 @@ set(LIBCOCOA_SOURCES
     appkit/view.c
     appkit/stack_view.c
     appkit/split_view.c
+    appkit/tab_view.c
     appkit/table_view.c
     appkit/control.c
     appkit/drawing.c

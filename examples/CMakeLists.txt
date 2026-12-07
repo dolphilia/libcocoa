@@ -31,6 +31,9 @@ target_link_libraries(search_rows PRIVATE libcocoa)
 add_executable(split_details split_details.c)
 target_link_libraries(split_details PRIVATE libcocoa)
 
+add_executable(tabbed_views tabbed_views.c)
+target_link_libraries(tabbed_views PRIVATE libcocoa)
+
 add_executable(inset_view inset_view.c)
 target_link_libraries(inset_view PRIVATE libcocoa)
 
