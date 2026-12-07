@@ -80,6 +80,11 @@ target_link_libraries(libcocoa_popover PRIVATE libcocoa)
 add_test(NAME libcocoa_popover COMMAND libcocoa_popover)
 set_tests_properties(libcocoa_popover PROPERTIES TIMEOUT 15)
 
+add_executable(libcocoa_color_well color_well.c)
+target_link_libraries(libcocoa_color_well PRIVATE libcocoa)
+add_test(NAME libcocoa_color_well COMMAND libcocoa_color_well)
+set_tests_properties(libcocoa_color_well PROPERTIES TIMEOUT 15)
+
 add_executable(libcocoa_inset_view inset_view.c)
 target_link_libraries(libcocoa_inset_view PRIVATE libcocoa)
 add_test(NAME libcocoa_inset_view COMMAND libcocoa_inset_view)

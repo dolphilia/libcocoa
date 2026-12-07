@@ -13,6 +13,9 @@ target_link_libraries(checkbox_options PRIVATE libcocoa)
 add_executable(window_details window_details.c)
 target_link_libraries(window_details PRIVATE libcocoa)
 
+add_executable(color_sample color_sample.c)
+target_link_libraries(color_sample PRIVATE libcocoa)
+
 add_executable(popup_choices popup_choices.c)
 target_link_libraries(popup_choices PRIVATE libcocoa)
 

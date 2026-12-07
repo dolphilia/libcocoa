@@ -78,7 +78,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 25 | 複数の子ビューをラベル付きタブで切り替え、選択を C から扱う。`NSTabView` と `NSTabViewItem`。 | 完了 | [第25サイクルの結果](#第25サイクルの結果)を参照。 |
 | 26 | 長い子ビューをスクロール領域に入れ、C から指定の領域を表示する。`NSScrollView` と `scrollRectToVisible:`。 | 完了 | [第26サイクルの結果](#第26サイクルの結果)を参照。 |
 | 27 | ボタンなどに付随する詳細をポップオーバーで表示する。`NSPopover` と `NSViewController`。 | 完了 | [第27サイクルの結果](#第27サイクルの結果)を参照。 |
-| 28 | 色見本で選んだ色を C の sRGB RGBA 成分として読み書きする。`NSColorWell` と `NSColor`。 | 候補 | 次回は色空間変換と成分範囲を確認し、色選択パネルから変更した色を C 側で取得する。 |
+| 28 | 色見本で選んだ色を C の sRGB RGBA 成分として読み書きする。`NSColorWell` と `NSColor`。 | 完了 | [第28サイクルの結果](#第28サイクルの結果)を参照。 |
+| 29 | ローカル画像ファイルをアスペクト比を保って表示する。 `NSImageView` と `NSImage.initWithContentsOfURL:`。 | 候補 | 次回は画像の読み込みと表示倍率を確認し、読み込めないファイルで前の画像が維持されることを検証する。 |
 
 ## 初回サイクルの結果
 
@@ -266,3 +267,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全22件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Details を押すと実際のウィンドウ寸法を含むポップオーバーが表示され、Close Details で閉じた。配置済みの内容ビュー、ウィンドウに属さない基準ビュー、無効な寸法とビューの保持も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第28サイクルの結果
+
+`libcocoa_color_well_create` は macOS 10.7 以降で所有参照の `NSColorWell` を返す。C の `libcocoa_rgba` は標準 sRGB の 0〜1 の有限値で色を指定する。読み出しは現在の色を標準 sRGB に変換し、変換できない場合は出力を変更しない。 [Apple の色見本リファレンス](https://developer.apple.com/documentation/appkit/nscolorwell) · [利用例](../examples/color_sample.c) · [テスト](../tests/color_well.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全23件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。カラーパネルを開いて色を変更し、Read Color で表示された変更前後の RGBA 値を確認した。範囲外の値が色を変更しないことと、グレースケールの色が等しい RGB 成分へ変換されることもテストした。 旧版 macOS と Intel 実機は実行未確認。
