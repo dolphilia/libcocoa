@@ -211,7 +211,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 144 | ステッパーの増減幅を変更する。対象は `NSStepper.increment`。 | 完了 | [第144サイクルの結果](#第144サイクルの結果)を参照。 |
 | 145 | 表の指定行の文字列を C で所有して取得する。対象はテーブルデータソースの UTF-8 行。 | 完了 | [第145サイクルの結果](#第145サイクルの結果)を参照。 |
 | 146 | 表の行の間隔を設定する。対象は `NSTableView.intercellSpacing`。 | 完了 | [第146サイクルの結果](#第146サイクルの結果)を参照。 |
-| 147 | 日時ピッカーの表示タイムゾーンを明示する。対象は `NSDatePicker.timeZone`。 | 候補 | 指定のタイムゾーンとローカル表示を切り替え、日時と選択可能範囲が維持されることを確認する。 |
+| 147 | 日時ピッカーの表示タイムゾーンを明示する。対象は `NSDatePicker.timeZone`。 | 完了 | [第147サイクルの結果](#第147サイクルの結果)を参照。 |
+| 148 | 画像ビューでアニメーション GIF の自動再生を切り替える。対象は `NSImageView.animates`。 | 候補 | 同じ GIF を読み込んだまま再生と停止を切り替える。 |
 
 ## 初回サイクルの結果
 
@@ -1232,3 +1233,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Row Gaps で実際の行の間隔が広がり、選択行と行の高さを保持することを確認した。解除すると元の間隔へ戻る。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第147サイクルの結果
+
+`libcocoa_date_picker_set_time_zone` は認識できるタイムゾーン名で表示を指定し、`NULL` でシステムのタイムゾーンに戻す。時刻値と上下限は絶対時刻として維持する。 [AppKit のタイムゾーン](https://developer.apple.com/documentation/appkit/nsdatepicker/timezone) · [利用例](../examples/date_choice.c) · [テスト](../tests/date_picker.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。UTC Display で UTC と起動時の表示設定を切り替え、選択日時と7日間の範囲が維持されることを確認した。日本標準時の設定と、無効な名前を拒否することもテストした。 旧版 macOS と Intel 実機は実行未確認。

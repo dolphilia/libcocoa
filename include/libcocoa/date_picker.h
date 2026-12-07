@@ -19,6 +19,10 @@ bool libcocoa_date_picker_set_date(libcocoa_ref picker, double date);
  * the nearest limit if necessary. Both limits must be finite and ordered.
  * On failure the limits and current value stay unchanged. */
 bool libcocoa_date_picker_set_limits(libcocoa_ref picker, double minimum, double maximum);
+/* Displays dates in the named time zone, such as "Asia/Tokyo". NULL
+ * restores the system time zone. Invalid names leave the picker unchanged;
+ * changing the zone preserves absolute dates and limits. */
+bool libcocoa_date_picker_set_time_zone(libcocoa_ref picker, const char *name);
 
 typedef enum {
     LIBCOCOA_DATE_PICKER_DATE_AND_TIME,

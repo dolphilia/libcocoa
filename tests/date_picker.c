@@ -63,6 +63,21 @@ int main(void)
     unsigned calls = 0;
     CHECK(!libcocoa_date_picker_set_callback(NULL, count_action, &calls));
     CHECK(libcocoa_date_picker_set_callback(picker, count_action, &calls));
+    SEL get_zone = sel_registerName("timeZone");
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id original_zone = get_object((id)picker, get_zone);
+    CHECK(libcocoa_date_picker_set_time_zone(picker, "Asia/Tokyo"));
+    CFTimeZoneRef zone = (CFTimeZoneRef)get_object((id)picker, get_zone);
+    CHECK(zone && CFTimeZoneGetSecondsFromGMT(zone, 10) == 9 * 3600);
+    CHECK(!libcocoa_date_picker_set_time_zone(picker, "libcocoa/unknown-zone"));
+    CHECK(!libcocoa_date_picker_set_time_zone(picker, "\xff"));
+    CHECK(zone == (CFTimeZoneRef)get_object((id)picker, get_zone));
+    CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
+    CHECK(libcocoa_date_picker_set_time_zone(picker, NULL));
+    id restored_zone = get_object((id)picker, get_zone);
+    CHECK(restored_zone == original_zone || ((BOOL (*)(id, SEL, id))objc_msgSend)(
+        restored_zone, sel_registerName("isEqual:"), original_zone));
+    CHECK(calls == 0);
     CHECK(libcocoa_date_picker_set_date(picker, 10) && calls == 0);
     id native = (id)picker;
     id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));

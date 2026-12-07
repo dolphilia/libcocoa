@@ -85,6 +85,21 @@ bool libcocoa_date_picker_set_limits(libcocoa_ref picker, double minimum, double
     return true;
 }
 
+bool libcocoa_date_picker_set_time_zone(libcocoa_ref picker, const char *name)
+{
+    if (!is_date_picker(picker)) return false;
+    CFTimeZoneRef zone = NULL;
+    if (name) {
+        CFStringRef identifier = (CFStringRef)libcocoa_string_from_utf8(name);
+        if (!identifier) return false;
+        zone = CFTimeZoneCreateWithName(NULL, identifier, false);
+        if (!zone) return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)picker, sel_registerName("setTimeZone:"), (id)zone);
+    if (zone) CFRelease(zone);
+    return true;
+}
+
 bool libcocoa_date_picker_set_components(libcocoa_ref picker, libcocoa_date_picker_components components)
 {
     NSUInteger elements;
