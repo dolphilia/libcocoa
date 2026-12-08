@@ -189,7 +189,7 @@ libcocoa/
 
 `table_rows` は macOS 10.12 以降で C の UTF-8 文字列を Fruit の見出しが付いた1列の一覧に表示します。見出しをクリックすると、C コールバックが昇順と降順を切り替えます。Command を押しながらクリックすると離れた行を選べます。Print Selection は選択した複数行の文字列をまとめて取得し、行番号順に端末へ出力します。ダブルクリックではその行の文字列を出力します。Replace Rows は一覧を切り替えて選択を解除し、現在の総行数を表示します。Last Row は選択を保ったまま末尾へ移動し、表示中の行番号の範囲を示します。 Type to Select がオンなら、項目名の先頭を入力して行を選べます。
 
-`table_style` は惑星一覧の行の高さ、交互の背景色、行間の区切り線を切り替えます。 Row Gaps で行の間に6ポイントの間隔を設けます。 Highlight Selection で選択行の強調表示を切り替えます。現在の選択はテキストでも確認できます。 macOS 11 以降では Inset Rows で行の左右に余白を設けます。
+`table_style` は惑星一覧の行の高さ、交互の背景色、行間の区切り線を切り替えます。 Row Gaps で行の間に6ポイントの間隔を設けます。 Highlight Selection で選択行の強調表示を切り替えます。現在の選択はテキストでも確認できます。 macOS 11 以降では Inset Rows で行の左右に余白を設けます。 Row Separators と Tint Separators を併用して区切り線を着色します。
 
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。Search on Return をオンにすると、Return キーで検索を確定できます。 Recent Searches で、検索アイコンから確定済みの検索を選べます。 Keep Last Two は最近の検索を2件に制限します。
 

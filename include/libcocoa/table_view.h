@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_TABLE_VIEW_H
 #define LIBCOCOA_TABLE_VIEW_H
 
-#include "native.h"
+#include "color_well.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -110,6 +110,10 @@ typedef void (*libcocoa_table_activation_callback)(void *context, size_t row);
  * alive while registered. Pass NULL to clear, including during the callback. */
 bool libcocoa_table_set_activation_callback(libcocoa_ref table,
                                            libcocoa_table_activation_callback callback, void *context);
+
+/* Main thread. Sets the sRGB RGBA color for enabled grid lines.
+ * Pass NULL to restore AppKit's default color. */
+bool libcocoa_table_set_grid_color(libcocoa_ref table, const libcocoa_rgba *color);
 
 #ifdef __cplusplus
 }

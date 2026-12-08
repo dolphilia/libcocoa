@@ -308,7 +308,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 241 | 標準のシステムシンボル画像を表示 | 完了 | [第241サイクルの結果](#第241サイクルの結果)を参照。 |
 | 242 | シンボル画像を着色 | 完了 | [第242サイクルの結果](#第242サイクルの結果)を参照。 |
 | 243 | シンボルのポイントサイズを選ぶ | 完了 | [第243サイクルの結果](#第243サイクルの結果)を参照。 |
-| 244 | テーブル区切り線の色を変更 | 候補 | NSTableView.gridColor を既存の区切り線の設定と独立して変更できるか確認する。 |
+| 244 | テーブル区切り線の色を変更 | 完了 | [第244サイクルの結果](#第244サイクルの結果)を参照。 |
+| 245 | テーブルに選択を必須にする | 候補 | NSTableView.allowsEmptySelection を用い、最後の行の選択解除と空テーブルの動作を調べる。 |
 
 ## 初回サイクルの結果
 
@@ -2008,3 +2009,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。同じ画像を表示したままシンボル設定を変え、設定された画像の寸法が大きくなり、既定寸法に戻ることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第244サイクルの結果
+
+`libcocoa_table_set_grid_color` · [AppKit](https://developer.apple.com/documentation/appkit/nstableview/gridcolor) · [利用例](../examples/table_style.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Tint Separators で表示中のテーブルの色設定を変更し、選択した惑星を保持して既定色へ戻せることを確認した。 旧版 macOS と Intel 実機は実行未確認。

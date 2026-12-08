@@ -2,6 +2,7 @@
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/appkit/text_field.h"
 #include "libcocoa/common/objc_utils.h"
+#include "color_internal.h"
 
 #include <limits.h>
 #include <math.h>
@@ -548,4 +549,21 @@ libcocoa_table_row_range libcocoa_table_visible_rows(libcocoa_ref table) {
     if (range.length == 0 || range.location >= limit) return (libcocoa_table_row_range){0, 0};
     size_t available = limit - range.location;
     return (libcocoa_table_row_range){range.location, range.length < available ? range.length : available};
+}
+
+static bool setTableColor(libcocoa_ref table, const libcocoa_rgba *color, const char *setter, const char *defaultColor) {
+    id document = tableDocument(table);
+    if (!document) {
+        return false;
+    }
+    id native = color ? libcocoa_color_make_srgb(*color) : objectProperty((id)objc_getClass("NSColor"), defaultColor);
+    if (!native) {
+        return false;
+    }
+    setObjectProperty(document, setter, native);
+    return true;
+}
+
+bool libcocoa_table_set_grid_color(libcocoa_ref table, const libcocoa_rgba *color) {
+    return setTableColor(table, color, "setGridColor:", "gridColor");
 }

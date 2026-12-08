@@ -275,6 +275,18 @@ int main(void) {
     CHECK(libcocoa_table_selected_rows(table, buffer, 3) == 0);
     CHECK(libcocoa_table_selected_row(table) == -1);
     CHECK(!libcocoa_table_select_row(table, 0));
+    const libcocoa_rgba tint_lines_color = {0.65, 0.31, 0.24, 1};
+    const libcocoa_rgba tint_lines_invalid = {-1, 0, 0, 1};
+    id (*get_tint_lines)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL tint_lines_selector = sel_registerName("gridColor");
+    CHECK(!libcocoa_table_set_grid_color(NULL, &tint_lines_color));
+    CHECK(libcocoa_table_set_grid_color(table, &tint_lines_color));
+    id tint_lines_applied = get_tint_lines(document, tint_lines_selector);
+    CHECK(tint_lines_applied && !libcocoa_table_set_grid_color(table, &tint_lines_invalid));
+    CHECK(get_tint_lines(document, tint_lines_selector) == tint_lines_applied);
+    CHECK(libcocoa_table_set_grid_color(table, NULL));
+    CHECK(get_tint_lines(document, tint_lines_selector) ==
+        get_tint_lines((id)objc_getClass("NSColor"), sel_registerName("gridColor")));
     libcocoa_release(table);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;
