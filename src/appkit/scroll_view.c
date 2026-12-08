@@ -10,6 +10,14 @@ static bool is_kind_of(libcocoa_ref view, const char *class_name)
         (id)view, sel_registerName("isKindOfClass:"), objc_getClass(class_name));
 }
 
+typedef struct { CGFloat top, left, bottom, right; } EdgeInsets;
+
+static bool valid_insets(double top, double left, double bottom, double right)
+{
+    return top >= 0 && left >= 0 && bottom >= 0 && right >= 0 &&
+           isfinite(top + bottom) && isfinite(left + right);
+}
+
 libcocoa_ref libcocoa_scroll_view_create(libcocoa_ref document, bool horizontal, bool vertical)
 {
     if (!is_kind_of(document, "NSView") || libcocoa_view_parent(document)) {
@@ -46,12 +54,25 @@ bool libcocoa_scroll_view_set_scroller_insets(libcocoa_ref scroll, double top, d
                                              double bottom, double right)
 {
     SEL set = sel_registerName("setScrollerInsets:");
-    if (top < 0 || left < 0 || bottom < 0 || right < 0 || !isfinite(top + bottom) ||
-        !isfinite(left + right) || !is_kind_of(scroll, "NSScrollView") ||
+    if (!valid_insets(top, left, bottom, right) || !is_kind_of(scroll, "NSScrollView") ||
         !class_getInstanceMethod(object_getClass((id)scroll), set)) {
         return false;
     }
-    typedef struct { CGFloat top, left, bottom, right; } EdgeInsets;
+    ((void (*)(id, SEL, EdgeInsets))objc_msgSend)((id)scroll, set, (EdgeInsets){top, left, bottom, right});
+    return true;
+}
+
+bool libcocoa_scroll_view_set_content_insets(libcocoa_ref scroll, double top, double left,
+                                            double bottom, double right)
+{
+    SEL set = sel_registerName("setContentInsets:");
+    SEL automatic = sel_registerName("setAutomaticallyAdjustsContentInsets:");
+    if (!valid_insets(top, left, bottom, right) || !is_kind_of(scroll, "NSScrollView") ||
+        !class_getInstanceMethod(object_getClass((id)scroll), set) ||
+        !class_getInstanceMethod(object_getClass((id)scroll), automatic)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, automatic, NO);
     ((void (*)(id, SEL, EdgeInsets))objc_msgSend)((id)scroll, set, (EdgeInsets){top, left, bottom, right});
     return true;
 }

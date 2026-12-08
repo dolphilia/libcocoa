@@ -258,7 +258,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 191 | タブの長いタイトルを省略 | 完了 | [第191サイクルの結果](#第191サイクルの結果)を参照。 |
 | 192 | 小型のタブ表示 | 完了 | [第192サイクルの結果](#第192サイクルの結果)を参照。 |
 | 193 | 分割ペインのサイズ保持優先度 | 完了 | [第193サイクルの結果](#第193サイクルの結果)を参照。 |
-| 194 | スクロールビューのコンテンツ余白 | 候補 | スクロール領域の周囲に任意の余白を足しても、目的位置へ移動できるか確認する。 |
+| 194 | スクロールビューのコンテンツ余白 | 完了 | [第194サイクルの結果](#第194サイクルの結果)を参照。 |
+| 195 | スライダーの塗り色 | 候補 | 既定の色と C から指定した sRGB 色を切り替えられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1608,3 +1609,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ウィンドウを広げ、一覧の幅を保ったまま詳細ペインが広がることを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第194サイクルの結果
+
+`libcocoa_scroll_view_set_content_insets` · [NSScrollView.contentInsets](https://developer.apple.com/documentation/appkit/nsscrollview/contentinsets) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。独立したコンテンツ余白を適用して、従来型スクロールバーの配置とランドマークへの移動を確認。 旧版 macOS と Intel 実機は実行未確認。

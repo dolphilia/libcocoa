@@ -25,6 +25,12 @@ bool libcocoa_scroll_view_set_scroller_style(libcocoa_ref scroll, libcocoa_scrol
  * (macOS 10.10+). Pass all zeros to restore edge placement. */
 bool libcocoa_scroll_view_set_scroller_insets(libcocoa_ref scroll, double top, double left,
                                              double bottom, double right);
+
+/* Main thread, macOS 10.10+. Applies finite nonnegative content insets in
+ * points. Disables automatic adjustment for an overlapping title bar so
+ * AppKit uses the supplied values. Pass zeros for manual edge placement. */
+bool libcocoa_scroll_view_set_content_insets(libcocoa_ref scroll, double top, double left,
+                                            double bottom, double right);
 typedef enum {
     LIBCOCOA_SCROLL_BORDER_NONE = 0,
     LIBCOCOA_SCROLL_BORDER_LINE = 1,
