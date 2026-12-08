@@ -96,6 +96,11 @@ int main(void) {
     } else {
         CHECK(!libcocoa_table_set_style(table, LIBCOCOA_TABLE_STYLE_INSET));
     }
+    SEL type_select = sel_registerName("allowsTypeSelect");
+    BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_table_set_type_select(NULL, true));
+    CHECK(libcocoa_table_set_type_select(table, false) && !get_flag(document, type_select));
+    CHECK(libcocoa_table_set_type_select(table, true) && get_flag(document, type_select));
     CHECK(libcocoa_table_set_row_height(table, 32));
     CHECK(!libcocoa_table_set_row_height(table, NAN));
     CHECK(!libcocoa_table_set_row_height(table, 0));

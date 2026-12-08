@@ -21,6 +21,7 @@ typedef struct {
     libcocoa_ref visibleLabel;
     bool showingReplacement;
     RowOrder order;
+    libcocoa_ref type_select;
 } Example;
 
 static int compareRows(const void *left, const void *right) {
@@ -109,6 +110,11 @@ static void revealLastRow(void *context) {
     libcocoa_control_text(example->visibleLabel, status);
 }
 
+static void changeTypeSelect(void *context) {
+    Example *example = context;
+    libcocoa_table_set_type_select(example->table, libcocoa_checkbox_checked(example->type_select));
+}
+
 static void start(void *context) {
     Example *example = context;
     example->table = libcocoa_table_create(NULL, 0);
@@ -123,6 +129,9 @@ static void start(void *context) {
     libcocoa_table_set_activation_callback(example->table, activateRow, example);
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 220, "Table Rows");
     example->visibleLabel = libcocoa_control_label("");
+    example->type_select = libcocoa_control_checkbox("Type to Select", true, changeTypeSelect, example);
+    if (!example->type_select) exit(EXIT_FAILURE);
+    changeTypeSelect(example);
     showRowCount(example);
     const libcocoa_ref buttons[] = {
         libcocoa_control_button("Print Selection", printSelection, example),
@@ -130,10 +139,13 @@ static void start(void *context) {
         libcocoa_control_button("Last Row", revealLastRow, example),
     };
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, buttons, sizeof(buttons) / sizeof(buttons[0]));
-    const libcocoa_ref header_items[] = {toolbar, example->visibleLabel};
+    const libcocoa_ref status_items[] = {example->type_select, example->visibleLabel};
+    libcocoa_ref status = libcocoa_stack_create(false, 8, status_items, 2);
+    const libcocoa_ref header_items[] = {toolbar, status};
     libcocoa_ref header = libcocoa_stack_create(true, 6, header_items, 2);
     libcocoa_window_layout(example->window, header, example->table, 12, 8);
     libcocoa_release(header);
+    libcocoa_release(status);
     libcocoa_release(toolbar);
     for (size_t i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
         libcocoa_release(buttons[i]);
@@ -150,6 +162,7 @@ static void shutdown(void *context) {
     libcocoa_release(example->window);
     libcocoa_release(example->table);
     libcocoa_release(example->visibleLabel);
+    libcocoa_release(example->type_select);
 }
 
 int main(void) {

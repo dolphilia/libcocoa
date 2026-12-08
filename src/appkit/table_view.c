@@ -59,6 +59,13 @@ libcocoa_ref libcocoa_table_copy_row_text(libcocoa_ref table, size_t row) {
     return libcocoa_retain((libcocoa_ref)rowText(tableDocument(table), row));
 }
 
+static id typeSelectString(id self, SEL command, id table, id column, NSInteger row) {
+    (void)self;
+    (void)command;
+    (void)column;
+    return row >= 0 ? (id)rowText(table, (size_t)row) : nil;
+}
+
 static id viewForRow(id self, SEL command, id table, id column, NSInteger row) {
     (void)command;
     if (column == nil || row < 0) return nil;
@@ -129,6 +136,8 @@ static Class tableDelegateClass(void) {
     }
     if (!class_addMethod(candidate, sel_registerName("numberOfRowsInTableView:"), (IMP)numberOfRows, "q@:@") ||
         !class_addMethod(candidate, sel_registerName("tableView:viewForTableColumn:row:"), (IMP)viewForRow, "@@:@@q") ||
+        !class_addMethod(candidate, sel_registerName("tableView:typeSelectStringForTableColumn:row:"),
+            (IMP)typeSelectString, "@@:@@q") ||
         !class_addMethod(candidate, sel_registerName("tableViewSelectionDidChange:"), (IMP)selectionDidChange, "v@:@") ||
         !class_addMethod(candidate, sel_registerName("libcocoaActivateRow:"), (IMP)activateRow, "v@:@") ||
         !class_addMethod(candidate, sel_registerName("tableView:sortDescriptorsDidChange:"),
@@ -416,6 +425,13 @@ bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row) {
     }
     size_t index = (size_t)row;
     return libcocoa_table_select_rows(table, &index, 1);
+}
+
+bool libcocoa_table_set_type_select(libcocoa_ref table, bool enabled) {
+    id document = tableDocument(table);
+    if (!document) return false;
+    setBoolProperty(document, "setAllowsTypeSelect:", enabled);
+    return true;
 }
 
 bool libcocoa_table_set_multiple_selection(libcocoa_ref table, bool allowed) {

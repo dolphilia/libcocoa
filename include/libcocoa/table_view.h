@@ -77,6 +77,9 @@ typedef struct {
 /* Returns the zero-based range of wholly or partially visible rows.
  * Invalid or empty tables return a range with first and count both zero. */
 libcocoa_table_row_range libcocoa_table_visible_rows(libcocoa_ref table);
+/* Enables AppKit's keyboard prefix matching against the table's UTF-8
+ * rows. Existing mouse and programmatic selection still work. */
+bool libcocoa_table_set_type_select(libcocoa_ref table, bool enabled);
 /* Allows multiple selected rows. Disabling retains only the last selected
  * row. Tables start in single-selection mode. */
 bool libcocoa_table_set_multiple_selection(libcocoa_ref table, bool allowed);
