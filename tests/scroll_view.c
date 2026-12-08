@@ -193,6 +193,13 @@ int main(void)
     CHECK(!libcocoa_scroll_view_set_background_color(scroll, &invalid_paper));
     CHECK(get_background((id)scroll, background_color) == previous_color);
     CHECK(libcocoa_scroll_view_set_background_color(scroll, NULL));
+    SEL knob_style = sel_registerName("scrollerKnobStyle");
+    CHECK(!libcocoa_scroll_view_set_knob_style(NULL, LIBCOCOA_SCROLL_KNOB_LIGHT));
+    CHECK(libcocoa_scroll_view_set_knob_style(scroll, LIBCOCOA_SCROLL_KNOB_LIGHT));
+    CHECK(!libcocoa_scroll_view_set_knob_style(scroll, (libcocoa_scroll_knob_style)99));
+    CHECK(get_style((id)scroll, knob_style) == 2);
+    CHECK(libcocoa_scroll_view_set_knob_style(scroll, LIBCOCOA_SCROLL_KNOB_DEFAULT));
+    CHECK(get_style((id)scroll, knob_style) == 0);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

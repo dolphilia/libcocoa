@@ -305,3 +305,15 @@ bool libcocoa_scroll_view_set_background_color(libcocoa_ref scroll, const libcoc
     ((void (*)(id, SEL, id))objc_msgSend)((id)scroll, sel_registerName("setBackgroundColor:"), background);
     return true;
 }
+
+bool libcocoa_scroll_view_set_knob_style(libcocoa_ref scroll, libcocoa_scroll_knob_style style)
+{
+    SEL set = sel_registerName("setScrollerKnobStyle:");
+    if (style < LIBCOCOA_SCROLL_KNOB_DEFAULT || style > LIBCOCOA_SCROLL_KNOB_LIGHT ||
+        !is_kind_of(scroll, "NSScrollView") || !class_getInstanceMethod(object_getClass((id)scroll), set)) {
+        return false;
+    }
+    /* The libcocoa values match NSScrollerKnobStyle. */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)scroll, set, (NSInteger)style);
+    return true;
+}

@@ -94,6 +94,16 @@ bool libcocoa_scroll_view_set_predominant_axis(libcocoa_ref scroll, bool enabled
  * system text background color. The draws-background setting is preserved. */
 bool libcocoa_scroll_view_set_background_color(libcocoa_ref scroll, const libcocoa_rgba *color);
 
+typedef enum {
+    LIBCOCOA_SCROLL_KNOB_DEFAULT,
+    LIBCOCOA_SCROLL_KNOB_DARK,
+    LIBCOCOA_SCROLL_KNOB_LIGHT,
+} libcocoa_scroll_knob_style;
+
+/* Main thread, macOS 10.7+. Sets the appearance of overlay scroller knobs.
+ * The scroller style and scroll position are preserved. */
+bool libcocoa_scroll_view_set_knob_style(libcocoa_ref scroll, libcocoa_scroll_knob_style style);
+
 #ifdef __cplusplus
 }
 #endif
