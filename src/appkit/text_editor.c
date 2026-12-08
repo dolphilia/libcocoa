@@ -378,3 +378,8 @@ bool libcocoa_text_editor_set_grammar_checking(libcocoa_ref editor, bool enabled
 {
     return set_text_view_flag(editor, sel_registerName("setGrammarCheckingEnabled:"), enabled);
 }
+
+bool libcocoa_text_editor_set_text_replacement(libcocoa_ref editor, bool enabled)
+{
+    return set_text_view_flag(editor, sel_registerName("setAutomaticTextReplacementEnabled:"), enabled);
+}

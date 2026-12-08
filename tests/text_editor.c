@@ -121,6 +121,14 @@ int main(void)
         CHECK(libcocoa_text_editor_set_grammar_checking(editor, false));
         CHECK(!flag((id)editor, grammar_checking));
     }
+    SEL text_replacement = sel_registerName("isAutomaticTextReplacementEnabled");
+    CHECK(!libcocoa_text_editor_set_text_replacement(NULL, true));
+    if (class_getInstanceMethod(objc_getClass("NSTextView"), text_replacement)) {
+        CHECK(libcocoa_text_editor_set_text_replacement(editor, true));
+        CHECK(flag((id)editor, text_replacement));
+        CHECK(libcocoa_text_editor_set_text_replacement(editor, false));
+        CHECK(!flag((id)editor, text_replacement));
+    }
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
