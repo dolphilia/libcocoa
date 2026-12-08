@@ -19,6 +19,15 @@ bool libcocoa_search_field_set_callback(libcocoa_ref field, libcocoa_search_call
 /* When enabled, waits for the user to submit the whole query rather than
  * sending it as they type. Newly created fields send changes immediately. */
 bool libcocoa_search_field_set_submit_only(libcocoa_ref field, bool submit_only);
+typedef struct {
+    const char *heading;
+    const char *empty_title;
+    const char *clear_title;
+} libcocoa_recent_search_menu;
+/* Copies the UTF-8 titles and enables the field's native in-memory recent
+ * search menu (macOS 10.10+). Pass NULL to remove the menu. Invalid titles
+ * leave the current menu in place. This does not configure autosaving. */
+bool libcocoa_search_field_set_recent_menu(libcocoa_ref field, const libcocoa_recent_search_menu *menu);
 
 #ifdef __cplusplus
 }

@@ -1,4 +1,5 @@
 #include "libcocoa/search_field.h"
+#include "libcocoa/appkit/menu.h"
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/common/objc_utils.h"
 
@@ -79,6 +80,39 @@ bool libcocoa_search_field_set_callback(libcocoa_ref field, libcocoa_search_call
     if (!is_search_field(field)) return false;
     SearchRegistration *registration = object_getIndexedIvars((id)field);
     *registration = (SearchRegistration){callback, callback ? context : NULL};
+    return true;
+}
+
+static id make_recent_menu(const libcocoa_recent_search_menu *menu)
+{
+    enum { heading = 1000, recents = 1001, clear = 1002, empty = 1003 };
+    const char *titles[] = {menu->heading, "", menu->empty_title, menu->clear_title};
+    const NSInteger tags[] = {heading, recents, empty, clear};
+    id native = NSMenu_initWithTitle(NSMenu_alloc(), (id)CFSTR(""));
+    if (!native) return nil;
+    for (size_t index = 0; index < sizeof(tags) / sizeof(tags[0]); ++index) {
+        id title = titles[index] ? NSString_stringWithUTF8String(titles[index]) : nil;
+        id item = title ? NSMenuItem_initWithTitle(NSMenuItem_alloc(), title, NULL, (id)CFSTR("")) : nil;
+        if (!item) {
+            ObjC_release(native);
+            return nil;
+        }
+        ((void (*)(id, SEL, NSInteger))objc_msgSend)(item, sel_registerName("setTag:"), tags[index]);
+        NSMenu_addItem(native, item);
+        ObjC_release(item);
+    }
+    return native;
+}
+
+bool libcocoa_search_field_set_recent_menu(libcocoa_ref field, const libcocoa_recent_search_menu *menu)
+{
+    if (!is_search_field(field)) return false;
+    SEL set = sel_registerName("setSearchMenuTemplate:");
+    if (!class_getInstanceMethod(object_getClass((id)field), set)) return false;
+    id native = menu ? make_recent_menu(menu) : nil;
+    if (menu && !native) return false;
+    ((void (*)(id, SEL, id))objc_msgSend)((id)field, set, native);
+    ObjC_release(native);
     return true;
 }
 

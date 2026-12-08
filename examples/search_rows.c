@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref search;
     libcocoa_ref table;
     libcocoa_ref submit_only;
+    libcocoa_ref recent;
 } Example;
 
 static const char *const fruit[] = {"りんご", "梨 🍐", "Orange", "Peach"};
@@ -38,6 +39,14 @@ static void change_search_mode(void *context)
     libcocoa_search_field_set_submit_only(example->search, libcocoa_checkbox_checked(example->submit_only));
 }
 
+static void change_recent_menu(void *context)
+{
+    Example *example = context;
+    const libcocoa_recent_search_menu menu = {"Recent Searches", "No Recent Searches", "Clear Recent Searches"};
+    libcocoa_search_field_set_recent_menu(example->search,
+        libcocoa_checkbox_checked(example->recent) ? &menu : NULL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -45,14 +54,19 @@ static void start(void *context)
     example->search = libcocoa_search_field_create("Search fruit");
     example->table = libcocoa_table_create(fruit, sizeof(fruit) / sizeof(fruit[0]));
     example->submit_only = libcocoa_control_checkbox("Search on Return", false, change_search_mode, example);
-    if (!example->window || !example->search || !example->table || !example->submit_only) {
+    example->recent = libcocoa_control_checkbox("Recent Searches", true, change_recent_menu, example);
+    if (!example->window || !example->search || !example->table || !example->submit_only || !example->recent) {
         fputs("Could not create the search window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_search_field_set_callback(example->search, filter_rows, example);
-    const libcocoa_ref controls[] = {example->search, example->submit_only};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 2);
-    libcocoa_window_layout(example->window, toolbar, example->table, 12, 8);
+    change_recent_menu(example);
+    const libcocoa_ref options[] = {example->submit_only, example->recent};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 12, options, 2);
+    const libcocoa_ref controls[] = {example->search, toolbar};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, controls, 2);
+    libcocoa_window_layout(example->window, header, example->table, 12, 8);
+    libcocoa_release(header);
     libcocoa_release(toolbar);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -67,6 +81,7 @@ static void shutdown(void *context)
     libcocoa_release(example->search);
     libcocoa_release(example->table);
     libcocoa_release(example->submit_only);
+    libcocoa_release(example->recent);
 }
 
 int main(void)

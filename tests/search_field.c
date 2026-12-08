@@ -49,6 +49,23 @@ int main(void)
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)field, whole));
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)field, immediate));
 
+    char heading[] = "最近の検索";
+    const libcocoa_recent_search_menu menu = {heading, "None", "Clear"};
+    CHECK(!libcocoa_search_field_set_recent_menu(NULL, &menu));
+    CHECK(libcocoa_search_field_set_recent_menu(field, &menu));
+    memset(heading, 'x', sizeof(heading) - 1);
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL get_template = sel_registerName("searchMenuTemplate");
+    id templ = get_object((id)field, get_template);
+    CHECK(templ);
+    id item = ((id (*)(id, SEL, NSInteger))objc_msgSend)(templ, sel_registerName("itemWithTag:"), 1000);
+    CHECK(item && strcmp(NSString_UTF8String(get_object(item, sel_registerName("title"))), "最近の検索") == 0);
+    const libcocoa_recent_search_menu bad_menu = {"Recent", "\xff", "Clear"};
+    CHECK(!libcocoa_search_field_set_recent_menu(field, &bad_menu));
+    CHECK(get_object((id)field, get_template) == templ);
+    CHECK(libcocoa_search_field_set_recent_menu(field, NULL));
+    CHECK(!get_object((id)field, get_template));
+
     SearchResult result = {0};
     CHECK(libcocoa_search_field_set_callback(field, searched, &result));
     NSControl_setStringValue((id)field, NSString_stringWithUTF8String("検索 🍐"));

@@ -189,7 +189,7 @@ libcocoa/
 
 `table_style` は惑星一覧の行の高さ、交互の背景色、行間の区切り線を切り替えます。 Row Gaps で行の間に6ポイントの間隔を設けます。
 
-`search_rows` は検索欄に入力した文字列で一覧を絞り込みます。Search on Return をオンにすると、Return キーで検索を確定できます。
+`search_rows` は検索欄に入力した文字列で一覧を絞り込みます。Search on Return をオンにすると、Return キーで検索を確定できます。 Recent Searches で、検索アイコンから確定済みの検索を選べます。
 
 `masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。 Use Backup Code で入力欄の案内を切り替えます。
 

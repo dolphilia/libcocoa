@@ -219,7 +219,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 152 | パス表示が空のときの案内を指定する。対象は `NSPathControl.placeholderString`。 | 完了 | [第152サイクルの結果](#第152サイクルの結果)を参照。 |
 | 153 | パスをポップアップ形式で表示する。対象は `NSPathControl.pathStyle`。 | 完了 | [第153サイクルの結果](#第153サイクルの結果)を参照。 |
 | 154 | マスク入力欄の案内文を切り替える。対象は `NSSecureTextField` の `placeholderString`。 | 完了 | [第154サイクルの結果](#第154サイクルの結果)を参照。 |
-| 155 | 検索欄に最近の検索メニューを追加する。対象は `NSSearchField.searchMenuTemplate`。 | 候補 | 確定した検索語がメニューに入り、同じ検索をやり直せることを確認する。 |
+| 155 | 検索欄に最近の検索メニューを追加する。対象は `NSSearchField.searchMenuTemplate`。 | 完了 | [第155サイクルの結果](#第155サイクルの結果)を参照。 |
+| 156 | 最近の検索に残す件数を指定する。対象は `NSSearchField.maximumRecents`。 | 候補 | 複数の検索を確定し、指定件数を超える古い検索が表示されなくなることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1296,3 +1297,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。編集中に Use Backup Code で案内を切り替え、Check Entry が既存の入力を受け取って消すことを確認した。空の状態では新しい案内を参照できる。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第155サイクルの結果
+
+`libcocoa_search_field_set_recent_menu` は macOS 10.10 以降で、コピーした UTF-8 の見出し、空の状態、消去の文言を使って検索欄の履歴メニューを構成する。`NULL` でメニューを外せる。 [Apple の検索メニューの構成](https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/SearchFields/Articles/MenuTemplate.html) · [利用例](../examples/search_rows.c) · [テスト](../tests/search_field.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Return で確定した検索語が AppKit の履歴に追加され、一覧に検索結果が出ることを確認した。Recent Searches を外すとメニューを解除できる。 旧版 macOS と Intel 実機は実行未確認。
