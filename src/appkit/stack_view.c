@@ -166,3 +166,15 @@ bool libcocoa_stack_set_padding(libcocoa_ref stack, double top, double right, do
         (id)stack, sel_registerName("setEdgeInsets:"), insets);
     return true;
 }
+
+bool libcocoa_stack_set_distribution(libcocoa_ref stack, libcocoa_stack_distribution distribution)
+{
+    SEL selector = sel_registerName("setDistribution:");
+    if (distribution < LIBCOCOA_STACK_DISTRIBUTE_FILL || distribution > LIBCOCOA_STACK_DISTRIBUTE_EQUAL_CENTERS ||
+        !is_stack_view(stack) || !class_getInstanceMethod(object_getClass((id)stack), selector)) {
+        return false;
+    }
+    /* The public values match NSStackViewDistribution, excluding gravity areas. */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)stack, selector, (NSInteger)distribution);
+    return true;
+}

@@ -218,6 +218,16 @@ int main(void) {
     CHECK(libcocoa_stack_set_padding(arranged_stack, 0, 0, 0, 0));
     layout(content);
     CHECK(fabs(CGRectGetMinX(alignmentRect(second))) < 1);
+
+    SEL distribution = ObjC_selRegisterName("distribution");
+    CHECK(!libcocoa_stack_set_distribution(NULL, LIBCOCOA_STACK_DISTRIBUTE_FILL));
+    for (int mode = LIBCOCOA_STACK_DISTRIBUTE_FILL; mode <= LIBCOCOA_STACK_DISTRIBUTE_EQUAL_CENTERS; ++mode) {
+        CHECK(libcocoa_stack_set_distribution(arranged_stack, (libcocoa_stack_distribution)mode));
+        CHECK(get_attribute(stack, distribution) == mode);
+    }
+    CHECK(!libcocoa_stack_set_distribution(arranged_stack, (libcocoa_stack_distribution)99));
+    CHECK(get_attribute(stack, distribution) == LIBCOCOA_STACK_DISTRIBUTE_EQUAL_CENTERS);
+    CHECK(libcocoa_stack_set_distribution(arranged_stack, LIBCOCOA_STACK_DISTRIBUTE_FILL));
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

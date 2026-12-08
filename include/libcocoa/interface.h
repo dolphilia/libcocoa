@@ -117,6 +117,16 @@ libcocoa_ref libcocoa_stack_copy_arranged_views(libcocoa_ref stack);
 /* Main thread, macOS 10.9+. Sets padding inside the stack, measured in
  * finite, nonnegative points at the physical edges. Item gaps are preserved. */
 bool libcocoa_stack_set_padding(libcocoa_ref stack, double top, double right, double bottom, double left);
+typedef enum {
+    LIBCOCOA_STACK_DISTRIBUTE_FILL,
+    LIBCOCOA_STACK_DISTRIBUTE_EQUAL_SIZE,
+    LIBCOCOA_STACK_DISTRIBUTE_PROPORTIONAL_SIZE,
+    LIBCOCOA_STACK_DISTRIBUTE_EQUAL_GAPS,
+    LIBCOCOA_STACK_DISTRIBUTE_EQUAL_CENTERS,
+} libcocoa_stack_distribution;
+/* Main thread, macOS 10.11+. Changes size and spacing along the stacking
+ * axis. Explicit minimum gaps and cross-axis alignment still apply. */
+bool libcocoa_stack_set_distribution(libcocoa_ref stack, libcocoa_stack_distribution distribution);
 void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
 void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
                             double margin, double spacing);
