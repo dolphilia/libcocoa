@@ -94,10 +94,12 @@ typedef enum {
     LIBCOCOA_STACK_ALIGN_START,
     LIBCOCOA_STACK_ALIGN_CENTER,
     LIBCOCOA_STACK_ALIGN_END,
+    LIBCOCOA_STACK_ALIGN_FIRST_BASELINE,
 } libcocoa_stack_alignment;
 /* Main thread, macOS 10.9+. Aligns items across the stack's orientation.
  * Start and end are leading and trailing for vertical stacks, and top
- * and bottom for horizontal stacks.
+ * and bottom for horizontal stacks. FIRST_BASELINE is valid only for
+ * horizontal stacks and aligns the first text baselines.
  * The stack's distribution and spacing are preserved. */
 bool libcocoa_stack_set_alignment(libcocoa_ref stack, libcocoa_stack_alignment alignment);
 /* Main thread, macOS 10.11+. Moves an existing arranged view to its final

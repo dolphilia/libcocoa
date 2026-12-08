@@ -331,7 +331,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 264 | 現在のスタックの並び順を C で取得する | 完了 | [第264サイクルの結果](#第264サイクルの結果)を参照。 |
 | 265 | スタック内容の周囲に余白を設定する | 完了 | [第265サイクルの結果](#第265サイクルの結果)を参照。 |
 | 266 | スタック内の項目を等しい高さにする | 完了 | [第266サイクルの結果](#第266サイクルの結果)を参照。 |
-| 267 | 横に並ぶ大きさの異なる文字のベースラインを揃える | 候補 | NSStackView.alignment の firstBaseline で小さいラベルと大きいラベルの文字位置が揃うことを確認する。 |
+| 267 | 横に並ぶ大きさの異なる文字のベースラインを揃える | 完了 | [第267サイクルの結果](#第267サイクルの結果)を参照。 |
+| 268 | グリッドフォームのセルを差し替える | 候補 | NSGridCell.contentView で同じセルに表示するビューを入れ替え、行や列の設定が保たれることを確かめる。 |
 
 ## 初回サイクルの結果
 
@@ -2193,3 +2194,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。縦スタックが使える高さを各行に均等に配分し、設定を解除して既定の配分に戻した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第267サイクルの結果
+
+`LIBCOCOA_STACK_ALIGN_FIRST_BASELINE` · [AppKit](https://developer.apple.com/documentation/appkit/nsstackview/alignment) · [利用例](../examples/stack_layout.c) · [テスト](../tests/stack_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。文字サイズの異なる2つのラベルを横に並べ、中央揃えから先頭行のベースライン揃えへ切り替えて文字の描画位置を確認した。 旧版 macOS と Intel 実機は実行未確認。

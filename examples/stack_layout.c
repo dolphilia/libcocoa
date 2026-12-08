@@ -19,6 +19,8 @@ typedef struct {
     libcocoa_ref read_order;
     libcocoa_ref padding;
     libcocoa_ref equal_heights;
+    libcocoa_ref align_text;
+    libcocoa_ref status_row;
     bool pickup_visible;
 } Example;
 
@@ -96,6 +98,13 @@ static void allow_taller_row(libcocoa_ref label)
         (id)label, sel_registerName("setContentHuggingPriority:forOrientation:"), low, vertical);
 }
 
+static void change_baseline(void *context)
+{
+    Example *example = context;
+    libcocoa_stack_set_alignment(example->status_row, libcocoa_checkbox_checked(example->align_text)
+        ? LIBCOCOA_STACK_ALIGN_FIRST_BASELINE : LIBCOCOA_STACK_ALIGN_CENTER);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -112,10 +121,12 @@ static void start(void *context)
     example->order_label = libcocoa_control_label("");
     example->padding = libcocoa_control_checkbox("Pad Rows", false, change_padding, example);
     example->equal_heights = libcocoa_control_checkbox("Equal Heights", false, change_distribution, example);
+    example->align_text = libcocoa_control_checkbox("Align Text Baselines", false, change_baseline, example);
+    libcocoa_ref caption = libcocoa_control_label("Current order");
     if (!example->window || !example->heading || !detail || !footer || !example->gap || !example->center ||
         !example->heading_last || !example->insert_pickup || !example->pickup_row ||
         !example->read_order || !example->order_label || !example->padding ||
-        !example->equal_heights) {
+        !example->equal_heights || !example->align_text || !caption) {
         fputs("Could not create the stack layout window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -132,9 +143,13 @@ static void start(void *context)
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
     const libcocoa_ref actions[] = {example->insert_pickup, example->read_order};
     libcocoa_ref buttons = libcocoa_stack_create(false, 8, actions, 2);
-    const libcocoa_ref layout_choices[] = {example->padding, example->equal_heights};
-    libcocoa_ref layout_options = libcocoa_stack_create(false, 8, layout_choices, 2);
-    const libcocoa_ref rows[] = {options, buttons, layout_options, example->order_label};
+    const libcocoa_ref layout_choices[] = {example->padding, example->equal_heights, example->align_text};
+    libcocoa_ref layout_options = libcocoa_stack_create(false, 8, layout_choices, 3);
+    libcocoa_label_set_font_size(example->order_label, 22);
+    const libcocoa_ref status[] = {caption, example->order_label};
+    example->status_row = libcocoa_stack_create(false, 8, status, 2);
+    libcocoa_release(caption);
+    const libcocoa_ref rows[] = {options, buttons, layout_options, example->status_row};
     libcocoa_ref body = libcocoa_stack_create(true, 8, rows, 4);
     show_order(example);
     libcocoa_window_layout(example->window, body, NULL, 16, 0);
@@ -165,6 +180,8 @@ static void shutdown(void *context)
     libcocoa_release(example->read_order);
     libcocoa_release(example->padding);
     libcocoa_release(example->equal_heights);
+    libcocoa_release(example->align_text);
+    libcocoa_release(example->status_row);
 }
 
 int main(void)

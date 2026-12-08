@@ -228,6 +228,11 @@ int main(void) {
     CHECK(!libcocoa_stack_set_distribution(arranged_stack, (libcocoa_stack_distribution)99));
     CHECK(get_attribute(stack, distribution) == LIBCOCOA_STACK_DISTRIBUTE_EQUAL_CENTERS);
     CHECK(libcocoa_stack_set_distribution(arranged_stack, LIBCOCOA_STACK_DISTRIBUTE_FILL));
+
+    CHECK(!libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_FIRST_BASELINE));
+    NSStackView_setOrientation(stack, NSUserInterfaceLayoutOrientationHorizontal);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_FIRST_BASELINE));
+    CHECK(get_attribute(stack, alignment) == 12);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

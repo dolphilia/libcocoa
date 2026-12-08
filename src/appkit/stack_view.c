@@ -75,18 +75,21 @@ bool libcocoa_stack_set_spacing_after(libcocoa_ref stack, libcocoa_ref view, dou
 
 bool libcocoa_stack_set_alignment(libcocoa_ref stack, libcocoa_stack_alignment alignment)
 {
-    if (alignment < LIBCOCOA_STACK_ALIGN_START || alignment > LIBCOCOA_STACK_ALIGN_END ||
+    if (alignment < LIBCOCOA_STACK_ALIGN_START || alignment > LIBCOCOA_STACK_ALIGN_FIRST_BASELINE ||
         !is_stack_view(stack)) {
         return false;
     }
     enum {
-        Top = 3, Bottom = 4, Leading = 5, Trailing = 6, CenterX = 9, CenterY = 10,
+        Top = 3, Bottom = 4, Leading = 5, Trailing = 6, CenterX = 9, CenterY = 10, FirstBaseline = 12,
     }; /* NSLayoutAttribute */
-    const NSInteger horizontal[] = {Top, CenterY, Bottom};
+    const NSInteger horizontal[] = {Top, CenterY, Bottom, FirstBaseline};
     const NSInteger vertical[] = {Leading, CenterX, Trailing};
     NSInteger direction = ((NSInteger (*)(id, SEL))objc_msgSend)((id)stack, sel_registerName("orientation"));
-    NSInteger attribute = direction == NSUserInterfaceLayoutOrientationVertical
-        ? vertical[alignment] : horizontal[alignment];
+    bool vertical_stack = direction == NSUserInterfaceLayoutOrientationVertical;
+    if (vertical_stack && alignment == LIBCOCOA_STACK_ALIGN_FIRST_BASELINE) {
+        return false;
+    }
+    NSInteger attribute = vertical_stack ? vertical[alignment] : horizontal[alignment];
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)stack, sel_registerName("setAlignment:"), attribute);
     return true;
 }

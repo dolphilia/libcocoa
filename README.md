@@ -199,7 +199,7 @@ libcocoa/
 
 `label_options` は Selectable Reference で、ラベルの参照番号を選択できるようにします。Narrow Explanation は説明の希望幅を 350 pt と 220 pt の間で切り替え、Auto Layout が折り返しに必要な高さを更新します。Print Measured Heights は表示中の配置を保ったまま、同じ2つの幅で説明に必要な高さを標準出力へ出します。Limit to Two Lines は説明を最大2行に制限し、Last-Line Ellipsis は収まらない説明の最終行に省略記号を表示します。Highlight Reference は参照番号の色を変更します。Omit Start、Omit Middle、Omit End は、収まらない参照ラベルの先頭・中央・末尾のどこを省略するかを切り替えます。Wrap by Character は空白のない参照ラベルを表示幅に合わせて文字単位で折り返します。 Tint Explanation は説明ラベルの背景を着色します。 Center Explanation で説明を中央揃えにします。 Large Text はフォントの特性を保って説明の文字を大きくします。
 
-`stack_layout` の Space After Heading は、見出し直後の間隔を 8 pt と 26 pt の間で切り替えます。Center Rows は幅の異なる行の中心を揃えます。 Heading Last は同じ見出しを末尾へ移動し、解除すると先頭へ戻します。 Show Pickup Window は集荷時間の行を表示・削除し、再び選択すると同じ行を戻します。 Read Row Order は現在の行数と、先頭にある項目を表示します。 Pad Rows は行の周囲に 16 pt の内側余白を付けます。 Equal Heights は行の高さを揃えて、ウィンドウ内の空間に配分します。
+`stack_layout` の Space After Heading は、見出し直後の間隔を 8 pt と 26 pt の間で切り替えます。Center Rows は幅の異なる行の中心を揃えます。 Heading Last は同じ見出しを末尾へ移動し、解除すると先頭へ戻します。 Show Pickup Window は集荷時間の行を表示・削除し、再び選択すると同じ行を戻します。 Read Row Order は現在の行数と、先頭にある項目を表示します。 Pad Rows は行の周囲に 16 pt の内側余白を付けます。 Equal Heights は行の高さを揃えて、ウィンドウ内の空間に配分します。 Align Text Baselines は文字サイズの異なる現在順序の表示とその見出しのベースラインを揃えます。
 
 `window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。 現在の外観をウィンドウのタイトルにも表示します。 Window Shadow でウィンドウの影を切り替えます。 Tint Background で背景を着色します。 Hide Title でタイトル表示を切り替えます。 Drag Background を選ぶと背景の空き領域をつかんで移動できます。 Pin Window でドラッグを止めた状態でも Move Right から位置を変更できます。 macOS 11 以降では Title Bar Line がタイトルバーと本文の間に罫線を指定します。 Transparent Title Bar はタイトルバーの背景を透明にします。 Extend Content を選ぶとコンテンツビューがタイトルバーの下まで広がります。
 
