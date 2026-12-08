@@ -176,6 +176,17 @@ int main(void)
     CHECK(libcocoa_text_editor_reveal_range(editor, (libcocoa_text_range){4, 0}));
     CHECK(libcocoa_text_editor_selection(editor, &selection));
     CHECK(selection.location == 0 && selection.length == 1);
+    CHECK(!libcocoa_text_editor_copy_selected_text(NULL));
+    CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){1, 2}));
+    libcocoa_ref snapshot = libcocoa_text_editor_copy_selected_text(editor);
+    CHECK(snapshot && libcocoa_string_equal(snapshot, libcocoa_string_from_utf8("e\u0301")));
+    CHECK(libcocoa_text_editor_replace_selection(editor, "B"));
+    CHECK(libcocoa_string_equal(snapshot, libcocoa_string_from_utf8("e\u0301")));
+    libcocoa_release(snapshot);
+    CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){0, 0}));
+    libcocoa_ref empty_selection = libcocoa_text_editor_copy_selected_text(editor);
+    CHECK(empty_selection && libcocoa_string_equal(empty_selection, libcocoa_string_from_utf8("")));
+    libcocoa_release(empty_selection);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

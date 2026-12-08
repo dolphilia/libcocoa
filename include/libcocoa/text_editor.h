@@ -126,6 +126,10 @@ bool libcocoa_text_editor_set_alignment(libcocoa_ref editor, libcocoa_text_edito
  * the selection. A zero length reveals the insertion point at that offset. */
 bool libcocoa_text_editor_reveal_range(libcocoa_ref editor, libcocoa_text_range range);
 
+/* Main thread. Returns an owned immutable copy of the primary selected
+ * text. An empty selection returns an empty string. Release with libcocoa_release. */
+libcocoa_ref libcocoa_text_editor_copy_selected_text(libcocoa_ref editor);
+
 #ifdef __cplusplus
 }
 #endif

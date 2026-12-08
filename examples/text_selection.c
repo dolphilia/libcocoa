@@ -44,6 +44,15 @@ static void reveal_end(void *context)
     }
 }
 
+static void preview_selection(void *context)
+{
+    Example *example = context;
+    libcocoa_ref selected = libcocoa_text_editor_copy_selected_text(example->editor);
+    const char *contents = libcocoa_string_utf8(selected);
+    libcocoa_control_text(example->status, contents && *contents ? contents : "No selected text");
+    libcocoa_release(selected);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -52,18 +61,20 @@ static void start(void *context)
     example->status = libcocoa_control_label("");
     libcocoa_ref start_button = libcocoa_control_button("Start of Text", move_to_start, example);
     libcocoa_ref end_button = libcocoa_control_button("Show End", reveal_end, example);
-    if (!end_button || !example->window || !example->scroll || !example->status || !start_button ||
+    libcocoa_ref preview = libcocoa_control_button("Preview Selection", preview_selection, example);
+    if (!preview || !end_button || !example->window || !example->scroll || !example->status || !start_button ||
         !libcocoa_text_editor_set_selection_callback(example->editor, inspect, example)) {
         fputs("Could not create the text selection window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {start_button, end_button, example->status};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
+    const libcocoa_ref controls[] = {start_button, end_button, preview, example->status};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 4);
     libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_release(start_button);
     libcocoa_release(end_button);
-    libcocoa_window_minimum(example->window, 370, 140);
+    libcocoa_release(preview);
+    libcocoa_window_minimum(example->window, 510, 140);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->editor);

@@ -198,7 +198,7 @@ libcocoa/
 
 `edit_history` は Undo・Redo とネイティブの検索バーを備えたプレーンテキストエディタです。Replace Selection は選択箇所を Replacement Text で置き換えます。
 
-`text_selection` は選択が変わるたびに位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。 Show End は選択を保持したまま文末を表示します。
+`text_selection` は選択が変わるたびに位置と長さを UTF-16 単位で表示します。Start of Text はカーソルを文頭へ移動します。 Show End は選択を保持したまま文末を表示します。 Preview Selection は選択中の文字列を別のラベルに表示します。
 
 `window_zoom` は Toggle Zoom でウィンドウを AppKit の標準サイズに広げ、もう一度押すと元のサイズと位置に戻します。
 

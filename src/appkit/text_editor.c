@@ -445,3 +445,18 @@ bool libcocoa_text_editor_reveal_range(libcocoa_ref editor, libcocoa_text_range 
         (id)editor, sel_registerName("scrollRangeToVisible:"), range);
     return true;
 }
+
+libcocoa_ref libcocoa_text_editor_copy_selected_text(libcocoa_ref editor)
+{
+    libcocoa_text_range selection;
+    if (!libcocoa_text_editor_selection(editor, &selection)) {
+        return NULL;
+    }
+    CFStringRef text = editor_string(editor);
+    size_t length = (size_t)CFStringGetLength(text);
+    if (selection.location > length || selection.length > length - selection.location) {
+        return NULL;
+    }
+    return (libcocoa_ref)CFStringCreateWithSubstring(kCFAllocatorDefault, text,
+        CFRangeMake((CFIndex)selection.location, (CFIndex)selection.length));
+}
