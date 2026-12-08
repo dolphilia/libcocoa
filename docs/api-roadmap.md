@@ -267,7 +267,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 200 | 画像を拡大せずに枠内へ収める | 完了 | [第200サイクルの結果](#第200サイクルの結果)を参照。 |
 | 201 | 画像の伸縮表示 | 完了 | [第201サイクルの結果](#第201サイクルの結果)を参照。 |
 | 202 | グリッドのラベル列を一時的に隠す | 完了 | [第202サイクルの結果](#第202サイクルの結果)を参照。 |
-| 203 | グリッドの列の両側に余白を設定 | 候補 | NSGridColumn の leadingPadding と trailingPadding がセルの位置に反映されるか確認する。 |
+| 203 | グリッドの列の両側に余白を設定 | 完了 | [第203サイクルの結果](#第203サイクルの結果)を参照。 |
+| 204 | 入力列を一定幅へ変更 | 候補 | NSGridViewSizeForContent を使って固定幅と内容に合わせる自動幅を切り替えられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1680,3 +1681,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ラベル列を折りたたみ、入力欄と値を保持して元に戻した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第203サイクルの結果
+
+`libcocoa_grid_column_set_padding` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridcolumn) · [利用例](../examples/grid_layout.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。入力欄の手前に 18 pt、後ろに 6 pt の余白を設定し、移動と復帰を確認した。 旧版 macOS と Intel 実機は実行未確認。

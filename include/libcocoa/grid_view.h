@@ -37,6 +37,10 @@ bool libcocoa_grid_column_set_placement(libcocoa_ref grid, size_t column, libcoc
  * its cell views so they can be shown again. */
 bool libcocoa_grid_column_set_hidden(libcocoa_ref grid, size_t column, bool hidden);
 
+/* Main thread, macOS 10.12+. Sets extra space on the leading and
+ * trailing sides of a zero-based column in finite, nonnegative points. */
+bool libcocoa_grid_column_set_padding(libcocoa_ref grid, size_t column, double leading, double trailing);
+
 #ifdef __cplusplus
 }
 #endif

@@ -69,3 +69,18 @@ bool libcocoa_grid_column_set_hidden(libcocoa_ref grid, size_t column, bool hidd
     ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setHidden:"), hidden);
     return true;
 }
+
+bool libcocoa_grid_column_set_padding(libcocoa_ref grid, size_t column, double leading, double trailing)
+{
+    if (!isfinite(leading) || !isfinite(trailing) || leading < 0 || trailing < 0) {
+        return false;
+    }
+    id item = grid_part(grid, column, "numberOfColumns", "columnAtIndex:");
+    if (!item) {
+        return false;
+    }
+    void (*set_padding)(id, SEL, CGFloat) = (void (*)(id, SEL, CGFloat))objc_msgSend;
+    set_padding(item, sel_registerName("setLeadingPadding:"), leading);
+    set_padding(item, sel_registerName("setTrailingPadding:"), trailing);
+    return true;
+}

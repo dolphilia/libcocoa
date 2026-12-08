@@ -10,6 +10,7 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref grid;
+    libcocoa_ref column_padding;
     libcocoa_ref hide_labels;
 } Example;
 
@@ -17,6 +18,13 @@ static void update_hide_labels(void *context)
 {
     Example *example = context;
     libcocoa_grid_column_set_hidden(example->grid, 0, libcocoa_checkbox_checked(example->hide_labels));
+}
+
+static void update_column_padding(void *context)
+{
+    Example *example = context;
+    bool padded = libcocoa_checkbox_checked(example->column_padding);
+    libcocoa_grid_column_set_padding(example->grid, 1, padded ? 18 : 0, padded ? 6 : 0);
 }
 
 static void start(void *context)
@@ -33,7 +41,9 @@ static void start(void *context)
     libcocoa_view_set_accessibility_label(cells[1], "Name");
     libcocoa_view_set_accessibility_label(cells[3], "Email address");
     example->hide_labels = libcocoa_control_checkbox("Hide Labels", false, update_hide_labels, example);
+    example->column_padding = libcocoa_control_checkbox("Space Around Fields", false, update_column_padding, example);
     const libcocoa_ref controls[] = {
+        example->column_padding,
         example->hide_labels,
     };
     libcocoa_ref options = libcocoa_stack_create(true, 6, controls, sizeof(controls) / sizeof(controls[0]));
@@ -58,6 +68,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->window);
     libcocoa_release(example->grid);
+    libcocoa_release(example->column_padding);
     libcocoa_release(example->hide_labels);
 }
 

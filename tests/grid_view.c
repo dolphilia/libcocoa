@@ -67,6 +67,11 @@ int main(void)
     CHECK(libcocoa_grid_column_set_hidden(grid, 0, false));
     CHECK(!flag(column, sel_registerName("isHidden")));
     CHECK(((id (*)(id, SEL))objc_msgSend)(cell, sel_registerName("contentView")) == (id)field);
+    CHECK(!libcocoa_grid_column_set_padding(grid, 2, 0, 0));
+    CHECK(libcocoa_grid_column_set_padding(grid, 0, 18, 6));
+    CHECK(!libcocoa_grid_column_set_padding(grid, 0, 2, -1));
+    CHECK(padding(column, sel_registerName("leadingPadding")) == 18);
+    CHECK(padding(column, sel_registerName("trailingPadding")) == 6);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
