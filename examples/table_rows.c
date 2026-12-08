@@ -21,7 +21,6 @@ typedef struct {
     libcocoa_ref visibleLabel;
     bool showingReplacement;
     RowOrder order;
-    size_t count;
 } Example;
 
 static int compareRows(const void *left, const void *right) {
@@ -30,6 +29,12 @@ static int compareRows(const void *left, const void *right) {
 
 static int compareRowsReversed(const void *left, const void *right) {
     return compareRows(right, left);
+}
+
+static void showRowCount(Example *example) {
+    char status[64];
+    snprintf(status, sizeof(status), "%zu rows", libcocoa_table_row_count(example->table));
+    libcocoa_control_text(example->visibleLabel, status);
 }
 
 static bool showRows(Example *example, bool replaced, RowOrder order) {
@@ -41,10 +46,9 @@ static bool showRows(Example *example, bool replaced, RowOrder order) {
         qsort(next, count, sizeof(next[0]), order == ASCENDING ? compareRows : compareRowsReversed);
     }
     if (!libcocoa_table_replace_rows(example->table, next, count)) return false;
-    example->count = count;
     example->order = order;
     example->showingReplacement = replaced;
-    if (example->visibleLabel) libcocoa_control_text(example->visibleLabel, "");
+    if (example->visibleLabel) showRowCount(example);
     return true;
 }
 
@@ -93,11 +97,12 @@ static void replaceRows(void *context) {
 
 static void revealLastRow(void *context) {
     Example *example = context;
-    libcocoa_table_reveal_row(example->table, (ptrdiff_t)example->count - 1);
+    size_t total = libcocoa_table_row_count(example->table);
+    if (total) libcocoa_table_reveal_row(example->table, (ptrdiff_t)(total - 1));
     libcocoa_table_row_range range = libcocoa_table_visible_rows(example->table);
     char status[80];
     if (range.count) {
-        snprintf(status, sizeof(status), "Rows %zu to %zu", range.first + 1, range.first + range.count);
+        snprintf(status, sizeof(status), "Rows %zu to %zu of %zu", range.first + 1, range.first + range.count, total);
     } else {
         snprintf(status, sizeof(status), "No visible rows");
     }
@@ -118,6 +123,7 @@ static void start(void *context) {
     libcocoa_table_set_activation_callback(example->table, activateRow, example);
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 220, "Table Rows");
     example->visibleLabel = libcocoa_control_label("");
+    showRowCount(example);
     const libcocoa_ref buttons[] = {
         libcocoa_control_button("Print Selection", printSelection, example),
         libcocoa_control_button("Replace Rows", replaceRows, example),

@@ -225,7 +225,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 158 | セグメントのラベルを実行中に更新する。対象は `NSSegmentedControl.setLabel:forSegment:`。 | 完了 | [第158サイクルの結果](#第158サイクルの結果)を参照。 |
 | 159 | セグメントの幅をポイントで指定する。対象は `NSSegmentedControl.setWidth:forSegment:`。 | 完了 | [第159サイクルの結果](#第159サイクルの結果)を参照。 |
 | 160 | テーブルの選択ハイライトの描画を選ぶ。対象は `NSTableView.selectionHighlightStyle`。 | 完了 | [第160サイクルの結果](#第160サイクルの結果)を参照。 |
-| 161 | 一覧の総行数を C から読む。対象は `NSTableView.numberOfRows`。 | 候補 | 行の追加・差し替え後に行数と末尾への移動が一致することを確認する。 |
+| 161 | 一覧の総行数を C から読む。対象は `NSTableView.numberOfRows`。 | 完了 | [第161サイクルの結果](#第161サイクルの結果)を参照。 |
+| 162 | スクロールバーをオーバーレイ形式に切り替える。対象は `NSScrollView.scrollerStyle`。 | 候補 | 同じ文書を保持し、従来型とオーバーレイ型の表示領域の違いを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1344,3 +1345,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。選択ハイライトを消しても Earth が選択済みのままで、次に Mars を選んだときも C 側のラベルが更新されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第161サイクルの結果
+
+`libcocoa_table_row_count` は表示範囲に関係なくテーブルの総行数を返す。空または無効なテーブルでは0を返す。 [AppKit の行数](https://developer.apple.com/documentation/appkit/nstableview/numberofrows) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Replace Rows で20行から2行へ切り替わると総行数の表示が更新された。Last Row は現在の表の末尾に合わせ、表示範囲と総行数を示した。 旧版 macOS と Intel 実機は実行未確認。

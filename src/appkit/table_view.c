@@ -351,6 +351,11 @@ bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, si
     return true;
 }
 
+size_t libcocoa_table_row_count(libcocoa_ref table) {
+    id document = tableDocument(table);
+    return (size_t)((NSInteger (*)(id, SEL))objc_msgSend)(document, sel_registerName("numberOfRows"));
+}
+
 ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table) {
     id document = tableDocument(table);
     return document ? selectedRow(document) : -1;

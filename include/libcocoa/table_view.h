@@ -48,6 +48,9 @@ bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, si
 /* Returns an owned immutable string from the zero-based row. It stays
  * valid after row replacement. Returns NULL for an invalid table or index. */
 libcocoa_ref libcocoa_table_copy_row_text(libcocoa_ref table, size_t row);
+/* Counts all data rows, including rows outside the viewport. Returns
+ * zero for an empty or invalid table. */
+size_t libcocoa_table_row_count(libcocoa_ref table);
 
 /* Index of the last row added to the selection, or -1 if it is empty. */
 ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table);

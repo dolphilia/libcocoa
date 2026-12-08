@@ -64,6 +64,7 @@ int main(void) {
     libcocoa_ref empty = libcocoa_table_create(NULL, 0);
     CHECK(empty != NULL);
     CHECK(libcocoa_table_selected_row(empty) == -1);
+    CHECK(libcocoa_table_row_count(empty) == 0 && libcocoa_table_row_count(NULL) == 0);
     CHECK(!libcocoa_table_select_row(empty, 0));
     CHECK(!libcocoa_table_reveal_row(empty, 0));
     CHECK(!libcocoa_table_reveal_row(NULL, 0));
@@ -77,6 +78,7 @@ int main(void) {
     const char *const rows[] = {first, "", "last"};
     id creationPool = NSAutoreleasePool_new();
     libcocoa_ref table = libcocoa_table_create(rows, 3);
+    CHECK(libcocoa_table_row_count(table) == 3);
     CHECK(table != NULL);
     NSAutoreleasePool_drain(creationPool);
     memset(first, 'x', sizeof(first) - 1);
@@ -194,10 +196,12 @@ int main(void) {
     CHECK(selection.calls == 2 && selection.row == 2);
     CHECK(!libcocoa_table_replace_rows(NULL, rows, 3));
     CHECK(!libcocoa_table_replace_rows(table, invalid, 2));
+    CHECK(libcocoa_table_row_count(table) == 3);
     CHECK(libcocoa_table_selected_row(table) == 2);
     char changed[] = "新しい行";
     const char *const next[] = {changed};
     CHECK(libcocoa_table_replace_rows(table, next, 1));
+    CHECK(libcocoa_table_row_count(table) == 1);
     CHECK(strcmp(libcocoa_string_utf8(snapshot), "かな 🍐") == 0);
     libcocoa_release(snapshot);
     CHECK(selection.calls == 3 && selection.row == -1);
@@ -231,6 +235,7 @@ int main(void) {
     CHECK(libcocoa_table_set_multiple_selection(table, true));
     CHECK(libcocoa_table_select_rows(table, requested, 3));
     CHECK(libcocoa_table_replace_rows(table, NULL, 0));
+    CHECK(libcocoa_table_row_count(table) == 0);
     CHECK(libcocoa_table_selected_rows(table, buffer, 3) == 0);
     CHECK(libcocoa_table_selected_row(table) == -1);
     CHECK(!libcocoa_table_select_row(table, 0));
