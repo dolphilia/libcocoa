@@ -130,6 +130,9 @@ bool libcocoa_text_editor_reveal_range(libcocoa_ref editor, libcocoa_text_range 
  * text. An empty selection returns an empty string. Release with libcocoa_release. */
 libcocoa_ref libcocoa_text_editor_copy_selected_text(libcocoa_ref editor);
 
+/* Main thread, macOS 10.7+. Controls incremental searching when the editor's find bar is in use. */
+bool libcocoa_text_editor_set_incremental_search(libcocoa_ref editor, bool enabled);
+
 #ifdef __cplusplus
 }
 #endif

@@ -187,6 +187,14 @@ int main(void)
     libcocoa_ref empty_selection = libcocoa_text_editor_copy_selected_text(editor);
     CHECK(empty_selection && libcocoa_string_equal(empty_selection, libcocoa_string_from_utf8("")));
     libcocoa_release(empty_selection);
+    SEL incremental_search = sel_registerName("isIncrementalSearchingEnabled");
+    CHECK(!libcocoa_text_editor_set_incremental_search(NULL, true));
+    if (class_getInstanceMethod(objc_getClass("NSTextView"), incremental_search)) {
+        CHECK(libcocoa_text_editor_set_incremental_search(editor, true));
+        CHECK(flag((id)editor, incremental_search));
+        CHECK(libcocoa_text_editor_set_incremental_search(editor, false));
+        CHECK(!flag((id)editor, incremental_search));
+    }
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

@@ -460,3 +460,8 @@ libcocoa_ref libcocoa_text_editor_copy_selected_text(libcocoa_ref editor)
     return (libcocoa_ref)CFStringCreateWithSubstring(kCFAllocatorDefault, text,
         CFRangeMake((CFIndex)selection.location, (CFIndex)selection.length));
 }
+
+bool libcocoa_text_editor_set_incremental_search(libcocoa_ref editor, bool enabled)
+{
+    return set_text_view_flag(editor, sel_registerName("setIncrementalSearchingEnabled:"), enabled);
+}
