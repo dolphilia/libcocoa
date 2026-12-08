@@ -175,6 +175,12 @@ int main(void)
     CHECK(libcocoa_scroll_view_set_magnification(scroll, 1));
     CHECK(libcocoa_scroll_view_set_magnification_gestures(scroll, true));
     CHECK(get_flag((id)scroll, allows));
+    SEL predominant = sel_registerName("usesPredominantAxisScrolling");
+    CHECK(!libcocoa_scroll_view_set_predominant_axis(NULL, false));
+    CHECK(libcocoa_scroll_view_set_predominant_axis(scroll, false));
+    CHECK(!get_flag((id)scroll, predominant));
+    CHECK(libcocoa_scroll_view_set_predominant_axis(scroll, true));
+    CHECK(get_flag((id)scroll, predominant));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

@@ -280,3 +280,13 @@ bool libcocoa_scroll_view_set_magnification_gestures(libcocoa_ref scroll, bool a
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, sel_registerName("setAllowsMagnification:"), allowed);
     return true;
 }
+
+bool libcocoa_scroll_view_set_predominant_axis(libcocoa_ref scroll, bool enabled)
+{
+    SEL set = sel_registerName("setUsesPredominantAxisScrolling:");
+    if (!is_kind_of(scroll, "NSScrollView") || !class_getInstanceMethod(object_getClass((id)scroll), set)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, set, enabled);
+    return true;
+}

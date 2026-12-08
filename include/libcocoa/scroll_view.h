@@ -86,6 +86,10 @@ bool libcocoa_scroll_view_magnify_to_fit(libcocoa_ref scroll, double x, double y
  * Programmatic zoom and the current factor and limits are preserved. */
 bool libcocoa_scroll_view_set_magnification_gestures(libcocoa_ref scroll, bool allowed);
 
+/* Main thread, macOS 10.7+. Controls whether AppKit interprets scroll
+ * gestures along their predominant axis. Pass false for free two-axis panning. */
+bool libcocoa_scroll_view_set_predominant_axis(libcocoa_ref scroll, bool enabled);
+
 #ifdef __cplusplus
 }
 #endif
