@@ -2,6 +2,7 @@
 #include <libcocoa/libcocoa.h>
 #include <libcocoa/views.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -35,6 +36,12 @@ int main(void)
     CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)box, title_position) == 5);
     CHECK(libcocoa_box_set_title_position(box, LIBCOCOA_BOX_TITLE_HIDDEN));
     CHECK(libcocoa_box_content(box) == content);
+    CHECK(!libcocoa_box_set_content_margins(content, 5, 5));
+    CHECK(libcocoa_box_set_content_margins(box, 21, 12));
+    CHECK(!libcocoa_box_set_content_margins(box, INFINITY, 1));
+    CHECK(!libcocoa_box_set_content_margins(box, 10, -1));
+    CGSize margins = ((CGSize (*)(id, SEL))objc_msgSend)((id)box, sel_registerName("contentViewMargins"));
+    CHECK(margins.width == 21 && margins.height == 12 && libcocoa_box_content(box) == content);
     libcocoa_release(box);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

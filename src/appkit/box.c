@@ -2,6 +2,8 @@
 #include "libcocoa/common/types.h"
 #include "libcocoa/views.h"
 
+#include <math.h>
+
 static bool is_kind_of(libcocoa_ref object, const char *class_name)
 {
     return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
@@ -27,6 +29,17 @@ libcocoa_ref libcocoa_box_create(const char *title, libcocoa_ref content)
         ((void (*)(id, SEL, id))objc_msgSend)(box, sel_registerName("setContentView:"), (id)content);
     }
     return (libcocoa_ref)box;
+}
+
+bool libcocoa_box_set_content_margins(libcocoa_ref box, double horizontal, double vertical)
+{
+    if (!is_kind_of(box, "NSBox") || !isfinite(horizontal) || !isfinite(vertical) ||
+        horizontal < 0 || vertical < 0) {
+        return false;
+    }
+    ((void (*)(id, SEL, CGSize))objc_msgSend)(
+        (id)box, sel_registerName("setContentViewMargins:"), CGSizeMake(horizontal, vertical));
+    return true;
 }
 
 bool libcocoa_box_set_title_position(libcocoa_ref box, libcocoa_box_title_position position)

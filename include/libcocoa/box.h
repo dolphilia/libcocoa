@@ -26,6 +26,10 @@ typedef enum {
 /* Main thread. Moves or hides the title. The title and content view are retained. */
 bool libcocoa_box_set_title_position(libcocoa_ref box, libcocoa_box_title_position position);
 
+/* Main thread. Sets symmetric horizontal and vertical margins in points.
+ * Values must be finite and nonnegative. AppKit resizes the content view. */
+bool libcocoa_box_set_content_margins(libcocoa_ref box, double horizontal, double vertical);
+
 #ifdef __cplusplus
 }
 #endif
