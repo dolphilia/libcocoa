@@ -114,6 +114,9 @@ bool libcocoa_stack_remove_view(libcocoa_ref stack, libcocoa_ref view);
  * layout order, or NULL for an invalid stack. The snapshot retains its views
  * and keeps its order when the stack changes. Release it with libcocoa_release. */
 libcocoa_ref libcocoa_stack_copy_arranged_views(libcocoa_ref stack);
+/* Main thread, macOS 10.9+. Sets padding inside the stack, measured in
+ * finite, nonnegative points at the physical edges. Item gaps are preserved. */
+bool libcocoa_stack_set_padding(libcocoa_ref stack, double top, double right, double bottom, double left);
 void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
 void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
                             double margin, double spacing);

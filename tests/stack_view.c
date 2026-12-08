@@ -204,6 +204,20 @@ int main(void) {
     CHECK(libcocoa_array_at(snapshot, 0) == (libcocoa_ref)first);
     CHECK(!libcocoa_view_parent(pickup));
     libcocoa_release(snapshot);
+
+    NSStackView_setOrientation(stack, NSUserInterfaceLayoutOrientationVertical);
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(stack,
+        ObjC_selRegisterName("setUserInterfaceLayoutDirection:"), leftToRight);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_START));
+    CHECK(!libcocoa_stack_set_padding((libcocoa_ref)first, 1, 2, 3, 4));
+    CHECK(!libcocoa_stack_set_padding(arranged_stack, 1, NAN, 3, 4));
+    CHECK(!libcocoa_stack_set_padding(arranged_stack, 1, 2, -3, 4));
+    CHECK(libcocoa_stack_set_padding(arranged_stack, 11, 13, 17, 23));
+    layout(content);
+    CHECK(fabs(CGRectGetMinX(alignmentRect(second)) - 23) < 1);
+    CHECK(libcocoa_stack_set_padding(arranged_stack, 0, 0, 0, 0));
+    layout(content);
+    CHECK(fabs(CGRectGetMinX(alignmentRect(second))) < 1);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

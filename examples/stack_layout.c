@@ -15,6 +15,7 @@ typedef struct {
     libcocoa_ref pickup_row;
     libcocoa_ref order_label;
     libcocoa_ref read_order;
+    libcocoa_ref padding;
     bool pickup_visible;
 } Example;
 
@@ -70,10 +71,17 @@ static void show_order(void *context)
     libcocoa_release(rows);
 }
 
+static void change_padding(void *context)
+{
+    Example *example = context;
+    double padding = libcocoa_checkbox_checked(example->padding) ? 16 : 0;
+    libcocoa_stack_set_padding(example->stack, padding, padding, padding, padding);
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 385, 225, "Stack Layout");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 435, 260, "Stack Layout");
     example->heading = libcocoa_control_label("Shipment Details");
     libcocoa_ref detail = libcocoa_control_label("Packing items for the afternoon pickup.");
     libcocoa_ref footer = libcocoa_control_label("Tracking updates appear here.");
@@ -84,9 +92,10 @@ static void start(void *context)
     example->pickup_row = libcocoa_control_label("Pickup window: 2–4 PM");
     example->read_order = libcocoa_control_button("Read Row Order", show_order, example);
     example->order_label = libcocoa_control_label("");
+    example->padding = libcocoa_control_checkbox("Pad Rows", false, change_padding, example);
     if (!example->window || !example->heading || !detail || !footer || !example->gap || !example->center ||
         !example->heading_last || !example->insert_pickup || !example->pickup_row ||
-        !example->read_order || !example->order_label) {
+        !example->read_order || !example->order_label || !example->padding) {
         fputs("Could not create the stack layout window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -95,8 +104,8 @@ static void start(void *context)
     example->stack = libcocoa_stack_create(true, 8, content, 3);
     const libcocoa_ref choices[] = {example->gap, example->center, example->heading_last};
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
-    const libcocoa_ref actions[] = {example->insert_pickup, example->read_order};
-    libcocoa_ref buttons = libcocoa_stack_create(false, 8, actions, 2);
+    const libcocoa_ref actions[] = {example->insert_pickup, example->read_order, example->padding};
+    libcocoa_ref buttons = libcocoa_stack_create(false, 8, actions, 3);
     const libcocoa_ref rows[] = {options, buttons, example->stack, example->order_label};
     libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 4);
     show_order(example);
@@ -123,6 +132,7 @@ static void shutdown(void *context)
     libcocoa_release(example->pickup_row);
     libcocoa_release(example->order_label);
     libcocoa_release(example->read_order);
+    libcocoa_release(example->padding);
 }
 
 int main(void)

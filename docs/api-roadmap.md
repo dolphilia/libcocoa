@@ -329,7 +329,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 262 | 表示中のスタックの途中に行を追加する | 完了 | [第262サイクルの結果](#第262サイクルの結果)を参照。 |
 | 263 | 不要になった行をスタックから取り除く | 完了 | [第263サイクルの結果](#第263サイクルの結果)を参照。 |
 | 264 | 現在のスタックの並び順を C で取得する | 完了 | [第264サイクルの結果](#第264サイクルの結果)を参照。 |
-| 265 | スタック内容の周囲に余白を設定する | 候補 | NSStackView.edgeInsets で4辺の内側余白を指定し、行間とは独立して変わることを確かめる。 |
+| 265 | スタック内容の周囲に余白を設定する | 完了 | [第265サイクルの結果](#第265サイクルの結果)を参照。 |
+| 266 | スタック内の項目を等しい高さにする | 候補 | NSStackView.distribution で並ぶ方向のサイズ配分を変更し、縦スタックの高さを揃える。 |
 
 ## 初回サイクルの結果
 
@@ -2177,3 +2178,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。実行時の行数と先頭行を C の配列から表示した。取得した配列が並べ替えや削除の前の順序と要素を保持することも確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第265サイクルの結果
+
+`libcocoa_stack_set_padding` · [AppKit](https://developer.apple.com/documentation/appkit/nsstackview/edgeinsets) · [利用例](../examples/stack_layout.c) · [テスト](../tests/stack_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。行の周囲に16 ptの余白を追加し、行間を維持して余白を元に戻した。C テストでは左右の異なる値も確認した。 旧版 macOS と Intel 実機は実行未確認。

@@ -153,3 +153,16 @@ libcocoa_ref libcocoa_stack_copy_arranged_views(libcocoa_ref stack)
     id arranged = stack_arranged_views(stack);
     return (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)(arranged, sel_registerName("copy"));
 }
+
+bool libcocoa_stack_set_padding(libcocoa_ref stack, double top, double right, double bottom, double left)
+{
+    if (!is_stack_view(stack) || !isfinite(top) || top < 0 || !isfinite(right) || right < 0 ||
+        !isfinite(bottom) || bottom < 0 || !isfinite(left) || left < 0) {
+        return false;
+    }
+    struct stack_edge_insets { CGFloat top, left, bottom, right; };
+    struct stack_edge_insets insets = {top, left, bottom, right}; /* NSEdgeInsets */
+    ((void (*)(id, SEL, struct stack_edge_insets))objc_msgSend)(
+        (id)stack, sel_registerName("setEdgeInsets:"), insets);
+    return true;
+}
