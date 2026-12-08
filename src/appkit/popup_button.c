@@ -212,3 +212,20 @@ bool libcocoa_popup_button_set_item_hidden(libcocoa_ref button, size_t index, bo
     ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setHidden:"), hidden);
     return true;
 }
+
+bool libcocoa_popup_button_set_preferred_edge(libcocoa_ref button, libcocoa_popup_edge edge)
+{
+    if (!is_popup_button(button)) {
+        return false;
+    }
+    NSUInteger native;
+    switch (edge) {
+        case LIBCOCOA_POPUP_EDGE_LEFT: native = CGRectMinXEdge; break;
+        case LIBCOCOA_POPUP_EDGE_BOTTOM: native = CGRectMinYEdge; break;
+        case LIBCOCOA_POPUP_EDGE_RIGHT: native = CGRectMaxXEdge; break;
+        case LIBCOCOA_POPUP_EDGE_TOP: native = CGRectMaxYEdge; break;
+        default: return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)button, sel_registerName("setPreferredEdge:"), native);
+    return true;
+}

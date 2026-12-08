@@ -156,6 +156,15 @@ int main(void)
     CHECK(item_hidden(coffee, is_hidden) && libcocoa_popup_button_selected_index(hideable) == 0);
     CHECK(libcocoa_popup_button_set_item_hidden(hideable, 1, false) && !item_hidden(coffee, is_hidden));
     libcocoa_release(hideable);
+    libcocoa_ref positioned = libcocoa_popup_button_create(NULL, 0);
+    NSUInteger (*edge)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    SEL preferred = sel_registerName("preferredEdge");
+    CHECK(positioned && libcocoa_popup_button_set_preferred_edge(positioned, LIBCOCOA_POPUP_EDGE_RIGHT));
+    CHECK(!libcocoa_popup_button_set_preferred_edge(positioned, (libcocoa_popup_edge)99));
+    CHECK(edge((id)positioned, preferred) == CGRectMaxXEdge);
+    CHECK(libcocoa_popup_button_set_preferred_edge(positioned, LIBCOCOA_POPUP_EDGE_BOTTOM));
+    CHECK(edge((id)positioned, preferred) == CGRectMinYEdge);
+    libcocoa_release(positioned);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
 }

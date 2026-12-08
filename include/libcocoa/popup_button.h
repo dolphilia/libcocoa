@@ -56,6 +56,17 @@ bool libcocoa_popup_button_selected_tag(libcocoa_ref button, long *tag);
  * item before hiding the current one. No action is sent. */
 bool libcocoa_popup_button_set_item_hidden(libcocoa_ref button, size_t index, bool hidden);
 
+typedef enum {
+    LIBCOCOA_POPUP_EDGE_LEFT,
+    LIBCOCOA_POPUP_EDGE_BOTTOM,
+    LIBCOCOA_POPUP_EDGE_RIGHT,
+    LIBCOCOA_POPUP_EDGE_TOP,
+} libcocoa_popup_edge;
+
+/* Main thread. Suggests the opening edge of the menu. AppKit can choose
+ * another side to keep the menu on screen. */
+bool libcocoa_popup_button_set_preferred_edge(libcocoa_ref button, libcocoa_popup_edge edge);
+
 #ifdef __cplusplus
 }
 #endif

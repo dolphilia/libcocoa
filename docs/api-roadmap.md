@@ -294,7 +294,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 227 | ポップアップ項目に補足を付ける | 完了 | [第227サイクルの結果](#第227サイクルの結果)を参照。 |
 | 228 | 同じタイトルの選択肢を数値 ID で識別 | 完了 | [第228サイクルの結果](#第228サイクルの結果)を参照。 |
 | 229 | ポップアップの選択肢を一時的に隠す | 完了 | [第229サイクルの結果](#第229サイクルの結果)を参照。 |
-| 230 | ポップアップメニューを開く側を選ぶ | 候補 | NSPopUpButton.preferredEdge の型と画面端での自動配置を調べる。 |
+| 230 | ポップアップメニューを開く側を選ぶ | 完了 | [第230サイクルの結果](#第230サイクルの結果)を参照。 |
+| 231 | テキスト編集欄の文法チェックを切り替える | 候補 | NSTextView.grammarCheckingEnabled を既存のスペルチェックと独立して扱えるか調べる。 |
 
 ## 初回サイクルの結果
 
@@ -1896,3 +1897,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Coffee を隠すと選択を抹茶へ移し、Coffee は同じ順番と ID のまま再表示できることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第230サイクルの結果
+
+`libcocoa_popup_button_set_preferred_edge` · [AppKit](https://developer.apple.com/documentation/appkit/nspopupbutton/preferrededge) · [利用例](../examples/popup_choices.c) · [テスト](../tests/popup_button.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のポップアップで AppKit に渡す優先方向を切り替え、選択が持続することを確認した。画面端でのメニューの実描画位置は未確認。 旧版 macOS と Intel 実機は実行未確認。
