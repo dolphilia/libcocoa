@@ -434,3 +434,14 @@ bool libcocoa_text_editor_set_alignment(libcocoa_ref editor, libcocoa_text_edito
         text_alignment_to_native(alignment));
     return true;
 }
+
+bool libcocoa_text_editor_reveal_range(libcocoa_ref editor, libcocoa_text_range range)
+{
+    if (!is_text_view(editor) || !text_range_valid(editor_string(editor), range) ||
+        !((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("enclosingScrollView"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, libcocoa_text_range))objc_msgSend)(
+        (id)editor, sel_registerName("scrollRangeToVisible:"), range);
+    return true;
+}

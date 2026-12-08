@@ -302,7 +302,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 235 | キャレットを見やすい色に変更 | 完了 | [第235サイクルの結果](#第235サイクルの結果)を参照。 |
 | 236 | テキスト編集欄の背景を着色 | 完了 | [第236サイクルの結果](#第236サイクルの結果)を参照。 |
 | 237 | プレーンテキストを中央に配置 | 完了 | [第237サイクルの結果](#第237サイクルの結果)を参照。 |
-| 238 | 選択を保持して文章の末尾を表示 | 候補 | NSText.scrollRangeToVisible: に UTF-16 の範囲を渡し、選択の保持を確認する。 |
+| 238 | 選択を保持して文章の末尾を表示 | 完了 | [第238サイクルの結果](#第238サイクルの結果)を参照。 |
+| 239 | 選択中のプレーンテキストをコピー | 候補 | NSTextView の選択範囲から所有参照の文字列を返し、本文変更後も読めるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1960,3 +1961,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。本文と選択範囲を維持して中央揃えと既定の文字方向による揃えを切り替えた。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第238サイクルの結果
+
+`libcocoa_text_editor_reveal_range` · [AppKit](https://developer.apple.com/documentation/appkit/nstext/scrollrangetovisible(_:)) · [利用例](../examples/text_selection.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。複数ページの本文で Show End を使い、冒頭の選択を維持して文末へスクロールすることを確認した。 旧版 macOS と Intel 実機は実行未確認。

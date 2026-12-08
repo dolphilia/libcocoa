@@ -2,6 +2,7 @@
 #include <libcocoa/text_editor.h>
 #include <libcocoa/windows.h>
 
+#include <CoreFoundation/CoreFoundation.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -32,6 +33,17 @@ static void move_to_start(void *context)
     }
 }
 
+static void reveal_end(void *context)
+{
+    Example *example = context;
+    libcocoa_ref text = libcocoa_text_editor_copy_text(example->editor);
+    if (text) {
+        size_t end = (size_t)CFStringGetLength((CFStringRef)text);
+        libcocoa_text_editor_reveal_range(example->editor, (libcocoa_text_range){end, 0});
+        libcocoa_release(text);
+    }
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -39,16 +51,18 @@ static void start(void *context)
     example->scroll = libcocoa_text_editor_create(&example->editor);
     example->status = libcocoa_control_label("");
     libcocoa_ref start_button = libcocoa_control_button("Start of Text", move_to_start, example);
-    if (!example->window || !example->scroll || !example->status || !start_button ||
+    libcocoa_ref end_button = libcocoa_control_button("Show End", reveal_end, example);
+    if (!end_button || !example->window || !example->scroll || !example->status || !start_button ||
         !libcocoa_text_editor_set_selection_callback(example->editor, inspect, example)) {
         fputs("Could not create the text selection window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {start_button, example->status};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 2);
+    const libcocoa_ref controls[] = {start_button, end_button, example->status};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
     libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
     libcocoa_release(toolbar);
     libcocoa_release(start_button);
+    libcocoa_release(end_button);
     libcocoa_window_minimum(example->window, 370, 140);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);

@@ -122,6 +122,10 @@ typedef enum {
 /* Main thread. Sets paragraph alignment for the whole plain-text editor. */
 bool libcocoa_text_editor_set_alignment(libcocoa_ref editor, libcocoa_text_editor_alignment alignment);
 
+/* Main thread. Scrolls a valid UTF-16 range into view without modifying
+ * the selection. A zero length reveals the insertion point at that offset. */
+bool libcocoa_text_editor_reveal_range(libcocoa_ref editor, libcocoa_text_range range);
+
 #ifdef __cplusplus
 }
 #endif

@@ -170,6 +170,12 @@ int main(void)
     CHECK(alignment((id)editor, get_alignment) == (TARGET_ABI_USES_IOS_VALUES ? 2 : 1));
     CHECK(libcocoa_text_editor_set_alignment(editor, LIBCOCOA_TEXT_EDITOR_ALIGN_NATURAL));
     CHECK(alignment((id)editor, get_alignment) == 4);
+    CHECK(!libcocoa_text_editor_reveal_range(NULL, (libcocoa_text_range){0, 0}));
+    CHECK(libcocoa_text_editor_select(editor, (libcocoa_text_range){0, 1}));
+    CHECK(!libcocoa_text_editor_reveal_range(editor, (libcocoa_text_range){2, 0}));
+    CHECK(libcocoa_text_editor_reveal_range(editor, (libcocoa_text_range){4, 0}));
+    CHECK(libcocoa_text_editor_selection(editor, &selection));
+    CHECK(selection.location == 0 && selection.length == 1);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
