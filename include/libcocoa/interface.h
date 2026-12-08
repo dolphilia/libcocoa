@@ -126,6 +126,18 @@ bool libcocoa_label_set_line_limit(libcocoa_ref label, size_t lines);
  * Pass NULL to restore the semantic label color. */
 bool libcocoa_label_set_text_color(libcocoa_ref label, const libcocoa_rgba *color);
 
+typedef enum {
+    LIBCOCOA_LABEL_TRUNCATE_HEAD,
+    LIBCOCOA_LABEL_TRUNCATE_MIDDLE,
+    LIBCOCOA_LABEL_TRUNCATE_TAIL,
+} libcocoa_label_truncation;
+
+/* Main thread, macOS 10.10+. Sets where a noneditable, unbordered
+ * NSTextField label truncates text that exceeds its available width.
+ * Sets a truncating line break mode in place of any wrapping mode.
+ * The underlying string stays intact. */
+bool libcocoa_label_set_truncation(libcocoa_ref label, libcocoa_label_truncation position);
+
 #ifdef __cplusplus
 }
 #endif

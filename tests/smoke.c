@@ -75,12 +75,27 @@ int main(void) {
     NSAlert_release(alert);
     CHECK(NSAlert_runModal(target) == expectedResponse);
 
-    libcocoa_ref label = libcocoa_control_label("Reference: AX-4812");
+    const char *reference = "Reference: AX-4812 · 日本語 · WS-90352";
+    libcocoa_ref label = libcocoa_control_label(reference);
     BOOL (*label_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
     SEL selectable = sel_registerName("isSelectable");
     SEL editable = sel_registerName("isEditable");
     CHECK(label && !libcocoa_label_set_selectable((libcocoa_ref)button, true));
     CHECK(libcocoa_label_set_selectable(label, true));
+    CHECK(label_flag((id)label, selectable) && !label_flag((id)label, editable));
+    NSUInteger (*line_break_mode)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    SEL line_break = sel_registerName("lineBreakMode");
+    CHECK(line_break_mode((id)label, line_break) == 4);
+    CHECK(!libcocoa_label_set_truncation(NULL, LIBCOCOA_LABEL_TRUNCATE_HEAD));
+    CHECK(!libcocoa_label_set_truncation((libcocoa_ref)button, LIBCOCOA_LABEL_TRUNCATE_HEAD));
+    CHECK(libcocoa_label_set_truncation(label, LIBCOCOA_LABEL_TRUNCATE_HEAD));
+    CHECK(line_break_mode((id)label, line_break) == 3);
+    CHECK(libcocoa_label_set_truncation(label, LIBCOCOA_LABEL_TRUNCATE_MIDDLE));
+    CHECK(!libcocoa_label_set_truncation(label, (libcocoa_label_truncation)99));
+    CHECK(line_break_mode((id)label, line_break) == 5);
+    CHECK(libcocoa_label_set_truncation(label, LIBCOCOA_LABEL_TRUNCATE_TAIL));
+    CHECK(line_break_mode((id)label, line_break) == 4);
+    CHECK(libcocoa_string_equal((libcocoa_ref)NSControl_stringValue((id)label), libcocoa_string_from_utf8(reference)));
     CHECK(label_flag((id)label, selectable) && !label_flag((id)label, editable));
     CHECK(libcocoa_label_set_selectable(label, false));
     CHECK(!label_flag((id)label, selectable));

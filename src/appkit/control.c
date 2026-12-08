@@ -187,3 +187,21 @@ bool libcocoa_label_set_text_color(libcocoa_ref label, const libcocoa_rgba *colo
     ((void (*)(id, SEL, id))objc_msgSend)((id)label, sel_registerName("setTextColor:"), text);
     return true;
 }
+
+bool libcocoa_label_set_truncation(libcocoa_ref label, libcocoa_label_truncation position)
+{
+    enum { TruncateHead = 3, TruncateTail = 4, TruncateMiddle = 5 }; /* NSLineBreakMode */
+    NSUInteger mode;
+    switch (position) {
+        case LIBCOCOA_LABEL_TRUNCATE_HEAD: mode = TruncateHead; break;
+        case LIBCOCOA_LABEL_TRUNCATE_MIDDLE: mode = TruncateMiddle; break;
+        case LIBCOCOA_LABEL_TRUNCATE_TAIL: mode = TruncateTail; break;
+        default: return false;
+    }
+    SEL setter = sel_registerName("setLineBreakMode:");
+    if (!is_label(label) || !class_getInstanceMethod(object_getClass((id)label), setter)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)label, setter, mode);
+    return true;
+}
