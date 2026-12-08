@@ -79,6 +79,13 @@ int main(void)
     CHECK(padding(column, sel_registerName("width")) == 139);
     CHECK(libcocoa_grid_column_set_width(grid, 0, 0));
     CHECK(padding(column, sel_registerName("width")) == original_width);
+    CGFloat original_height = padding(row, sel_registerName("height"));
+    CHECK(!libcocoa_grid_row_set_height(grid, SIZE_MAX, 0));
+    CHECK(libcocoa_grid_row_set_height(grid, 0, 55));
+    CHECK(!libcocoa_grid_row_set_height(grid, 0, -1));
+    CHECK(padding(row, sel_registerName("height")) == 55);
+    CHECK(libcocoa_grid_row_set_height(grid, 0, 0));
+    CHECK(padding(row, sel_registerName("height")) == original_height);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

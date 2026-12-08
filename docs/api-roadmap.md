@@ -269,7 +269,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 202 | グリッドのラベル列を一時的に隠す | 完了 | [第202サイクルの結果](#第202サイクルの結果)を参照。 |
 | 203 | グリッドの列の両側に余白を設定 | 完了 | [第203サイクルの結果](#第203サイクルの結果)を参照。 |
 | 204 | 入力列を一定幅へ変更 | 完了 | [第204サイクルの結果](#第204サイクルの結果)を参照。 |
-| 205 | メール行の高さを変更 | 候補 | NSGridRow.height の固定値と自動寸法を切り替えられるか確認する。 |
+| 205 | メール行の高さを変更 | 完了 | [第205サイクルの結果](#第205サイクルの結果)を参照。 |
+| 206 | グリッドのセルを行の中央に配置 | 候補 | NSGridRow.yPlacement で、高さに余裕のある行の入力欄を縦方向の中央へ移せるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1696,3 +1697,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。フォームを切り替え、ラベル列の幅と入力値を確認した。ゼロで自動寸法に復帰した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第205サイクルの結果
+
+`libcocoa_grid_row_set_height` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridrow/height) · [利用例](../examples/grid_layout.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。フォームを切り替え、メール行の高さと入力値を確認した。ゼロで自動寸法に復帰した。 旧版 macOS と Intel 実機は実行未確認。

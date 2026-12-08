@@ -45,6 +45,10 @@ bool libcocoa_grid_column_set_padding(libcocoa_ref grid, size_t column, double l
  * in finite, nonnegative points. Pass zero to fit the contents. */
 bool libcocoa_grid_column_set_width(libcocoa_ref grid, size_t column, double width);
 
+/* Main thread, macOS 10.12+. Sets the height of a zero-based row
+ * in finite, nonnegative points. Pass zero to fit the contents. */
+bool libcocoa_grid_row_set_height(libcocoa_ref grid, size_t row, double height);
+
 #ifdef __cplusplus
 }
 #endif

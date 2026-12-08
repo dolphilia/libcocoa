@@ -101,3 +101,17 @@ bool libcocoa_grid_column_set_width(libcocoa_ref grid, size_t column, double wid
     ((void (*)(id, SEL, CGFloat))objc_msgSend)(item, sel_registerName("setWidth:"), size);
     return true;
 }
+
+bool libcocoa_grid_row_set_height(libcocoa_ref grid, size_t row, double height)
+{
+    if (!isfinite(height) || height < 0) {
+        return false;
+    }
+    id item = grid_row(grid, row);
+    if (!item || (height == 0 && &NSGridViewSizeForContent == NULL)) {
+        return false;
+    }
+    CGFloat size = height == 0 ? NSGridViewSizeForContent : height;
+    ((void (*)(id, SEL, CGFloat))objc_msgSend)(item, sel_registerName("setHeight:"), size);
+    return true;
+}

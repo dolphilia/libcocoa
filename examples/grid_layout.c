@@ -10,6 +10,7 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref grid;
+    libcocoa_ref tall_email;
     libcocoa_ref wide_labels;
     libcocoa_ref column_padding;
     libcocoa_ref hide_labels;
@@ -34,6 +35,12 @@ static void update_wide_labels(void *context)
     libcocoa_grid_column_set_width(example->grid, 0, libcocoa_checkbox_checked(example->wide_labels) ? 139 : 0);
 }
 
+static void update_tall_email(void *context)
+{
+    Example *example = context;
+    libcocoa_grid_row_set_height(example->grid, 1, libcocoa_checkbox_checked(example->tall_email) ? 55 : 0);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -50,7 +57,9 @@ static void start(void *context)
     example->hide_labels = libcocoa_control_checkbox("Hide Labels", false, update_hide_labels, example);
     example->column_padding = libcocoa_control_checkbox("Space Around Fields", false, update_column_padding, example);
     example->wide_labels = libcocoa_control_checkbox("Wide Label Column", false, update_wide_labels, example);
+    example->tall_email = libcocoa_control_checkbox("Tall Email Row", false, update_tall_email, example);
     const libcocoa_ref controls[] = {
+        example->tall_email,
         example->wide_labels,
         example->column_padding,
         example->hide_labels,
@@ -77,6 +86,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->window);
     libcocoa_release(example->grid);
+    libcocoa_release(example->tall_email);
     libcocoa_release(example->wide_labels);
     libcocoa_release(example->column_padding);
     libcocoa_release(example->hide_labels);
