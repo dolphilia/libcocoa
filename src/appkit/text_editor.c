@@ -271,6 +271,17 @@ bool libcocoa_text_editor_set_smart_punctuation(libcocoa_ref editor, bool quotes
     return true;
 }
 
+bool libcocoa_text_editor_set_text_inset(libcocoa_ref editor, double horizontal, double vertical)
+{
+    if (!is_text_view(editor) || !isfinite(horizontal) || !isfinite(vertical) ||
+        horizontal < 0 || vertical < 0) {
+        return false;
+    }
+    ((void (*)(id, SEL, CGSize))objc_msgSend)((id)editor,
+        sel_registerName("setTextContainerInset:"), CGSizeMake(horizontal, vertical));
+    return true;
+}
+
 static id editor_font(libcocoa_ref editor)
 {
     return is_text_view(editor)

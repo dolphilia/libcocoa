@@ -50,6 +50,10 @@ bool libcocoa_text_editor_set_line_wrap(libcocoa_ref editor, bool wrap);
 bool libcocoa_text_editor_set_editable(libcocoa_ref editor, bool editable);
 bool libcocoa_text_editor_editable(libcocoa_ref editor);
 
+/* Main thread. Sets the symmetric horizontal and vertical padding in points
+ * between the text container and the view. Requires finite, nonnegative extents. */
+bool libcocoa_text_editor_set_text_inset(libcocoa_ref editor, double horizontal, double vertical);
+
 /* Main thread, macOS 10.6+. Controls AppKit substitution for future typing.
  * Quotes and dashes can be enabled independently. */
 bool libcocoa_text_editor_set_smart_punctuation(libcocoa_ref editor, bool quotes, bool dashes);

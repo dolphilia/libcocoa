@@ -85,6 +85,12 @@ int main(void)
     CHECK(libcocoa_text_editor_set_smart_punctuation(editor, false, true));
     CHECK(!flag((id)editor, sel_registerName("isAutomaticQuoteSubstitutionEnabled")));
     CHECK(flag((id)editor, sel_registerName("isAutomaticDashSubstitutionEnabled")));
+    CHECK(!libcocoa_text_editor_set_text_inset(NULL, 8, 8));
+    CHECK(!libcocoa_text_editor_set_text_inset(editor, -1, 1) && !libcocoa_text_editor_set_text_inset(editor, 1, NAN));
+    CHECK(libcocoa_text_editor_set_text_inset(editor, 12, 21));
+    CGSize inset = ((CGSize (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("textContainerInset"));
+    CHECK(inset.width == 12 && inset.height == 21);
+    CHECK(libcocoa_text_editor_set_text_inset(editor, 0, 0));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
