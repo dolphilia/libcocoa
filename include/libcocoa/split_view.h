@@ -52,6 +52,13 @@ bool libcocoa_split_view_get_pane_collapsed(libcocoa_ref split_view, size_t pane
  * resulting position to honor the panes' layout constraints. */
 bool libcocoa_split_view_set_divider_position(libcocoa_ref split_view, double points);
 
+
+typedef struct { double minimum, maximum; } libcocoa_split_divider_range;
+/* Main thread, macOS 10.11+. Reads the current movable range in points for
+ * a two-pane split. AppKit may refresh pane layout. Failure leaves the
+ * output untouched. */
+bool libcocoa_split_view_get_divider_range(libcocoa_ref split_view, libcocoa_split_divider_range *range);
+
 #ifdef __cplusplus
 }
 #endif

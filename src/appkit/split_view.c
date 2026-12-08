@@ -186,3 +186,13 @@ bool libcocoa_split_view_set_divider_position(libcocoa_ref split_view, double po
     set_divider_position((id)split_view, points);
     return true;
 }
+
+bool libcocoa_split_view_get_divider_range(libcocoa_ref split_view, libcocoa_split_divider_range *range)
+{
+    CGFloat minimum, maximum;
+    if (!range || !is_split_view(split_view) || !divider_range((id)split_view, &minimum, &maximum)) {
+        return false;
+    }
+    *range = (libcocoa_split_divider_range){minimum, maximum};
+    return true;
+}

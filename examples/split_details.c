@@ -111,6 +111,19 @@ static void set_known_divider(void *context)
     }
 }
 
+static void show_divider_range(void *context)
+{
+    Example *example = context;
+    libcocoa_split_divider_range range;
+    if (libcocoa_split_view_get_divider_range(example->split, &range)) {
+        char text[96];
+        snprintf(text, sizeof(text), "Divider travel %.0f to %.0f pt", range.minimum, range.maximum);
+        libcocoa_control_text(example->position, text);
+    } else {
+        libcocoa_control_text(example->position, "Divider range unavailable");
+    }
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -140,8 +153,10 @@ static void start(void *context)
     libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 4);
     libcocoa_ref state = libcocoa_control_button("Read Pane Status", report_list_state, example);
     libcocoa_ref exact = libcocoa_control_button("Set Divider to 96 pt", set_known_divider, example);
-    const libcocoa_ref pane_controls[] = {example->hide_list, state, exact};
-    libcocoa_ref panes = libcocoa_stack_create(false, 8, pane_controls, 3);
+    libcocoa_ref range = libcocoa_control_button("Read Divider Range", show_divider_range, example);
+    const libcocoa_ref pane_controls[] = {example->hide_list, state, exact, range};
+    libcocoa_ref panes = libcocoa_stack_create(false, 8, pane_controls, 4);
+    libcocoa_release(range);
     libcocoa_release(exact);
     const libcocoa_ref rows[] = {toolbar, options, panes};
     libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 3);

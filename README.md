@@ -221,7 +221,7 @@ libcocoa/
 
 `editor_options` は折り返し・閲覧モードを切り替え、Text Size の矢印でフォントサイズを調整します。 Check Spelling で入力中のスペルチェックを切り替えます。 Correct Spelling は自動修正を独立に設定します。 Smart Punctuation は引用符とダッシュの自動置換を切り替えます。 Roomy Text で本文の左右と上下に余白を設けます。 Proportional Font は現在の文字サイズのまま Helvetica と等幅書体を切り替えます。 Colored Text で本文の文字色を切り替えます。 Check Grammar で文法チェックの設定を切り替えます。 Text Replacement でユーザー辞書による置換の設定を切り替えます。 Smart Spacing で編集時の空白調整の設定を切り替えます。 Automatic Completion で自動補完の設定を切り替えます。 Color Caret でキャレットに色を設定します。 Warm Background で本文の背景に色を設定します。 Center Text は本文全体を中央に配置します。 Search While Typing で入力中の検索の設定を切り替えます。 Find で検索バーを開きます。
 
-`split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。Stack Panes で上下に並べ替えます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。 English Names は選択を保って一部の行名を英語に切り替えます。 Keep List Size はウィンドウのリサイズ時に一覧ペインの寸法を優先して保ちます。 Hide List と Read Pane Status は一覧ペインを折りたたみ、現在の状態を表示します。 Set Divider to 96 pt は分割の位置をポイントで指定します。
+`split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。Stack Panes で上下に並べ替えます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。 English Names は選択を保って一部の行名を英語に切り替えます。 Keep List Size はウィンドウのリサイズ時に一覧ペインの寸法を優先して保ちます。 Hide List と Read Pane Status は一覧ペインを折りたたみ、現在の状態を表示します。 Set Divider to 96 pt は分割の位置をポイントで指定します。 Read Divider Range は分割位置の可動範囲を現在のウィンドウ寸法で表示します。
 
 `tabbed_views` は一覧とノートをタブで切り替え、現在のタブを画面に示します。Long Tab Titles で表示中のタブを選び直さずに、タイトルを切り替えられます。 Tabs Below でタブを下部に移します。 Add Preview で既存の選択を保ったまま Preview タブを追加できます。 Close Preview で追加したタブを閉じます。 Shorten Tab Labels は長いタブ見出しの省略表示を許可します。 Compact Tabs でタブ見出しを小型表示に切り替えます。
 

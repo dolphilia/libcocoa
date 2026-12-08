@@ -10,13 +10,13 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | --- | --- |
 | [アプリケーション](../include/libcocoa/appkit/application.h)と[ウィンドウ](../include/libcocoa/appkit/window.h) | アプリの起動処理、起動完了と終了の通知、イベントループ、メインメニューの設定。ウィンドウの生成、表示、クローズとその通知、タイトル設定、コンテンツビューの取得。サイズの変更と計測は [windows.h](../include/libcocoa/windows.h) の不透明ハンドル API で行える。 |
 | [アプリとウィンドウの終了制御](../include/libcocoa/interface.h) | 保存・破棄・キャンセルを確認するシート、アプリ終了要求の決定・保留・応答。 |
-| [ビュー](../include/libcocoa/views.h)と[コントロール](../include/libcocoa/interface.h) | サブビューの配置・表示・不透明度、アクセシビリティ名と識別子、ボタンのタイトル・操作可否・ショートカット、コントロールのサイズ。 |
-| [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の指定、間隔の設定、配置する子ビューの順次追加。不透明ハンドルからは [`interface.h`](../include/libcocoa/interface.h) の `libcocoa_stack_create` で子ビューをまとめて配置できる。 |
-| [グリッドビュー](../include/libcocoa/grid_view.h) | 行と列を指定してビューを整列し、行間と列間を設定する。 |
-| [分割ビュー](../include/libcocoa/split_view.h) | 2ペインの左右・上下の切り替え、区切りのスタイルと位置の読み書き・復元。 |
+| [ビュー](../include/libcocoa/views.h)と[コントロール](../include/libcocoa/interface.h) | サブビューの配置・表示・不透明度、アクセシビリティ名と識別子、軸ごとの伸長と圧縮の優先度、ボタンのタイトル・画像・配色・ショートカット、コントロールのサイズ。 |
+| [スタックビュー](../include/libcocoa/appkit/stack_view.h) | 縦横の配置、項目の追加・削除・移動と順序の取得、項目ごとの間隔、内側余白、揃え方とベースライン、サイズや間隔の配分。 |
+| [グリッドビュー](../include/libcocoa/grid_view.h) | 行・列の追加・削除・移動、間隔・寸法・余白の指定、セル内容の差し替えと結合、列・行・セルごとの配置。 |
+| [分割ビュー](../include/libcocoa/split_view.h) | 2ペインの左右・上下の切り替えと折りたたみ状態の取得、区切りのスタイル・位置・可動範囲、位置の保存と復元。 |
 | [ウィンドウ](../include/libcocoa/windows.h)と[設定](../include/libcocoa/preferences.h) | ウィンドウの位置・寸法・比率・リサイズ刻み、対応ファイルと未保存状態、初期フォーカスと既定ボタン、タイトル・外観・影・背景色、UTF-8 の設定保存。 |
 | [タブ](../include/libcocoa/tab_view.h) | タブの追加・削除・改名、ストリップの位置、ページの切り替えと選択通知。 |
-| [スクロール](../include/libcocoa/scroll_view.h) | 文書座標での移動と表示範囲の取得、拡大縮小、スクロールバーのスタイル・自動非表示・余白、枠と背景の描画。 |
+| [スクロール](../include/libcocoa/scroll_view.h) | 文書の差し替え、文書座標での移動と表示範囲の取得、拡大縮小、表示枠と外寸の計測、余白・枠・背景・スクロールバー・跳ね返りの設定。 |
 | [ポップオーバー](../include/libcocoa/popover.h) | 基準ビューに付随する詳細の表示、表示に使う辺、閉じ方とアニメーションの指定。 |
 | [テーブルビュー](../include/libcocoa/table_view.h) | 1列の UTF-8 文字列一覧と行テキスト・総行数の取得、列見出しと並べ替え、行の高さ・間隔・背景・区切り線、指定行への移動と表示行範囲、複数行選択とハイライト、ダブルクリックの通知。 |
 | [テキスト欄](../include/libcocoa/appkit/text_field.h)と[コントロール](../include/libcocoa/appkit/control.h) | ラベルと編集欄の生成・配置、文字列値の読み書き、UTF-8 への変換。 |
@@ -25,7 +25,7 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | [スライダー](../include/libcocoa/slider.h)、[進捗表示](../include/libcocoa/progress_indicator.h)、[容量表示](../include/libcocoa/level_indicator.h) | スライダーの向き・範囲・目盛りと操作通知、進捗とスピナーのサイズ・表示、容量のしきい値・目盛り・配色。 |
 | [ステッパー](../include/libcocoa/stepper.h)と[セグメント](../include/libcocoa/segmented_control.h) | 数値の増減幅・回り込み・自動反復、セグメントの選択・一時アクション・有効化・ラベル・幅・ツールチップ。 |
 | [日時](../include/libcocoa/date_picker.h) | 日時の上下限、表示タイムゾーン・ロケール・暦、日付・時刻の表示項目、フィールドとカレンダーの切り替え、確定通知。 |
-| [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | チェック状態の読み書きと変更通知、sRGB RGBA の読み書きと色選択の通知、色見本での透明度調整の可否。 |
+| [チェックボックス](../include/libcocoa/interface.h)と[色見本](../include/libcocoa/color_well.h) | オン・オフ・混在の状態と変更通知、別々のタイトルと画像を持つトグルボタン、sRGB RGBA の読み書きと色選択の通知、色見本での透明度調整の可否。 |
 | [開くパネル](../include/libcocoa/appkit/open_panel.h)、[保存パネル](../include/libcocoa/appkit/save_panel.h)、[ファイル URL](../include/libcocoa/foundation/url.h) | 開始フォルダと初期ファイル名、[C の非同期シート](../include/libcocoa/panels.h)でのフォルダ選択と隠しファイル表示、選択した URL とキャンセル応答の取得、パスのコピー。 |
 | [ペーストボード](../include/libcocoa/pasteboard.h) | UTF-8 のプレーンテキストやファイル URL の一覧をコピーして読み戻す。項目、型、バイナリデータも扱える。 |
 | [ファイルのドロップ](../include/libcocoa/file_drop.h)と[画像ビュー](../include/libcocoa/image_view.h) | ファイル URL のドロップ通知、ローカル画像の拡大縮小・枠・配置、GIF の自動再生。 |
@@ -364,7 +364,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 297 | 必要なスクロール表示領域から枠の寸法を求める | 完了 | [第297サイクルの結果](#第297サイクルの結果)を参照。 |
 | 298 | 分割ビューのペインが折りたたまれているかを調べる | 完了 | [第298サイクルの結果](#第298サイクルの結果)を参照。 |
 | 299 | 分割位置をポイント単位で指定する | 完了 | [第299サイクルの結果](#第299サイクルの結果)を参照。 |
-| 300 | 分割位置の現在の可動範囲を取得する | 候補 | NSSplitView の minPossiblePositionOfDividerAtIndex: と maxPossiblePositionOfDividerAtIndex: で、リサイズ前後の範囲を確認する。 |
+| 300 | 分割位置の現在の可動範囲を取得する | 完了 | [第300サイクルの結果](#第300サイクルの結果)を参照。 |
+| 301 | 分割線をドラッグできる領域を広げる | 候補 | NSSplitViewDelegate の additionalEffectiveRectOfDividerAtIndex: で、枠を太くせずに操作領域を広げられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2457,3 +2458,11 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。GUI で左右のペインの分割位置を96 ptに設定し、C テストでは左右・上下とも同じ座標になることを実測した。ペインの寸法制約がある場合は AppKit が位置を調整する。範囲外の指定は拒否した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第300サイクルの結果
+
+`libcocoa_split_view_get_divider_range` · [AppKit](https://developer.apple.com/documentation/appkit/nssplitview/minpossiblepositionofdivider(at:)) · [利用例](../examples/split_details.c) · [テスト](../tests/split_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。分割位置の最小・最大を C から表示し、ウィンドウの拡大後に最大値が更新されたことを確認した。 旧版 macOS と Intel 実機は実行未確認。
+- 同じユニバーサルビルドの CTest 全48件を `/usr/bin/arch -x86_64` 経由でも実行し、Rosetta で全件が通過した。
