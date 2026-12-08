@@ -145,6 +145,13 @@ int main(void)
         CHECK(libcocoa_text_editor_set_automatic_completion(editor, false));
         CHECK(!flag((id)editor, automatic_completion));
     }
+    SEL colored_caret = sel_registerName("insertionPointColor");
+    CHECK(!libcocoa_text_editor_set_caret_color(NULL, &custom));
+    CHECK(libcocoa_text_editor_set_caret_color(editor, &custom));
+    CHECK(!libcocoa_text_editor_set_caret_color(editor, &invalid));
+    CHECK(get_object((id)editor, colored_caret));
+    CHECK(libcocoa_text_editor_set_caret_color(editor, NULL));
+    CHECK(get_object((id)editor, colored_caret) == get_object((id)objc_getClass("NSColor"), sel_registerName("textColor")));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
