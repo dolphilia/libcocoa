@@ -63,6 +63,19 @@ bool libcocoa_button_set_key_equivalent(libcocoa_ref button, const char *key, un
 /* Main thread. Sets a button's NSImage, which the button retains. Pass
  * NULL to clear it. Keeps its title, target and action. */
 bool libcocoa_button_set_image(libcocoa_ref button, libcocoa_ref image);
+typedef enum {
+    LIBCOCOA_BUTTON_IMAGE_NONE,
+    LIBCOCOA_BUTTON_IMAGE_ONLY,
+    LIBCOCOA_BUTTON_IMAGE_LEFT,
+    LIBCOCOA_BUTTON_IMAGE_RIGHT,
+    LIBCOCOA_BUTTON_IMAGE_BELOW,
+    LIBCOCOA_BUTTON_IMAGE_ABOVE,
+    LIBCOCOA_BUTTON_IMAGE_LEADING = 7,
+    LIBCOCOA_BUTTON_IMAGE_TRAILING,
+} libcocoa_button_image_position;
+/* Main thread, macOS 10.12+. Positions the image relative to the title.
+ * LEADING and TRAILING follow the writing direction. */
+bool libcocoa_button_set_image_position(libcocoa_ref button, libcocoa_button_image_position position);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

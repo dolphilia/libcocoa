@@ -92,6 +92,14 @@ int main(void)
     CHECK(get_text((id)passive, sel_registerName("image")) == blank_icon);
     CHECK(libcocoa_button_set_image(passive, NULL));
     CHECK(!get_text((id)passive, sel_registerName("image")));
+
+    NSUInteger (*get_style)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    SEL image_position = sel_registerName("imagePosition");
+    CHECK(!libcocoa_button_set_image_position(NULL, LIBCOCOA_BUTTON_IMAGE_ABOVE));
+    CHECK(libcocoa_button_set_image_position(passive, LIBCOCOA_BUTTON_IMAGE_ABOVE));
+    CHECK(get_style((id)passive, image_position) == 5);
+    CHECK(!libcocoa_button_set_image_position(passive, (libcocoa_button_image_position)6));
+    CHECK(get_style((id)passive, image_position) == 5);
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

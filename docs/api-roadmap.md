@@ -346,7 +346,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 279 | 余った領域をどのビューに割り当てるか設定する | 完了 | [第279サイクルの結果](#第279サイクルの結果)を参照。 |
 | 280 | 幅が狭いときに重要なラベルを優先する | 完了 | [第280サイクルの結果](#第280サイクルの結果)を参照。 |
 | 281 | 操作ボタンにアイコンを加える | 完了 | [第281サイクルの結果](#第281サイクルの結果)を参照。 |
-| 282 | ボタンのアイコンをタイトルの前後に移す | 候補 | NSButton.imagePosition で読み方向に応じた表示側を変更する。 |
+| 282 | ボタンのアイコンをタイトルの前後に移す | 完了 | [第282サイクルの結果](#第282サイクルの結果)を参照。 |
+| 283 | 重要な操作ボタンの枠を着色する | 候補 | NSButton.bezelColor で操作ボタンを着色し、既定色に戻す。 |
 
 ## 初回サイクルの結果
 
@@ -2313,3 +2314,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。フィルター操作のボタンにシステムアイコンを付け外しし、ボタンのタイトルとクリック動作が保たれることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第282サイクルの結果
+
+`libcocoa_button_set_image_position` · [AppKit](https://developer.apple.com/documentation/appkit/nsbutton/imageposition) · [利用例](../examples/button_options.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。アイコンをタイトルの先頭側と末尾側に切り替え、同じ画像とタイトルを保持した。 旧版 macOS と Intel 実機は実行未確認。

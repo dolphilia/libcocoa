@@ -336,3 +336,15 @@ bool libcocoa_label_set_font_size(libcocoa_ref label, double points)
     }
     return true;
 }
+
+bool libcocoa_button_set_image_position(libcocoa_ref button, libcocoa_button_image_position position)
+{
+    if (!is_button(button) || position < LIBCOCOA_BUTTON_IMAGE_NONE ||
+        position > LIBCOCOA_BUTTON_IMAGE_TRAILING || position == 6) {
+        return false;
+    }
+    /* The public options use their corresponding NSCellImagePosition values. */
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
+        (id)button, sel_registerName("setImagePosition:"), (NSUInteger)position);
+    return true;
+}
