@@ -27,6 +27,10 @@ bool libcocoa_date_picker_set_time_zone(libcocoa_ref picker, const char *name);
  * Pass NULL to restore AppKit's current locale. Absolute dates and limits
  * stay unchanged. */
 bool libcocoa_date_picker_set_locale(libcocoa_ref picker, const char *identifier);
+/* Applies a Core Foundation calendar identifier such as "japanese".
+ * Pass NULL to restore the system calendar. Unsupported identifiers leave
+ * the picker unchanged. Absolute dates and limits stay in place. */
+bool libcocoa_date_picker_set_calendar(libcocoa_ref picker, const char *identifier);
 
 typedef enum {
     LIBCOCOA_DATE_PICKER_DATE_AND_TIME,

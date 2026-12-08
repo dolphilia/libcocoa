@@ -116,6 +116,22 @@ bool libcocoa_date_picker_set_locale(libcocoa_ref picker, const char *identifier
     return true;
 }
 
+bool libcocoa_date_picker_set_calendar(libcocoa_ref picker, const char *identifier)
+{
+    if (!is_date_picker(picker)) return false;
+    CFCalendarRef calendar = NULL;
+    if (identifier) {
+        CFStringRef name = (CFStringRef)libcocoa_string_from_utf8(identifier);
+        if (!name) return false;
+        calendar = CFCalendarCreateWithIdentifier(NULL, name);
+        if (!calendar) return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)picker, sel_registerName("setCalendar:"), (id)calendar);
+    if (calendar) CFRelease(calendar);
+    ((void (*)(id, SEL))objc_msgSend)((id)picker, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
 bool libcocoa_date_picker_set_components(libcocoa_ref picker, libcocoa_date_picker_components components)
 {
     NSUInteger elements;

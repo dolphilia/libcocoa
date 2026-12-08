@@ -92,6 +92,20 @@ int main(void)
     CHECK(restored_locale == original_locale || ((BOOL (*)(id, SEL, id))objc_msgSend)(
         restored_locale, sel_registerName("isEqual:"), original_locale));
     CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
+    SEL get_calendar = sel_registerName("calendar");
+    id original_calendar = get_object((id)picker, get_calendar);
+    CHECK(!libcocoa_date_picker_set_calendar(NULL, "japanese"));
+    CHECK(libcocoa_date_picker_set_calendar(picker, "buddhist"));
+    CFCalendarRef calendar = (CFCalendarRef)get_object((id)picker, get_calendar);
+    CHECK(calendar && CFEqual(CFCalendarGetIdentifier(calendar), kCFBuddhistCalendar));
+    CHECK(!libcocoa_date_picker_set_calendar(picker, "libcocoa/invalid-calendar"));
+    CHECK(!libcocoa_date_picker_set_calendar(picker, "\xff"));
+    CHECK(calendar == (CFCalendarRef)get_object((id)picker, get_calendar));
+    CHECK(libcocoa_date_picker_set_calendar(picker, NULL));
+    id restored_calendar = get_object((id)picker, get_calendar);
+    CHECK(restored_calendar == original_calendar || ((BOOL (*)(id, SEL, id))objc_msgSend)(
+        restored_calendar, sel_registerName("isEqual:"), original_calendar));
+    CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
     CHECK(libcocoa_date_picker_set_date(picker, 10) && calls == 0);
     id native = (id)picker;
     id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));
