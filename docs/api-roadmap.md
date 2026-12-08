@@ -217,7 +217,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 150 | ファイル選択・保存シートに隠しファイルを表示する。対象は `NSSavePanel.showsHiddenFiles`。 | 完了 | [第150サイクルの結果](#第150サイクルの結果)を参照。 |
 | 151 | ファイルパネルでフォルダを選択できるようにする。対象は `NSOpenPanel.canChooseDirectories` と `canChooseFiles`。 | 完了 | [第151サイクルの結果](#第151サイクルの結果)を参照。 |
 | 152 | パス表示が空のときの案内を指定する。対象は `NSPathControl.placeholderString`。 | 完了 | [第152サイクルの結果](#第152サイクルの結果)を参照。 |
-| 153 | パスをポップアップ形式で表示する。対象は `NSPathControl.pathStyle`。 | 候補 | 現在の URL を保ったまま表示形式を切り替え、構成要素を選べることを確認する。 |
+| 153 | パスをポップアップ形式で表示する。対象は `NSPathControl.pathStyle`。 | 完了 | [第153サイクルの結果](#第153サイクルの結果)を参照。 |
+| 154 | マスク入力欄の案内文を切り替える。対象は `NSSecureTextField` の `placeholderString`。 | 候補 | 表示する案内を更新しても入力値のマスクと読み取りが維持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1280,3 +1281,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Path で URL を消すと案内が出る状態になり、チェックを戻すと構成要素の表示とクリックが復帰する。無効な UTF-8 が既存の案内を保持することも確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第153サイクルの結果
+
+`libcocoa_path_control_set_style` は同じファイル URL を階層表示とポップアップ表示の間で切り替える。既存の選択ハンドラーは保持する。 [AppKit のパス表示形式](https://developer.apple.com/documentation/appkit/nspathcontrol/pathstyle) · [利用例](../examples/path_components.c) · [テスト](../tests/path_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Path Menu でポップアップ形式に切り替え、URL と階層が維持されることを確認した。階層表示へ戻すとクリックした構成要素のパスが引き続き取得できる。 旧版 macOS と Intel 実機は実行未確認。

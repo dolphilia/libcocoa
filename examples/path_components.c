@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref label;
     libcocoa_ref file;
     libcocoa_ref show_path;
+    libcocoa_ref popup_path;
 } Example;
 
 static void show_component(void *context)
@@ -32,6 +33,13 @@ static void change_path(void *context)
     libcocoa_control_text(example->label, shown ? "Select a path component" : "");
 }
 
+static void change_style(void *context)
+{
+    Example *example = context;
+    libcocoa_path_control_set_style(example->control, libcocoa_checkbox_checked(example->popup_path) ?
+        LIBCOCOA_PATH_STYLE_POPUP : LIBCOCOA_PATH_STYLE_COMPONENTS);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -42,17 +50,19 @@ static void start(void *context)
     example->label = libcocoa_control_label("Select a path component");
     example->file = libcocoa_retain(file);
     example->show_path = libcocoa_control_checkbox("Show Path", true, change_path, example);
+    example->popup_path = libcocoa_control_checkbox("Path Menu", false, change_style, example);
     if (!file || !example->window || !example->label || !example->show_path ||
+        !example->popup_path ||
         !libcocoa_path_control_set_placeholder(example->control, "No path selected") ||
         !libcocoa_path_control_set_callback(example->control, show_component, example)) {
         fputs("Could not create the path controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {example->show_path, example->label};
-    libcocoa_ref header = libcocoa_stack_create(false, 8, controls, 2);
+    const libcocoa_ref controls[] = {example->show_path, example->popup_path, example->label};
+    libcocoa_ref header = libcocoa_stack_create(false, 8, controls, 3);
     libcocoa_window_layout(example->window, header, example->control, 12, 8);
     libcocoa_release(header);
-    libcocoa_window_minimum(example->window, 325, 100);
+    libcocoa_window_minimum(example->window, 390, 100);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -66,6 +76,7 @@ static void shutdown(void *context)
     libcocoa_release(example->label);
     libcocoa_release(example->file);
     libcocoa_release(example->show_path);
+    libcocoa_release(example->popup_path);
 }
 
 int main(int argc, char **argv)

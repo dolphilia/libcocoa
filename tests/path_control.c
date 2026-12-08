@@ -41,6 +41,14 @@ int main(void)
     CHECK(!get_object((id)control, get_placeholder) && !file_url(control));
     libcocoa_ref folder = libcocoa_url_from_path(libcocoa_string_from_utf8("/Applications"));
     CHECK(libcocoa_path_control_set_file(control, folder));
+    SEL style = sel_registerName("pathStyle");
+    NSUInteger (*get_style)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    CHECK(libcocoa_path_control_set_style(control, LIBCOCOA_PATH_STYLE_POPUP));
+    CHECK(get_style((id)control, style) == 2);
+    CHECK(!libcocoa_path_control_set_style(control, (libcocoa_path_style)99));
+    CHECK(get_style((id)control, style) == 2);
+    CHECK(libcocoa_path_control_set_style(control, LIBCOCOA_PATH_STYLE_COMPONENTS));
+    CHECK(get_style((id)control, style) == 0);
     CHECK(!libcocoa_path_control_set_file(control, web));
     CHECK(libcocoa_string_equal(libcocoa_url_path(file_url(control)), libcocoa_url_path(folder)));
     CHECK(!libcocoa_path_control_clicked_file(control));

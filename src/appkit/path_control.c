@@ -48,6 +48,18 @@ bool libcocoa_path_control_set_placeholder(libcocoa_ref control, const char *pla
     return true;
 }
 
+bool libcocoa_path_control_set_style(libcocoa_ref control, libcocoa_path_style style)
+{
+    if (!is_kind_of(control, "NSPathControl") ||
+        (style != LIBCOCOA_PATH_STYLE_COMPONENTS && style != LIBCOCOA_PATH_STYLE_POPUP)) {
+        return false;
+    }
+    enum { native_standard = 0, native_popup = 2 };
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)control, sel_registerName("setPathStyle:"),
+        style == LIBCOCOA_PATH_STYLE_POPUP ? native_popup : native_standard);
+    return true;
+}
+
 bool libcocoa_path_control_set_callback(libcocoa_ref control, libcocoa_callback callback, void *context)
 {
     return is_kind_of(control, "NSPathControl") && libcocoa_control_bind_action(control, callback, context);
