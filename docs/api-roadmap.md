@@ -312,7 +312,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 245 | テーブルに選択を必須にする | 完了 | [第245サイクルの結果](#第245サイクルの結果)を参照。 |
 | 246 | 縞模様を使わないテーブルの背景を着色 | 完了 | [第246サイクルの結果](#第246サイクルの結果)を参照。 |
 | 247 | ラベルの文字を選択できるようにする | 完了 | [第247サイクルの結果](#第247サイクルの結果)を参照。 |
-| 248 | 長い説明を複数行のラベルで表示 | 候補 | NSTextField.wrappingLabelWithString: と、狭い表示幅での折り返しを確認する。 |
+| 248 | 長い説明を複数行のラベルで表示 | 完了 | [第248サイクルの結果](#第248サイクルの結果)を参照。 |
+| 249 | 説明ラベルの最大行数を設定 | 候補 | NSTextField.maximumNumberOfLines の上限を指定し、ゼロで解除できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2040,3 +2041,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。参照番号ラベルの選択を有効にし、フィールドエディタで文字を選択してもラベルが編集不可であることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第248サイクルの結果
+
+`libcocoa_control_wrapping_label` · [AppKit](https://developer.apple.com/documentation/appkit/nstextfield/init(wrappinglabelwithstring:)) · [利用例](../examples/label_options.c) · [テスト](../tests/smoke.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。狭い幅のラベルで必要な高さが増えることを確認し、UTF-8 とオートリリースプール後の寿命を C で検証した。 旧版 macOS と Intel 実機は実行未確認。

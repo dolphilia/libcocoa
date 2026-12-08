@@ -7,6 +7,7 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref label;
+    libcocoa_ref explanation;
     libcocoa_ref selectable;
 } Example;
 
@@ -19,10 +20,12 @@ static void set_selectable(void *context)
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 355, 150, "Label Options");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 365, 155, "Label Options");
     example->label = libcocoa_control_label("Reference: AX-4812");
+    example->explanation = libcocoa_control_wrapping_label(
+        "Keep this reference number so support can look up the details of your request after the window closes.");
     example->selectable = libcocoa_control_checkbox("Selectable Reference", false, set_selectable, example);
-    if (!example->window || !example->label || !example->selectable) {
+    if (!example->explanation || !example->window || !example->label || !example->selectable) {
         fputs("Could not create the label window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -30,7 +33,7 @@ static void start(void *context)
     libcocoa_ref options = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
     const libcocoa_ref header_items[] = {options, example->label};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
-    libcocoa_window_layout(example->window, header, NULL, 12, 8);
+    libcocoa_window_layout(example->window, header, example->explanation, 12, 8);
     libcocoa_release(header);
     libcocoa_release(options);
     libcocoa_window_center(example->window);
@@ -42,6 +45,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->window);
     libcocoa_release(example->label);
+    libcocoa_release(example->explanation);
     libcocoa_release(example->selectable);
 }
 

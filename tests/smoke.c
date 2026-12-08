@@ -85,6 +85,17 @@ int main(void) {
     CHECK(libcocoa_label_set_selectable(label, false));
     CHECK(!label_flag((id)label, selectable));
     libcocoa_release(label);
+    CHECK(!libcocoa_control_wrapping_label(NULL));
+    CHECK(!libcocoa_control_wrapping_label("\xff"));
+    if (class_getClassMethod(objc_getClass("NSTextField"), sel_registerName("wrappingLabelWithString:"))) {
+        libcocoa_ref temporary = libcocoa_pool_create();
+        libcocoa_ref wrapping = libcocoa_control_wrapping_label("Long explanatory label");
+        libcocoa_pool_drain(temporary);
+        CHECK(wrapping && !label_flag((id)wrapping, editable));
+        CHECK(libcocoa_string_equal((libcocoa_ref)NSControl_stringValue((id)wrapping),
+            libcocoa_string_from_utf8("Long explanatory label")));
+        libcocoa_release(wrapping);
+    }
     ObjC_release(window);
     ObjC_release(target);
     NSApplication_setMainMenu(app, nil);

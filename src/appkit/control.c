@@ -140,3 +140,18 @@ bool libcocoa_label_set_selectable(libcocoa_ref label, bool selectable)
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)label, sel_registerName("setSelectable:"), selectable);
     return true;
 }
+
+libcocoa_ref libcocoa_control_wrapping_label(const char *value)
+{
+    Class field = objc_getClass("NSTextField");
+    SEL create = sel_registerName("wrappingLabelWithString:");
+    if (!value || !class_getClassMethod(field, create)) {
+        return NULL;
+    }
+    libcocoa_ref text = libcocoa_string_from_utf8(value);
+    if (!text) {
+        return NULL;
+    }
+    id label = ((id (*)(Class, SEL, id))objc_msgSend)(field, create, (id)text);
+    return libcocoa_retain((libcocoa_ref)label);
+}

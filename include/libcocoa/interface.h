@@ -113,6 +113,10 @@ bool libcocoa_window_confirm_save(libcocoa_ref window, const char *title, const 
  * NSTextField label. The text remains noneditable. */
 bool libcocoa_label_set_selectable(libcocoa_ref label, bool selectable);
 
+/* Main thread, macOS 10.12+. Creates an owned, noneditable label that
+ * wraps at the width provided by its layout. Copies the UTF-8 text. */
+libcocoa_ref libcocoa_control_wrapping_label(const char *value);
+
 #ifdef __cplusplus
 }
 #endif
