@@ -108,6 +108,13 @@ bool libcocoa_grid_move_column(libcocoa_ref grid, size_t from, size_t to);
  * and the range must not intersect another merged cell. */
 bool libcocoa_grid_merge_row_cells(libcocoa_ref grid, size_t row, size_t column, size_t count);
 
+
+/* Main thread, macOS 10.12+. Sets the grid-wide fallback on both axes.
+ * Pass an explicit placement from LEADING through FILL for each axis.
+ * Existing row, column and cell overrides continue to take precedence. */
+bool libcocoa_grid_set_placement(libcocoa_ref grid, libcocoa_grid_placement horizontal,
+                                libcocoa_grid_placement vertical);
+
 #ifdef __cplusplus
 }
 #endif

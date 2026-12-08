@@ -364,3 +364,17 @@ bool libcocoa_grid_merge_row_cells(libcocoa_ref grid, size_t row, size_t column,
     ((void (*)(id, SEL, struct grid_range))objc_msgSend)(item, sel_registerName("mergeCellsInRange:"), range);
     return true;
 }
+
+bool libcocoa_grid_set_placement(libcocoa_ref grid, libcocoa_grid_placement horizontal,
+                                libcocoa_grid_placement vertical)
+{
+    if (!is_grid(grid) || horizontal == LIBCOCOA_GRID_PLACEMENT_INHERITED ||
+        vertical == LIBCOCOA_GRID_PLACEMENT_INHERITED ||
+        !valid_placement(horizontal) || !valid_placement(vertical)) {
+        return false;
+    }
+    void (*set)(id, SEL, NSInteger) = (void (*)(id, SEL, NSInteger))objc_msgSend;
+    set((id)grid, sel_registerName("setXPlacement:"), (NSInteger)horizontal);
+    set((id)grid, sel_registerName("setYPlacement:"), (NSInteger)vertical);
+    return true;
+}

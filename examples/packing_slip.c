@@ -16,6 +16,7 @@ typedef struct {
     libcocoa_ref shipping_first;
     libcocoa_ref add_code;
     libcocoa_ref code_last;
+    libcocoa_ref center_values;
     bool code_visible;
     bool shipping_visible;
 } Example;
@@ -136,10 +137,18 @@ static libcocoa_ref create_summary(void)
     return summary;
 }
 
+static void change_value_alignment(void *context)
+{
+    Example *example = context;
+    libcocoa_grid_placement mode = libcocoa_checkbox_checked(example->center_values)
+        ? LIBCOCOA_GRID_PLACEMENT_CENTER : LIBCOCOA_GRID_PLACEMENT_LEADING;
+    libcocoa_grid_set_placement(example->grid, mode, LIBCOCOA_GRID_PLACEMENT_TRAILING);
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 430, 345, "Packing Slip");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 515, 345, "Packing Slip");
     example->north = libcocoa_control_label("North Dock");
     example->south = libcocoa_control_label("South Dock");
     example->alternate = libcocoa_control_checkbox("Use Alternate Station", false, change_station, example);
@@ -148,6 +157,7 @@ static void start(void *context)
     example->shipping_first = libcocoa_control_checkbox("Shipping First", false, move_shipping_row, example);
     example->add_code = libcocoa_control_checkbox("Show Item Code", false, toggle_code_column, example);
     example->code_last = libcocoa_control_checkbox("Code After Item", false, move_code_column, example);
+    example->center_values = libcocoa_control_checkbox("Center Values", false, change_value_alignment, example);
     const libcocoa_ref cells[] = {
         libcocoa_control_label("Item"), libcocoa_control_label("Replacement filter kit"),
         libcocoa_control_label("Quantity"), libcocoa_control_label("12"),
@@ -157,13 +167,14 @@ static void start(void *context)
     libcocoa_grid_column_set_width(example->grid, 1, 180);
     libcocoa_ref summary = create_summary();
     if (!example->window || !example->grid || !example->south || !example->alternate || !example->align_quantity ||
-        !example->add_shipping || !example->shipping_first || !example->add_code || !example->code_last || !summary) {
+        !example->add_shipping || !example->shipping_first || !example->add_code || !example->code_last || !example->center_values || !summary) {
         fputs("Could not create the packing slip.\n", stderr);
         exit(EXIT_FAILURE);
     }
 
-    const libcocoa_ref choices[] = {example->alternate, example->align_quantity};
-    libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 2);
+    libcocoa_grid_column_set_placement(example->grid, 0, LIBCOCOA_GRID_PLACEMENT_LEADING);
+    const libcocoa_ref choices[] = {example->alternate, example->align_quantity, example->center_values};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
     const libcocoa_ref shipping_choices[] = {example->add_shipping, example->shipping_first};
     libcocoa_ref shipping_options = libcocoa_stack_create(false, 8, shipping_choices, 2);
     const libcocoa_ref code_choices[] = {example->add_code, example->code_last};
@@ -196,6 +207,7 @@ static void shutdown(void *context)
     libcocoa_release(example->shipping_first);
     libcocoa_release(example->add_code);
     libcocoa_release(example->code_last);
+    libcocoa_release(example->center_values);
 }
 
 int main(void)

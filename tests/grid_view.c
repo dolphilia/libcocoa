@@ -196,6 +196,13 @@ int main(void)
     CHECK(cell_at((id)grid, cell_selector, 1, 0) == title_cell);
     CHECK(content_view(title_cell, content) == (id)label);
     CHECK(!libcocoa_grid_merge_row_cells(grid, 0, 1, 2));
+
+    CHECK(!libcocoa_grid_set_placement(grid, LIBCOCOA_GRID_PLACEMENT_INHERITED, LIBCOCOA_GRID_PLACEMENT_FILL));
+    CHECK(!libcocoa_grid_set_placement(grid, LIBCOCOA_GRID_PLACEMENT_FILL, (libcocoa_grid_placement)99));
+    CHECK(libcocoa_grid_set_placement(grid, LIBCOCOA_GRID_PLACEMENT_CENTER, LIBCOCOA_GRID_PLACEMENT_FILL));
+    CHECK(placement((id)grid, sel_registerName("xPlacement")) == LIBCOCOA_GRID_PLACEMENT_CENTER);
+    CHECK(placement((id)grid, sel_registerName("yPlacement")) == LIBCOCOA_GRID_PLACEMENT_FILL);
+    CHECK(placement(column, sel_registerName("xPlacement")) == LIBCOCOA_GRID_PLACEMENT_TRAILING);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
