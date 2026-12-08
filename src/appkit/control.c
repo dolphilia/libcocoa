@@ -4,6 +4,7 @@
 #include "control_action.h"
 #include "color_internal.h"
 #include "text_alignment.h"
+#include "text_font.h"
 
 #include <limits.h>
 #include <math.h>
@@ -291,5 +292,31 @@ bool libcocoa_label_set_alignment(libcocoa_ref label, libcocoa_label_alignment a
     }
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)label, sel_registerName("setAlignment:"),
         text_alignment_to_native(alignment));
+    return true;
+}
+
+static id label_font(libcocoa_ref label)
+{
+    return is_label(label)
+        ? ((id (*)(id, SEL))objc_msgSend)((id)label, sel_registerName("font"))
+        : nil;
+}
+
+double libcocoa_label_font_size(libcocoa_ref label)
+{
+    id font = label_font(label);
+    return font ? text_font_point_size(font) : NAN;
+}
+
+bool libcocoa_label_set_font_size(libcocoa_ref label, double points)
+{
+    id font = label_font(label);
+    id resized = text_font_at_size(font, points);
+    if (!resized) {
+        return false;
+    }
+    if (resized != font) {
+        ((void (*)(id, SEL, id))objc_msgSend)((id)label, sel_registerName("setFont:"), resized);
+    }
     return true;
 }

@@ -1,5 +1,6 @@
 #include "libcocoa/text_editor.h"
 #include "text_alignment.h"
+#include "text_font.h"
 #include "text_range.h"
 #include "color_internal.h"
 #include "libcocoa/common/types.h"
@@ -294,28 +295,17 @@ static id editor_font(libcocoa_ref editor)
         ? ((id (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("font")) : nil;
 }
 
-static CGFloat font_point_size(id font)
-{
-    return ((CGFloat (*)(id, SEL))objc_msgSend)(font, sel_registerName("pointSize"));
-}
-
 double libcocoa_text_editor_font_size(libcocoa_ref editor)
 {
     id font = editor_font(editor);
-    return font ? font_point_size(font) : NAN;
+    return font ? text_font_point_size(font) : NAN;
 }
 
 bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points)
 {
     id font = editor_font(editor);
-    if (!font || !isfinite(points) || points <= 0) {
-        return false;
-    }
-    id manager = ((id (*)(Class, SEL))objc_msgSend)(
-        objc_getClass("NSFontManager"), sel_registerName("sharedFontManager"));
-    id resized = ((id (*)(id, SEL, id, CGFloat))objc_msgSend)(
-        manager, sel_registerName("convertFont:toSize:"), font, points);
-    if (!resized || font_point_size(resized) != points) {
+    id resized = text_font_at_size(font, points);
+    if (!resized) {
         return false;
     }
     if (resized != font) {
@@ -332,7 +322,7 @@ bool libcocoa_text_editor_set_font_name(libcocoa_ref editor, const char *name)
     }
 
     Class font_class = objc_getClass("NSFont");
-    CGFloat points = font_point_size(current);
+    CGFloat points = text_font_point_size(current);
     id font;
     if (name) {
         libcocoa_ref native_name = libcocoa_string_from_utf8(name);
@@ -345,7 +335,7 @@ bool libcocoa_text_editor_set_font_name(libcocoa_ref editor, const char *name)
         font = ((id (*)(Class, SEL, CGFloat))objc_msgSend)(
             font_class, sel_registerName("userFixedPitchFontOfSize:"), points);
     }
-    if (!font || font_point_size(font) != points) {
+    if (!font || text_font_point_size(font) != points) {
         return false;
     }
     ((void (*)(id, SEL, id))objc_msgSend)((id)editor, sel_registerName("setFont:"), font);

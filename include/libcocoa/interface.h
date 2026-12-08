@@ -183,6 +183,11 @@ typedef enum {
  * Sets the alignment of its rows without changing its wrapping mode. */
 bool libcocoa_label_set_alignment(libcocoa_ref label, libcocoa_label_alignment alignment);
 
+/* Main thread. Reads the label's current point size, or NaN if unavailable.
+ * Resizing preserves the font's traits and requires finite positive points. */
+double libcocoa_label_font_size(libcocoa_ref label);
+bool libcocoa_label_set_font_size(libcocoa_ref label, double points);
+
 #ifdef __cplusplus
 }
 #endif
