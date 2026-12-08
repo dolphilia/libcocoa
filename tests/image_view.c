@@ -121,6 +121,19 @@ int main(void)
         libcocoa_release(star);
         CHECK(get_flag(current_image(thumbnail), sel_registerName("isValid")));
     }
+    const libcocoa_rgba gold = {0.90, 0.58, 0.12, 1};
+    const libcocoa_rgba invalid_tint = {3, 0, 0, 1};
+    id (*get_tint)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL tint = sel_registerName("contentTintColor");
+    CHECK(!libcocoa_image_view_set_tint_color(NULL, &gold));
+    if (class_getInstanceMethod(objc_getClass("NSImageView"), tint)) {
+        CHECK(libcocoa_image_view_set_tint_color(thumbnail, &gold));
+        id color = get_tint((id)thumbnail, tint);
+        CHECK(color && !libcocoa_image_view_set_tint_color(thumbnail, &invalid_tint));
+        CHECK(get_tint((id)thumbnail, tint) == color);
+        CHECK(libcocoa_image_view_set_tint_color(thumbnail, NULL));
+        CHECK(!get_tint((id)thumbnail, tint));
+    }
     libcocoa_release(thumbnail);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

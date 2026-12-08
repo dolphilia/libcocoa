@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_IMAGE_VIEW_H
 #define LIBCOCOA_IMAGE_VIEW_H
 
-#include "native.h"
+#include "color_well.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -68,6 +68,10 @@ bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url);
  * symbol name and an optional accessibility description. Returns NULL for
  * an unknown symbol, invalid UTF-8 or unavailability. Release with libcocoa_release. */
 libcocoa_ref libcocoa_image_create_system_symbol(const char *name, const char *accessibility_description);
+
+/* Main thread, macOS 10.14+. Sets the sRGB RGBA tint used for template
+ * images. Pass NULL to use the system tint. */
+bool libcocoa_image_view_set_tint_color(libcocoa_ref view, const libcocoa_rgba *color);
 
 #ifdef __cplusplus
 }

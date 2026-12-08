@@ -1,5 +1,6 @@
 #include "libcocoa/image_view.h"
 #include "libcocoa/common/types.h"
+#include "color_internal.h"
 
 enum {
     ImageScaleProportionallyDown = 0,
@@ -122,4 +123,18 @@ libcocoa_ref libcocoa_image_create_system_symbol(const char *name, const char *a
     }
     id image = ((id (*)(Class, SEL, id, id))objc_msgSend)(cls, make, (id)symbol, (id)label);
     return libcocoa_retain((libcocoa_ref)image);
+}
+
+bool libcocoa_image_view_set_tint_color(libcocoa_ref view, const libcocoa_rgba *color)
+{
+    SEL set = sel_registerName("setContentTintColor:");
+    if (!is_kind_of(view, "NSImageView") || !class_getInstanceMethod(object_getClass((id)view), set)) {
+        return false;
+    }
+    id native = color ? libcocoa_color_make_srgb(*color) : nil;
+    if (color && !native) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)view, set, native);
+    return true;
 }
