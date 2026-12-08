@@ -178,6 +178,17 @@ int main(void) {
     CHECK(libcocoa_array_count((libcocoa_ref)arranged) == 3);
     CHECK(libcocoa_array_at((libcocoa_ref)arranged, 1) == pickup);
     CHECK(libcocoa_array_at((libcocoa_ref)arranged, 2) == (libcocoa_ref)second);
+
+    CHECK(!libcocoa_stack_remove_view(arranged_stack, (libcocoa_ref)content));
+    libcocoa_retain(pickup);
+    CHECK(libcocoa_stack_remove_view(arranged_stack, pickup));
+    CHECK(!libcocoa_view_parent(pickup));
+    CHECK(!libcocoa_stack_remove_view(arranged_stack, pickup));
+    arranged = ((id (*)(id, SEL))objc_msgSend)(stack, ObjC_selRegisterName("arrangedSubviews"));
+    CHECK(libcocoa_array_count((libcocoa_ref)arranged) == 2);
+    CHECK(libcocoa_array_at((libcocoa_ref)arranged, 1) == (libcocoa_ref)second);
+    CHECK(libcocoa_stack_insert_view(arranged_stack, pickup, 2));
+    libcocoa_release(pickup);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

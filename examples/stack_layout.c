@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref center;
     libcocoa_ref heading_last;
     libcocoa_ref insert_pickup;
+    libcocoa_ref pickup_row;
     bool pickup_visible;
 } Example;
 
@@ -37,18 +38,18 @@ static void move_heading(void *context)
     libcocoa_stack_move_view(example->stack, example->heading, index);
 }
 
-static void add_pickup(void *context)
+static void toggle_pickup(void *context)
 {
     Example *example = context;
-    if (example->pickup_visible) {
-        return;
+    bool showing = libcocoa_checkbox_checked(example->insert_pickup);
+    bool changed = showing
+        ? libcocoa_stack_insert_view(example->stack, example->pickup_row, 1)
+        : libcocoa_stack_remove_view(example->stack, example->pickup_row);
+    if (changed) {
+        example->pickup_visible = showing;
+    } else {
+        libcocoa_checkbox_set_checked(example->insert_pickup, example->pickup_visible);
     }
-    libcocoa_ref row = libcocoa_control_label("Pickup window: 2–4 PM");
-    if (libcocoa_stack_insert_view(example->stack, row, 1)) {
-        example->pickup_visible = true;
-        libcocoa_control_set_enabled(example->insert_pickup, false);
-    }
-    libcocoa_release(row);
 }
 
 static void start(void *context)
@@ -61,9 +62,10 @@ static void start(void *context)
     example->gap = libcocoa_control_checkbox("Space After Heading", false, change_gap, example);
     example->center = libcocoa_control_checkbox("Center Rows", false, change_alignment, example);
     example->heading_last = libcocoa_control_checkbox("Heading Last", false, move_heading, example);
-    example->insert_pickup = libcocoa_control_button("Add Pickup Window", add_pickup, example);
+    example->insert_pickup = libcocoa_control_checkbox("Show Pickup Window", false, toggle_pickup, example);
+    example->pickup_row = libcocoa_control_label("Pickup window: 2–4 PM");
     if (!example->window || !example->heading || !detail || !footer || !example->gap || !example->center ||
-        !example->heading_last || !example->insert_pickup) {
+        !example->heading_last || !example->insert_pickup || !example->pickup_row) {
         fputs("Could not create the stack layout window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -93,6 +95,7 @@ static void shutdown(void *context)
     libcocoa_release(example->center);
     libcocoa_release(example->heading_last);
     libcocoa_release(example->insert_pickup);
+    libcocoa_release(example->pickup_row);
 }
 
 int main(void)

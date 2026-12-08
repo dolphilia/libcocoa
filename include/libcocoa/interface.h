@@ -107,6 +107,9 @@ bool libcocoa_stack_move_view(libcocoa_ref stack, libcocoa_ref view, size_t inde
  * zero-based index. Pass the current item count to append. Invalid input leaves
  * both the stack and view untouched. */
 bool libcocoa_stack_insert_view(libcocoa_ref stack, libcocoa_ref view, size_t index);
+/* Main thread, macOS 10.11+. Removes an arranged view from the stack's
+ * layout and view hierarchy. Keep an owned reference if it will be reused. */
+bool libcocoa_stack_remove_view(libcocoa_ref stack, libcocoa_ref view);
 void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
 void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
                             double margin, double spacing);

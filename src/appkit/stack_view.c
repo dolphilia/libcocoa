@@ -131,3 +131,19 @@ bool libcocoa_stack_insert_view(libcocoa_ref stack, libcocoa_ref view, size_t in
     stack_insert_arranged_view(stack, view, index);
     return true;
 }
+
+bool libcocoa_stack_remove_view(libcocoa_ref stack, libcocoa_ref view)
+{
+    id arranged = stack_arranged_views(stack);
+    if (!view || !arranged ||
+        arranged_view_index(arranged, view) >= libcocoa_array_count((libcocoa_ref)arranged)) {
+        return false;
+    }
+    libcocoa_retain(view);
+    ((void (*)(id, SEL, id))objc_msgSend)((id)stack, sel_registerName("removeArrangedSubview:"), (id)view);
+    if (libcocoa_view_parent(view) == stack) {
+        libcocoa_view_detach(view);
+    }
+    libcocoa_release(view);
+    return true;
+}
