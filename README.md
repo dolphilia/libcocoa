@@ -244,7 +244,7 @@ libcocoa/
 
 `image_preview` は指定したローカル画像を表示します。Fit はアスペクト比を保って表示枠に収め、Actual Size は画像本来のポイント寸法で表示します。画像の右クリックメニューでは現在の表示方法が無効になり、別の表示方法を選べます。Descriptive Menu でメニューの項目名を詳しくします。Photo Frame は画像の枠を切り替え、Align Top Left は画像を左上に寄せます。Animate GIF で GIF の自動再生を切り替えます。タイトルバーからパスを参照でき、Show in Finder でファイルを Finder で選択できます。 Show Thumbnail は読み込み済みの画像をコピーして別の小さいプレビューに表示します。 Shrink Only は小さい画像を等倍で表示し、枠からはみ出す画像だけを縦横比を保って縮小します。 Stretch は幅と高さを独立して伸縮し、画像を表示枠全体に広げます。
 
-`image_zoom` はスクロール領域内の画像を Zoom In で最大4倍まで拡大し、Reset Zoom で元の倍率に戻します。Lock 4:3 Window は手動リサイズ時の比率を固定します。Limit Window Size を選ぶと、Enlarge Window で拡大する際もコンテンツ寸法が640×480ポイント以内に収まります。 16 pt Resize Steps は手動リサイズの刻みを16ポイントに設定します。 Zoom Near Left は表示中の左寄りの点を基準に拡大します。
+`image_zoom` はスクロール領域内の画像を Zoom In で最大4倍まで拡大し、Reset Zoom で元の倍率に戻します。Lock 4:3 Window は手動リサイズ時の比率を固定します。Limit Window Size を選ぶと、Enlarge Window で拡大する際もコンテンツ寸法が640×480ポイント以内に収まります。 16 pt Resize Steps は手動リサイズの刻みを16ポイントに設定します。 Zoom Near Left は表示中の左寄りの点を基準に拡大します。 Fit Center は文書中央の領域が収まる倍率へ変更します。
 
 `recent_preview` は開いた画像をアプリの履歴に登録します。引数なしで起動すると、履歴から画像を選んで Reopen で開けます。ローカルでビルドした未署名のアプリを Rosetta で検証する場合は、`codesign --force --sign - build/examples/recent_preview.app` でアドホック署名してから起動できます。
 

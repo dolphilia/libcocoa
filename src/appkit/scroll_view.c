@@ -241,3 +241,33 @@ bool libcocoa_scroll_view_set_magnification_at(libcocoa_ref scroll, double facto
     ((void (*)(id, SEL, CGFloat, CGPoint))objc_msgSend)((id)scroll, set, factor, point);
     return true;
 }
+
+bool libcocoa_scroll_view_magnify_to_fit(libcocoa_ref scroll, double x, double y, double width, double height)
+{
+    SEL set = sel_registerName("magnifyToFitRect:");
+    if (!isfinite(x) || !isfinite(y) || !isfinite(width) || !isfinite(height) ||
+        width <= 0 || height <= 0 || !isfinite(x + width) || !isfinite(y + height) ||
+        !supports_magnification(scroll) || !class_getInstanceMethod(object_getClass((id)scroll), set)) {
+        return false;
+    }
+    id (*get_view)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id document = get_view((id)scroll, sel_registerName("documentView"));
+    if (!document) {
+        return false;
+    }
+    id clip = get_view((id)scroll, sel_registerName("contentView"));
+    SEL convert = sel_registerName("convertRect:fromView:");
+#if defined(__x86_64__)
+    CGRect rect = ((CGRect (*)(id, SEL, CGRect, id))objc_msgSend_stret)(
+        clip, convert, CGRectMake(x, y, width, height), document);
+#else
+    CGRect rect = ((CGRect (*)(id, SEL, CGRect, id))objc_msgSend)(
+        clip, convert, CGRectMake(x, y, width, height), document);
+#endif
+    if (!isfinite(CGRectGetMaxX(rect)) || !isfinite(CGRectGetMaxY(rect)) ||
+        !isfinite(rect.origin.x) || !isfinite(rect.origin.y) || rect.size.width <= 0 || rect.size.height <= 0) {
+        return false;
+    }
+    ((void (*)(id, SEL, CGRect))objc_msgSend)((id)scroll, set, rect);
+    return true;
+}

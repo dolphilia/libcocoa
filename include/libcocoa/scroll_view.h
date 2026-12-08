@@ -78,6 +78,10 @@ bool libcocoa_scroll_view_set_page_overlap(libcocoa_ref scroll, double horizonta
  * anchored to a finite document point. AppKit constrains scrolling near edges. */
 bool libcocoa_scroll_view_set_magnification_at(libcocoa_ref scroll, double factor, double x, double y);
 
+/* Main thread, macOS 10.8+. Centers and fits a finite document rectangle
+ * with positive dimensions, within the current magnification limits. */
+bool libcocoa_scroll_view_magnify_to_fit(libcocoa_ref scroll, double x, double y, double width, double height);
+
 #ifdef __cplusplus
 }
 #endif

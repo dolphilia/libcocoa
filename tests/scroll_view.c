@@ -159,6 +159,13 @@ int main(void)
     CHECK(libcocoa_scroll_view_magnification(scroll) == 2);
     CHECK(fabs(CGRectGetMinX(visible_rect(scroll)) - 240) <= 1);
     CHECK(fabs(CGRectGetMinY(visible_rect(scroll)) - 210) <= 1);
+    CHECK(libcocoa_scroll_view_set_magnification(scroll, 1));
+    CHECK(!libcocoa_scroll_view_magnify_to_fit(scroll, 1, 1, 0, 100));
+    CHECK(!libcocoa_scroll_view_magnify_to_fit(scroll, NAN, 1, 100, 100));
+    CHECK(libcocoa_scroll_view_magnify_to_fit(scroll, 360, 360, 80, 80));
+    CHECK(libcocoa_scroll_view_magnification(scroll) > 1);
+    CHECK(fabs(CGRectGetMidX(visible_rect(scroll)) - 400) <= 1);
+    CHECK(fabs(CGRectGetMidY(visible_rect(scroll)) - 400) <= 1);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
