@@ -198,3 +198,16 @@ bool libcocoa_grid_cell_set_view(libcocoa_ref grid, size_t row, size_t column, l
     libcocoa_release(previous);
     return true;
 }
+
+bool libcocoa_grid_cell_set_placement(libcocoa_ref grid, size_t row, size_t column,
+                                      libcocoa_grid_placement horizontal, libcocoa_grid_placement vertical)
+{
+    id cell = grid_cell(grid, row, column);
+    if (!cell || !valid_placement(horizontal) || !valid_placement(vertical)) {
+        return false;
+    }
+    void (*set)(id, SEL, NSInteger) = (void (*)(id, SEL, NSInteger))objc_msgSend;
+    set(cell, sel_registerName("setXPlacement:"), (NSInteger)horizontal);
+    set(cell, sel_registerName("setYPlacement:"), (NSInteger)vertical);
+    return true;
+}

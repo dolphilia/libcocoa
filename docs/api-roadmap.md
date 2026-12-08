@@ -333,7 +333,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 266 | スタック内の項目を等しい高さにする | 完了 | [第266サイクルの結果](#第266サイクルの結果)を参照。 |
 | 267 | 横に並ぶ大きさの異なる文字のベースラインを揃える | 完了 | [第267サイクルの結果](#第267サイクルの結果)を参照。 |
 | 268 | グリッドフォームのセルを差し替える | 完了 | [第268サイクルの結果](#第268サイクルの結果)を参照。 |
-| 269 | グリッドの一つのセルだけ配置を変える | 候補 | NSGridCell.xPlacement と yPlacement で個別セルの配置を上書きし、行と列の既定値を保つ。 |
+| 269 | グリッドの一つのセルだけ配置を変える | 完了 | [第269サイクルの結果](#第269サイクルの結果)を参照。 |
+| 270 | 表示中のグリッドに行を挿入する | 候補 | NSGridView.insertRowAtIndex:withViews: で梱包票の途中に行を挿入し、既存セルと行設定を保持する。 |
 
 ## 初回サイクルの結果
 
@@ -2209,3 +2210,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。梱包票の作業場所を別のビューへ差し替え、同じセルに元のビューを戻した。ほかのセルの内容、行間、列間を保持した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第269サイクルの結果
+
+`libcocoa_grid_cell_set_placement` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridcell) · [利用例](../examples/packing_slip.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。数量のセルだけを列の末尾に移し、同じ列にある品目名の位置を維持した。解除すると数量のセルも列の配置に戻った。 旧版 macOS と Intel 実機は実行未確認。

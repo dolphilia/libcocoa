@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref north;
     libcocoa_ref south;
     libcocoa_ref alternate;
+    libcocoa_ref align_quantity;
 } Example;
 
 static void change_station(void *context)
@@ -20,6 +21,14 @@ static void change_station(void *context)
     libcocoa_grid_cell_set_view(example->grid, 2, 1, station);
 }
 
+static void change_quantity_alignment(void *context)
+{
+    Example *example = context;
+    libcocoa_grid_placement horizontal = libcocoa_checkbox_checked(example->align_quantity)
+        ? LIBCOCOA_GRID_PLACEMENT_TRAILING : LIBCOCOA_GRID_PLACEMENT_INHERITED;
+    libcocoa_grid_cell_set_placement(example->grid, 1, 1, horizontal, LIBCOCOA_GRID_PLACEMENT_INHERITED);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -27,21 +36,26 @@ static void start(void *context)
     example->north = libcocoa_control_label("North Dock");
     example->south = libcocoa_control_label("South Dock");
     example->alternate = libcocoa_control_checkbox("Use Alternate Station", false, change_station, example);
+    example->align_quantity = libcocoa_control_checkbox("Align Quantity to End", false, change_quantity_alignment, example);
     const libcocoa_ref cells[] = {
         libcocoa_control_label("Item"), libcocoa_control_label("Replacement filter kit"),
         libcocoa_control_label("Quantity"), libcocoa_control_label("12"),
         libcocoa_control_label("Station"), example->north,
     };
     example->grid = libcocoa_grid_create(3, 2, cells, 10, 16);
-    if (!example->window || !example->grid || !example->south || !example->alternate) {
+    libcocoa_grid_column_set_width(example->grid, 1, 180);
+    if (!example->window || !example->grid || !example->south || !example->alternate || !example->align_quantity) {
         fputs("Could not create the packing slip.\n", stderr);
         exit(EXIT_FAILURE);
     }
 
-    const libcocoa_ref rows[] = {example->alternate, example->grid};
+    const libcocoa_ref choices[] = {example->alternate, example->align_quantity};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 2);
+    const libcocoa_ref rows[] = {options, example->grid};
     libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 2);
     libcocoa_window_layout(example->window, body, NULL, 20, 0);
     libcocoa_release(body);
+    libcocoa_release(options);
     for (size_t i = 0; i < 5; ++i) {
         libcocoa_release(cells[i]);
     }
@@ -57,6 +71,7 @@ static void shutdown(void *context)
     libcocoa_release(example->north);
     libcocoa_release(example->south);
     libcocoa_release(example->alternate);
+    libcocoa_release(example->align_quantity);
 }
 
 int main(void)

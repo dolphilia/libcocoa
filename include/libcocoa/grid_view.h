@@ -64,6 +64,12 @@ bool libcocoa_grid_set_spacing(libcocoa_ref grid, double row_spacing, double col
  * view or NULL to clear the cell. The cell's placement settings are preserved. */
 bool libcocoa_grid_cell_set_view(libcocoa_ref grid, size_t row, size_t column, libcocoa_ref view);
 
+
+/* Main thread, macOS 10.12+. Overrides both axes of a zero-based cell.
+ * INHERITED restores the corresponding row, column or grid setting. */
+bool libcocoa_grid_cell_set_placement(libcocoa_ref grid, size_t row, size_t column,
+                                      libcocoa_grid_placement horizontal, libcocoa_grid_placement vertical);
+
 #ifdef __cplusplus
 }
 #endif
