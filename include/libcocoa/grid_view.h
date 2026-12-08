@@ -18,6 +18,10 @@ libcocoa_ref libcocoa_grid_create(size_t rows, size_t columns, const libcocoa_re
  * cells. The grid retains the cell views for restoration. */
 bool libcocoa_grid_row_set_hidden(libcocoa_ref grid, size_t row, bool hidden);
 
+/* Main thread, macOS 10.12+. Sets extra space before and after a zero-based
+ * row. The top and bottom values are finite, nonnegative point distances. */
+bool libcocoa_grid_row_set_padding(libcocoa_ref grid, size_t row, double top, double bottom);
+
 #ifdef __cplusplus
 }
 #endif

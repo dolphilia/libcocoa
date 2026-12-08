@@ -49,6 +49,12 @@ int main(void)
     CHECK(libcocoa_grid_row_set_hidden(grid, 0, false));
     CHECK(!flag(row, sel_registerName("isHidden")));
     CHECK(((id (*)(id, SEL))objc_msgSend)(cell, sel_registerName("contentView")) == (id)field);
+    CHECK(!libcocoa_grid_row_set_padding(grid, 1, 0, 0));
+    CHECK(libcocoa_grid_row_set_padding(grid, 0, 11, 7));
+    CHECK(!libcocoa_grid_row_set_padding(grid, 0, 0, NAN));
+    CGFloat (*padding)(id, SEL) = (CGFloat (*)(id, SEL))objc_msgSend;
+    CHECK(padding(row, sel_registerName("topPadding")) == 11);
+    CHECK(padding(row, sel_registerName("bottomPadding")) == 7);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

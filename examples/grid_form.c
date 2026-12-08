@@ -21,6 +21,7 @@ typedef struct {
     libcocoa_ref select;
     libcocoa_ref preview_selection;
     libcocoa_ref right_align;
+    libcocoa_ref roomy_email;
     libcocoa_ref grid;
     libcocoa_ref email_only;
 } Example;
@@ -123,6 +124,12 @@ static void update_email_only(void *context)
     libcocoa_grid_row_set_hidden(example->grid, 0, libcocoa_checkbox_checked(example->email_only));
 }
 
+static void update_roomy_email(void *context)
+{
+    Example *example = context;
+    libcocoa_grid_row_set_padding(example->grid, 1, libcocoa_checkbox_checked(example->roomy_email) ? 18 : 0, 0);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -144,10 +151,11 @@ static void start(void *context)
     example->work = libcocoa_control_checkbox("Work Address", false, change_placeholder, example);
     example->preview_selection = libcocoa_control_checkbox("Selection Only", false, NULL, NULL);
     example->right_align = libcocoa_control_checkbox("Right Align", false, change_alignment, example);
+    example->roomy_email = libcocoa_control_checkbox("Space Above Email", false, update_roomy_email, example);
     example->email_only = libcocoa_control_checkbox("Email Only", false, update_email_only, example);
     if (!example->window || !example->grid || !example->preview || !example->clear || !example->select || !example->review ||
         !example->work || !example->status || !example->preview_selection || !domain || !replace ||
-        !example->right_align || !example->email_only ||
+        !example->right_align || !example->email_only || !example->roomy_email ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example) ||
         !libcocoa_entry_set_submit_callback(example->email, preview_email, example)) {
         fputs("Could not create the contact form.\n", stderr);
@@ -164,8 +172,8 @@ static void start(void *context)
     libcocoa_ref selection = libcocoa_stack_create(false, 8, ranges, 3);
     const libcocoa_ref choices[] = {example->review, example->work, example->preview_selection};
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
-    const libcocoa_ref layout_choices[] = {example->email_only};
-    libcocoa_ref layout_options = libcocoa_stack_create(false, 8, layout_choices, 1);
+    const libcocoa_ref layout_choices[] = {example->email_only, example->roomy_email};
+    libcocoa_ref layout_options = libcocoa_stack_create(false, 8, layout_choices, 2);
     const libcocoa_ref items[] = {example->grid, actions, selection, options, layout_options, example->status};
     libcocoa_ref body = libcocoa_stack_create(true, 8, items, 6);
     libcocoa_window_layout(example->window, body, NULL, 12, 0);
@@ -201,6 +209,7 @@ static void shutdown(void *context)
     libcocoa_release(example->select);
     libcocoa_release(example->preview_selection);
     libcocoa_release(example->right_align);
+    libcocoa_release(example->roomy_email);
     libcocoa_release(example->email_only);
 }
 

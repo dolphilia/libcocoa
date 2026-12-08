@@ -253,7 +253,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 186 | グループ内の余白 | 完了 | [第186サイクルの結果](#第186サイクルの結果)を参照。 |
 | 187 | グループ見出しの変更 | 完了 | [第187サイクルの結果](#第187サイクルの結果)を参照。 |
 | 188 | フォームの任意の行を表示・非表示 | 完了 | [第188サイクルの結果](#第188サイクルの結果)を参照。 |
-| 189 | フォーム行の余白 | 候補 | 特定の行の前後にのみ余白を追加できるか確認する。 |
+| 189 | フォーム行の余白 | 完了 | [第189サイクルの結果](#第189サイクルの結果)を参照。 |
+| 190 | フォーム列の横位置 | 候補 | ラベル列の右揃えと既定配置を切り替えられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1568,3 +1569,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。名前欄を折りたたんでメール欄を残し、表示を戻す際に名前の入力値を保持することを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第189サイクルの結果
+
+`libcocoa_grid_row_set_padding` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridrow/toppadding) · [利用例](../examples/grid_form.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。メール欄の上にだけ余白を付け、両入力欄の距離が広がり元に戻ることを確認。 旧版 macOS と Intel 実機は実行未確認。
