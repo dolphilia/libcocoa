@@ -129,6 +129,14 @@ int main(void)
         CHECK(libcocoa_text_editor_set_text_replacement(editor, false));
         CHECK(!flag((id)editor, text_replacement));
     }
+    SEL smart_spacing = sel_registerName("smartInsertDeleteEnabled");
+    CHECK(!libcocoa_text_editor_set_smart_spacing(NULL, true));
+    if (class_getInstanceMethod(objc_getClass("NSTextView"), smart_spacing)) {
+        CHECK(libcocoa_text_editor_set_smart_spacing(editor, true));
+        CHECK(flag((id)editor, smart_spacing));
+        CHECK(libcocoa_text_editor_set_smart_spacing(editor, false));
+        CHECK(!flag((id)editor, smart_spacing));
+    }
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

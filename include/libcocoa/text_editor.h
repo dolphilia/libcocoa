@@ -97,6 +97,9 @@ bool libcocoa_text_editor_set_grammar_checking(libcocoa_ref editor, bool enabled
 /* Main thread, macOS 10.6+. Controls automatic substitutions from the user's text replacements during typing. */
 bool libcocoa_text_editor_set_text_replacement(libcocoa_ref editor, bool enabled);
 
+/* Main thread. Controls AppKit's automatic adjustment of whitespace for editing commands. */
+bool libcocoa_text_editor_set_smart_spacing(libcocoa_ref editor, bool enabled);
+
 #ifdef __cplusplus
 }
 #endif
