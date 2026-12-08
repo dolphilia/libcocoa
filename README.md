@@ -207,7 +207,7 @@ libcocoa/
 
 `editor_options` は折り返し・閲覧モードを切り替え、Text Size の矢印でフォントサイズを調整します。 Check Spelling で入力中のスペルチェックを切り替えます。 Correct Spelling は自動修正を独立に設定します。 Smart Punctuation は引用符とダッシュの自動置換を切り替えます。 Roomy Text で本文の左右と上下に余白を設けます。 Proportional Font は現在の文字サイズのまま Helvetica と等幅書体を切り替えます。 Colored Text で本文の文字色を切り替えます。
 
-`split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。Stack Panes で上下に並べ替えます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。 English Names は選択を保って一部の行名を英語に切り替えます。
+`split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。Stack Panes で上下に並べ替えます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。 English Names は選択を保って一部の行名を英語に切り替えます。 Keep List Size はウィンドウのリサイズ時に一覧ペインの寸法を優先して保ちます。
 
 `tabbed_views` は一覧とノートをタブで切り替え、現在のタブを画面に示します。Long Tab Titles で表示中のタブを選び直さずに、タイトルを切り替えられます。 Tabs Below でタブを下部に移します。 Add Preview で既存の選択を保ったまま Preview タブを追加できます。 Close Preview で追加したタブを閉じます。 Shorten Tab Labels は長いタブ見出しの省略表示を許可します。 Compact Tabs でタブ見出しを小型表示に切り替えます。
 

@@ -83,6 +83,26 @@ static bool divider_range(id split, CGFloat *minimum, CGFloat *maximum)
     return isfinite(*minimum) && isfinite(*maximum) && *maximum > *minimum;
 }
 
+bool libcocoa_split_view_set_holding_priority(libcocoa_ref split_view, size_t pane, float priority)
+{
+    SEL set = sel_registerName("setHoldingPriority:forSubviewAtIndex:");
+    if (!is_split_view(split_view) || !isfinite(priority) || priority < 1 || priority > 1000 ||
+        !class_getInstanceMethod(object_getClass((id)split_view), set)) {
+        return false;
+    }
+
+    SEL items = sel_registerName("arrangedSubviews");
+    if (!class_getInstanceMethod(object_getClass((id)split_view), items)) {
+        items = sel_registerName("subviews");
+    }
+    id panes = ((id (*)(id, SEL))objc_msgSend)((id)split_view, items);
+    if (pane >= ((NSUInteger (*)(id, SEL))objc_msgSend)(panes, sel_registerName("count"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, float, NSInteger))objc_msgSend)((id)split_view, set, priority, (NSInteger)pane);
+    return true;
+}
+
 bool libcocoa_split_view_set_divider_fraction(libcocoa_ref split_view, double fraction)
 {
     if (!is_split_view(split_view) || !isfinite(fraction) || fraction < 0 || fraction > 1) {

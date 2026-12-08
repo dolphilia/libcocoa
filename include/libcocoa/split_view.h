@@ -21,6 +21,11 @@ typedef enum {
 } libcocoa_split_divider_style;
 /* Sets the native divider's appearance. New split views use thin dividers. */
 bool libcocoa_split_view_set_divider_style(libcocoa_ref split_view, libcocoa_split_divider_style style);
+
+/* Main thread, macOS 10.8+. Sets a zero-based pane's holding priority.
+ * The finite priority ranges from 1 to 1000. AppKit resizes panes with
+ * lower priorities first, and may apply divider and window constraints. */
+bool libcocoa_split_view_set_holding_priority(libcocoa_ref split_view, size_t pane, float priority);
 /* Moves the divider to a fraction of its possible range, from 0 through 1.
  * AppKit applies any pane constraints. Returns false for invalid input or
  * if there is no movable divider. */

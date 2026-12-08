@@ -48,6 +48,13 @@ static int check_split(bool side_by_side)
 
     libcocoa_ref split = libcocoa_split_view_create(first, second, side_by_side);
     CHECK(split != NULL);
+    CHECK(!libcocoa_split_view_set_holding_priority(first, 0, 420));
+    CHECK(libcocoa_split_view_set_holding_priority(split, 0, 420.5f));
+    CHECK(!libcocoa_split_view_set_holding_priority(split, SIZE_MAX, 250));
+    CHECK(!libcocoa_split_view_set_holding_priority(split, 0, NAN));
+    float (*holding)(id, SEL, NSInteger) = (float (*)(id, SEL, NSInteger))objc_msgSend;
+    CHECK(holding((id)split, sel_registerName("holdingPriorityForSubviewAtIndex:"), 0) == 420.5f);
+    CHECK(libcocoa_split_view_set_holding_priority(split, 0, 250));
     CHECK(libcocoa_view_parent(first) == split && libcocoa_view_parent(second) == split);
     SEL style = sel_registerName("dividerStyle");
     CHECK(!libcocoa_split_view_set_divider_style(first, LIBCOCOA_SPLIT_DIVIDER_THICK));
