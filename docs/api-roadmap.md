@@ -226,7 +226,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 159 | セグメントの幅をポイントで指定する。対象は `NSSegmentedControl.setWidth:forSegment:`。 | 完了 | [第159サイクルの結果](#第159サイクルの結果)を参照。 |
 | 160 | テーブルの選択ハイライトの描画を選ぶ。対象は `NSTableView.selectionHighlightStyle`。 | 完了 | [第160サイクルの結果](#第160サイクルの結果)を参照。 |
 | 161 | 一覧の総行数を C から読む。対象は `NSTableView.numberOfRows`。 | 完了 | [第161サイクルの結果](#第161サイクルの結果)を参照。 |
-| 162 | スクロールバーをオーバーレイ形式に切り替える。対象は `NSScrollView.scrollerStyle`。 | 候補 | 同じ文書を保持し、従来型とオーバーレイ型の表示領域の違いを確認する。 |
+| 162 | スクロールバーをオーバーレイ形式に切り替える。対象は `NSScrollView.scrollerStyle`。 | 完了 | [第162サイクルの結果](#第162サイクルの結果)を参照。 |
+| 163 | スクロールバーをビューポートの端から内側にずらす。対象は `NSScrollView.scrollerInsets`。 | 候補 | オーバーレイのスクロールバーの位置を変えても、文書の表示領域を維持できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1352,3 +1353,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Replace Rows で20行から2行へ切り替わると総行数の表示が更新された。Last Row は現在の表の末尾に合わせ、表示範囲と総行数を示した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第162サイクルの結果
+
+`libcocoa_scroll_view_set_scroller_style` は macOS 10.7 以降で従来型またはオーバーレイ型を指定する。システム設定や接続された入力機器に応じて AppKit が調整する場合がある。 [AppKit のスクロールバースタイル](https://developer.apple.com/documentation/appkit/nsscrollview/scrollerstyle) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Overlay Bars に切り替えると文書を表示できる幅が広がり、同じ文書の末尾へ移動できることを確認した。 旧版 macOS と Intel 実機は実行未確認。

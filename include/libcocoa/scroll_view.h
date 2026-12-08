@@ -15,6 +15,13 @@ libcocoa_ref libcocoa_scroll_view_create(libcocoa_ref document, bool horizontal,
  * attached and available for programmatic scrolling. */
 bool libcocoa_scroll_view_set_scrollers(libcocoa_ref scroll, bool horizontal, bool vertical);
 typedef enum {
+    LIBCOCOA_SCROLL_STYLE_LEGACY,
+    LIBCOCOA_SCROLL_STYLE_OVERLAY
+} libcocoa_scroll_style;
+/* Requests the scroller style for this view (macOS 10.7+). AppKit can
+ * choose another style for system preferences or a custom scroller. */
+bool libcocoa_scroll_view_set_scroller_style(libcocoa_ref scroll, libcocoa_scroll_style style);
+typedef enum {
     LIBCOCOA_SCROLL_BORDER_NONE = 0,
     LIBCOCOA_SCROLL_BORDER_LINE = 1,
     LIBCOCOA_SCROLL_BORDER_BEZEL = 2,

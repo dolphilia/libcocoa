@@ -31,6 +31,17 @@ int main(void)
     CHECK(document && !libcocoa_scroll_view_create(NULL, true, true));
     libcocoa_ref scroll = libcocoa_scroll_view_create(document, true, true);
     CHECK(scroll && !libcocoa_scroll_view_create(document, true, true));
+    SEL style = sel_registerName("scrollerStyle");
+    NSInteger (*get_style)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    NSInteger preferred = get_style((id)scroll, style);
+    CHECK(!libcocoa_scroll_view_set_scroller_style(document, LIBCOCOA_SCROLL_STYLE_LEGACY));
+    CHECK(libcocoa_scroll_view_set_scroller_style(scroll, LIBCOCOA_SCROLL_STYLE_LEGACY));
+    CHECK(get_style((id)scroll, style) == 0);
+    CHECK(!libcocoa_scroll_view_set_scroller_style(scroll, (libcocoa_scroll_style)99));
+    CHECK(get_style((id)scroll, style) == 0);
+    CHECK(libcocoa_scroll_view_set_scroller_style(scroll, LIBCOCOA_SCROLL_STYLE_OVERLAY));
+    CHECK(get_style((id)scroll, style) == 1);
+    CHECK(libcocoa_scroll_view_set_scroller_style(scroll, (libcocoa_scroll_style)preferred));
     CHECK(!libcocoa_scroll_view_set_scrollers(document, true, true));
     CHECK(libcocoa_scroll_view_set_scrollers(scroll, true, false));
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasHorizontalScroller")));

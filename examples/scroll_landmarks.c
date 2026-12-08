@@ -16,6 +16,7 @@ typedef struct {
     libcocoa_ref border;
     libcocoa_ref autohide;
     libcocoa_ref background;
+    libcocoa_ref overlay;
 } Example;
 
 static void show_viewport(Example *example)
@@ -78,6 +79,14 @@ static void change_background(void *context)
     libcocoa_scroll_view_set_draws_background(example->scroll, libcocoa_checkbox_checked(example->background));
 }
 
+static void change_scroller_style(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_set_scroller_style(example->scroll, libcocoa_checkbox_checked(example->overlay) ?
+        LIBCOCOA_SCROLL_STYLE_OVERLAY : LIBCOCOA_SCROLL_STYLE_LEGACY);
+    show_viewport(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -94,21 +103,17 @@ static void start(void *context)
     libcocoa_release(landmarks[0]);
     libcocoa_release(landmarks[1]);
     example->scroll = libcocoa_scroll_view_create(document, false, true);
-    // Use legacy scrollers so automatic hiding releases space in the viewport.
-    SEL set_style = sel_registerName("setScrollerStyle:");
-    if (class_getInstanceMethod(object_getClass((id)example->scroll), set_style)) {
-        const long legacy_scroller_style = 0;
-        ((void (*)(id, SEL, long))objc_msgSend)((id)example->scroll, set_style, legacy_scroller_style);
-    }
+    libcocoa_scroll_view_set_scroller_style(example->scroll, LIBCOCOA_SCROLL_STYLE_LEGACY);
     libcocoa_release(document);
     example->horizontal = libcocoa_control_checkbox("Horizontal Bar", false, change_bars, example);
     example->vertical = libcocoa_control_checkbox("Vertical Bar", true, change_bars, example);
     example->border = libcocoa_control_checkbox("Show Border", false, change_border, example);
     example->autohide = libcocoa_control_checkbox("Auto Hide Bars", false, change_autohide, example);
     example->background = libcocoa_control_checkbox("Fill Background", true, change_background, example);
+    example->overlay = libcocoa_control_checkbox("Overlay Bars", false, change_scroller_style, example);
     example->viewport = libcocoa_control_label("");
     if (!example->window || !example->scroll || !example->horizontal || !example->vertical ||
-        !example->viewport || !example->border || !example->autohide || !example->background) {
+        !example->viewport || !example->border || !example->autohide || !example->background || !example->overlay) {
         fputs("Could not create the scroll window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -119,8 +124,8 @@ static void start(void *context)
         libcocoa_control_button("Show End", show_end, example),
     };
     libcocoa_ref row = libcocoa_stack_create(false, 8, buttons, 3);
-    const libcocoa_ref choices[] = {example->horizontal, example->vertical, example->autohide};
-    libcocoa_ref bar_options = libcocoa_stack_create(false, 8, choices, 3);
+    const libcocoa_ref choices[] = {example->horizontal, example->vertical, example->autohide, example->overlay};
+    libcocoa_ref bar_options = libcocoa_stack_create(false, 8, choices, 4);
     const libcocoa_ref style_choices[] = {example->border, example->background};
     libcocoa_ref style_options = libcocoa_stack_create(false, 8, style_choices, 2);
     const libcocoa_ref header_items[] = {row, bar_options, style_options, example->viewport};
@@ -149,6 +154,7 @@ static void shutdown(void *context)
     libcocoa_release(example->border);
     libcocoa_release(example->autohide);
     libcocoa_release(example->background);
+    libcocoa_release(example->overlay);
 }
 
 int main(void)
