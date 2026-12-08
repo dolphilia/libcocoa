@@ -101,6 +101,16 @@ size_t libcocoa_slider_tick_values(libcocoa_ref slider, double *values, size_t c
     return available;
 }
 
+bool libcocoa_slider_set_vertical(libcocoa_ref slider, bool vertical)
+{
+    SEL set = sel_registerName("setVertical:");
+    if (!is_slider(slider) || !class_getInstanceMethod(object_getClass((id)slider), set)) return false;
+    id native = (id)slider;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(native, set, vertical);
+    ((void (*)(id, SEL))objc_msgSend)(native, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
 bool libcocoa_slider_set_callback(libcocoa_ref slider, bool continuous, libcocoa_callback callback, void *context)
 {
     if (!is_slider(slider) || !libcocoa_control_bind_action(slider, callback, context)) {

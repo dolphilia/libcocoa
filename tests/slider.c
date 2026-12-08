@@ -33,6 +33,11 @@ int main(void)
 
     libcocoa_ref slider = libcocoa_slider_create(-20, -5, -12.5);
     CHECK(slider);
+    SEL vertical = sel_registerName("isVertical");
+    BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_slider_set_vertical(NULL, true));
+    CHECK(libcocoa_slider_set_vertical(slider, true) && get_flag((id)slider, vertical));
+    CHECK(libcocoa_slider_set_vertical(slider, false) && !get_flag((id)slider, vertical));
     CHECK(libcocoa_slider_value(slider) == -12.5);
     CHECK(!libcocoa_slider_set_value(slider, -4));
     CHECK(!libcocoa_slider_set_value(slider, -21));

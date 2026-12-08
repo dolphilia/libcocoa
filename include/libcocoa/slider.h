@@ -26,6 +26,9 @@ bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap);
 /* Returns the number of tick marks and copies up to capacity values in
  * tick index order. Pass NULL to read only the count. */
 size_t libcocoa_slider_tick_values(libcocoa_ref slider, double *values, size_t capacity);
+/* Sets the track orientation on macOS 10.12+. Supply a view size that
+ * fits the chosen orientation. Keeps the value and tick settings. */
+bool libcocoa_slider_set_vertical(libcocoa_ref slider, bool vertical);
 /* Registers an action callback on the main thread. When continuous is true,
  * it also fires while dragging the knob. Keep context alive while registered.
  * Pass NULL to clear. Setting the value directly does not send an action. */
