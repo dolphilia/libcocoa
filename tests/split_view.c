@@ -101,6 +101,15 @@ static int check_split(bool side_by_side)
     CHECK(libcocoa_split_view_set_autosave_name(split, NULL));
     CHECK(((id (*)(id, SEL))objc_msgSend)((id)split, autosave) == nil);
 
+
+    bool collapsed = true;
+    CHECK(!libcocoa_split_view_get_pane_collapsed(split, SIZE_MAX, &collapsed) && collapsed);
+    CHECK(!libcocoa_split_view_get_pane_collapsed(split, 0, NULL));
+    CHECK(libcocoa_split_view_get_pane_collapsed(split, 0, &collapsed) && !collapsed);
+    CHECK(libcocoa_view_set_hidden(first, true));
+    CHECK(libcocoa_split_view_get_pane_collapsed(split, 0, &collapsed) && collapsed);
+    CHECK(libcocoa_view_set_hidden(first, false));
+    CHECK(libcocoa_split_view_get_pane_collapsed(split, 0, &collapsed) && !collapsed);
     libcocoa_view_detach(second);
     CHECK(isnan(libcocoa_split_view_divider_fraction(split)));
     CHECK(!libcocoa_split_view_set_divider_fraction(split, 0.5));

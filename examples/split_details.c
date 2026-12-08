@@ -1,6 +1,7 @@
 #include <libcocoa/interface.h>
 #include <libcocoa/split_view.h>
 #include <libcocoa/table_view.h>
+#include <libcocoa/views.h>
 #include <libcocoa/windows.h>
 
 #include <stdio.h>
@@ -17,6 +18,7 @@ typedef struct {
     libcocoa_ref stack_panes;
     libcocoa_ref english;
     libcocoa_ref keep_list_size;
+    libcocoa_ref hide_list;
 } Example;
 
 static const char *const rows[] = {"りんご", "梨", "Orange"};
@@ -83,6 +85,22 @@ static void update_holding_priority(void *context)
     libcocoa_split_view_set_holding_priority(example->split, 0, keep ? 420 : 250);
 }
 
+static void report_list_state(void *context)
+{
+    Example *example = context;
+    bool collapsed;
+    if (libcocoa_split_view_get_pane_collapsed(example->split, 0, &collapsed)) {
+        libcocoa_control_text(example->position, collapsed ? "List collapsed" : "List visible");
+    }
+}
+
+static void change_list_visibility(void *context)
+{
+    Example *example = context;
+    libcocoa_view_set_hidden(example->table, libcocoa_checkbox_checked(example->hide_list));
+    report_list_state(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -95,9 +113,10 @@ static void start(void *context)
     example->english = libcocoa_control_checkbox("English Names", false, rename_items, example);
     example->keep_list_size = libcocoa_control_checkbox("Keep List Size", false, update_holding_priority, example);
     example->position = libcocoa_control_label("");
+    example->hide_list = libcocoa_control_checkbox("Hide List", false, change_list_visibility, example);
     libcocoa_release(log);
     if (!example->window || !example->split || !example->wide || !example->position ||
-        !example->stack_panes || !example->english || !example->keep_list_size) {
+        !example->stack_panes || !example->english || !example->keep_list_size || !example->hide_list) {
         fputs("Could not create the split window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -109,8 +128,13 @@ static void start(void *context)
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
     const libcocoa_ref toggles[] = {example->wide, example->stack_panes, example->english, example->keep_list_size};
     libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 4);
-    const libcocoa_ref rows[] = {toolbar, options};
-    libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 2);
+    libcocoa_ref state = libcocoa_control_button("Read Pane Status", report_list_state, example);
+    const libcocoa_ref pane_controls[] = {example->hide_list, state};
+    libcocoa_ref panes = libcocoa_stack_create(false, 8, pane_controls, 2);
+    const libcocoa_ref rows[] = {toolbar, options, panes};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 3);
+    libcocoa_release(state);
+    libcocoa_release(panes);
     libcocoa_window_layout(example->window, header, example->split, 12, 8);
     libcocoa_release(header);
     libcocoa_release(options);
@@ -134,6 +158,7 @@ static void shutdown(void *context)
     libcocoa_release(example->stack_panes);
     libcocoa_release(example->english);
     libcocoa_release(example->keep_list_size);
+    libcocoa_release(example->hide_list);
     libcocoa_release(example->position);
 }
 

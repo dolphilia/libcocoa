@@ -69,10 +69,16 @@ bool libcocoa_split_view_set_divider_style(libcocoa_ref split_view, libcocoa_spl
     return true;
 }
 
+static libcocoa_ref arranged_panes(id split)
+{
+    SEL selector = sel_registerName("arrangedSubviews");
+    return class_getInstanceMethod(object_getClass(split), selector)
+        ? (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)(split, selector) : NULL;
+}
+
 static bool divider_range(id split, CGFloat *minimum, CGFloat *maximum)
 {
-    id panes = ((id (*)(id, SEL))objc_msgSend)(split, sel_registerName("arrangedSubviews"));
-    if (libcocoa_array_count((libcocoa_ref)panes) != 2) {
+    if (libcocoa_array_count(arranged_panes(split)) != 2) {
         return false;
     }
     ((void (*)(id, SEL))objc_msgSend)(split, sel_registerName("adjustSubviews"));
@@ -125,8 +131,7 @@ double libcocoa_split_view_divider_fraction(libcocoa_ref split_view)
     id split = (id)split_view;
     CGFloat minimum, maximum;
     if (!divider_range(split, &minimum, &maximum)) return NAN;
-    id panes = ((id (*)(id, SEL))objc_msgSend)(split, sel_registerName("arrangedSubviews"));
-    id first = (id)libcocoa_array_at((libcocoa_ref)panes, 0);
+    id first = (id)libcocoa_array_at(arranged_panes(split), 0);
     SEL frame = sel_registerName("frame");
 #if defined(__x86_64__)
     CGRect area = ((CGRect (*)(id, SEL))objc_msgSend_stret)(first, frame);
@@ -149,5 +154,20 @@ bool libcocoa_split_view_set_autosave_name(libcocoa_ref split_view, const char *
         return false;
     }
     ((void (*)(id, SEL, id))objc_msgSend)(split, sel_registerName("setAutosaveName:"), (id)value);
+    return true;
+}
+
+bool libcocoa_split_view_get_pane_collapsed(libcocoa_ref split_view, size_t pane, bool *collapsed)
+{
+    if (!collapsed || !is_split_view(split_view)) {
+        return false;
+    }
+    libcocoa_ref panes = arranged_panes((id)split_view);
+    if (pane >= libcocoa_array_count(panes)) {
+        return false;
+    }
+    id view = (id)libcocoa_array_at(panes, pane);
+    *collapsed = ((BOOL (*)(id, SEL, id))objc_msgSend)(
+        (id)split_view, sel_registerName("isSubviewCollapsed:"), view);
     return true;
 }

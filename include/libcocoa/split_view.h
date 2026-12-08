@@ -40,6 +40,11 @@ double libcocoa_split_view_divider_fraction(libcocoa_ref split_view);
  * split view. NULL or an empty string disables autosaving. */
 bool libcocoa_split_view_set_autosave_name(libcocoa_ref split_view, const char *name);
 
+
+/* Main thread, macOS 10.11+. Reads whether the zero-based arranged pane
+ * is collapsed. An invalid pane or split leaves the output untouched. */
+bool libcocoa_split_view_get_pane_collapsed(libcocoa_ref split_view, size_t pane, bool *collapsed);
+
 #ifdef __cplusplus
 }
 #endif
