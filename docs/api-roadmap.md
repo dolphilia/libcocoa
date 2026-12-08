@@ -255,7 +255,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 188 | フォームの任意の行を表示・非表示 | 完了 | [第188サイクルの結果](#第188サイクルの結果)を参照。 |
 | 189 | フォーム行の余白 | 完了 | [第189サイクルの結果](#第189サイクルの結果)を参照。 |
 | 190 | フォーム列の横位置 | 完了 | [第190サイクルの結果](#第190サイクルの結果)を参照。 |
-| 191 | タブの長いタイトルを省略 | 候補 | ウィンドウ幅が限られるときのタブ見出しの省略を設定できるか確認する。 |
+| 191 | タブの長いタイトルを省略 | 完了 | [第191サイクルの結果](#第191サイクルの結果)を参照。 |
+| 192 | 小型のタブ表示 | 候補 | タブの見出しを小型表示に切り替え、選択内容を保持できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1584,3 +1585,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。長さの異なるラベルの右端を揃え、既定に戻すと左端が揃うことを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第191サイクルの結果
+
+`libcocoa_tab_view_set_truncates_labels` · [NSTabView.allowsTruncatedLabels](https://developer.apple.com/documentation/appkit/nstabview/allowstruncatedlabels) · [利用例](../examples/tabbed_views.c) · [テスト](../tests/tab_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。長いタブ見出しに省略表示の設定を適用し、完全なタイトルと選択中のタブを保持することを確認。 旧版 macOS と Intel 実機は実行未確認。

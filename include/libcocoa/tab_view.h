@@ -33,6 +33,10 @@ typedef enum {
 /* Sets the edge used for tab labels (macOS 10.12+). The selected tab and
  * its view remain in place. An unavailable or invalid setting returns false. */
 bool libcocoa_tab_view_set_position(libcocoa_ref tabs, libcocoa_tab_position position);
+
+/* Main thread. Allows AppKit to truncate displayed labels as needed.
+ * Keeps the complete titles and the current selection. */
+bool libcocoa_tab_view_set_truncates_labels(libcocoa_ref tabs, bool truncates);
 /* The zero-based selection, or -1 when no tab is selected. */
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs);
 /* An out-of-range index returns false and leaves selection unchanged. */

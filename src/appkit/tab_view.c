@@ -131,6 +131,13 @@ bool libcocoa_tab_view_set_position(libcocoa_ref tabs, libcocoa_tab_position pos
     return true;
 }
 
+bool libcocoa_tab_view_set_truncates_labels(libcocoa_ref tabs, bool truncates)
+{
+    if (!is_tab_view(tabs)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)tabs, sel_registerName("setAllowsTruncatedLabels:"), truncates);
+    return true;
+}
+
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs)
 {
     id item = selected_tab_item((id)tabs);

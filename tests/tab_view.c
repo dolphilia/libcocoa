@@ -96,6 +96,14 @@ int main(void)
         CHECK(!libcocoa_tab_view_set_position(tabs, LIBCOCOA_TAB_POSITION_BOTTOM));
     }
     CHECK(!libcocoa_tab_view_set_position(tabs, (libcocoa_tab_position)99));
+    CHECK(!libcocoa_tab_view_set_truncates_labels(first, true));
+    CHECK(libcocoa_tab_view_set_truncates_labels(tabs, true));
+    BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL truncate = sel_registerName("allowsTruncatedLabels");
+    CHECK(get_flag((id)tabs, truncate));
+    CHECK(libcocoa_tab_view_set_truncates_labels(tabs, false));
+    CHECK(!get_flag((id)tabs, truncate));
+    CHECK(property((id)tabs, "selectedTabViewItem") == selected);
     Selection selection = {.tabs = tabs};
     CHECK(!libcocoa_tab_view_set_selection_callback(NULL, record_selection, &selection));
     CHECK(libcocoa_tab_view_set_selection_callback(tabs, record_selection, &selection));
