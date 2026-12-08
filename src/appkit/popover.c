@@ -21,19 +21,28 @@ static bool valid_size(double width, double height)
     return isfinite(width) && isfinite(height) && width > 0 && height > 0;
 }
 
+static id content_controller(libcocoa_ref content)
+{
+    if (!is_kind_of(content, "NSView") || libcocoa_view_parent(content)) {
+        return nil;
+    }
+    id controller = new_object("NSViewController");
+    ((void (*)(id, SEL, id))objc_msgSend)(controller, sel_registerName("setView:"), (id)content);
+    return controller;
+}
+
 libcocoa_ref libcocoa_popover_create(libcocoa_ref content, double width, double height)
 {
-    if (!valid_size(width, height) || !is_kind_of(content, "NSView") || libcocoa_view_parent(content)) {
+    if (!valid_size(width, height)) {
         return NULL;
     }
     id popover = new_object("NSPopover");
-    id controller = new_object("NSViewController");
+    id controller = content_controller(content);
     if (!popover || !controller) {
         libcocoa_release((libcocoa_ref)popover);
         libcocoa_release((libcocoa_ref)controller);
         return NULL;
     }
-    ((void (*)(id, SEL, id))objc_msgSend)(controller, sel_registerName("setView:"), (id)content);
     ((void (*)(id, SEL, id))objc_msgSend)(popover, sel_registerName("setContentViewController:"), controller);
     libcocoa_release((libcocoa_ref)controller);
 
@@ -49,6 +58,36 @@ bool libcocoa_popover_set_content_size(libcocoa_ref popover, double width, doubl
     }
     ((void (*)(id, SEL, CGSize))objc_msgSend)((id)popover,
         sel_registerName("setContentSize:"), CGSizeMake(width, height));
+    return true;
+}
+
+bool libcocoa_popover_set_content(libcocoa_ref popover, libcocoa_ref content)
+{
+    if (!is_kind_of(popover, "NSPopover") || libcocoa_popover_is_shown(popover) || !content) {
+        return false;
+    }
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL property = sel_registerName("contentViewController");
+    id old_controller = get_object((id)popover, property);
+    if (old_controller && get_object(old_controller, sel_registerName("view")) == (id)content) {
+        return true;
+    }
+
+    if (!is_kind_of(content, "NSView") || get_object((id)content, sel_registerName("window")) ||
+        is_kind_of((libcocoa_ref)get_object((id)content, sel_registerName("nextResponder")), "NSViewController")) {
+        return false;
+    }
+    id controller = content_controller(content);
+    if (!controller) {
+        return false;
+    }
+    CGSize size = ((CGSize (*)(id, SEL))objc_msgSend)((id)popover, sel_registerName("contentSize"));
+    ((void (*)(id, SEL, id))objc_msgSend)((id)popover,
+        sel_registerName("setContentViewController:"), controller);
+    libcocoa_release((libcocoa_ref)controller);
+    if (valid_size(size.width, size.height)) {
+        libcocoa_popover_set_content_size(popover, size.width, size.height);
+    }
     return true;
 }
 

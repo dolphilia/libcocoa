@@ -248,7 +248,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 181 | エディターの本文色 | 完了 | [第181サイクルの結果](#第181サイクルの結果)を参照。 |
 | 182 | ポップオーバーの内容寸法 | 完了 | [第182サイクルの結果](#第182サイクルの結果)を参照。 |
 | 183 | ポップオーバーの部分アンカー | 完了 | [第183サイクルの結果](#第183サイクルの結果)を参照。 |
-| 184 | ポップオーバーの内容切り替え | 候補 | 閉じた状態で保持するコンテンツを差し替え、次の表示に反映できるか確認する。 |
+| 184 | ポップオーバーの内容切り替え | 完了 | [第184サイクルの結果](#第184サイクルの結果)を参照。 |
+| 185 | グループ見出しの位置 | 候補 | 既存のグループと内部コントロールを保って、見出しの位置を変更できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1528,3 +1529,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示済みのポップオーバーを、同じボタンの全体から左寄りの 12 × 12 pt 領域へ付け直すことを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第184サイクルの結果
+
+`libcocoa_popover_set_content` · [NSPopover.contentViewController](https://developer.apple.com/documentation/appkit/nspopover/contentviewcontroller) · [利用例](../examples/window_details.c) · [テスト](../tests/popover.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。閉じてから概要ビューに差し替え、サイズを保持して再表示し、元の内容へ戻せることを確認。 旧版 macOS と Intel 実機は実行未確認。

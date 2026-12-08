@@ -14,6 +14,11 @@ libcocoa_ref libcocoa_popover_create(libcocoa_ref content, double width, double 
 /* Main thread, macOS 10.7+. Sets the content dimensions in points, even
  * while shown. Invalid dimensions leave it unchanged. */
 bool libcocoa_popover_set_content_size(libcocoa_ref popover, double width, double height);
+/* Main thread, macOS 10.7+. Replaces a closed popover's content with a
+ * detached NSView. The popover retains it and preserves its content size.
+ * Returns false while shown or when the view belongs to another hierarchy
+ * or view controller. */
+bool libcocoa_popover_set_content(libcocoa_ref popover, libcocoa_ref content);
 typedef enum {
     LIBCOCOA_POPOVER_APPLICATION_DEFINED,
     LIBCOCOA_POPOVER_TRANSIENT,
