@@ -223,7 +223,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 156 | 最近の検索に残す件数を指定する。対象は `NSSearchField.maximumRecents`。 | 完了 | [第156サイクルの結果](#第156サイクルの結果)を参照。 |
 | 157 | セグメントを押したときだけ動作するモードを追加する。対象は `NSSegmentedControl.trackingMode`。 | 完了 | [第157サイクルの結果](#第157サイクルの結果)を参照。 |
 | 158 | セグメントのラベルを実行中に更新する。対象は `NSSegmentedControl.setLabel:forSegment:`。 | 完了 | [第158サイクルの結果](#第158サイクルの結果)を参照。 |
-| 159 | セグメントの幅をポイントで指定する。対象は `NSSegmentedControl.setWidth:forSegment:`。 | 候補 | 各単位のボタン幅を揃え、幅を自動設定に戻しても操作できることを確認する。 |
+| 159 | セグメントの幅をポイントで指定する。対象は `NSSegmentedControl.setWidth:forSegment:`。 | 完了 | [第159サイクルの結果](#第159サイクルの結果)を参照。 |
+| 160 | テーブルの選択ハイライトの描画を選ぶ。対象は `NSTableView.selectionHighlightStyle`。 | 候補 | ハイライトを隠しても選択行と C の選択イベントが保持されることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1328,3 +1329,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。インチを選択したまま Full Unit Names を切り替え、表示名が変わっても選択が保持されることを確認した。ラベル更新後も両方の単位を切り替えられる。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第159サイクルの結果
+
+`libcocoa_segmented_control_set_width` はセグメントの幅をポイントで設定する。`0` で AppKit の自動サイズに戻す。 [AppKit のセグメントコントロール](https://developer.apple.com/documentation/appkit/nssegmentedcontrol) · [利用例](../examples/segment_units.c) · [テスト](../tests/segmented_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Wide Units で2つの単位の幅を揃え、セグメントをクリックして単位を変えられることを確認した。解除すると自動サイズに戻る。 旧版 macOS と Intel 実機は実行未確認。

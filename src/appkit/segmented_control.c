@@ -2,6 +2,8 @@
 #include "libcocoa/common/types.h"
 #include "control_action.h"
 
+#include <math.h>
+
 enum { SelectOne = 0, Momentary = 2, MaximumSegments = 2049 };
 
 static bool is_segmented_control(libcocoa_ref control)
@@ -76,6 +78,16 @@ bool libcocoa_segmented_control_set_label(libcocoa_ref control, size_t index, co
     id native = (id)control;
     ((void (*)(id, SEL, id, NSInteger))objc_msgSend)(native, sel_registerName("setLabel:forSegment:"),
         (id)text, (NSInteger)index);
+    ((void (*)(id, SEL))objc_msgSend)(native, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
+bool libcocoa_segmented_control_set_width(libcocoa_ref control, size_t index, double width)
+{
+    if (!isfinite(width) || width < 0 || !has_segment(control, index)) return false;
+    id native = (id)control;
+    ((void (*)(id, SEL, CGFloat, NSInteger))objc_msgSend)(native, sel_registerName("setWidth:forSegment:"),
+        width, (NSInteger)index);
     ((void (*)(id, SEL))objc_msgSend)(native, sel_registerName("invalidateIntrinsicContentSize"));
     return true;
 }

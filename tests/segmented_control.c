@@ -1,6 +1,7 @@
 #include <libcocoa/libcocoa.h>
 #include <libcocoa/segmented_control.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -53,6 +54,15 @@ int main(void)
     id copied = ((id (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("labelForSegment:"), 0);
     CHECK(copied && strcmp(NSString_UTF8String(copied), "センチメートル") == 0);
     CHECK(libcocoa_segmented_control_selection(control) == 1 && calls == 0);
+    SEL get_width = sel_registerName("widthForSegment:");
+    CGFloat (*width)(id, SEL, NSInteger) = (CGFloat (*)(id, SEL, NSInteger))objc_msgSend;
+    CHECK(libcocoa_segmented_control_set_width(control, 0, 90.5));
+    CHECK(!libcocoa_segmented_control_set_width(control, 0, -1));
+    CHECK(!libcocoa_segmented_control_set_width(control, 0, INFINITY));
+    CHECK(!libcocoa_segmented_control_set_width(control, 2, 35));
+    CHECK(width(native, get_width, 0) == 90.5);
+    CHECK(libcocoa_segmented_control_set_width(control, 0, 0));
+    CHECK(width(native, get_width, 0) == 0 && calls == 0);
     SEL tracking = sel_registerName("trackingMode");
     NSUInteger (*get_mode)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
     CHECK(!libcocoa_segmented_control_set_momentary(NULL, true));

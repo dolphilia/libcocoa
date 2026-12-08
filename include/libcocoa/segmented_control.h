@@ -21,6 +21,9 @@ bool libcocoa_segmented_control_set_momentary(libcocoa_ref control, bool momenta
 /* Copies the UTF-8 label for a zero-based segment, retaining its
  * selection, availability and tooltip. */
 bool libcocoa_segmented_control_set_label(libcocoa_ref control, size_t index, const char *label);
+/* Sets a segment's nonnegative finite width in points. Zero restores
+ * automatic sizing. Keeps the current selection. */
+bool libcocoa_segmented_control_set_width(libcocoa_ref control, size_t index, double width);
 /* Controls whether the user can choose a segment. Invalid indexes leave
  * all segments unchanged. Changing availability does not send an action. */
 bool libcocoa_segmented_control_set_enabled(libcocoa_ref control, size_t index, bool enabled);
