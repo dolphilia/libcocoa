@@ -82,6 +82,10 @@ bool libcocoa_scroll_view_set_magnification_at(libcocoa_ref scroll, double facto
  * with positive dimensions, within the current magnification limits. */
 bool libcocoa_scroll_view_magnify_to_fit(libcocoa_ref scroll, double x, double y, double width, double height);
 
+/* Main thread, macOS 10.8+. Enables or disables user zoom gestures.
+ * Programmatic zoom and the current factor and limits are preserved. */
+bool libcocoa_scroll_view_set_magnification_gestures(libcocoa_ref scroll, bool allowed);
+
 #ifdef __cplusplus
 }
 #endif

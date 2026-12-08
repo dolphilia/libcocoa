@@ -271,3 +271,12 @@ bool libcocoa_scroll_view_magnify_to_fit(libcocoa_ref scroll, double x, double y
     ((void (*)(id, SEL, CGRect))objc_msgSend)((id)scroll, set, rect);
     return true;
 }
+
+bool libcocoa_scroll_view_set_magnification_gestures(libcocoa_ref scroll, bool allowed)
+{
+    if (!supports_magnification(scroll)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, sel_registerName("setAllowsMagnification:"), allowed);
+    return true;
+}

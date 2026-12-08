@@ -166,6 +166,15 @@ int main(void)
     CHECK(libcocoa_scroll_view_magnification(scroll) > 1);
     CHECK(fabs(CGRectGetMidX(visible_rect(scroll)) - 400) <= 1);
     CHECK(fabs(CGRectGetMidY(visible_rect(scroll)) - 400) <= 1);
+    SEL allows = sel_registerName("allowsMagnification");
+    double current = libcocoa_scroll_view_magnification(scroll);
+    CHECK(!libcocoa_scroll_view_set_magnification_gestures(NULL, false));
+    CHECK(libcocoa_scroll_view_set_magnification_gestures(scroll, false));
+    CHECK(!get_flag((id)scroll, allows));
+    CHECK(libcocoa_scroll_view_magnification(scroll) == current);
+    CHECK(libcocoa_scroll_view_set_magnification(scroll, 1));
+    CHECK(libcocoa_scroll_view_set_magnification_gestures(scroll, true));
+    CHECK(get_flag((id)scroll, allows));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
