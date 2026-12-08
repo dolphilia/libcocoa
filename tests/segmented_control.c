@@ -102,6 +102,17 @@ int main(void)
         CHECK(libcocoa_segmented_control_set_style(control, LIBCOCOA_SEGMENT_STYLE_AUTOMATIC));
         CHECK(get_mode(native, get_style) == LIBCOCOA_SEGMENT_STYLE_AUTOMATIC);
     }
+    const libcocoa_rgba tint = {0.2, 0.4, 0.5, 1};
+    const libcocoa_rgba invalid_tint = {0, NAN, 0, 1};
+    SEL color = sel_registerName("selectedSegmentBezelColor");
+    id (*color_at)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    if (class_getInstanceMethod(objc_getClass("NSSegmentedControl"), color)) {
+        CHECK(libcocoa_segmented_control_set_selected_color(control, &tint));
+        CHECK(!libcocoa_segmented_control_set_selected_color(control, &invalid_tint));
+        CHECK(color_at(native, color));
+        CHECK(libcocoa_segmented_control_set_selected_color(control, NULL));
+        CHECK(!color_at(native, color));
+    }
     libcocoa_release(control);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

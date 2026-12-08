@@ -15,6 +15,7 @@ typedef struct {
     double centimeters;
     libcocoa_ref long_labels;
     libcocoa_ref wide;
+    libcocoa_ref tint_units;
     libcocoa_ref separated;
     libcocoa_ref equal;
 } Example;
@@ -80,6 +81,14 @@ static void change_separated(void *context)
     libcocoa_segmented_control_set_style(example->units, libcocoa_checkbox_checked(example->separated) ? LIBCOCOA_SEGMENT_STYLE_SEPARATED : LIBCOCOA_SEGMENT_STYLE_AUTOMATIC);
 }
 
+static void change_tint_units(void *context)
+{
+    Example *example = context;
+    const libcocoa_rgba color = {0.28, 0.57, 0.39, 1};
+    libcocoa_segmented_control_set_selected_color(example->units,
+        libcocoa_checkbox_checked(example->tint_units) ? &color : NULL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -94,8 +103,9 @@ static void start(void *context)
     example->long_labels = libcocoa_control_checkbox("Full Unit Names", false, rename_units, example);
     example->equal = libcocoa_control_checkbox("Equal Segments", false, change_equal, example);
     example->separated = libcocoa_control_checkbox("Separate Units", false, change_separated, example);
+    example->tint_units = libcocoa_control_checkbox("Tint Selected Unit", false, change_tint_units, example);
     example->wide = libcocoa_control_checkbox("Wide Units", false, change_width, example);
-    if (!example->equal || !example->separated || !example->window || !example->label || !example->metric_only || !example->long_labels || !example->wide ||
+    if (!example->equal || !example->separated || !example->tint_units || !example->window || !example->label || !example->metric_only || !example->long_labels || !example->wide ||
 
         !libcocoa_segmented_control_set_momentary(example->adjust, true) ||
         !libcocoa_segmented_control_set_callback(example->adjust, adjust_length, example) ||
@@ -111,7 +121,7 @@ static void start(void *context)
     libcocoa_ref caption = libcocoa_control_label("Adjust Length");
     const libcocoa_ref actions[] = {caption, example->adjust, example->long_labels, example->wide};
     libcocoa_ref adjustments_row = libcocoa_stack_create(false, 8, actions, 4);
-    const libcocoa_ref options[] = {example->equal, example->separated};
+    const libcocoa_ref options[] = {example->equal, example->separated, example->tint_units};
     libcocoa_ref option_row = libcocoa_stack_create(false, 8, options, sizeof(options) / sizeof(options[0]));
     const libcocoa_ref rows[] = {row, adjustments_row, option_row};
     libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 3);
@@ -138,6 +148,7 @@ static void shutdown(void *context)
     libcocoa_release(example->adjust);
     libcocoa_release(example->long_labels);
     libcocoa_release(example->wide);
+    libcocoa_release(example->tint_units);
     libcocoa_release(example->separated);
     libcocoa_release(example->equal);
 }

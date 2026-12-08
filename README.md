@@ -238,7 +238,7 @@ libcocoa/
 
 `quantity_settings` は数量を変更するとウィンドウに未保存状態を表示し、Save で設定を保存するとその表示を解除します。
 
-`segment_units` は cm と in で同じ長さを表示します。Metric Only をオンにすると cm が選ばれ、in を選べなくなります。macOS 10.13 以降ではポインターを各項目に重ねると単位の正式名が表示されます。 Adjust Length の − と + は押したときに長さを増減します。 Full Unit Names で単位名の表示を切り替えます。 Wide Units で単位セグメントを同じ幅に揃えます。 Equal Segments はmacOS 10.13 以降で自動寸法のセグメントを同じ幅にします。 Separate Units はセグメントを独立した枠線で表示します。
+`segment_units` は cm と in で同じ長さを表示します。Metric Only をオンにすると cm が選ばれ、in を選べなくなります。macOS 10.13 以降ではポインターを各項目に重ねると単位の正式名が表示されます。 Adjust Length の − と + は押したときに長さを増減します。 Full Unit Names で単位名の表示を切り替えます。 Wide Units で単位セグメントを同じ幅に揃えます。 Equal Segments はmacOS 10.13 以降で自動寸法のセグメントを同じ幅にします。 Separate Units はセグメントを独立した枠線で表示します。 Tint Selected Unit は選択中の単位に色を指定します。
 
 `color_sample` は色見本からカラーパネルを開き、選んだ色の sRGB RGBA 成分をその場で表示します。 macOS 14 以降では Allow Opacity でカラーパネルに透明度の調整を表示するか選べます。
 

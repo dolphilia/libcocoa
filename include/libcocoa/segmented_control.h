@@ -2,6 +2,7 @@
 #define LIBCOCOA_SEGMENTED_CONTROL_H
 
 #include "panels.h"
+#include "color_well.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -55,6 +56,10 @@ typedef enum {
 
 /* Main thread, macOS 10.12+ with libcocoa-created controls. Changes the native bezel style. */
 bool libcocoa_segmented_control_set_style(libcocoa_ref control, libcocoa_segment_style style);
+
+/* Main thread, macOS 10.12.2+. Tints the active segment in appearances
+ * that support it. Pass NULL to restore the default appearance. */
+bool libcocoa_segmented_control_set_selected_color(libcocoa_ref control, const libcocoa_rgba *color);
 
 #ifdef __cplusplus
 }

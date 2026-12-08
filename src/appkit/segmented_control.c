@@ -1,6 +1,7 @@
 #include "libcocoa/segmented_control.h"
 #include "libcocoa/common/types.h"
 #include "control_action.h"
+#include "color_internal.h"
 
 #include <math.h>
 
@@ -146,5 +147,19 @@ bool libcocoa_segmented_control_set_style(libcocoa_ref control, libcocoa_segment
     /* The libcocoa values match NSSegmentStyle. */
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)control, set, (NSInteger)style);
     ((void (*)(id, SEL))objc_msgSend)((id)control, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
+bool libcocoa_segmented_control_set_selected_color(libcocoa_ref control, const libcocoa_rgba *color)
+{
+    SEL set = sel_registerName("setSelectedSegmentBezelColor:");
+    if (!is_segmented_control(control) || !class_getInstanceMethod(object_getClass((id)control), set)) {
+        return false;
+    }
+    id native_color = color ? libcocoa_color_make_srgb(*color) : nil;
+    if (color && !native_color) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)control, set, native_color);
     return true;
 }
