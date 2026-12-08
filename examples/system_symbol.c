@@ -9,6 +9,7 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref image_view;
     libcocoa_ref filled;
+    libcocoa_ref large;
     libcocoa_ref gold;
 } Example;
 
@@ -34,19 +35,26 @@ static void set_gold(void *context)
     libcocoa_image_view_set_tint_color(example->image_view, libcocoa_checkbox_checked(example->gold) ? &color : NULL);
 }
 
+static void set_large(void *context)
+{
+    Example *example = context;
+    libcocoa_image_view_set_symbol_size(example->image_view, libcocoa_checkbox_checked(example->large) ? 44 : 0);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 345, 180, "System Symbol");
     example->image_view = libcocoa_image_view_create();
     example->gold = libcocoa_control_checkbox("Gold Tint", false, set_gold, example);
+    example->large = libcocoa_control_checkbox("Large Symbol", false, set_large, example);
     example->filled = libcocoa_control_checkbox("Filled Star", false, set_filled, example);
-    if (!example->gold || !example->window || !example->image_view || !example->filled || !show_symbol(example)) {
+    if (!example->gold || !example->large || !example->window || !example->image_view || !example->filled || !show_symbol(example)) {
         fputs("Could not display the symbol. macOS 11 or later is required.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_image_view_set_scaling(example->image_view, LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE);
-    const libcocoa_ref controls[] = {example->gold, example->filled};
+    const libcocoa_ref controls[] = {example->large, example->gold, example->filled};
     libcocoa_ref header = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
     libcocoa_window_layout(example->window, header, example->image_view, 12, 8);
     libcocoa_release(header);
@@ -61,6 +69,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->image_view);
     libcocoa_release(example->filled);
+    libcocoa_release(example->large);
     libcocoa_release(example->gold);
 }
 

@@ -2,6 +2,10 @@
 #include "libcocoa/common/types.h"
 #include "color_internal.h"
 
+#include <math.h>
+
+extern const CGFloat NSFontWeightRegular __attribute__((weak_import));
+
 enum {
     ImageScaleProportionallyDown = 0,
     ImageScaleAxesIndependently = 1,
@@ -136,5 +140,28 @@ bool libcocoa_image_view_set_tint_color(libcocoa_ref view, const libcocoa_rgba *
         return false;
     }
     ((void (*)(id, SEL, id))objc_msgSend)((id)view, set, native);
+    return true;
+}
+
+bool libcocoa_image_view_set_symbol_size(libcocoa_ref view, double points)
+{
+    SEL set = sel_registerName("setSymbolConfiguration:");
+    if (!isfinite(points) || points < 0 || !is_kind_of(view, "NSImageView") ||
+        !class_getInstanceMethod(object_getClass((id)view), set)) {
+        return false;
+    }
+    id configuration = nil;
+    if (points > 0) {
+        Class cls = objc_getClass("NSImageSymbolConfiguration");
+        SEL make = sel_registerName("configurationWithPointSize:weight:");
+        if (&NSFontWeightRegular == NULL || !class_getClassMethod(cls, make)) {
+            return false;
+        }
+        configuration = ((id (*)(Class, SEL, CGFloat, CGFloat))objc_msgSend)(cls, make, points, NSFontWeightRegular);
+        if (!configuration) {
+            return false;
+        }
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)view, set, configuration);
     return true;
 }

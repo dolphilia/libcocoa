@@ -1,6 +1,7 @@
 #include <libcocoa/image_view.h>
 #include <libcocoa/libcocoa.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -133,6 +134,25 @@ int main(void)
         CHECK(get_tint((id)thumbnail, tint) == color);
         CHECK(libcocoa_image_view_set_tint_color(thumbnail, NULL));
         CHECK(!get_tint((id)thumbnail, tint));
+    }
+    SEL config = sel_registerName("symbolConfiguration");
+    CHECK(!libcocoa_image_view_set_symbol_size(NULL, 35));
+    if (class_getInstanceMethod(objc_getClass("NSImageView"), config)) {
+        CHECK(libcocoa_image_view_set_symbol_size(thumbnail, 44));
+        id large = get_tint((id)thumbnail, config);
+        id (*configured)(id, SEL, id) = (id (*)(id, SEL, id))objc_msgSend;
+        CGSize (*image_size)(id, SEL) = (CGSize (*)(id, SEL))objc_msgSend;
+        SEL with_config = sel_registerName("imageWithSymbolConfiguration:");
+        SEL get_size = sel_registerName("size");
+        id source = current_image(thumbnail);
+        CHECK(large && source);
+        CGSize before = image_size(configured(source, with_config, large), get_size);
+        CHECK(before.width > 20 && !libcocoa_image_view_set_symbol_size(thumbnail, NAN));
+        CHECK(!libcocoa_image_view_set_symbol_size(thumbnail, -1));
+        CGSize after = image_size(configured(source, with_config, get_tint((id)thumbnail, config)), get_size);
+        CHECK(CGSizeEqualToSize(before, after));
+        CHECK(libcocoa_image_view_set_symbol_size(thumbnail, 0));
+        CHECK(!get_tint((id)thumbnail, config));
     }
     libcocoa_release(thumbnail);
     libcocoa_pool_drain(pool);

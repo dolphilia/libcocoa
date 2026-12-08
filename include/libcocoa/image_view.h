@@ -73,6 +73,10 @@ libcocoa_ref libcocoa_image_create_system_symbol(const char *name, const char *a
  * images. Pass NULL to use the system tint. */
 bool libcocoa_image_view_set_tint_color(libcocoa_ref view, const libcocoa_rgba *color);
 
+/* Main thread, macOS 11+. Configures SF Symbols in regular weight at the
+ * specified finite point size. Pass zero to clear the view's configuration. */
+bool libcocoa_image_view_set_symbol_size(libcocoa_ref view, double points);
+
 #ifdef __cplusplus
 }
 #endif
