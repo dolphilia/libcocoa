@@ -91,6 +91,9 @@ bool libcocoa_text_editor_set_change_callback(libcocoa_ref editor, libcocoa_call
 /* Main thread. Returns an owned, immutable copy of the current string. */
 libcocoa_ref libcocoa_text_editor_copy_text(libcocoa_ref editor);
 
+/* Main thread, macOS 10.5+. Sets AppKit's grammar checking policy. Continuous spell checking is a separate setting. */
+bool libcocoa_text_editor_set_grammar_checking(libcocoa_ref editor, bool enabled);
+
 #ifdef __cplusplus
 }
 #endif

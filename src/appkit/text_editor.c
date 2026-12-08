@@ -21,6 +21,15 @@ static bool is_text_view(libcocoa_ref editor)
     return is_kind_of(editor, "NSTextView");
 }
 
+static bool set_text_view_flag(libcocoa_ref editor, SEL setter, bool enabled)
+{
+    if (!is_text_view(editor) || !class_getInstanceMethod(object_getClass((id)editor), setter)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)editor, setter, enabled);
+    return true;
+}
+
 static bool is_file_url(libcocoa_ref url)
 {
     return is_kind_of(url, "NSURL") && libcocoa_url_is_file(url);
@@ -243,12 +252,7 @@ bool libcocoa_text_editor_editable(libcocoa_ref editor)
 
 bool libcocoa_text_editor_set_spell_checking(libcocoa_ref editor, bool enabled)
 {
-    if (!is_text_view(editor)) {
-        return false;
-    }
-    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)editor,
-        sel_registerName("setContinuousSpellCheckingEnabled:"), enabled);
-    return true;
+    return set_text_view_flag(editor, sel_registerName("setContinuousSpellCheckingEnabled:"), enabled);
 }
 
 bool libcocoa_text_editor_set_spelling_correction(libcocoa_ref editor, bool enabled)
@@ -368,4 +372,9 @@ libcocoa_ref libcocoa_text_editor_copy_text(libcocoa_ref editor)
         return NULL;
     }
     return (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)((id)editor_string(editor), sel_registerName("copy"));
+}
+
+bool libcocoa_text_editor_set_grammar_checking(libcocoa_ref editor, bool enabled)
+{
+    return set_text_view_flag(editor, sel_registerName("setGrammarCheckingEnabled:"), enabled);
 }

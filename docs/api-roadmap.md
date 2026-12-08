@@ -295,7 +295,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 228 | 同じタイトルの選択肢を数値 ID で識別 | 完了 | [第228サイクルの結果](#第228サイクルの結果)を参照。 |
 | 229 | ポップアップの選択肢を一時的に隠す | 完了 | [第229サイクルの結果](#第229サイクルの結果)を参照。 |
 | 230 | ポップアップメニューを開く側を選ぶ | 完了 | [第230サイクルの結果](#第230サイクルの結果)を参照。 |
-| 231 | テキスト編集欄の文法チェックを切り替える | 候補 | NSTextView.grammarCheckingEnabled を既存のスペルチェックと独立して扱えるか調べる。 |
+| 231 | テキスト編集欄の文法チェックを切り替える | 完了 | [第231サイクルの結果](#第231サイクルの結果)を参照。 |
+| 232 | 入力時のユーザー辞書の置換を切り替える | 候補 | NSTextView.automaticTextReplacementEnabled の有効化と解除を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1904,3 +1905,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のポップアップで AppKit に渡す優先方向を切り替え、選択が持続することを確認した。画面端でのメニューの実描画位置は未確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第231サイクルの結果
+
+`libcocoa_text_editor_set_grammar_checking` · [AppKit](https://developer.apple.com/documentation/appkit/nstextview/isgrammarcheckingenabled) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Check Grammar を切り替え、AppKit の文法チェックの設定と本文・選択の保持を確認した。辞書や言語に依存する候補の表示は未確認。 旧版 macOS と Intel 実機は実行未確認。

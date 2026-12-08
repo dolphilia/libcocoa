@@ -113,6 +113,14 @@ int main(void)
     CHECK(libcocoa_text_editor_set_foreground_color(editor, NULL));
     id system_color = get_object((id)objc_getClass("NSColor"), text_color);
     CHECK(get_object((id)editor, text_color) == system_color);
+    SEL grammar_checking = sel_registerName("isGrammarCheckingEnabled");
+    CHECK(!libcocoa_text_editor_set_grammar_checking(NULL, true));
+    if (class_getInstanceMethod(objc_getClass("NSTextView"), grammar_checking)) {
+        CHECK(libcocoa_text_editor_set_grammar_checking(editor, true));
+        CHECK(flag((id)editor, grammar_checking));
+        CHECK(libcocoa_text_editor_set_grammar_checking(editor, false));
+        CHECK(!flag((id)editor, grammar_checking));
+    }
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

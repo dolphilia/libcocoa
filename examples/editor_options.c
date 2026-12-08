@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref scroll;
     libcocoa_ref editor;
     libcocoa_ref wrap;
+    libcocoa_ref grammar_checking;
     libcocoa_ref read_only;
     libcocoa_ref size_stepper;
     libcocoa_ref size_label;
@@ -87,11 +88,18 @@ static void set_colored_text(void *context)
     libcocoa_text_editor_set_foreground_color(example->editor, checked ? &(const libcocoa_rgba){0.12, 0.47, 0.73, 1} : NULL);
 }
 
+static void set_grammar_checking(void *context)
+{
+    Example *example = context;
+    libcocoa_text_editor_set_grammar_checking(example->editor, libcocoa_checkbox_checked(example->grammar_checking));
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 460, 280, "Editor Options");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 615, 320, "Editor Options");
     example->scroll = libcocoa_text_editor_create(&example->editor);
+    example->grammar_checking = libcocoa_control_checkbox("Check Grammar", false, set_grammar_checking, example);
     example->wrap = libcocoa_control_checkbox("Wrap Lines", true, set_wrap, example);
     example->read_only = libcocoa_control_checkbox("Read Only", false, set_read_only, example);
     example->size_stepper = libcocoa_stepper_create(9, 32, libcocoa_text_editor_font_size(example->editor), 1);
@@ -102,7 +110,7 @@ static void start(void *context)
     example->smart_punctuation = libcocoa_control_checkbox("Smart Punctuation", false, set_smart_punctuation, example);
     example->spell_correction = libcocoa_control_checkbox("Correct Spelling", false, set_spell_correction, example);
     example->spell_check = libcocoa_control_checkbox("Check Spelling", false, set_spell_check, example);
-    if (!example->window || !example->scroll || !example->wrap || !example->read_only || !example->size_label ||
+    if (!example->grammar_checking || !example->window || !example->scroll || !example->wrap || !example->read_only || !example->size_label ||
         !example->spell_check ||
         !example->spell_correction ||
         !example->smart_punctuation ||
@@ -119,18 +127,23 @@ static void start(void *context)
     libcocoa_ref checking = libcocoa_stack_create(false, 12, checking_controls, 3);
     const libcocoa_ref appearance_controls[] = {example->roomy_text, example->proportional_font, example->colored_text};
     libcocoa_ref appearance = libcocoa_stack_create(false, 12, appearance_controls, 3);
-    const libcocoa_ref rows[] = {toolbar, checking, appearance};
-    libcocoa_ref settings = libcocoa_stack_create(true, 6, rows, 3);
+    const libcocoa_ref assistance_items[] = {example->grammar_checking};
+    libcocoa_ref assistance = libcocoa_stack_create(false, 8, assistance_items,
+        sizeof(assistance_items) / sizeof(assistance_items[0]));
+    const libcocoa_ref rows[] = {toolbar, checking, appearance, assistance};
+    libcocoa_ref settings = libcocoa_stack_create(true, 6, rows, 4);
+    libcocoa_release(assistance);
     libcocoa_window_layout(example->window, settings, example->scroll, 12, 8);
     libcocoa_release(settings);
     libcocoa_release(appearance);
     libcocoa_release(checking);
     libcocoa_release(toolbar);
-    libcocoa_window_minimum(example->window, 440, 200);
+    libcocoa_window_minimum(example->window, 560, 240);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->editor);
     set_wrap(example);
+    set_grammar_checking(example);
     set_size(example);
     set_colored_text(example);
     set_proportional_font(example);
@@ -144,6 +157,7 @@ static void shutdown(void *context)
 {
     Example *example = context;
     libcocoa_checkbox_clear_callback(example->wrap);
+    libcocoa_checkbox_clear_callback(example->grammar_checking);
     libcocoa_checkbox_clear_callback(example->read_only);
     libcocoa_checkbox_clear_callback(example->colored_text);
     libcocoa_checkbox_clear_callback(example->proportional_font);
@@ -155,6 +169,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
     libcocoa_release(example->wrap);
+    libcocoa_release(example->grammar_checking);
     libcocoa_release(example->read_only);
     libcocoa_release(example->size_stepper);
     libcocoa_release(example->size_label);
