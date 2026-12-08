@@ -89,12 +89,15 @@ static bool insert_code_column(Example *example)
     return inserted;
 }
 
-static void add_code_column(void *context)
+static void toggle_code_column(void *context)
 {
     Example *example = context;
-    if (!example->code_visible && insert_code_column(example)) {
-        example->code_visible = true;
-        libcocoa_control_set_enabled(example->add_code, false);
+    bool show = libcocoa_checkbox_checked(example->add_code);
+    bool changed = show ? insert_code_column(example) : libcocoa_grid_remove_column(example->grid, 1);
+    if (changed) {
+        example->code_visible = show;
+    } else {
+        libcocoa_checkbox_set_checked(example->add_code, example->code_visible);
     }
 }
 
@@ -108,7 +111,7 @@ static void start(void *context)
     example->align_quantity = libcocoa_control_checkbox("Align Quantity to End", false, change_quantity_alignment, example);
     example->add_shipping = libcocoa_control_checkbox("Show Shipping Method", false, toggle_shipping_row, example);
     example->shipping_first = libcocoa_control_checkbox("Shipping First", false, move_shipping_row, example);
-    example->add_code = libcocoa_control_button("Add Item Code", add_code_column, example);
+    example->add_code = libcocoa_control_checkbox("Show Item Code", false, toggle_code_column, example);
     const libcocoa_ref cells[] = {
         libcocoa_control_label("Item"), libcocoa_control_label("Replacement filter kit"),
         libcocoa_control_label("Quantity"), libcocoa_control_label("12"),

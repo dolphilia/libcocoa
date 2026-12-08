@@ -92,6 +92,11 @@ bool libcocoa_grid_move_row(libcocoa_ref grid, size_t from, size_t to);
  * The grid retains the views. Invalid input leaves the grid untouched. */
 bool libcocoa_grid_insert_column(libcocoa_ref grid, size_t column, const libcocoa_ref *views, size_t count);
 
+
+/* Main thread, macOS 10.12+. Removes a zero-based column and its content.
+ * Retain any content views before removal if they will be reused. */
+bool libcocoa_grid_remove_column(libcocoa_ref grid, size_t column);
+
 #ifdef __cplusplus
 }
 #endif

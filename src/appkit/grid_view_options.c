@@ -314,3 +314,9 @@ bool libcocoa_grid_insert_column(libcocoa_ref grid, size_t column, const libcoco
 {
     return grid_insert_axis(grid, column, views, count, "numberOfColumns", "numberOfRows", "insertColumnAtIndex:withViews:");
 }
+
+bool libcocoa_grid_remove_column(libcocoa_ref grid, size_t column)
+{
+    id part = grid_part(grid, column, "numberOfColumns", "columnAtIndex:");
+    return grid_remove_axis(grid, column, part, sel_registerName("removeColumnAtIndex:"));
+}

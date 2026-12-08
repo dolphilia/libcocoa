@@ -170,6 +170,15 @@ int main(void)
     CHECK(content_view(cell_at((id)grid, cell_selector, 1, 0), content) == (id)code);
     CHECK(!content_view(cell_at((id)grid, cell_selector, 1, 1), content));
     CHECK(cell_at((id)grid, cell_selector, 2, 0) == cell);
+
+    CHECK(!libcocoa_grid_remove_column(grid, 3));
+    CHECK(!libcocoa_grid_remove_column(label, 0));
+    libcocoa_retain(code);
+    CHECK(libcocoa_grid_remove_column(grid, 1));
+    CHECK(!libcocoa_view_parent(code));
+    CHECK(cell_at((id)grid, cell_selector, 1, 0) == cell);
+    CHECK(libcocoa_grid_insert_column(grid, 2, codes, 2));
+    libcocoa_release(code);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
