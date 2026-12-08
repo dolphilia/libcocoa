@@ -41,12 +41,15 @@ static bool insert_shipping_row(Example *example)
     return inserted;
 }
 
-static void add_shipping_row(void *context)
+static void toggle_shipping_row(void *context)
 {
     Example *example = context;
-    if (!example->shipping_visible && insert_shipping_row(example)) {
-        example->shipping_visible = true;
-        libcocoa_control_set_enabled(example->add_shipping, false);
+    bool show = libcocoa_checkbox_checked(example->add_shipping);
+    bool changed = show ? insert_shipping_row(example) : libcocoa_grid_remove_row(example->grid, 1);
+    if (changed) {
+        example->shipping_visible = show;
+    } else {
+        libcocoa_checkbox_set_checked(example->add_shipping, example->shipping_visible);
     }
 }
 
@@ -58,7 +61,7 @@ static void start(void *context)
     example->south = libcocoa_control_label("South Dock");
     example->alternate = libcocoa_control_checkbox("Use Alternate Station", false, change_station, example);
     example->align_quantity = libcocoa_control_checkbox("Align Quantity to End", false, change_quantity_alignment, example);
-    example->add_shipping = libcocoa_control_button("Add Shipping Method", add_shipping_row, example);
+    example->add_shipping = libcocoa_control_checkbox("Show Shipping Method", false, toggle_shipping_row, example);
     const libcocoa_ref cells[] = {
         libcocoa_control_label("Item"), libcocoa_control_label("Replacement filter kit"),
         libcocoa_control_label("Quantity"), libcocoa_control_label("12"),

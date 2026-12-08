@@ -142,6 +142,15 @@ int main(void)
     CHECK(content_view(cell_at((id)grid, cell_selector, 1, 0), content) == (id)carrier);
     CHECK(cell_at((id)grid, cell_selector, 1, 1) == cell);
     CHECK(padding(row, sel_registerName("topPadding")) == 11);
+
+    CHECK(!libcocoa_grid_remove_row(grid, 2));
+    CHECK(!libcocoa_grid_remove_row(label, 0));
+    libcocoa_retain(carrier);
+    CHECK(libcocoa_grid_remove_row(grid, 0));
+    CHECK(!libcocoa_view_parent(carrier));
+    CHECK(cell_at((id)grid, cell_selector, 1, 0) == cell);
+    CHECK(libcocoa_grid_insert_row(grid, 1, shipping, 2));
+    libcocoa_release(carrier);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

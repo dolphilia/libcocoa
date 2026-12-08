@@ -335,7 +335,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 268 | グリッドフォームのセルを差し替える | 完了 | [第268サイクルの結果](#第268サイクルの結果)を参照。 |
 | 269 | グリッドの一つのセルだけ配置を変える | 完了 | [第269サイクルの結果](#第269サイクルの結果)を参照。 |
 | 270 | 表示中のグリッドに行を挿入する | 完了 | [第270サイクルの結果](#第270サイクルの結果)を参照。 |
-| 271 | 配送方法の行をグリッドから削除する | 候補 | NSGridView.removeRowAtIndex: で行を削除し、空間が詰まることと残りのセルの順序を確認する。 |
+| 271 | 配送方法の行をグリッドから削除する | 完了 | [第271サイクルの結果](#第271サイクルの結果)を参照。 |
+| 272 | 表示中のグリッドの行を並べ替える | 候補 | NSGridView.moveRowAtIndex:toIndex: で配送方法を先頭へ移し、行のビューと設定を保つ。 |
 
 ## 初回サイクルの結果
 
@@ -2225,3 +2226,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。配送方法を梱包票の2行目に挿入し、下に移動した数量・作業場所と既存のセル設定を保った。空セルと挿入後の所有期間も検証した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第271サイクルの結果
+
+`libcocoa_grid_remove_row` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridview) · [利用例](../examples/packing_slip.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。配送方法のチェックを外すと行が描画とレイアウトから消え、数量のセルが詰まった。再び選ぶと行を追加できた。 旧版 macOS と Intel 実機は実行未確認。

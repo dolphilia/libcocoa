@@ -3,6 +3,7 @@
 #include "libcocoa/views.h"
 
 #include <math.h>
+#include <stdlib.h>
 
 /* Defined by AppKit in NSGridView.h starting in macOS 10.12. */
 extern const CGFloat NSGridViewSizeForContent __attribute__((weak_import));
@@ -166,6 +167,11 @@ static id grid_cell(libcocoa_ref grid, size_t row, size_t column)
         (id)grid, sel_registerName("cellAtColumnIndex:rowIndex:"), (NSInteger)column, (NSInteger)row);
 }
 
+static id grid_cell_for_view(libcocoa_ref grid, libcocoa_ref view)
+{
+    return ((id (*)(id, SEL, id))objc_msgSend)((id)grid, sel_registerName("cellForView:"), (id)view);
+}
+
 static bool grid_can_add_view(libcocoa_ref grid, libcocoa_ref view)
 {
     return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)view, sel_registerName("isKindOfClass:"),
@@ -173,7 +179,7 @@ static bool grid_can_add_view(libcocoa_ref grid, libcocoa_ref view)
         !libcocoa_view_parent(view) &&
         !((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("window")) &&
         !((BOOL (*)(id, SEL, id))objc_msgSend)((id)grid, sel_registerName("isDescendantOf:"), (id)view) &&
-        !((id (*)(id, SEL, id))objc_msgSend)((id)grid, sel_registerName("cellForView:"), (id)view);
+        !grid_cell_for_view(grid, view);
 }
 
 bool libcocoa_grid_cell_set_view(libcocoa_ref grid, size_t row, size_t column, libcocoa_ref view)
@@ -246,4 +252,38 @@ bool libcocoa_grid_insert_row(libcocoa_ref grid, size_t row, const libcocoa_ref 
     id items = grid_added_views(grid, views, count);
     return items && ((id (*)(id, SEL, NSInteger, id))objc_msgSend)(
         (id)grid, sel_registerName("insertRowAtIndex:withViews:"), (NSInteger)row, items);
+}
+
+static bool grid_remove_axis(libcocoa_ref grid, size_t index, id part, SEL selector)
+{
+    if (!part) {
+        return false;
+    }
+    size_t count = ((NSInteger (*)(id, SEL))objc_msgSend)(part, sel_registerName("numberOfCells"));
+    libcocoa_ref *views = count ? calloc(count, sizeof(*views)) : NULL;
+    if (count && !views) {
+        return false;
+    }
+    SEL at = sel_registerName("cellAtIndex:");
+    SEL content = sel_registerName("contentView");
+    for (size_t i = 0; i < count; ++i) {
+        id cell = ((id (*)(id, SEL, NSInteger))objc_msgSend)(part, at, (NSInteger)i);
+        id view = ((id (*)(id, SEL))objc_msgSend)(cell, content);
+        views[i] = libcocoa_retain((libcocoa_ref)view);
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)grid, selector, (NSInteger)index);
+    for (size_t i = 0; i < count; ++i) {
+        libcocoa_ref view = views[i];
+        if (libcocoa_view_parent(view) == grid && !grid_cell_for_view(grid, view)) {
+            libcocoa_view_detach(view);
+        }
+        libcocoa_release(view);
+    }
+    free(views);
+    return true;
+}
+
+bool libcocoa_grid_remove_row(libcocoa_ref grid, size_t row)
+{
+    return grid_remove_axis(grid, row, grid_row(grid, row), sel_registerName("removeRowAtIndex:"));
 }
