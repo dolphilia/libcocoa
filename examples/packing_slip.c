@@ -15,13 +15,14 @@ typedef struct {
     libcocoa_ref add_shipping;
     libcocoa_ref shipping_first;
     libcocoa_ref add_code;
+    libcocoa_ref code_last;
     bool code_visible;
     bool shipping_visible;
 } Example;
 
 static size_t value_column(const Example *example)
 {
-    return 1 + example->code_visible;
+    return example->code_visible && !libcocoa_checkbox_checked(example->code_last) ? 2 : 1;
 }
 
 static void change_station(void *context)
@@ -84,7 +85,8 @@ static bool insert_code_column(Example *example)
     size_t item_row = example->shipping_visible && libcocoa_checkbox_checked(example->shipping_first) ? 1 : 0;
     libcocoa_ref cells[4] = {0};
     cells[item_row] = code;
-    bool inserted = libcocoa_grid_insert_column(example->grid, 1, cells, 3 + example->shipping_visible);
+    size_t column = libcocoa_checkbox_checked(example->code_last) ? 2 : 1;
+    bool inserted = libcocoa_grid_insert_column(example->grid, column, cells, 3 + example->shipping_visible);
     libcocoa_release(code);
     return inserted;
 }
@@ -93,11 +95,21 @@ static void toggle_code_column(void *context)
 {
     Example *example = context;
     bool show = libcocoa_checkbox_checked(example->add_code);
-    bool changed = show ? insert_code_column(example) : libcocoa_grid_remove_column(example->grid, 1);
+    size_t column = libcocoa_checkbox_checked(example->code_last) ? 2 : 1;
+    bool changed = show ? insert_code_column(example) : libcocoa_grid_remove_column(example->grid, column);
     if (changed) {
         example->code_visible = show;
     } else {
         libcocoa_checkbox_set_checked(example->add_code, example->code_visible);
+    }
+}
+
+static void move_code_column(void *context)
+{
+    Example *example = context;
+    if (example->code_visible) {
+        size_t destination = libcocoa_checkbox_checked(example->code_last) ? 2 : 1;
+        libcocoa_grid_move_column(example->grid, 3 - destination, destination);
     }
 }
 
@@ -112,6 +124,7 @@ static void start(void *context)
     example->add_shipping = libcocoa_control_checkbox("Show Shipping Method", false, toggle_shipping_row, example);
     example->shipping_first = libcocoa_control_checkbox("Shipping First", false, move_shipping_row, example);
     example->add_code = libcocoa_control_checkbox("Show Item Code", false, toggle_code_column, example);
+    example->code_last = libcocoa_control_checkbox("Code After Item", false, move_code_column, example);
     const libcocoa_ref cells[] = {
         libcocoa_control_label("Item"), libcocoa_control_label("Replacement filter kit"),
         libcocoa_control_label("Quantity"), libcocoa_control_label("12"),
@@ -120,7 +133,7 @@ static void start(void *context)
     example->grid = libcocoa_grid_create(3, 2, cells, 10, 16);
     libcocoa_grid_column_set_width(example->grid, 1, 180);
     if (!example->window || !example->grid || !example->south || !example->alternate || !example->align_quantity ||
-        !example->add_shipping || !example->shipping_first || !example->add_code) {
+        !example->add_shipping || !example->shipping_first || !example->add_code || !example->code_last) {
         fputs("Could not create the packing slip.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -129,12 +142,15 @@ static void start(void *context)
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 2);
     const libcocoa_ref shipping_choices[] = {example->add_shipping, example->shipping_first};
     libcocoa_ref shipping_options = libcocoa_stack_create(false, 8, shipping_choices, 2);
-    const libcocoa_ref rows[] = {options, shipping_options, example->add_code, example->grid};
+    const libcocoa_ref code_choices[] = {example->add_code, example->code_last};
+    libcocoa_ref code_options = libcocoa_stack_create(false, 8, code_choices, 2);
+    const libcocoa_ref rows[] = {options, shipping_options, code_options, example->grid};
     libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 4);
     libcocoa_window_layout(example->window, body, NULL, 20, 0);
     libcocoa_release(body);
     libcocoa_release(options);
     libcocoa_release(shipping_options);
+    libcocoa_release(code_options);
     for (size_t i = 0; i < 5; ++i) {
         libcocoa_release(cells[i]);
     }
@@ -154,6 +170,7 @@ static void shutdown(void *context)
     libcocoa_release(example->add_shipping);
     libcocoa_release(example->shipping_first);
     libcocoa_release(example->add_code);
+    libcocoa_release(example->code_last);
 }
 
 int main(void)

@@ -97,6 +97,11 @@ bool libcocoa_grid_insert_column(libcocoa_ref grid, size_t column, const libcoco
  * Retain any content views before removal if they will be reused. */
 bool libcocoa_grid_remove_column(libcocoa_ref grid, size_t column);
 
+
+/* Main thread, macOS 10.12+. Moves a column and its cells to a zero-based
+ * final position. Both indices must identify existing columns. */
+bool libcocoa_grid_move_column(libcocoa_ref grid, size_t from, size_t to);
+
 #ifdef __cplusplus
 }
 #endif

@@ -339,7 +339,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 272 | 表示中のグリッドの行を並べ替える | 完了 | [第272サイクルの結果](#第272サイクルの結果)を参照。 |
 | 273 | グリッドの途中に補足情報の列を加える | 完了 | [第273サイクルの結果](#第273サイクルの結果)を参照。 |
 | 274 | 補足情報の列をグリッドから取り除く | 完了 | [第274サイクルの結果](#第274サイクルの結果)を参照。 |
-| 275 | 表示中のグリッドの列を並べ替える | 候補 | NSGridView.moveColumnAtIndex:toIndex: で品目コードを値の前後へ移動し、セルと配置設定を保持する。 |
+| 275 | 表示中のグリッドの列を並べ替える | 完了 | [第275サイクルの結果](#第275サイクルの結果)を参照。 |
+| 276 | グリッドで複数列にまたがる見出しを表示する | 候補 | NSGridRow.mergeCellsInRange: で先頭セルの表示を隣の空セルまで広げる。 |
 
 ## 初回サイクルの結果
 
@@ -2257,3 +2258,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。品目コードの列を削除し、表示領域が詰まって既存の値の列が元の位置へ戻ることを確かめた。再挿入も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第275サイクルの結果
+
+`libcocoa_grid_move_column` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridview) · [利用例](../examples/packing_slip.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。品目コードの列を品目名の前後に移し、同じセルと表示内容を維持することを確認した。 旧版 macOS と Intel 実機は実行未確認。

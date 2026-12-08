@@ -294,20 +294,25 @@ bool libcocoa_grid_remove_row(libcocoa_ref grid, size_t row)
     return grid_remove_axis(grid, row, grid_row(grid, row), sel_registerName("removeRowAtIndex:"));
 }
 
-bool libcocoa_grid_move_row(libcocoa_ref grid, size_t from, size_t to)
+static bool grid_move_axis(libcocoa_ref grid, size_t from, size_t to, const char *axis, const char *selector)
 {
     if (!is_grid(grid)) {
         return false;
     }
-    size_t count = (size_t)grid_count(grid, "numberOfRows");
+    size_t count = (size_t)grid_count(grid, axis);
     if (from >= count || to >= count) {
         return false;
     }
     if (from != to) {
         ((void (*)(id, SEL, NSInteger, NSInteger))objc_msgSend)((id)grid,
-            sel_registerName("moveRowAtIndex:toIndex:"), (NSInteger)from, (NSInteger)to);
+            sel_registerName(selector), (NSInteger)from, (NSInteger)to);
     }
     return true;
+}
+
+bool libcocoa_grid_move_row(libcocoa_ref grid, size_t from, size_t to)
+{
+    return grid_move_axis(grid, from, to, "numberOfRows", "moveRowAtIndex:toIndex:");
 }
 
 bool libcocoa_grid_insert_column(libcocoa_ref grid, size_t column, const libcocoa_ref *views, size_t count)
@@ -319,4 +324,9 @@ bool libcocoa_grid_remove_column(libcocoa_ref grid, size_t column)
 {
     id part = grid_part(grid, column, "numberOfColumns", "columnAtIndex:");
     return grid_remove_axis(grid, column, part, sel_registerName("removeColumnAtIndex:"));
+}
+
+bool libcocoa_grid_move_column(libcocoa_ref grid, size_t from, size_t to)
+{
+    return grid_move_axis(grid, from, to, "numberOfColumns", "moveColumnAtIndex:toIndex:");
 }
