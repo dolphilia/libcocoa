@@ -84,6 +84,18 @@ int main(void) {
     memset(first, 'x', sizeof(first) - 1);
 
     id document = ((id (*)(id, SEL))objc_msgSend)((id)table, ObjC_selRegisterName("documentView"));
+    SEL get_style = sel_registerName("style");
+    CHECK(!libcocoa_table_set_style(NULL, LIBCOCOA_TABLE_STYLE_INSET));
+    if (class_getInstanceMethod(object_getClass(document), get_style)) {
+        NSInteger (*style)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+        CHECK(libcocoa_table_set_style(table, LIBCOCOA_TABLE_STYLE_INSET));
+        CHECK(style(document, get_style) == 2);
+        CHECK(!libcocoa_table_set_style(table, (libcocoa_table_style)99));
+        CHECK(style(document, get_style) == 2);
+        CHECK(libcocoa_table_set_style(table, LIBCOCOA_TABLE_STYLE_AUTOMATIC));
+    } else {
+        CHECK(!libcocoa_table_set_style(table, LIBCOCOA_TABLE_STYLE_INSET));
+    }
     CHECK(libcocoa_table_set_row_height(table, 32));
     CHECK(!libcocoa_table_set_row_height(table, NAN));
     CHECK(!libcocoa_table_set_row_height(table, 0));

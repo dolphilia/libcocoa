@@ -16,6 +16,16 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count);
  * an empty title to hide it. The header is initially hidden. Invalid input
  * leaves the header unchanged. */
 bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title);
+typedef enum {
+    LIBCOCOA_TABLE_STYLE_AUTOMATIC,
+    LIBCOCOA_TABLE_STYLE_FULL_WIDTH,
+    LIBCOCOA_TABLE_STYLE_INSET,
+    LIBCOCOA_TABLE_STYLE_SOURCE_LIST,
+    LIBCOCOA_TABLE_STYLE_PLAIN
+} libcocoa_table_style;
+/* Chooses the AppKit table style (macOS 11+). Invalid styles and older
+ * systems return false. Keeps the existing data and selection. */
+bool libcocoa_table_set_style(libcocoa_ref table, libcocoa_table_style style);
 /* Sets a uniform row height in points. The height must be finite and at
  * least 1. AppKit may round the height for pixel alignment. */
 bool libcocoa_table_set_row_height(libcocoa_ref table, double height);

@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref gaps;
     libcocoa_ref highlight;
     libcocoa_ref selected;
+    libcocoa_ref inset;
 } Example;
 
 static void updateHeight(void *context)
@@ -59,6 +60,13 @@ static void selectionChanged(void *context, ptrdiff_t row)
     libcocoa_release(name);
 }
 
+static void updateStyle(void *context)
+{
+    Example *example = context;
+    libcocoa_table_set_style(example->table, libcocoa_checkbox_checked(example->inset)
+        ? LIBCOCOA_TABLE_STYLE_INSET : LIBCOCOA_TABLE_STYLE_FULL_WIDTH);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -70,10 +78,12 @@ static void start(void *context)
     example->separators = libcocoa_control_checkbox("Row Separators", false, updateSeparators, example);
     example->gaps = libcocoa_control_checkbox("Row Gaps", false, updateSpacing, example);
     example->highlight = libcocoa_control_checkbox("Highlight Selection", true, updateHighlight, example);
+    example->inset = libcocoa_control_checkbox("Inset Rows", false, updateStyle, example);
     example->selected = libcocoa_control_label("No selection");
     if (!example->window || !example->table || !example->roomy || !example->stripes || !example->separators ||
         !example->gaps || !libcocoa_table_set_row_spacing(example->table, 0) ||
         !example->highlight || !example->selected ||
+        !example->inset ||
         !libcocoa_table_set_selection_callback(example->table, selectionChanged, example) ||
         !libcocoa_table_set_column_title(example->table, "Planet") ||
         !libcocoa_table_set_row_height(example->table, 20) ||
@@ -81,10 +91,13 @@ static void start(void *context)
         fputs("Could not create the planet list.\n", stderr);
         exit(EXIT_FAILURE);
     }
+    if (!libcocoa_table_set_style(example->table, LIBCOCOA_TABLE_STYLE_FULL_WIDTH)) {
+        libcocoa_control_set_enabled(example->inset, false);
+    }
     const libcocoa_ref controls[] = {example->roomy, example->stripes, example->separators, example->gaps};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
-    const libcocoa_ref selection[] = {example->highlight, example->selected};
-    libcocoa_ref selection_bar = libcocoa_stack_create(false, 8, selection, 2);
+    const libcocoa_ref selection[] = {example->highlight, example->inset, example->selected};
+    libcocoa_ref selection_bar = libcocoa_stack_create(false, 8, selection, 3);
     const libcocoa_ref rows_of_controls[] = {toolbar, selection_bar};
     libcocoa_ref header = libcocoa_stack_create(true, 8, rows_of_controls, 2);
     libcocoa_window_layout(example->window, header, example->table, 12, 8);
@@ -105,6 +118,7 @@ static void shutdown(void *context)
     libcocoa_release(example->separators);
     libcocoa_release(example->gaps);
     libcocoa_release(example->highlight);
+    libcocoa_release(example->inset);
     libcocoa_release(example->selected);
     libcocoa_release(example->window);
     libcocoa_release(example->table);

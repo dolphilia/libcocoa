@@ -236,7 +236,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 169 | 日時ピッカーのロケールを明示する。対象は `NSDatePicker.locale`。 | 完了 | [第169サイクルの結果](#第169サイクルの結果)を参照。 |
 | 170 | 日時ピッカーで使用する暦を選ぶ。対象は `NSDatePicker.calendar` と `CFCalendarCreateWithIdentifier`。 | 完了 | [第170サイクルの結果](#第170サイクルの結果)を参照。 |
 | 171 | 日時ピッカーの枠を表示または非表示にする。対象は `NSDatePicker.bezeled`。 | 完了 | [第171サイクルの結果](#第171サイクルの結果)を参照。 |
-| 172 | 表を横幅いっぱいの行と内側に余白を取る行の間で切り替える。対象は `NSTableView.style`。 | 候補 | スタイルを変えても行のデータと選択が維持されることを確認する。 |
+| 172 | 表を横幅いっぱいの行と内側に余白を取る行の間で切り替える。対象は `NSTableView.style`。 | 完了 | [第172サイクルの結果](#第172サイクルの結果)を参照。 |
+| 173 | 一覧で名前の先頭を入力して行を選択する。対象は `NSTableView.allowsTypeSelect` と行の検索文字列。 | 候補 | キー入力で該当する行が選ばれ、無効にすると通常の選択操作だけが使えることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1432,3 +1433,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Flat Field で枠を外したあとも日時の確定アクションで UTC 表示が更新され、枠を復帰しても新しい日時が保持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第172サイクルの結果
+
+`libcocoa_table_set_style` は macOS 11 以降で AppKit の表スタイルを選ぶ。既存の行と選択はそのまま使える。 [AppKit のテーブルスタイル](https://developer.apple.com/documentation/appkit/nstableview/style-swift.property) · [利用例](../examples/table_style.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Inset Rows で全幅の行から余白のある行へ切り替え、選択済みの惑星とその表示が維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。

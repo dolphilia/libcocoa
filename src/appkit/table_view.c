@@ -250,6 +250,15 @@ bool libcocoa_table_set_column_title(libcocoa_ref table, const char *title) {
     return true;
 }
 
+bool libcocoa_table_set_style(libcocoa_ref table, libcocoa_table_style style) {
+    id document = tableDocument(table);
+    SEL setter = sel_registerName("setStyle:");
+    if (!document || style < LIBCOCOA_TABLE_STYLE_AUTOMATIC || style > LIBCOCOA_TABLE_STYLE_PLAIN ||
+        !class_getInstanceMethod(object_getClass(document), setter)) return false;
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(document, setter, style);
+    return true;
+}
+
 bool libcocoa_table_set_row_height(libcocoa_ref table, double height) {
     id document = tableDocument(table);
     if (!document || !isfinite(height) || height < 1) {
