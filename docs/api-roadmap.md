@@ -230,7 +230,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 163 | スクロールバーをビューポートの端から内側にずらす。対象は `NSScrollView.scrollerInsets`。 | 完了 | [第163サイクルの結果](#第163サイクルの結果)を参照。 |
 | 164 | スライダーの目盛りに対応する値を読む。対象は `NSSlider.tickMarkValueAtIndex:`。 | 完了 | [第164サイクルの結果](#第164サイクルの結果)を参照。 |
 | 165 | スライダーを縦向きに切り替える。対象は `NSSlider.vertical`。 | 完了 | [第165サイクルの結果](#第165サイクルの結果)を参照。 |
-| 166 | 進捗表示のサイズを変更する。対象は `NSProgressIndicator.controlSize`。 | 候補 | 動作中のスピナーを小型に切り替え、開始と停止を引き続き操作できることを確認する。 |
+| 166 | 進捗表示のサイズを変更する。対象は `NSProgressIndicator.controlSize`。 | 完了 | [第166サイクルの結果](#第166サイクルの結果)を参照。 |
+| 167 | 容量インジケーターに目盛りを設定する。対象は `NSLevelIndicator.numberOfTickMarks` と `numberOfMajorTickMarks`。 | 候補 | 使用量と警告のしきい値を保ったまま目盛りを追加・解除する。 |
 
 ## 初回サイクルの結果
 
@@ -1384,3 +1385,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Vertical Slider で縦向きに変更後、上端を操作して100を選べることと、横向きに戻しても値と目盛りが維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第166サイクルの結果
+
+`libcocoa_progress_indicator_set_size` は AppKit の進捗バーとスピナーに標準・小型・最小のサイズを指定する。 [AppKit の進捗表示サイズ](https://developer.apple.com/documentation/appkit/nsprogressindicator/controlsize) · [利用例](../examples/spinner_status.c) · [テスト](../tests/progress_indicator.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。スピナーの動作中に Small Spinner を切り替えて、表示サイズと Start／Stop の状態が独立していることを確認した。 旧版 macOS と Intel 実機は実行未確認。

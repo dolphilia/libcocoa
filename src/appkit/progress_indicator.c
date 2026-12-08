@@ -53,6 +53,19 @@ libcocoa_ref libcocoa_progress_spinner_create(void)
     return (libcocoa_ref)spinner;
 }
 
+bool libcocoa_progress_indicator_set_size(libcocoa_ref indicator, libcocoa_control_size size)
+{
+    id native = (id)indicator;
+    if (size < LIBCOCOA_CONTROL_SIZE_REGULAR || size > LIBCOCOA_CONTROL_SIZE_MINI ||
+        !((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSProgressIndicator"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(native, sel_registerName("setControlSize:"), size);
+    ((void (*)(id, SEL))objc_msgSend)(native, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
 static bool is_spinner(id view)
 {
     return ((BOOL (*)(id, SEL, Class))objc_msgSend)(

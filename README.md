@@ -221,7 +221,7 @@ libcocoa/
 
 `progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
 
-`spinner_status` は同じボタンでスピナーを開始・停止し、ボタンのタイトルが Start と Stop の間で切り替わります。Show When Stopped で停止中も表示するかを切り替えます。 Command–R でも開始・停止できます。
+`spinner_status` は同じボタンでスピナーを開始・停止し、ボタンのタイトルが Start と Stop の間で切り替わります。Show When Stopped で停止中も表示するかを切り替えます。 Command–R でも開始・停止できます。 Small Spinner で動作中の表示サイズを小型にできます。
 
 `capacity_level` は Apply Usage で使用量を反映します。Earlier Warnings は警告と危険のしきい値を70%・90%から55%・75%に下げます。
 

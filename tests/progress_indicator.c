@@ -30,6 +30,13 @@ int main(void)
     CHECK(libcocoa_progress_indicator_fraction(progress) == 1);
     CHECK(libcocoa_progress_indicator_set_fraction(progress, 0));
     CHECK(libcocoa_progress_indicator_fraction(progress) == 0);
+    SEL size = sel_registerName("controlSize");
+    NSUInteger (*get_size)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_progress_indicator_set_size(NULL, LIBCOCOA_CONTROL_SIZE_SMALL));
+    CHECK(libcocoa_progress_indicator_set_size(progress, LIBCOCOA_CONTROL_SIZE_MINI));
+    CHECK(get_size((id)progress, size) == 2);
+    CHECK(!libcocoa_progress_indicator_set_size(progress, (libcocoa_control_size)99));
+    CHECK(get_size((id)progress, size) == 2 && libcocoa_progress_indicator_fraction(progress) == 0);
     CHECK(!libcocoa_progress_spinner_set_running(progress, true));
 
     libcocoa_ref spinner = libcocoa_progress_spinner_create();

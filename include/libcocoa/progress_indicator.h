@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_PROGRESS_INDICATOR_H
 #define LIBCOCOA_PROGRESS_INDICATOR_H
 
-#include "native.h"
+#include "interface.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,6 +9,9 @@ extern "C" {
 
 /* Main thread. Returns an owned determinate progress bar starting at zero. */
 libcocoa_ref libcocoa_progress_indicator_create(void);
+/* Sets regular, small or mini size for a native progress indicator.
+ * Keeps its current progress or animation state. */
+bool libcocoa_progress_indicator_set_size(libcocoa_ref indicator, libcocoa_control_size size);
 /* Finite fractions from 0 through 1 are accepted. Invalid values leave
  * the bar unchanged and return false. */
 bool libcocoa_progress_indicator_set_fraction(libcocoa_ref indicator, double fraction);
