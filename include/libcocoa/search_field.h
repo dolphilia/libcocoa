@@ -28,6 +28,9 @@ typedef struct {
  * search menu (macOS 10.10+). Pass NULL to remove the menu. Invalid titles
  * leave the current menu in place. This does not configure autosaving. */
 bool libcocoa_search_field_set_recent_menu(libcocoa_ref field, const libcocoa_recent_search_menu *menu);
+/* Limits recent searches to 0 through 254 entries (macOS 10.10+).
+ * Use -1 for the AppKit default. New searches use the new limit. */
+bool libcocoa_search_field_set_maximum_recents(libcocoa_ref field, long maximum);
 
 #ifdef __cplusplus
 }

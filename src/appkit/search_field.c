@@ -116,6 +116,18 @@ bool libcocoa_search_field_set_recent_menu(libcocoa_ref field, const libcocoa_re
     return true;
 }
 
+bool libcocoa_search_field_set_maximum_recents(libcocoa_ref field, long maximum)
+{
+    SEL set = sel_registerName("setMaximumRecents:");
+    if (maximum < -1 || maximum > 254 || !is_search_field(field) ||
+        !class_getInstanceMethod(object_getClass((id)field), set)) {
+        return false;
+    }
+    const NSInteger default_recents = 10;
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)field, set, maximum < 0 ? default_recents : maximum);
+    return true;
+}
+
 bool libcocoa_search_field_set_submit_only(libcocoa_ref field, bool submit_only)
 {
     if (!is_search_field(field)) return false;

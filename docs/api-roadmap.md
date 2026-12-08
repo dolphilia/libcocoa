@@ -220,7 +220,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 153 | パスをポップアップ形式で表示する。対象は `NSPathControl.pathStyle`。 | 完了 | [第153サイクルの結果](#第153サイクルの結果)を参照。 |
 | 154 | マスク入力欄の案内文を切り替える。対象は `NSSecureTextField` の `placeholderString`。 | 完了 | [第154サイクルの結果](#第154サイクルの結果)を参照。 |
 | 155 | 検索欄に最近の検索メニューを追加する。対象は `NSSearchField.searchMenuTemplate`。 | 完了 | [第155サイクルの結果](#第155サイクルの結果)を参照。 |
-| 156 | 最近の検索に残す件数を指定する。対象は `NSSearchField.maximumRecents`。 | 候補 | 複数の検索を確定し、指定件数を超える古い検索が表示されなくなることを確認する。 |
+| 156 | 最近の検索に残す件数を指定する。対象は `NSSearchField.maximumRecents`。 | 完了 | [第156サイクルの結果](#第156サイクルの結果)を参照。 |
+| 157 | セグメントを押したときだけ動作するモードを追加する。対象は `NSSegmentedControl.trackingMode`。 | 候補 | 長さを増減するセグメントを押し、単位の選択を保持して値が変わることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1304,3 +1305,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Return で確定した検索語が AppKit の履歴に追加され、一覧に検索結果が出ることを確認した。Recent Searches を外すとメニューを解除できる。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第156サイクルの結果
+
+`libcocoa_search_field_set_maximum_recents` は macOS 10.10 以降で直近の検索件数を0〜254件に制限する。`-1` で AppKit の既定値に戻す。 [AppKit の履歴上限](https://developer.apple.com/documentation/appkit/nssearchfield/maximumrecents) · [利用例](../examples/search_rows.c) · [テスト](../tests/search_field.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Keep Last Two をオンにして異なる3つの検索を確定し、古い項目が履歴から外れ、最後の2件が残ることを確認した。 旧版 macOS と Intel 実機は実行未確認。

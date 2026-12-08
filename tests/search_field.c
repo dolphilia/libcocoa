@@ -66,6 +66,18 @@ int main(void)
     CHECK(libcocoa_search_field_set_recent_menu(field, NULL));
     CHECK(!get_object((id)field, get_template));
 
+    NSInteger (*get_number)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    SEL maximum = sel_registerName("maximumRecents");
+    CHECK(libcocoa_search_field_set_maximum_recents(field, 2));
+    CHECK(get_number((id)field, maximum) == 2);
+    CHECK(!libcocoa_search_field_set_maximum_recents(field, 255));
+    CHECK(!libcocoa_search_field_set_maximum_recents(field, -2));
+    CHECK(get_number((id)field, maximum) == 2);
+    CHECK(libcocoa_search_field_set_maximum_recents(field, 0));
+    CHECK(get_number((id)field, maximum) == 0);
+    CHECK(libcocoa_search_field_set_maximum_recents(field, -1));
+    CHECK(get_number((id)field, maximum) == 10);
+
     SearchResult result = {0};
     CHECK(libcocoa_search_field_set_callback(field, searched, &result));
     NSControl_setStringValue((id)field, NSString_stringWithUTF8String("検索 🍐"));
