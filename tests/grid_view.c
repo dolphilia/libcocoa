@@ -187,6 +187,15 @@ int main(void)
     CHECK(libcocoa_grid_move_column(grid, 2, 2));
     CHECK(libcocoa_grid_move_column(grid, 2, 1));
     CHECK(cell_at((id)grid, cell_selector, 1, 0) == cell);
+
+    CHECK(!libcocoa_grid_merge_row_cells(grid, 1, 2, 2));
+    CHECK(!libcocoa_grid_merge_row_cells(grid, 0, 0, SIZE_MAX));
+    CHECK(!libcocoa_grid_merge_row_cells(grid, 0, 0, 3));
+    CHECK(libcocoa_grid_merge_row_cells(grid, 0, 0, 2));
+    id title_cell = cell_at((id)grid, cell_selector, 0, 0);
+    CHECK(cell_at((id)grid, cell_selector, 1, 0) == title_cell);
+    CHECK(content_view(title_cell, content) == (id)label);
+    CHECK(!libcocoa_grid_merge_row_cells(grid, 0, 1, 2));
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

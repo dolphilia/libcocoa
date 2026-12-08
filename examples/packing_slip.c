@@ -113,10 +113,33 @@ static void move_code_column(void *context)
     }
 }
 
+static libcocoa_ref create_summary(void)
+{
+    const libcocoa_ref cells[] = {
+        libcocoa_control_label("Packing Summary"), libcocoa_control_label(""),
+        libcocoa_control_label("Warehouse"), libcocoa_control_label("Afternoon pickup"),
+    };
+    libcocoa_ref summary = libcocoa_grid_create(2, 2, cells, 7, 16);
+    if (summary) {
+        bool ready = libcocoa_grid_cell_set_view(summary, 0, 1, NULL) &&
+            libcocoa_grid_merge_row_cells(summary, 0, 0, 2) &&
+            libcocoa_grid_cell_set_placement(summary, 0, 0, LIBCOCOA_GRID_PLACEMENT_CENTER,
+                LIBCOCOA_GRID_PLACEMENT_INHERITED);
+        if (!ready) {
+            libcocoa_release(summary);
+            summary = NULL;
+        }
+    }
+    for (size_t i = 0; i < 4; ++i) {
+        libcocoa_release(cells[i]);
+    }
+    return summary;
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 415, 295, "Packing Slip");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 430, 345, "Packing Slip");
     example->north = libcocoa_control_label("North Dock");
     example->south = libcocoa_control_label("South Dock");
     example->alternate = libcocoa_control_checkbox("Use Alternate Station", false, change_station, example);
@@ -132,8 +155,9 @@ static void start(void *context)
     };
     example->grid = libcocoa_grid_create(3, 2, cells, 10, 16);
     libcocoa_grid_column_set_width(example->grid, 1, 180);
+    libcocoa_ref summary = create_summary();
     if (!example->window || !example->grid || !example->south || !example->alternate || !example->align_quantity ||
-        !example->add_shipping || !example->shipping_first || !example->add_code || !example->code_last) {
+        !example->add_shipping || !example->shipping_first || !example->add_code || !example->code_last || !summary) {
         fputs("Could not create the packing slip.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -144,8 +168,9 @@ static void start(void *context)
     libcocoa_ref shipping_options = libcocoa_stack_create(false, 8, shipping_choices, 2);
     const libcocoa_ref code_choices[] = {example->add_code, example->code_last};
     libcocoa_ref code_options = libcocoa_stack_create(false, 8, code_choices, 2);
-    const libcocoa_ref rows[] = {options, shipping_options, code_options, example->grid};
-    libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 4);
+    const libcocoa_ref rows[] = {options, shipping_options, code_options, example->grid, summary};
+    libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 5);
+    libcocoa_release(summary);
     libcocoa_window_layout(example->window, body, NULL, 20, 0);
     libcocoa_release(body);
     libcocoa_release(options);

@@ -330,3 +330,37 @@ bool libcocoa_grid_move_column(libcocoa_ref grid, size_t from, size_t to)
 {
     return grid_move_axis(grid, from, to, "numberOfColumns", "moveColumnAtIndex:toIndex:");
 }
+
+bool libcocoa_grid_merge_row_cells(libcocoa_ref grid, size_t row, size_t column, size_t count)
+{
+    id item = grid_row(grid, row);
+    if (!item) {
+        return false;
+    }
+    size_t columns = (size_t)grid_count(grid, "numberOfColumns");
+    if (column >= columns || count == 0 || count > columns - column) {
+        return false;
+    }
+    if (count == 1) {
+        return true;
+    }
+    size_t end = column + count;
+    id left = column ? grid_cell(grid, row, column - 1) : nil;
+    id right = grid_cell(grid, row, end);
+    id previous = nil;
+    id (*get)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL content = sel_registerName("contentView");
+    SEL owning_row = sel_registerName("row");
+    for (size_t i = column; i < end; ++i) {
+        id cell = grid_cell(grid, row, i);
+        if (!cell || cell == left || cell == right || get(cell, owning_row) != item ||
+            grid_cell(grid, row + 1, i) == cell || cell == previous || (i != column && get(cell, content))) {
+            return false;
+        }
+        previous = cell;
+    }
+    /* NSRange has two NSUInteger fields on both macOS architectures. */
+    struct grid_range { NSUInteger location, length; } range = {column, count};
+    ((void (*)(id, SEL, struct grid_range))objc_msgSend)(item, sel_registerName("mergeCellsInRange:"), range);
+    return true;
+}

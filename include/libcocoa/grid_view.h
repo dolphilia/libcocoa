@@ -102,6 +102,12 @@ bool libcocoa_grid_remove_column(libcocoa_ref grid, size_t column);
  * final position. Both indices must identify existing columns. */
 bool libcocoa_grid_move_column(libcocoa_ref grid, size_t from, size_t to);
 
+
+/* Main thread, macOS 10.12+. Expands a row's first selected cell across
+ * count consecutive columns. The columns after the first must be empty,
+ * and the range must not intersect another merged cell. */
+bool libcocoa_grid_merge_row_cells(libcocoa_ref grid, size_t row, size_t column, size_t count);
+
 #ifdef __cplusplus
 }
 #endif
