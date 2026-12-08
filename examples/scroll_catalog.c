@@ -1,0 +1,96 @@
+#include <libcocoa/appkit/view.h>
+#include <libcocoa/interface.h>
+#include <libcocoa/scroll_view.h>
+#include <libcocoa/views.h>
+#include <libcocoa/windows.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    libcocoa_ref window;
+    libcocoa_ref scroll;
+    libcocoa_ref stock;
+    libcocoa_ref schedule;
+    libcocoa_ref show_schedule;
+    libcocoa_ref summary;
+} Example;
+
+static void add_text(libcocoa_ref document, const char *text, double x, double y, double width, double size)
+{
+    libcocoa_ref label = libcocoa_control_label(text);
+    libcocoa_label_set_font_size(label, size);
+    NSView_setFrame((id)label, CGRectMake(x, y, width, 35));
+    libcocoa_view_attach(label, document);
+    libcocoa_release(label);
+}
+
+static libcocoa_ref make_document(bool schedule)
+{
+    libcocoa_ref document = libcocoa_view_create(0, 0, 680, 600);
+    add_text(document, schedule ? "Dispatch Schedule" : "Inventory Catalog", 22, 550, 300, 22);
+    add_text(document, schedule ? "14:00 · Local courier" : "F-241 · Replacement filter kit", 22, 455, 290, 15);
+    add_text(document, schedule ? "15:45 · Transfer to South Dock" : "B-102 · Insulated packing sleeves", 22, 275, 290, 15);
+    add_text(document, schedule ? "18:00 · Close collection" : "C-885 · Packing labels", 22, 28, 290, 15);
+    add_text(document, "Warehouse Dispatch", 410, 550, 240, 15);
+    return document;
+}
+
+static void update_document(void *context)
+{
+    Example *example = context;
+    libcocoa_ref selected = libcocoa_checkbox_checked(example->show_schedule) ? example->schedule : example->stock;
+    if (libcocoa_scroll_view_set_document(example->scroll, selected)) {
+        libcocoa_scroll_view_scroll_to(example->scroll, 0, 600);
+    }
+}
+
+static void start(void *context)
+{
+    Example *example = context;
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 570, 340, "Warehouse Documents");
+    example->stock = make_document(false);
+    example->schedule = make_document(true);
+    example->scroll = libcocoa_scroll_view_create(example->stock, true, true);
+    example->show_schedule = libcocoa_control_checkbox("Show Dispatch Schedule", false, update_document, example);
+    example->summary = libcocoa_control_label("");
+    if (!example->window || !example->stock || !example->schedule || !example->scroll ||
+        !example->show_schedule || !example->summary) {
+        fputs("Could not create the warehouse documents.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    libcocoa_scroll_view_enable_magnification(example->scroll, 1, 2);
+    libcocoa_scroll_view_set_magnification(example->scroll, 1.25);
+    const libcocoa_ref choices1[] = {example->show_schedule};
+    libcocoa_ref row1 = libcocoa_stack_create(false, 8, choices1, 1);
+    const libcocoa_ref header_items[] = {row1, example->summary};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    libcocoa_window_layout(example->window, header, example->scroll, 16, 12);
+    libcocoa_release(row1);
+    libcocoa_release(header);
+    update_document(example);
+    libcocoa_window_center(example->window);
+    libcocoa_window_focus(example->window);
+}
+
+static void shutdown(void *context)
+{
+    Example *example = context;
+    libcocoa_release(example->window);
+    libcocoa_release(example->scroll);
+    libcocoa_release(example->stock);
+    libcocoa_release(example->schedule);
+    libcocoa_release(example->show_schedule);
+    libcocoa_release(example->summary);
+}
+
+int main(void)
+{
+    Example example = {0};
+    const libcocoa_application_callbacks callbacks = {
+        .quit_title = "Quit Warehouse Documents", .quit_after_last_window = true,
+        .start = start, .shutdown = shutdown, .context = &example,
+    };
+    libcocoa_application_run(&callbacks);
+    return EXIT_SUCCESS;
+}

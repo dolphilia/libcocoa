@@ -130,6 +130,9 @@ target_link_libraries(tabbed_views PRIVATE libcocoa)
 add_executable(scroll_landmarks scroll_landmarks.c)
 target_link_libraries(scroll_landmarks PRIVATE libcocoa)
 
+add_executable(scroll_catalog scroll_catalog.c)
+target_link_libraries(scroll_catalog PRIVATE libcocoa)
+
 add_executable(inset_view inset_view.c)
 target_link_libraries(inset_view PRIVATE libcocoa)
 

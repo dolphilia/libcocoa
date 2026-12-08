@@ -317,3 +317,21 @@ bool libcocoa_scroll_view_set_knob_style(libcocoa_ref scroll, libcocoa_scroll_kn
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)scroll, set, (NSInteger)style);
     return true;
 }
+
+bool libcocoa_scroll_view_set_document(libcocoa_ref scroll, libcocoa_ref document)
+{
+    if (!is_kind_of(scroll, "NSScrollView")) {
+        return false;
+    }
+    id current = ((id (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("documentView"));
+    if (current == (id)document) {
+        return true;
+    }
+    if (document && (!is_kind_of(document, "NSView") || libcocoa_view_parent(document) ||
+        ((id (*)(id, SEL))objc_msgSend)((id)document, sel_registerName("window")) ||
+        ((BOOL (*)(id, SEL, id))objc_msgSend)((id)scroll, sel_registerName("isDescendantOf:"), (id)document))) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)scroll, sel_registerName("setDocumentView:"), (id)document);
+    return true;
+}

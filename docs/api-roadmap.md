@@ -355,7 +355,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 288 | チェックボックスで一部の項目だけが選択された状態を示す | 完了 | [第288サイクルの結果](#第288サイクルの結果)を参照。 |
 | 289 | 持続するオン・オフ状態を切り替える操作ボタンを作る | 完了 | [第289サイクルの結果](#第289サイクルの結果)を参照。 |
 | 290 | トグルボタンのオン状態を別のアイコンで示す | 完了 | [第290サイクルの結果](#第290サイクルの結果)を参照。 |
-| 291 | 同じスクロール枠で表示する文書を差し替える | 候補 | NSScrollView.documentView で内容だけを差し替え、スクロールバーと倍率の設定を保持する。 |
+| 291 | 同じスクロール枠で表示する文書を差し替える | 完了 | [第291サイクルの結果](#第291サイクルの結果)を参照。 |
+| 292 | 拡大中でもビューポート自体の大きさを取得する | 候補 | NSScrollView.contentSize で画面上の内容領域の寸法を、文書座標の表示範囲と別に読み取る。 |
 
 ## 初回サイクルの結果
 
@@ -2385,3 +2386,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。プレビューのオフ・オン状態に異なるシステムアイコンを設定し、画像を外したときに通常の画像に影響しないことを確かめた。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第291サイクルの結果
+
+`libcocoa_scroll_view_set_document` · [AppKit](https://developer.apple.com/documentation/appkit/nsscrollview/documentview) · [利用例](../examples/scroll_catalog.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。在庫一覧を発送予定に差し替えて元に戻した。スクロール枠とスクロールバー、現在の拡大率を保持した。 旧版 macOS と Intel 実機は実行未確認。

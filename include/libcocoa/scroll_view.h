@@ -104,6 +104,12 @@ typedef enum {
  * The scroller style and scroll position are preserved. */
 bool libcocoa_scroll_view_set_knob_style(libcocoa_ref scroll, libcocoa_scroll_knob_style style);
 
+
+/* Main thread. Replaces the document view and retains the new one. Use a
+ * detached view or NULL to clear the scroll view. Scroller and zoom settings
+ * are preserved. AppKit constrains the origin for the new document. */
+bool libcocoa_scroll_view_set_document(libcocoa_ref scroll, libcocoa_ref document);
+
 #ifdef __cplusplus
 }
 #endif

@@ -200,6 +200,22 @@ int main(void)
     CHECK(get_style((id)scroll, knob_style) == 2);
     CHECK(libcocoa_scroll_view_set_knob_style(scroll, LIBCOCOA_SCROLL_KNOB_DEFAULT));
     CHECK(get_style((id)scroll, knob_style) == 0);
+
+    libcocoa_ref alternate_doc = libcocoa_view_create(0, 0, 620, 720);
+    id (*get_doc)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL document_view = sel_registerName("documentView");
+    CHECK(alternate_doc && !libcocoa_scroll_view_set_document(NULL, alternate_doc));
+    CHECK(!libcocoa_scroll_view_set_document(scroll, scroll));
+    CHECK(!libcocoa_scroll_view_set_document(scroll, libcocoa_string_from_utf8("Not a view")));
+    id original_doc = get_doc((id)scroll, document_view);
+    CHECK(libcocoa_scroll_view_set_document(scroll, (libcocoa_ref)original_doc));
+    CHECK(libcocoa_scroll_view_set_magnification(scroll, 1.25));
+    CHECK(libcocoa_scroll_view_set_document(scroll, alternate_doc));
+    libcocoa_release(alternate_doc);
+    CHECK(get_doc((id)scroll, document_view) == (id)alternate_doc);
+    CHECK(libcocoa_scroll_view_magnification(scroll) == 1.25);
+    CHECK(libcocoa_scroll_view_set_document(scroll, NULL));
+    CHECK(!get_doc((id)scroll, document_view));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

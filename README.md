@@ -178,6 +178,7 @@ libcocoa/
 ./build/examples/split_details
 ./build/examples/tabbed_views
 ./build/examples/scroll_landmarks
+./build/examples/scroll_catalog
 ./build/examples/inset_view
 ./build/examples/pasteboard_text
 ./build/examples/pasteboard_files PATH [PATH ...]
@@ -265,6 +266,8 @@ libcocoa/
 `image_zoom` はスクロール領域内の画像を Zoom In で最大4倍まで拡大し、Reset Zoom で元の倍率に戻します。Lock 4:3 Window は手動リサイズ時の比率を固定します。Limit Window Size を選ぶと、Enlarge Window で拡大する際もコンテンツ寸法が640×480ポイント以内に収まります。 16 pt Resize Steps は手動リサイズの刻みを16ポイントに設定します。 Zoom Near Left は表示中の左寄りの点を基準に拡大します。 Fit Center は文書中央の領域が収まる倍率へ変更します。 Pinch to Zoom のチェックを外しても拡大ボタンは使えます。 Free Pan を選ぶと斜め方向のスクロールを AppKit が一方向に絞りません。
 
 `recent_preview` は開いた画像をアプリの履歴に登録します。引数なしで起動すると、履歴から画像を選んで Reopen で開けます。ローカルでビルドした未署名のアプリを Rosetta で検証する場合は、`codesign --force --sign - build/examples/recent_preview.app` でアドホック署名してから起動できます。
+
+`scroll_catalog` は Show Dispatch Schedule で、同じスクロール枠に在庫一覧と発送予定を切り替えて表示します。
 
 `file_icon` はファイルやフォルダに対応するシステムアイコンを表示します。
 
