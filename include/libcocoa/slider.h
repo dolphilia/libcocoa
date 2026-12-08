@@ -27,6 +27,14 @@ bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap);
 /* Returns the number of tick marks and copies up to capacity values in
  * tick index order. Pass NULL to read only the count. */
 size_t libcocoa_slider_tick_values(libcocoa_ref slider, double *values, size_t capacity);
+typedef enum {
+    LIBCOCOA_SLIDER_TICKS_BELOW_OR_TRAILING = 0,
+    LIBCOCOA_SLIDER_TICKS_ABOVE_OR_LEADING = 1
+} libcocoa_slider_tick_position;
+/* Main thread. Sets AppKit's tick position for a linear slider: below
+ * or above the horizontal track, or trailing or leading on a vertical track.
+ * Keeps the current value. With zero ticks the setting has no visible effect. */
+bool libcocoa_slider_set_tick_position(libcocoa_ref slider, libcocoa_slider_tick_position position);
 /* Sets the track orientation on macOS 10.12+. Supply a view size that
  * fits the chosen orientation. Keeps the value and tick settings. */
 bool libcocoa_slider_set_vertical(libcocoa_ref slider, bool vertical);

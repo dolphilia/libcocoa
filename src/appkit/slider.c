@@ -102,6 +102,17 @@ size_t libcocoa_slider_tick_values(libcocoa_ref slider, double *values, size_t c
     return available;
 }
 
+bool libcocoa_slider_set_tick_position(libcocoa_ref slider, libcocoa_slider_tick_position position)
+{
+    if (!is_slider(slider) || (position != LIBCOCOA_SLIDER_TICKS_BELOW_OR_TRAILING &&
+        position != LIBCOCOA_SLIDER_TICKS_ABOVE_OR_LEADING)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)slider,
+        sel_registerName("setTickMarkPosition:"), (NSUInteger)position);
+    return true;
+}
+
 bool libcocoa_slider_set_vertical(libcocoa_ref slider, bool vertical)
 {
     SEL set = sel_registerName("setVertical:");

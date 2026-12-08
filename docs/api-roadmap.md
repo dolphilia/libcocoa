@@ -260,7 +260,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 193 | 分割ペインのサイズ保持優先度 | 完了 | [第193サイクルの結果](#第193サイクルの結果)を参照。 |
 | 194 | スクロールビューのコンテンツ余白 | 完了 | [第194サイクルの結果](#第194サイクルの結果)を参照。 |
 | 195 | スライダーの塗り色 | 完了 | [第195サイクルの結果](#第195サイクルの結果)を参照。 |
-| 196 | スライダーの目盛りの側 | 候補 | 横向きと縦向きで目盛りを反対側へ移せるか確認する。 |
+| 196 | スライダーの目盛りの側 | 完了 | [第196サイクルの結果](#第196サイクルの結果)を参照。 |
+| 197 | ステッパーの範囲を変更 | 候補 | 上下限を変えたときに現在値を範囲内に収め、その後の矢印操作が新しい範囲に従うか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1624,3 +1625,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。C で設定した sRGB が AppKit の塗り色に反映され、既定色へ戻しても値と目盛りを保持することを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第196サイクルの結果
+
+`libcocoa_slider_set_tick_position` · [NSSlider.tickMarkPosition](https://developer.apple.com/documentation/appkit/nsslider/tickmarkposition-swift.property) · [利用例](../examples/slider_progress.c) · [テスト](../tests/slider.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。横向きと縦向きで C の指定が AppKit のスライダーとセルの設定に反映され、現在値と目盛り数が保持されることを確認。検証環境の描画キャッシュでは、目盛り位置の視覚的な差までは確認できなかった。 旧版 macOS と Intel 実機は実行未確認。

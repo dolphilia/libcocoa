@@ -67,6 +67,11 @@ int main(void)
     CHECK(libcocoa_slider_set_ticks(slider, 4, true));
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 4);
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
+    CHECK(!libcocoa_slider_set_tick_position(NULL, LIBCOCOA_SLIDER_TICKS_ABOVE_OR_LEADING));
+    CHECK(libcocoa_slider_set_tick_position(slider, LIBCOCOA_SLIDER_TICKS_ABOVE_OR_LEADING));
+    CHECK(!libcocoa_slider_set_tick_position(slider, (libcocoa_slider_tick_position)99));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)slider, sel_registerName("tickMarkPosition")) == 1);
+    CHECK(libcocoa_slider_value(slider) == -5);
     double values[] = {999, 999, 999};
     CHECK(libcocoa_slider_tick_values(NULL, values, 3) == 0 && values[0] == 999);
     CHECK(libcocoa_slider_tick_values(slider, NULL, 0) == 4);
