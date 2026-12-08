@@ -348,3 +348,21 @@ bool libcocoa_button_set_image_position(libcocoa_ref button, libcocoa_button_ima
         (id)button, sel_registerName("setImagePosition:"), (NSUInteger)position);
     return true;
 }
+
+static bool set_button_color(libcocoa_ref button, const libcocoa_rgba *color, SEL setter)
+{
+    if (!is_button(button) || !class_getInstanceMethod(object_getClass((id)button), setter)) {
+        return false;
+    }
+    id native = color ? libcocoa_color_make_srgb(*color) : nil;
+    if (color && !native) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)button, setter, native);
+    return true;
+}
+
+bool libcocoa_button_set_bezel_color(libcocoa_ref button, const libcocoa_rgba *color)
+{
+    return set_button_color(button, color, sel_registerName("setBezelColor:"));
+}

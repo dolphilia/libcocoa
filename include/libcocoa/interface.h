@@ -76,6 +76,9 @@ typedef enum {
 /* Main thread, macOS 10.12+. Positions the image relative to the title.
  * LEADING and TRAILING follow the writing direction. */
 bool libcocoa_button_set_image_position(libcocoa_ref button, libcocoa_button_image_position position);
+/* Main thread, macOS 10.12.2+. Sets an sRGB RGBA bezel color. Pass NULL
+ * for the system appearance. The current AppKit style determines rendering. */
+bool libcocoa_button_set_bezel_color(libcocoa_ref button, const libcocoa_rgba *color);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

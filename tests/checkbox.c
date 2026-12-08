@@ -100,6 +100,17 @@ int main(void)
     CHECK(get_style((id)passive, image_position) == 5);
     CHECK(!libcocoa_button_set_image_position(passive, (libcocoa_button_image_position)6));
     CHECK(get_style((id)passive, image_position) == 5);
+
+    const libcocoa_rgba button_tint = {0.17, 0.56, 0.35, 1};
+    const libcocoa_rgba invalid_tint = {-1, 0, 0, 1};
+    CHECK(!libcocoa_button_set_bezel_color(NULL, &button_tint));
+    if (class_getInstanceMethod(objc_getClass("NSButton"), sel_registerName("bezelColor"))) {
+        CHECK(libcocoa_button_set_bezel_color(passive, &button_tint));
+        CHECK(!libcocoa_button_set_bezel_color(passive, &invalid_tint));
+        CHECK(get_text((id)passive, sel_registerName("bezelColor")));
+        CHECK(libcocoa_button_set_bezel_color(passive, NULL));
+        CHECK(!get_text((id)passive, sel_registerName("bezelColor")));
+    }
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

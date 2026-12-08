@@ -347,7 +347,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 280 | 幅が狭いときに重要なラベルを優先する | 完了 | [第280サイクルの結果](#第280サイクルの結果)を参照。 |
 | 281 | 操作ボタンにアイコンを加える | 完了 | [第281サイクルの結果](#第281サイクルの結果)を参照。 |
 | 282 | ボタンのアイコンをタイトルの前後に移す | 完了 | [第282サイクルの結果](#第282サイクルの結果)を参照。 |
-| 283 | 重要な操作ボタンの枠を着色する | 候補 | NSButton.bezelColor で操作ボタンを着色し、既定色に戻す。 |
+| 283 | 重要な操作ボタンの枠を着色する | 完了 | [第283サイクルの結果](#第283サイクルの結果)を参照。 |
+| 284 | ボタンを枠のない外観に切り替える | 候補 | NSButton.bordered で枠を除き、タイトル・画像・操作が使えることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2321,3 +2322,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。アイコンをタイトルの先頭側と末尾側に切り替え、同じ画像とタイトルを保持した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第283サイクルの結果
+
+`libcocoa_button_set_bezel_color` · [AppKit](https://developer.apple.com/documentation/appkit/nsbutton/bezelcolor) · [利用例](../examples/button_options.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。操作ボタンを着色して描画を確認し、同じボタンを既定の外観に戻した。 旧版 macOS と Intel 実機は実行未確認。

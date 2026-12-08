@@ -9,6 +9,7 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref apply;
     libcocoa_ref status;
+    libcocoa_ref colored_bezel;
     libcocoa_ref icon_at_end;
     libcocoa_ref show_icon;
     libcocoa_ref icon;
@@ -39,22 +40,31 @@ static void change_icon_at_end(void *context)
         ? LIBCOCOA_BUTTON_IMAGE_TRAILING : LIBCOCOA_BUTTON_IMAGE_LEADING);
 }
 
+static void change_colored_bezel(void *context)
+{
+    Example *example = context;
+    const libcocoa_rgba accent = {0.17, 0.56, 0.35, 1};
+    libcocoa_button_set_bezel_color(example->apply,
+        libcocoa_checkbox_checked(example->colored_bezel) ? &accent : NULL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 430, 225, "Filter Controls");
     example->apply = libcocoa_control_button("Apply Filters", apply_filters, example);
     example->status = libcocoa_control_label("No filters applied");
+    example->colored_bezel = libcocoa_control_checkbox("Tint Action Border", false, change_colored_bezel, example);
     example->icon_at_end = libcocoa_control_checkbox("Icon After Title", false, change_icon_at_end, example);
     example->show_icon = libcocoa_control_checkbox("Show Action Icon", false, change_icon, example);
     example->icon = libcocoa_image_create_system_symbol("line.3.horizontal.decrease.circle", NULL);
-    if (!example->icon_at_end || !example->window || !example->apply || !example->status || !example->show_icon) {
+    if (!example->colored_bezel || !example->icon_at_end || !example->window || !example->apply || !example->status || !example->show_icon) {
         fputs("Could not create the filter controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_control_set_enabled(example->show_icon, example->icon != NULL);
-    const libcocoa_ref options1[] = {example->show_icon, example->icon_at_end};
-    libcocoa_ref row1 = libcocoa_stack_create(false, 8, options1, 2);
+    const libcocoa_ref options1[] = {example->show_icon, example->icon_at_end, example->colored_bezel};
+    libcocoa_ref row1 = libcocoa_stack_create(false, 8, options1, 3);
     const libcocoa_ref rows[] = {row1, example->apply, example->status};
     libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 3);
     libcocoa_window_layout(example->window, body, NULL, 16, 0);
@@ -70,6 +80,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->apply);
     libcocoa_release(example->status);
+    libcocoa_release(example->colored_bezel);
     libcocoa_release(example->icon_at_end);
     libcocoa_release(example->show_icon);
     libcocoa_release(example->icon);
