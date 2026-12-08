@@ -342,7 +342,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 275 | 表示中のグリッドの列を並べ替える | 完了 | [第275サイクルの結果](#第275サイクルの結果)を参照。 |
 | 276 | グリッドで複数列にまたがる見出しを表示する | 完了 | [第276サイクルの結果](#第276サイクルの結果)を参照。 |
 | 277 | グリッド全体の配置の既定値を切り替える | 完了 | [第277サイクルの結果](#第277サイクルの結果)を参照。 |
-| 278 | グリッドの行で文字のベースラインを揃える | 候補 | NSGridRow.rowAlignment で同じ行にあるサイズの異なるラベルの文字位置を揃える。 |
+| 278 | グリッドの行で文字のベースラインを揃える | 完了 | [第278サイクルの結果](#第278サイクルの結果)を参照。 |
+| 279 | 余った領域をどのビューに割り当てるか設定する | 候補 | NSView.setContentHuggingPriority:forOrientation: でスタックの余分な幅を伸ばす項目を指定する。 |
 
 ## 初回サイクルの結果
 
@@ -2281,3 +2282,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。グリッドの既定の横配置を中央へ変更し、個別の配置がある数量セルとラベル列の位置を保った。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第278サイクルの結果
+
+`libcocoa_grid_row_set_baseline` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridrow) · [利用例](../examples/packing_slip.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。数量のラベルと大きな数値の文字ベースラインを揃え、元のグリッド設定へ戻した。範囲外の行と不正な値も検証した。 旧版 macOS と Intel 実機は実行未確認。

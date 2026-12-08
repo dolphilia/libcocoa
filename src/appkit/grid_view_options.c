@@ -378,3 +378,14 @@ bool libcocoa_grid_set_placement(libcocoa_ref grid, libcocoa_grid_placement hori
     set((id)grid, sel_registerName("setYPlacement:"), (NSInteger)vertical);
     return true;
 }
+
+bool libcocoa_grid_row_set_baseline(libcocoa_ref grid, size_t row, libcocoa_grid_baseline_alignment alignment)
+{
+    id item = grid_row(grid, row);
+    if (!item || alignment < LIBCOCOA_GRID_BASELINE_INHERITED || alignment > LIBCOCOA_GRID_BASELINE_LAST) {
+        return false;
+    }
+    /* The public constants match NSGridRowAlignment. */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(item, sel_registerName("setRowAlignment:"), (NSInteger)alignment);
+    return true;
+}

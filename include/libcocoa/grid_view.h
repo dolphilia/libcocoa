@@ -115,6 +115,17 @@ bool libcocoa_grid_merge_row_cells(libcocoa_ref grid, size_t row, size_t column,
 bool libcocoa_grid_set_placement(libcocoa_ref grid, libcocoa_grid_placement horizontal,
                                 libcocoa_grid_placement vertical);
 
+
+typedef enum {
+    LIBCOCOA_GRID_BASELINE_INHERITED,
+    LIBCOCOA_GRID_BASELINE_NONE,
+    LIBCOCOA_GRID_BASELINE_FIRST,
+    LIBCOCOA_GRID_BASELINE_LAST,
+} libcocoa_grid_baseline_alignment;
+/* Main thread, macOS 10.12+. Aligns text baselines within a zero-based
+ * row. INHERITED restores the grid's default baseline setting. */
+bool libcocoa_grid_row_set_baseline(libcocoa_ref grid, size_t row, libcocoa_grid_baseline_alignment alignment);
+
 #ifdef __cplusplus
 }
 #endif

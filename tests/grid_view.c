@@ -203,6 +203,12 @@ int main(void)
     CHECK(placement((id)grid, sel_registerName("xPlacement")) == LIBCOCOA_GRID_PLACEMENT_CENTER);
     CHECK(placement((id)grid, sel_registerName("yPlacement")) == LIBCOCOA_GRID_PLACEMENT_FILL);
     CHECK(placement(column, sel_registerName("xPlacement")) == LIBCOCOA_GRID_PLACEMENT_TRAILING);
+
+    CHECK(!libcocoa_grid_row_set_baseline(grid, 2, LIBCOCOA_GRID_BASELINE_FIRST));
+    CHECK(libcocoa_grid_row_set_baseline(grid, 0, LIBCOCOA_GRID_BASELINE_LAST));
+    CHECK(!libcocoa_grid_row_set_baseline(grid, 0, (libcocoa_grid_baseline_alignment)99));
+    CHECK(placement(row, sel_registerName("rowAlignment")) == LIBCOCOA_GRID_BASELINE_LAST);
+    CHECK(libcocoa_grid_row_set_baseline(grid, 0, LIBCOCOA_GRID_BASELINE_INHERITED));
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
