@@ -81,6 +81,11 @@ bool libcocoa_grid_insert_row(libcocoa_ref grid, size_t row, const libcocoa_ref 
  * Retain any content views before removal if they will be reused. */
 bool libcocoa_grid_remove_row(libcocoa_ref grid, size_t row);
 
+
+/* Main thread, macOS 10.12+. Moves a row and its cells to a zero-based
+ * final position. Both indices must identify existing rows. */
+bool libcocoa_grid_move_row(libcocoa_ref grid, size_t from, size_t to);
+
 #ifdef __cplusplus
 }
 #endif

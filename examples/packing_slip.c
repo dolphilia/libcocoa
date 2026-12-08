@@ -13,6 +13,7 @@ typedef struct {
     libcocoa_ref alternate;
     libcocoa_ref align_quantity;
     libcocoa_ref add_shipping;
+    libcocoa_ref shipping_first;
     bool shipping_visible;
 } Example;
 
@@ -35,7 +36,8 @@ static void change_quantity_alignment(void *context)
 static bool insert_shipping_row(Example *example)
 {
     const libcocoa_ref shipping[] = {libcocoa_control_label("Shipping"), libcocoa_control_label("Local courier")};
-    bool inserted = shipping[0] && shipping[1] && libcocoa_grid_insert_row(example->grid, 1, shipping, 2);
+    size_t row = libcocoa_checkbox_checked(example->shipping_first) ? 0 : 1;
+    bool inserted = shipping[0] && shipping[1] && libcocoa_grid_insert_row(example->grid, row, shipping, 2);
     libcocoa_release(shipping[0]);
     libcocoa_release(shipping[1]);
     return inserted;
@@ -45,11 +47,21 @@ static void toggle_shipping_row(void *context)
 {
     Example *example = context;
     bool show = libcocoa_checkbox_checked(example->add_shipping);
-    bool changed = show ? insert_shipping_row(example) : libcocoa_grid_remove_row(example->grid, 1);
+    size_t row = libcocoa_checkbox_checked(example->shipping_first) ? 0 : 1;
+    bool changed = show ? insert_shipping_row(example) : libcocoa_grid_remove_row(example->grid, row);
     if (changed) {
         example->shipping_visible = show;
     } else {
         libcocoa_checkbox_set_checked(example->add_shipping, example->shipping_visible);
+    }
+}
+
+static void move_shipping_row(void *context)
+{
+    Example *example = context;
+    if (example->shipping_visible) {
+        size_t destination = libcocoa_checkbox_checked(example->shipping_first) ? 0 : 1;
+        libcocoa_grid_move_row(example->grid, 1 - destination, destination);
     }
 }
 
@@ -62,6 +74,7 @@ static void start(void *context)
     example->alternate = libcocoa_control_checkbox("Use Alternate Station", false, change_station, example);
     example->align_quantity = libcocoa_control_checkbox("Align Quantity to End", false, change_quantity_alignment, example);
     example->add_shipping = libcocoa_control_checkbox("Show Shipping Method", false, toggle_shipping_row, example);
+    example->shipping_first = libcocoa_control_checkbox("Shipping First", false, move_shipping_row, example);
     const libcocoa_ref cells[] = {
         libcocoa_control_label("Item"), libcocoa_control_label("Replacement filter kit"),
         libcocoa_control_label("Quantity"), libcocoa_control_label("12"),
@@ -70,18 +83,21 @@ static void start(void *context)
     example->grid = libcocoa_grid_create(3, 2, cells, 10, 16);
     libcocoa_grid_column_set_width(example->grid, 1, 180);
     if (!example->window || !example->grid || !example->south || !example->alternate || !example->align_quantity ||
-        !example->add_shipping) {
+        !example->add_shipping || !example->shipping_first) {
         fputs("Could not create the packing slip.\n", stderr);
         exit(EXIT_FAILURE);
     }
 
     const libcocoa_ref choices[] = {example->alternate, example->align_quantity};
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 2);
-    const libcocoa_ref rows[] = {options, example->add_shipping, example->grid};
+    const libcocoa_ref shipping_choices[] = {example->add_shipping, example->shipping_first};
+    libcocoa_ref shipping_options = libcocoa_stack_create(false, 8, shipping_choices, 2);
+    const libcocoa_ref rows[] = {options, shipping_options, example->grid};
     libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 3);
     libcocoa_window_layout(example->window, body, NULL, 20, 0);
     libcocoa_release(body);
     libcocoa_release(options);
+    libcocoa_release(shipping_options);
     for (size_t i = 0; i < 5; ++i) {
         libcocoa_release(cells[i]);
     }
@@ -99,6 +115,7 @@ static void shutdown(void *context)
     libcocoa_release(example->alternate);
     libcocoa_release(example->align_quantity);
     libcocoa_release(example->add_shipping);
+    libcocoa_release(example->shipping_first);
 }
 
 int main(void)

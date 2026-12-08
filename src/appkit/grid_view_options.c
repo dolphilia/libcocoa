@@ -287,3 +287,19 @@ bool libcocoa_grid_remove_row(libcocoa_ref grid, size_t row)
 {
     return grid_remove_axis(grid, row, grid_row(grid, row), sel_registerName("removeRowAtIndex:"));
 }
+
+bool libcocoa_grid_move_row(libcocoa_ref grid, size_t from, size_t to)
+{
+    if (!is_grid(grid)) {
+        return false;
+    }
+    size_t count = (size_t)grid_count(grid, "numberOfRows");
+    if (from >= count || to >= count) {
+        return false;
+    }
+    if (from != to) {
+        ((void (*)(id, SEL, NSInteger, NSInteger))objc_msgSend)((id)grid,
+            sel_registerName("moveRowAtIndex:toIndex:"), (NSInteger)from, (NSInteger)to);
+    }
+    return true;
+}
