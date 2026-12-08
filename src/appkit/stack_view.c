@@ -1,5 +1,6 @@
 #include "libcocoa/appkit/stack_view.h"
 #include "libcocoa/interface.h"
+#include "libcocoa/views.h"
 
 #include <float.h>
 #include <math.h>
@@ -90,6 +91,12 @@ bool libcocoa_stack_set_alignment(libcocoa_ref stack, libcocoa_stack_alignment a
     return true;
 }
 
+static void stack_insert_arranged_view(libcocoa_ref stack, libcocoa_ref view, size_t index)
+{
+    ((void (*)(id, SEL, id, NSInteger))objc_msgSend)(
+        (id)stack, sel_registerName("insertArrangedSubview:atIndex:"), (id)view, (NSInteger)index);
+}
+
 bool libcocoa_stack_move_view(libcocoa_ref stack, libcocoa_ref view, size_t index)
 {
     if (!view) {
@@ -105,8 +112,22 @@ bool libcocoa_stack_move_view(libcocoa_ref stack, libcocoa_ref view, size_t inde
         return false;
     }
     if (current != index) {
-        ((void (*)(id, SEL, id, NSInteger))objc_msgSend)(
-            (id)stack, sel_registerName("insertArrangedSubview:atIndex:"), (id)view, (NSInteger)index);
+        stack_insert_arranged_view(stack, view, index);
     }
+    return true;
+}
+
+bool libcocoa_stack_insert_view(libcocoa_ref stack, libcocoa_ref view, size_t index)
+{
+    id arranged = stack_arranged_views(stack);
+    if (!arranged || index > libcocoa_array_count((libcocoa_ref)arranged) ||
+        !((BOOL (*)(id, SEL, Class))objc_msgSend)((id)view, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSView")) ||
+        libcocoa_view_parent(view) ||
+        ((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("window")) ||
+        ((BOOL (*)(id, SEL, id))objc_msgSend)((id)stack, sel_registerName("isDescendantOf:"), (id)view)) {
+        return false;
+    }
+    stack_insert_arranged_view(stack, view, index);
     return true;
 }

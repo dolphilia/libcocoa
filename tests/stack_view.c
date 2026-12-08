@@ -162,6 +162,22 @@ int main(void) {
     CHECK(libcocoa_stack_move_view(arranged_stack, (libcocoa_ref)first, 0));
     arranged = ((id (*)(id, SEL))objc_msgSend)(stack, ObjC_selRegisterName("arrangedSubviews"));
     CHECK(libcocoa_array_at((libcocoa_ref)arranged, 0) == (libcocoa_ref)first);
+
+    libcocoa_ref pickup = libcocoa_control_label("Pickup window");
+    CHECK(pickup && !libcocoa_stack_insert_view(NULL, pickup, 0));
+    CHECK(!libcocoa_stack_insert_view(arranged_stack, pickup, 3));
+    CHECK(!libcocoa_stack_insert_view(arranged_stack, (libcocoa_ref)first, 0));
+    CHECK(!libcocoa_stack_insert_view(arranged_stack, (libcocoa_ref)content, 0));
+    CHECK(!libcocoa_stack_insert_view(arranged_stack, libcocoa_string_from_utf8("Not a view"), 0));
+    CHECK(!libcocoa_view_parent(pickup));
+    CHECK(libcocoa_stack_insert_view(arranged_stack, pickup, 1));
+    CHECK(!libcocoa_stack_insert_view(arranged_stack, pickup, 0));
+    CHECK(libcocoa_view_parent(pickup) == arranged_stack);
+    libcocoa_release(pickup);
+    arranged = ((id (*)(id, SEL))objc_msgSend)(stack, ObjC_selRegisterName("arrangedSubviews"));
+    CHECK(libcocoa_array_count((libcocoa_ref)arranged) == 3);
+    CHECK(libcocoa_array_at((libcocoa_ref)arranged, 1) == pickup);
+    CHECK(libcocoa_array_at((libcocoa_ref)arranged, 2) == (libcocoa_ref)second);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

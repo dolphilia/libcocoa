@@ -326,7 +326,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 259 | スタック内の一箇所だけ間隔を広げる | 完了 | [第259サイクルの結果](#第259サイクルの結果)を参照。 |
 | 260 | 幅の異なるスタック項目を中央に揃える | 完了 | [第260サイクルの結果](#第260サイクルの結果)を参照。 |
 | 261 | スタックの並び順を表示中に変える | 完了 | [第261サイクルの結果](#第261サイクルの結果)を参照。 |
-| 262 | 表示中のスタックの途中に行を追加する | 候補 | NSStackView.insertArrangedSubview:atIndex: で新しい子ビューを指定位置に追加し、追加後の所有期間を確認する。 |
+| 262 | 表示中のスタックの途中に行を追加する | 完了 | [第262サイクルの結果](#第262サイクルの結果)を参照。 |
+| 263 | 不要になった行をスタックから取り除く | 候補 | NSView.removeFromSuperview と NSStackView の配置リストを確認し、行の非表示と再挿入を確かめる。 |
 
 ## 初回サイクルの結果
 
@@ -2153,3 +2154,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。見出しを末尾と先頭の間で移動し、描画順、ビューの同一性、親ビュー、指定した直後の間隔を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第262サイクルの結果
+
+`libcocoa_stack_insert_view` · [AppKit](https://developer.apple.com/documentation/appkit/nsstackview/insertarrangedsubview(_:at:)) · [利用例](../examples/stack_layout.c) · [テスト](../tests/stack_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。集荷時間の行を2番目に追加して表示し、呼び出し側の所有分を解放した後も行を利用できることを確認した。 旧版 macOS と Intel 実機は実行未確認。
