@@ -13,6 +13,7 @@ typedef struct {
     libcocoa_ref dim;
     libcocoa_ref compact;
     libcocoa_ref reset;
+    libcocoa_ref print_heading;
     libcocoa_ref wide_margins;
     libcocoa_ref box;
     libcocoa_ref heading_below;
@@ -63,6 +64,13 @@ static void update_wide_margins(void *context)
     libcocoa_box_set_content_margins(example->box, checked ? 20 : 5, checked ? 12 : 5);
 }
 
+static void update_print_heading(void *context)
+{
+    Example *example = context;
+    bool checked = libcocoa_checkbox_checked(example->print_heading);
+    libcocoa_box_set_title(example->box, checked ? "Print Layout Options" : "Preview Options");
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -72,15 +80,16 @@ static void start(void *context)
     example->dim = libcocoa_control_checkbox("Dim Details", false, update_opacity, example);
     example->reset = libcocoa_control_button("Reset Options", reset_options, example);
     example->compact = libcocoa_control_checkbox("Compact Controls", false, change_size, example);
+    example->print_heading = libcocoa_control_checkbox("Print Heading", false, update_print_heading, example);
     example->wide_margins = libcocoa_control_checkbox("Wide Margins", false, update_wide_margins, example);
     example->heading_below = libcocoa_control_checkbox("Heading Below", false, update_heading_below, example);
     if (!example->window || !example->checkbox || !example->message || !example->dim ||
-        !example->reset || !example->compact || !example->heading_below || !example->wide_margins) {
+        !example->reset || !example->compact || !example->heading_below || !example->wide_margins || !example->print_heading) {
         fputs("Could not create the checkbox window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref heading_options[] = {example->heading_below, example->wide_margins};
-    libcocoa_ref options = libcocoa_stack_create(false, 12, heading_options, 2);
+    const libcocoa_ref heading_options[] = {example->heading_below, example->wide_margins, example->print_heading};
+    libcocoa_ref options = libcocoa_stack_create(false, 12, heading_options, 3);
     const libcocoa_ref controls[] = {example->compact, example->checkbox, example->dim, example->message, example->reset, options};
     update_details(example);
     libcocoa_ref stack = libcocoa_stack_create(true, 8, controls, 6);
@@ -110,6 +119,7 @@ static void shutdown(void *context)
     libcocoa_release(example->dim);
     libcocoa_release(example->compact);
     libcocoa_release(example->reset);
+    libcocoa_release(example->print_heading);
     libcocoa_release(example->wide_margins);
     libcocoa_release(example->heading_below);
 }

@@ -42,6 +42,13 @@ int main(void)
     CHECK(!libcocoa_box_set_content_margins(box, 10, -1));
     CGSize margins = ((CGSize (*)(id, SEL))objc_msgSend)((id)box, sel_registerName("contentViewMargins"));
     CHECK(margins.width == 21 && margins.height == 12 && libcocoa_box_content(box) == content);
+    CHECK(!libcocoa_box_set_title(NULL, "Title"));
+    CHECK(libcocoa_box_set_title(box, "用紙設定"));
+    CHECK(!libcocoa_box_set_title(box, "\xff") && !libcocoa_box_set_title(box, NULL));
+    id renamed = ((id (*)(id, SEL))objc_msgSend)((id)box, sel_registerName("title"));
+    CHECK(libcocoa_string_equal((libcocoa_ref)renamed, libcocoa_string_from_utf8("用紙設定")));
+    CHECK(libcocoa_box_content(box) == content);
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)box, title_position) == 0);
     libcocoa_release(box);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

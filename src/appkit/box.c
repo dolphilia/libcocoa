@@ -31,6 +31,19 @@ libcocoa_ref libcocoa_box_create(const char *title, libcocoa_ref content)
     return (libcocoa_ref)box;
 }
 
+bool libcocoa_box_set_title(libcocoa_ref box, const char *title)
+{
+    if (!is_kind_of(box, "NSBox") || !title) {
+        return false;
+    }
+    libcocoa_ref text = libcocoa_string_from_utf8(title);
+    if (!text) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)box, sel_registerName("setTitle:"), (id)text);
+    return true;
+}
+
 bool libcocoa_box_set_content_margins(libcocoa_ref box, double horizontal, double vertical)
 {
     if (!is_kind_of(box, "NSBox") || !isfinite(horizontal) || !isfinite(vertical) ||

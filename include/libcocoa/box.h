@@ -30,6 +30,10 @@ bool libcocoa_box_set_title_position(libcocoa_ref box, libcocoa_box_title_positi
  * Values must be finite and nonnegative. AppKit resizes the content view. */
 bool libcocoa_box_set_content_margins(libcocoa_ref box, double horizontal, double vertical);
 
+/* Main thread. Copies a UTF-8 title. Keeps the title position and the
+ * content view. Invalid UTF-8 or a NULL title leaves the title unchanged. */
+bool libcocoa_box_set_title(libcocoa_ref box, const char *title);
+
 #ifdef __cplusplus
 }
 #endif
