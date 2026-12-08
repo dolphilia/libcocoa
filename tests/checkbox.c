@@ -118,6 +118,13 @@ int main(void)
     CHECK(!button_flag((id)passive, sel_registerName("isBordered")));
     CHECK(libcocoa_button_set_bordered(passive, true));
     CHECK(button_flag((id)passive, sel_registerName("isBordered")));
+
+    SEL bezel_style = sel_registerName("bezelStyle");
+    CHECK(libcocoa_button_set_bezel_style(passive, LIBCOCOA_BUTTON_BEZEL_TOOLBAR));
+    CHECK(!libcocoa_button_set_bezel_style(passive, (libcocoa_button_bezel_style)99));
+    CHECK(get_style((id)passive, bezel_style) == 11);
+    CHECK(libcocoa_button_set_bezel_style(passive, LIBCOCOA_BUTTON_BEZEL_PUSH));
+    CHECK(get_style((id)passive, bezel_style) == 1);
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

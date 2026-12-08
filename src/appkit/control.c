@@ -375,3 +375,13 @@ bool libcocoa_button_set_bordered(libcocoa_ref button, bool bordered)
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)button, sel_registerName("setBordered:"), bordered);
     return true;
 }
+
+bool libcocoa_button_set_bezel_style(libcocoa_ref button, libcocoa_button_bezel_style style)
+{
+    if (!is_button(button) || style < LIBCOCOA_BUTTON_BEZEL_PUSH || style > LIBCOCOA_BUTTON_BEZEL_ACCESSORY) {
+        return false;
+    }
+    const NSInteger styles[] = {1, 2, 11, 12}; /* NSBezelStyle */
+    NSButton_setBezelStyle((id)button, styles[style]);
+    return true;
+}
