@@ -388,3 +388,8 @@ bool libcocoa_text_editor_set_smart_spacing(libcocoa_ref editor, bool enabled)
 {
     return set_text_view_flag(editor, sel_registerName("setSmartInsertDeleteEnabled:"), enabled);
 }
+
+bool libcocoa_text_editor_set_automatic_completion(libcocoa_ref editor, bool enabled)
+{
+    return set_text_view_flag(editor, sel_registerName("setAutomaticTextCompletionEnabled:"), enabled);
+}

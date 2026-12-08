@@ -298,7 +298,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 231 | テキスト編集欄の文法チェックを切り替える | 完了 | [第231サイクルの結果](#第231サイクルの結果)を参照。 |
 | 232 | 入力時のユーザー辞書の置換を切り替える | 完了 | [第232サイクルの結果](#第232サイクルの結果)を参照。 |
 | 233 | 貼り付け時の空白の自動調整を制御 | 完了 | [第233サイクルの結果](#第233サイクルの結果)を参照。 |
-| 234 | 単語補完の設定を切り替える | 候補 | NSTextView.automaticTextCompletionEnabled で補完の動作方針を指定できるか確認する。 |
+| 234 | 単語補完の設定を切り替える | 完了 | [第234サイクルの結果](#第234サイクルの結果)を参照。 |
+| 235 | キャレットを見やすい色に変更 | 候補 | NSTextView.insertionPointColor を変更し、標準色へ戻せるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1928,3 +1929,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Smart Spacing を切り替え、AppKit の編集時の空白調整の設定と本文・選択の保持を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第234サイクルの結果
+
+`libcocoa_text_editor_set_automatic_completion` · [AppKit](https://developer.apple.com/documentation/appkit/nstextview/isautomatictextcompletionenabled) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Automatic Completion を切り替え、AppKit の自動補完の設定と本文・選択の保持を確認した。辞書や言語に依存する候補の表示は未確認。 旧版 macOS と Intel 実機は実行未確認。

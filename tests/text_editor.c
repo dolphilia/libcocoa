@@ -137,6 +137,14 @@ int main(void)
         CHECK(libcocoa_text_editor_set_smart_spacing(editor, false));
         CHECK(!flag((id)editor, smart_spacing));
     }
+    SEL automatic_completion = sel_registerName("isAutomaticTextCompletionEnabled");
+    CHECK(!libcocoa_text_editor_set_automatic_completion(NULL, true));
+    if (class_getInstanceMethod(objc_getClass("NSTextView"), automatic_completion)) {
+        CHECK(libcocoa_text_editor_set_automatic_completion(editor, true));
+        CHECK(flag((id)editor, automatic_completion));
+        CHECK(libcocoa_text_editor_set_automatic_completion(editor, false));
+        CHECK(!flag((id)editor, automatic_completion));
+    }
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
