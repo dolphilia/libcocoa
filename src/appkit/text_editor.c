@@ -407,3 +407,17 @@ bool libcocoa_text_editor_set_caret_color(libcocoa_ref editor, const libcocoa_rg
     ((void (*)(id, SEL, id))objc_msgSend)((id)editor, sel_registerName("setInsertionPointColor:"), native);
     return true;
 }
+
+bool libcocoa_text_editor_set_background_color(libcocoa_ref editor, const libcocoa_rgba *color)
+{
+    if (!is_text_view(editor)) {
+        return false;
+    }
+    id native = color ? libcocoa_color_make_srgb(*color) :
+        ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSColor"), sel_registerName("textBackgroundColor"));
+    if (!native) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)editor, sel_registerName("setBackgroundColor:"), native);
+    return true;
+}

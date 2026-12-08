@@ -107,6 +107,10 @@ bool libcocoa_text_editor_set_automatic_completion(libcocoa_ref editor, bool ena
  * Pass NULL to restore the system's semantic color. */
 bool libcocoa_text_editor_set_caret_color(libcocoa_ref editor, const libcocoa_rgba *color);
 
+/* Main thread. Sets an sRGB RGBA color for the editor background.
+ * Pass NULL to restore the system's semantic color. */
+bool libcocoa_text_editor_set_background_color(libcocoa_ref editor, const libcocoa_rgba *color);
+
 #ifdef __cplusplus
 }
 #endif

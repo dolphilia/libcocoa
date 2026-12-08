@@ -152,6 +152,13 @@ int main(void)
     CHECK(get_object((id)editor, colored_caret));
     CHECK(libcocoa_text_editor_set_caret_color(editor, NULL));
     CHECK(get_object((id)editor, colored_caret) == get_object((id)objc_getClass("NSColor"), sel_registerName("textColor")));
+    SEL white_paper = sel_registerName("backgroundColor");
+    CHECK(!libcocoa_text_editor_set_background_color(NULL, &custom));
+    CHECK(libcocoa_text_editor_set_background_color(editor, &custom));
+    CHECK(!libcocoa_text_editor_set_background_color(editor, &invalid));
+    CHECK(get_object((id)editor, white_paper));
+    CHECK(libcocoa_text_editor_set_background_color(editor, NULL));
+    CHECK(get_object((id)editor, white_paper) == get_object((id)objc_getClass("NSColor"), sel_registerName("textBackgroundColor")));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

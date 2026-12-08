@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref scroll;
     libcocoa_ref editor;
     libcocoa_ref wrap;
+    libcocoa_ref white_paper;
     libcocoa_ref colored_caret;
     libcocoa_ref automatic_completion;
     libcocoa_ref smart_spacing;
@@ -123,6 +124,13 @@ static void set_colored_caret(void *context)
     libcocoa_text_editor_set_caret_color(example->editor, libcocoa_checkbox_checked(example->colored_caret) ? &color : NULL);
 }
 
+static void set_white_paper(void *context)
+{
+    Example *example = context;
+    const libcocoa_rgba color = {0.97, 0.91, 0.74, 1};
+    libcocoa_text_editor_set_background_color(example->editor, libcocoa_checkbox_checked(example->white_paper) ? &color : NULL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -133,6 +141,7 @@ static void start(void *context)
     example->smart_spacing = libcocoa_control_checkbox("Smart Spacing", false, set_smart_spacing, example);
     example->automatic_completion = libcocoa_control_checkbox("Automatic Completion", false, set_automatic_completion, example);
     example->colored_caret = libcocoa_control_checkbox("Color Caret", false, set_colored_caret, example);
+    example->white_paper = libcocoa_control_checkbox("Warm Background", false, set_white_paper, example);
     example->wrap = libcocoa_control_checkbox("Wrap Lines", true, set_wrap, example);
     example->read_only = libcocoa_control_checkbox("Read Only", false, set_read_only, example);
     example->size_stepper = libcocoa_stepper_create(9, 32, libcocoa_text_editor_font_size(example->editor), 1);
@@ -143,7 +152,7 @@ static void start(void *context)
     example->smart_punctuation = libcocoa_control_checkbox("Smart Punctuation", false, set_smart_punctuation, example);
     example->spell_correction = libcocoa_control_checkbox("Correct Spelling", false, set_spell_correction, example);
     example->spell_check = libcocoa_control_checkbox("Check Spelling", false, set_spell_check, example);
-    if (!example->grammar_checking || !example->text_replacement || !example->smart_spacing || !example->automatic_completion || !example->colored_caret || !example->window || !example->scroll || !example->wrap || !example->read_only || !example->size_label ||
+    if (!example->grammar_checking || !example->text_replacement || !example->smart_spacing || !example->automatic_completion || !example->colored_caret || !example->white_paper || !example->window || !example->scroll || !example->wrap || !example->read_only || !example->size_label ||
         !example->spell_check ||
         !example->spell_correction ||
         !example->smart_punctuation ||
@@ -163,7 +172,7 @@ static void start(void *context)
     const libcocoa_ref assistance_items[] = {example->grammar_checking, example->text_replacement, example->smart_spacing, example->automatic_completion};
     libcocoa_ref assistance = libcocoa_stack_create(false, 8, assistance_items,
         sizeof(assistance_items) / sizeof(assistance_items[0]));
-    const libcocoa_ref page_items[] = {example->colored_caret};
+    const libcocoa_ref page_items[] = {example->colored_caret, example->white_paper};
     libcocoa_ref page = libcocoa_stack_create(false, 8, page_items, sizeof(page_items) / sizeof(page_items[0]));
     const libcocoa_ref rows[] = {toolbar, checking, appearance, assistance, page};
     libcocoa_ref settings = libcocoa_stack_create(true, 6, rows, 5);
@@ -179,6 +188,7 @@ static void start(void *context)
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->editor);
     set_wrap(example);
+    set_white_paper(example);
     set_colored_caret(example);
     set_automatic_completion(example);
     set_smart_spacing(example);
@@ -197,6 +207,7 @@ static void shutdown(void *context)
 {
     Example *example = context;
     libcocoa_checkbox_clear_callback(example->wrap);
+    libcocoa_checkbox_clear_callback(example->white_paper);
     libcocoa_checkbox_clear_callback(example->colored_caret);
     libcocoa_checkbox_clear_callback(example->automatic_completion);
     libcocoa_checkbox_clear_callback(example->smart_spacing);
@@ -213,6 +224,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
     libcocoa_release(example->wrap);
+    libcocoa_release(example->white_paper);
     libcocoa_release(example->colored_caret);
     libcocoa_release(example->automatic_completion);
     libcocoa_release(example->smart_spacing);
