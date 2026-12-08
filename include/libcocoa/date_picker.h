@@ -49,6 +49,9 @@ typedef enum {
  * The field style includes a stepper. The calendar style uses a calendar
  * for enabled date components and a clock for enabled time components. */
 bool libcocoa_date_picker_set_style(libcocoa_ref picker, libcocoa_date_picker_style style);
+/* Shows or hides the date field's native bezel. Keeps its date, range,
+ * and action. The graphical calendar may ignore this setting. */
+bool libcocoa_date_picker_set_bezeled(libcocoa_ref picker, bool bezeled);
 /* Registers a callback for AppKit date picker actions. Reading or setting
  * the date directly does not send an action. Keep context alive while
  * registered. Pass NULL to clear, including from inside the callback. */

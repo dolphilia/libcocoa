@@ -225,7 +225,7 @@ libcocoa/
 
 `capacity_level` は Apply Usage で使用量を反映します。Earlier Warnings は警告と危険のしきい値を70%・90%から55%・75%に下げます。 Show Scale で使用量に目盛りを添えます。 macOS 10.13 以降では Custom Colors で通常・警告・危険の色を切り替えます。
 
-`date_choice` は起動時から7日間の範囲で日時を選べます。日時を確定すると、対応する UTC を表示します。Date Only で日付だけの編集に切り替え、Calendar でカレンダー表示に切り替えられます。 UTC Display でピッカーの表示を UTC に切り替えても、選択した日時と選択範囲は維持されます。 British Format で日付の書式を英国式に切り替えます。 Japanese Calendar で日時ピッカーの暦を和暦に切り替えます。
+`date_choice` は起動時から7日間の範囲で日時を選べます。日時を確定すると、対応する UTC を表示します。Date Only で日付だけの編集に切り替え、Calendar でカレンダー表示に切り替えられます。 UTC Display でピッカーの表示を UTC に切り替えても、選択した日時と選択範囲は維持されます。 British Format で日付の書式を英国式に切り替えます。 Japanese Calendar で日時ピッカーの暦を和暦に切り替えます。 Flat Field で日時入力欄の枠を隠します。
 
 `path_components` はファイルパスを階層ごとに表示します。任意の階層をクリックすると、その構成要素のパスを表示します。 Show Path を外すと URL を消去し、パス未選択の案内が表示されます。 Path Menu では同じ階層をポップアップで表示します。
 

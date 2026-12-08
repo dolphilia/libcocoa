@@ -106,6 +106,12 @@ int main(void)
     CHECK(restored_calendar == original_calendar || ((BOOL (*)(id, SEL, id))objc_msgSend)(
         restored_calendar, sel_registerName("isEqual:"), original_calendar));
     CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
+    SEL get_bezeled = sel_registerName("isBezeled");
+    BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_date_picker_set_bezeled(NULL, false));
+    CHECK(libcocoa_date_picker_set_bezeled(picker, true) && get_flag((id)picker, get_bezeled));
+    CHECK(libcocoa_date_picker_set_bezeled(picker, false) && !get_flag((id)picker, get_bezeled));
+    CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
     CHECK(libcocoa_date_picker_set_date(picker, 10) && calls == 0);
     id native = (id)picker;
     id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));

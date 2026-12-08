@@ -18,6 +18,7 @@ typedef struct {
     libcocoa_ref utc;
     libcocoa_ref british_locale;
     libcocoa_ref japanese_calendar;
+    libcocoa_ref flat;
 } Example;
 
 static void read_date(void *context)
@@ -71,6 +72,12 @@ static void change_calendar(void *context)
         libcocoa_checkbox_checked(example->japanese_calendar) ? "japanese" : NULL);
 }
 
+static void change_bezel(void *context)
+{
+    Example *example = context;
+    libcocoa_date_picker_set_bezeled(example->picker, !libcocoa_checkbox_checked(example->flat));
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -83,8 +90,10 @@ static void start(void *context)
     example->utc = libcocoa_control_checkbox("UTC Display", false, change_time_zone, example);
     example->british_locale = libcocoa_control_checkbox("British Format", false, change_locale, example);
     example->japanese_calendar = libcocoa_control_checkbox("Japanese Calendar", false, change_calendar, example);
+    example->flat = libcocoa_control_checkbox("Flat Field", false, change_bezel, example);
     if (!example->window || !example->label || !example->picker || !example->date_only || !example->calendar ||
         !example->utc || !example->british_locale || !example->japanese_calendar ||
+        !example->flat || !libcocoa_date_picker_set_bezeled(example->picker, true) ||
         !libcocoa_date_picker_set_limits(example->picker, now, now + 7 * 86400) ||
         !libcocoa_date_picker_set_callback(example->picker, read_date, example)) {
         fputs("Could not create the date and time controls.\n", stderr);
@@ -94,8 +103,8 @@ static void start(void *context)
     libcocoa_ref range = libcocoa_control_label("Choose a time within the next seven days");
     const libcocoa_ref inputs[] = {example->date_only, example->calendar, example->utc};
     libcocoa_ref row = libcocoa_stack_create(false, 8, inputs, 3);
-    const libcocoa_ref formats[] = {example->british_locale, example->japanese_calendar};
-    libcocoa_ref format_row = libcocoa_stack_create(false, 8, formats, 2);
+    const libcocoa_ref formats[] = {example->british_locale, example->japanese_calendar, example->flat};
+    libcocoa_ref format_row = libcocoa_stack_create(false, 8, formats, 3);
     const libcocoa_ref header_items[] = {range, row, format_row, example->picker};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 4);
     libcocoa_window_layout(example->window, header, example->label, 12, 8);
@@ -120,6 +129,7 @@ static void shutdown(void *context)
     libcocoa_release(example->utc);
     libcocoa_release(example->british_locale);
     libcocoa_release(example->japanese_calendar);
+    libcocoa_release(example->flat);
 }
 
 int main(void)

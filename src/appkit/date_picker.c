@@ -158,6 +158,13 @@ bool libcocoa_date_picker_set_style(libcocoa_ref picker, libcocoa_date_picker_st
     return true;
 }
 
+bool libcocoa_date_picker_set_bezeled(libcocoa_ref picker, bool bezeled)
+{
+    if (!is_date_picker(picker)) return false;
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)picker, sel_registerName("setBezeled:"), bezeled);
+    return true;
+}
+
 bool libcocoa_date_picker_set_callback(libcocoa_ref picker, libcocoa_callback callback, void *context)
 {
     return is_date_picker(picker) && libcocoa_control_bind_action(picker, callback, context);
