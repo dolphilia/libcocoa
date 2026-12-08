@@ -23,6 +23,10 @@ bool libcocoa_date_picker_set_limits(libcocoa_ref picker, double minimum, double
  * restores the system time zone. Invalid names leave the picker unchanged;
  * changing the zone preserves absolute dates and limits. */
 bool libcocoa_date_picker_set_time_zone(libcocoa_ref picker, const char *name);
+/* Applies a nonempty UTF-8 locale identifier, such as "en_GB".
+ * Pass NULL to restore AppKit's current locale. Absolute dates and limits
+ * stay unchanged. */
+bool libcocoa_date_picker_set_locale(libcocoa_ref picker, const char *identifier);
 
 typedef enum {
     LIBCOCOA_DATE_PICKER_DATE_AND_TIME,

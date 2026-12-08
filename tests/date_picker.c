@@ -78,6 +78,20 @@ int main(void)
     CHECK(restored_zone == original_zone || ((BOOL (*)(id, SEL, id))objc_msgSend)(
         restored_zone, sel_registerName("isEqual:"), original_zone));
     CHECK(calls == 0);
+    SEL get_locale = sel_registerName("locale");
+    id original_locale = get_object((id)picker, get_locale);
+    CHECK(!libcocoa_date_picker_set_locale(NULL, "en_GB"));
+    CHECK(libcocoa_date_picker_set_locale(picker, "en_GB"));
+    CFLocaleRef locale = (CFLocaleRef)get_object((id)picker, get_locale);
+    CHECK(locale && CFEqual(CFLocaleGetIdentifier(locale), CFSTR("en_GB")));
+    CHECK(!libcocoa_date_picker_set_locale(picker, ""));
+    CHECK(!libcocoa_date_picker_set_locale(picker, "\xff"));
+    CHECK(locale == (CFLocaleRef)get_object((id)picker, get_locale));
+    CHECK(libcocoa_date_picker_set_locale(picker, NULL));
+    id restored_locale = get_object((id)picker, get_locale);
+    CHECK(restored_locale == original_locale || ((BOOL (*)(id, SEL, id))objc_msgSend)(
+        restored_locale, sel_registerName("isEqual:"), original_locale));
+    CHECK(libcocoa_date_picker_date(picker) == 10 && !libcocoa_date_picker_set_date(picker, 11));
     CHECK(libcocoa_date_picker_set_date(picker, 10) && calls == 0);
     id native = (id)picker;
     id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));

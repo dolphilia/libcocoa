@@ -100,6 +100,22 @@ bool libcocoa_date_picker_set_time_zone(libcocoa_ref picker, const char *name)
     return true;
 }
 
+bool libcocoa_date_picker_set_locale(libcocoa_ref picker, const char *identifier)
+{
+    if (!is_date_picker(picker) || (identifier && !*identifier)) return false;
+    CFLocaleRef locale = NULL;
+    if (identifier) {
+        CFStringRef name = (CFStringRef)libcocoa_string_from_utf8(identifier);
+        if (!name) return false;
+        locale = CFLocaleCreate(NULL, name);
+        if (!locale) return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)picker, sel_registerName("setLocale:"), (id)locale);
+    if (locale) CFRelease(locale);
+    ((void (*)(id, SEL))objc_msgSend)((id)picker, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
 bool libcocoa_date_picker_set_components(libcocoa_ref picker, libcocoa_date_picker_components components)
 {
     NSUInteger elements;

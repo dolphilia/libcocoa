@@ -233,7 +233,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 166 | 進捗表示のサイズを変更する。対象は `NSProgressIndicator.controlSize`。 | 完了 | [第166サイクルの結果](#第166サイクルの結果)を参照。 |
 | 167 | 容量インジケーターに目盛りを設定する。対象は `NSLevelIndicator.numberOfTickMarks` と `numberOfMajorTickMarks`。 | 完了 | [第167サイクルの結果](#第167サイクルの結果)を参照。 |
 | 168 | 容量インジケーターの通常時・警告時・危険時の色を指定する。対象は `NSLevelIndicator.fillColor`、`warningFillColor`、`criticalFillColor`。 | 完了 | [第168サイクルの結果](#第168サイクルの結果)を参照。 |
-| 169 | 日時ピッカーのロケールを明示する。対象は `NSDatePicker.locale`。 | 候補 | 地域の書式を切り替えても選択中の絶対時刻と上下限が同じことを確認する。 |
+| 169 | 日時ピッカーのロケールを明示する。対象は `NSDatePicker.locale`。 | 完了 | [第169サイクルの結果](#第169サイクルの結果)を参照。 |
+| 170 | 日時ピッカーで使用する暦を選ぶ。対象は `NSDatePicker.calendar` と `CFCalendarCreateWithIdentifier`。 | 候補 | 和暦に切り替えても絶対時刻と選択範囲が維持され、システムの暦に戻せることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1408,3 +1409,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Custom Colors で3種類の AppKit の色を更新し、既定色に戻せることを確認した。Earlier Warnings と Apply Usage は引き続き使用量としきい値を更新する。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第169サイクルの結果
+
+`libcocoa_date_picker_set_locale` は UTF-8 のロケール識別子を日付表示に適用する。`NULL` を渡すと AppKit の既定のロケールへ戻る。 [AppKit の日時ピッカーのロケール](https://developer.apple.com/documentation/appkit/nsdatepicker/locale) · [利用例](../examples/date_choice.c) · [テスト](../tests/date_picker.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。British Format で英国式のロケールを設定して解除し、選択した日時と選択範囲が両方の設定で同じことを確認した。 旧版 macOS と Intel 実機は実行未確認。
