@@ -1,3 +1,4 @@
+#include <libcocoa/context_menu.h>
 #include <libcocoa/interface.h>
 #include <libcocoa/segmented_control.h>
 #include <libcocoa/windows.h>
@@ -89,6 +90,13 @@ static void change_tint_units(void *context)
         libcocoa_checkbox_checked(example->tint_units) ? &color : NULL);
 }
 
+static void reset_length(void *context)
+{
+    Example *example = context;
+    example->centimeters = 25.4;
+    update(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -113,6 +121,13 @@ static void start(void *context)
         fputs("Could not create the length controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
+    const libcocoa_context_menu_item actions_menu[] = {{"Reset Length", reset_length, example}};
+    libcocoa_ref menu = libcocoa_context_menu_create(actions_menu, 1);
+    if (!menu || !libcocoa_segmented_control_set_menu(example->units, 0, menu)) {
+        fputs("Could not create the unit menu.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    libcocoa_release(menu);
     update(example);
     libcocoa_segmented_control_set_tooltip(example->units, 0, "Centimeters");
     libcocoa_segmented_control_set_tooltip(example->units, 1, "Inches");
@@ -139,6 +154,7 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
+    libcocoa_segmented_control_set_menu(example->units, 0, NULL);
     libcocoa_segmented_control_set_callback(example->units, NULL, NULL);
     libcocoa_segmented_control_set_callback(example->adjust, NULL, NULL);
     libcocoa_release(example->window);

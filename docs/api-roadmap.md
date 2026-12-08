@@ -288,7 +288,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 221 | セグメントを均等幅にする | 完了 | [第221サイクルの結果](#第221サイクルの結果)を参照。 |
 | 222 | セグメントを独立した枠で表示 | 完了 | [第222サイクルの結果](#第222サイクルの結果)を参照。 |
 | 223 | 選択したセグメントを着色 | 完了 | [第223サイクルの結果](#第223サイクルの結果)を参照。 |
-| 224 | 一つのセグメントに操作メニューを追加 | 候補 | setMenu:forSegment: に C のアクション付きメニューを設定し、通常のセグメント操作と併用できるか確認する。 |
+| 224 | 一つのセグメントに操作メニューを追加 | 完了 | [第224サイクルの結果](#第224サイクルの結果)を参照。 |
+| 225 | メニュー付きセグメントに矢印を表示 | 候補 | showsMenuIndicatorForSegment: で二次操作の印を切り替える。 |
 
 ## 初回サイクルの結果
 
@@ -1848,3 +1849,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。選択中のセグメントに指定した sRGB 色が設定され、既定色に戻せることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第224サイクルの結果
+
+`libcocoa_segmented_control_set_menu` · [AppKit](https://developer.apple.com/documentation/appkit/nssegmentedcontrol/setmenu(_:forsegment:)) · [利用例](../examples/segment_units.c) · [テスト](../tests/segmented_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。数値を変更した後に cm セグメントの Reset Length アクションを呼び、元の長さへ戻せることを確認した。 旧版 macOS と Intel 実機は実行未確認。

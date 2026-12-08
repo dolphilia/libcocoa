@@ -163,3 +163,14 @@ bool libcocoa_segmented_control_set_selected_color(libcocoa_ref control, const l
     ((void (*)(id, SEL, id))objc_msgSend)((id)control, set, native_color);
     return true;
 }
+
+bool libcocoa_segmented_control_set_menu(libcocoa_ref control, size_t index, libcocoa_ref menu)
+{
+    if (!has_segment(control, index) || (menu && !((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)menu, sel_registerName("isKindOfClass:"), objc_getClass("NSMenu")))) {
+        return false;
+    }
+    ((void (*)(id, SEL, id, NSInteger))objc_msgSend)((id)control, sel_registerName("setMenu:forSegment:"),
+        (id)menu, (NSInteger)index);
+    return true;
+}

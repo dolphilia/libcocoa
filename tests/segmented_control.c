@@ -1,3 +1,4 @@
+#include <libcocoa/context_menu.h>
 #include <libcocoa/libcocoa.h>
 #include <libcocoa/segmented_control.h>
 
@@ -113,6 +114,19 @@ int main(void)
         CHECK(libcocoa_segmented_control_set_selected_color(control, NULL));
         CHECK(!color_at(native, color));
     }
+    const libcocoa_context_menu_item items[] = {{"Update", update, &calls}};
+    libcocoa_ref menu = libcocoa_context_menu_create(items, 1);
+    id (*segment_menu)(id, SEL, NSInteger) = (id (*)(id, SEL, NSInteger))objc_msgSend;
+    SEL menu_selector = sel_registerName("menuForSegment:");
+    CHECK(menu && !libcocoa_segmented_control_set_menu(control, 2, menu));
+    CHECK(!libcocoa_segmented_control_set_menu(control, 0, (libcocoa_ref)copied));
+    CHECK(libcocoa_segmented_control_set_menu(control, 0, menu));
+    libcocoa_release(menu);
+    CHECK(segment_menu(native, menu_selector, 0) == (id)menu);
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)menu, sel_registerName("performActionForItemAtIndex:"), 0);
+    CHECK(calls == 1);
+    CHECK(libcocoa_segmented_control_set_menu(control, 0, NULL));
+    CHECK(!segment_menu(native, menu_selector, 0));
     libcocoa_release(control);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

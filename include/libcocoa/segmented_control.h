@@ -61,6 +61,10 @@ bool libcocoa_segmented_control_set_style(libcocoa_ref control, libcocoa_segment
  * that support it. Pass NULL to restore the default appearance. */
 bool libcocoa_segmented_control_set_selected_color(libcocoa_ref control, const libcocoa_rgba *color);
 
+/* Main thread. Associates a borrowed NSMenu with a zero-based segment.
+ * AppKit retains it. Pass NULL to remove it. */
+bool libcocoa_segmented_control_set_menu(libcocoa_ref control, size_t index, libcocoa_ref menu);
+
 #ifdef __cplusplus
 }
 #endif
