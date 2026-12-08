@@ -70,6 +70,12 @@ bool libcocoa_grid_cell_set_view(libcocoa_ref grid, size_t row, size_t column, l
 bool libcocoa_grid_cell_set_placement(libcocoa_ref grid, size_t row, size_t column,
                                       libcocoa_grid_placement horizontal, libcocoa_grid_placement vertical);
 
+
+/* Main thread, macOS 10.12+. Inserts a row at a zero-based index. Supply
+ * one detached view (or NULL for an empty cell) per existing column.
+ * The grid retains the views. Invalid input leaves the grid untouched. */
+bool libcocoa_grid_insert_row(libcocoa_ref grid, size_t row, const libcocoa_ref *views, size_t count);
+
 #ifdef __cplusplus
 }
 #endif

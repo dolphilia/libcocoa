@@ -127,6 +127,21 @@ int main(void)
     CHECK(placement(cell, sel_registerName("xPlacement")) == LIBCOCOA_GRID_PLACEMENT_TRAILING);
     CHECK(placement(cell, sel_registerName("yPlacement")) == LIBCOCOA_GRID_PLACEMENT_LEADING);
     CHECK(placement(column, sel_registerName("xPlacement")) == LIBCOCOA_GRID_PLACEMENT_TRAILING);
+
+    libcocoa_ref carrier = libcocoa_control_label("Local courier");
+    const libcocoa_ref shipping[] = {NULL, carrier};
+    const libcocoa_ref repeat[] = {carrier, carrier};
+    CHECK(carrier && !libcocoa_grid_insert_row(grid, 2, shipping, 2));
+    CHECK(!libcocoa_grid_insert_row(grid, 0, shipping, 1));
+    CHECK(!libcocoa_grid_insert_row(grid, 0, repeat, 2));
+    CHECK(libcocoa_grid_insert_row(grid, 0, shipping, 2));
+    libcocoa_release(carrier);
+    id (*cell_at)(id, SEL, NSInteger, NSInteger) = (id (*)(id, SEL, NSInteger, NSInteger))objc_msgSend;
+    SEL cell_selector = sel_registerName("cellAtColumnIndex:rowIndex:");
+    CHECK(!content_view(cell_at((id)grid, cell_selector, 0, 0), content));
+    CHECK(content_view(cell_at((id)grid, cell_selector, 1, 0), content) == (id)carrier);
+    CHECK(cell_at((id)grid, cell_selector, 1, 1) == cell);
+    CHECK(padding(row, sel_registerName("topPadding")) == 11);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

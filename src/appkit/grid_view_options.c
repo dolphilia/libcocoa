@@ -211,3 +211,39 @@ bool libcocoa_grid_cell_set_placement(libcocoa_ref grid, size_t row, size_t colu
     set(cell, sel_registerName("setYPlacement:"), (NSInteger)vertical);
     return true;
 }
+
+static id grid_added_views(libcocoa_ref grid, const libcocoa_ref *views, size_t count)
+{
+    id empty = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSGridCell"), sel_registerName("emptyContentView"));
+    id items = ((id (*)(Class, SEL, NSUInteger))objc_msgSend)(
+        objc_getClass("NSMutableArray"), sel_registerName("arrayWithCapacity:"), count);
+    CFMutableSetRef seen = CFSetCreateMutable(kCFAllocatorDefault, 0, NULL);
+    if (!seen || !items || !empty) {
+        if (seen) CFRelease(seen);
+        return nil;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        libcocoa_ref view = views[i];
+        if (view) {
+            if (!grid_can_add_view(grid, view) || CFSetContainsValue(seen, view)) {
+                CFRelease(seen);
+                return nil;
+            }
+            CFSetAddValue(seen, view);
+        }
+        ((void (*)(id, SEL, id))objc_msgSend)(items, sel_registerName("addObject:"), view ? (id)view : empty);
+    }
+    CFRelease(seen);
+    return items;
+}
+
+bool libcocoa_grid_insert_row(libcocoa_ref grid, size_t row, const libcocoa_ref *views, size_t count)
+{
+    if (!is_grid(grid) || !views || row > (size_t)grid_count(grid, "numberOfRows") ||
+        count != (size_t)grid_count(grid, "numberOfColumns")) {
+        return false;
+    }
+    id items = grid_added_views(grid, views, count);
+    return items && ((id (*)(id, SEL, NSInteger, id))objc_msgSend)(
+        (id)grid, sel_registerName("insertRowAtIndex:withViews:"), (NSInteger)row, items);
+}
