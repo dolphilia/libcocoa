@@ -60,6 +60,9 @@ typedef enum {
 /* Main thread. Copies a single UTF-16 key character supplied in UTF-8.
  * Combine the modifier flags with bitwise OR. NULL or "" clears the key. */
 bool libcocoa_button_set_key_equivalent(libcocoa_ref button, const char *key, unsigned modifiers);
+/* Main thread. Sets a button's NSImage, which the button retains. Pass
+ * NULL to clear it. Keeps its title, target and action. */
+bool libcocoa_button_set_image(libcocoa_ref button, libcocoa_ref image);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

@@ -1,0 +1,72 @@
+#include <libcocoa/image_view.h>
+#include <libcocoa/interface.h>
+#include <libcocoa/windows.h>
+
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    libcocoa_ref window;
+    libcocoa_ref apply;
+    libcocoa_ref status;
+    libcocoa_ref show_icon;
+    libcocoa_ref icon;
+} Example;
+
+static void apply_filters(void *context)
+{
+    Example *example = context;
+    libcocoa_control_text(example->status, "Filters applied");
+}
+
+static void change_icon(void *context)
+{
+    Example *example = context;
+    libcocoa_button_set_image(example->apply,
+        libcocoa_checkbox_checked(example->show_icon) ? example->icon : NULL);
+}
+
+static void start(void *context)
+{
+    Example *example = context;
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 430, 225, "Filter Controls");
+    example->apply = libcocoa_control_button("Apply Filters", apply_filters, example);
+    example->status = libcocoa_control_label("No filters applied");
+    example->show_icon = libcocoa_control_checkbox("Show Action Icon", false, change_icon, example);
+    example->icon = libcocoa_image_create_system_symbol("line.3.horizontal.decrease.circle", NULL);
+    if (!example->window || !example->apply || !example->status || !example->show_icon) {
+        fputs("Could not create the filter controls.\n", stderr);
+        exit(EXIT_FAILURE);
+    }
+    libcocoa_control_set_enabled(example->show_icon, example->icon != NULL);
+    const libcocoa_ref options1[] = {example->show_icon};
+    libcocoa_ref row1 = libcocoa_stack_create(false, 8, options1, 1);
+    const libcocoa_ref rows[] = {row1, example->apply, example->status};
+    libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 3);
+    libcocoa_window_layout(example->window, body, NULL, 16, 0);
+    libcocoa_release(row1);
+    libcocoa_release(body);
+    libcocoa_window_center(example->window);
+    libcocoa_window_focus(example->window);
+}
+
+static void shutdown(void *context)
+{
+    Example *example = context;
+    libcocoa_release(example->window);
+    libcocoa_release(example->apply);
+    libcocoa_release(example->status);
+    libcocoa_release(example->show_icon);
+    libcocoa_release(example->icon);
+}
+
+int main(void)
+{
+    Example example = {0};
+    const libcocoa_application_callbacks callbacks = {
+        .quit_title = "Quit Filter Controls", .quit_after_last_window = true,
+        .start = start, .shutdown = shutdown, .context = &example,
+    };
+    libcocoa_application_run(&callbacks);
+    return EXIT_SUCCESS;
+}

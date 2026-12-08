@@ -82,6 +82,16 @@ int main(void)
     CHECK(passive);
     click(passive);
     CHECK(libcocoa_checkbox_checked(passive));
+
+    id blank_icon = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSImage"), sel_registerName("alloc"));
+    blank_icon = ((id (*)(id, SEL, CGSize))objc_msgSend)(blank_icon, sel_registerName("initWithSize:"), CGSizeMake(12, 12));
+    CHECK(blank_icon && !libcocoa_button_set_image(NULL, (libcocoa_ref)blank_icon));
+    CHECK(libcocoa_button_set_image(passive, (libcocoa_ref)blank_icon));
+    libcocoa_release((libcocoa_ref)blank_icon);
+    CHECK(!libcocoa_button_set_image(passive, libcocoa_string_from_utf8("not an image")));
+    CHECK(get_text((id)passive, sel_registerName("image")) == blank_icon);
+    CHECK(libcocoa_button_set_image(passive, NULL));
+    CHECK(!get_text((id)passive, sel_registerName("image")));
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

@@ -22,6 +22,22 @@ static bool is_button(libcocoa_ref button)
         objc_getClass("NSButton"));
 }
 
+static bool set_button_image(libcocoa_ref button, libcocoa_ref image, SEL setter)
+{
+    if (!is_button(button) || (image &&
+        !((BOOL (*)(id, SEL, Class))objc_msgSend)((id)image, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSImage")))) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)button, setter, (id)image);
+    return true;
+}
+
+bool libcocoa_button_set_image(libcocoa_ref button, libcocoa_ref image)
+{
+    return set_button_image(button, image, sel_registerName("setImage:"));
+}
+
 bool libcocoa_button_set_title(libcocoa_ref button, const char *title)
 {
     if (!is_button(button) || !title) return false;

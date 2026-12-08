@@ -7,6 +7,9 @@ target_link_libraries(simple_window PRIVATE libcocoa)
 add_executable(button_example button_example.c)
 target_link_libraries(button_example PRIVATE libcocoa)
 
+add_executable(button_options button_options.c)
+target_link_libraries(button_options PRIVATE libcocoa)
+
 add_executable(label_options label_options.c)
 target_link_libraries(label_options PRIVATE libcocoa)
 

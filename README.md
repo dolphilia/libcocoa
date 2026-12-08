@@ -137,6 +137,7 @@ libcocoa/
 ./build/examples/minimal_window
 ./build/examples/simple_window
 ./build/examples/button_example
+./build/examples/button_options
 ./build/examples/label_options
 ./build/examples/stack_layout
 ./build/examples/layout_priorities
@@ -228,6 +229,8 @@ libcocoa/
 `grid_layout` は macOS 10.12 以降でフォームを表示します。Hide Labels でラベル列を折りたたみ、入力値を保持したまま表示を戻せます。 Space Around Fields は入力欄の列に余白を加えます。 Wide Label Column はラベル列を固定幅にします。 Tall Email Row はメール欄の行を高くします。 Tall Email Row と Center Email Vertically を併用すると、高くした行の中央にメール欄を移動できます。 Roomy Layout でフォーム全体の行間と列間を広げます。
 
 `scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。 Show Border で枠線を切り替えます。 Auto Hide Bars は文書が収まる方向の従来型スクロールバーを隠します。 Fill Background でスクロール領域の背景を切り替えます。 Show Middle は文書座標で指定した位置に移動します。 Overlay Bars でスクロールバーを文書に重ねます。 Inset Bars でスクロールバーの上下に余白を追加します。 Inset Content はスクロール内容全体の縁に余白を設けます。 Larger Line Steps は矢印キーによるスクロールの移動量を変更します。 Keep Page Context はページ送りで直前の内容を一部残します。 Warm Paper はスクロール領域の背景を着色します。 Overlay Bars と Light Knobs を併用すると、つまみの色が明るくなります。
+
+`button_options` は Show Action Icon で Apply Filters ボタンにシステムシンボルを付け外しします。シンボルの表示には macOS 11 以降を使用します。
 
 `checkbox_options` は Show Details で詳細ラベルの表示を切り替え、Dim Details でラベルを半透明にします。Reset Options または Return で初期状態に戻します。 Compact Controls でチェックボックスとリセットボタンを小型表示にします。 Heading Below でグループ見出しを下辺へ移動します。 Wide Margins でグループ内の余白を広げます。 Print Heading で見出しを印刷用に変更します。
 
