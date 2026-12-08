@@ -143,6 +143,13 @@ int main(void)
     CHECK(!libcocoa_scroll_view_set_line_scroll(scroll, INFINITY, 14));
     CHECK(line_distance((id)scroll, sel_registerName("horizontalLineScroll")) == 28);
     CHECK(line_distance((id)scroll, sel_registerName("verticalLineScroll")) == 36);
+    CGFloat (*page_distance)(id, SEL) = (CGFloat (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_scroll_view_set_page_overlap(NULL, 35, 50));
+    CHECK(libcocoa_scroll_view_set_page_overlap(scroll, 35, 50));
+    CHECK(!libcocoa_scroll_view_set_page_overlap(scroll, 1, -1));
+    CHECK(!libcocoa_scroll_view_set_page_overlap(scroll, INFINITY, 14));
+    CHECK(page_distance((id)scroll, sel_registerName("horizontalPageScroll")) == 35);
+    CHECK(page_distance((id)scroll, sel_registerName("verticalPageScroll")) == 50);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

@@ -70,6 +70,10 @@ bool libcocoa_scroll_view_set_magnification(libcocoa_ref scroll, double factor);
  * and vertical axes in finite positive points. */
 bool libcocoa_scroll_view_set_line_scroll(libcocoa_ref scroll, double horizontal, double vertical);
 
+/* Main thread. Sets the overlap between pages when using page scrolling.
+ * Both values are finite, nonnegative point distances. */
+bool libcocoa_scroll_view_set_page_overlap(libcocoa_ref scroll, double horizontal, double vertical);
+
 #ifdef __cplusplus
 }
 #endif
