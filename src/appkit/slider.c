@@ -86,6 +86,21 @@ bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap)
     return true;
 }
 
+size_t libcocoa_slider_tick_values(libcocoa_ref slider, double *values, size_t capacity)
+{
+    if (!is_slider(slider)) return 0;
+    id native = (id)slider;
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("numberOfTickMarks"));
+    size_t available = count > 0 ? (size_t)count : 0;
+    if (values && capacity) {
+        SEL get = sel_registerName("tickMarkValueAtIndex:");
+        for (size_t index = 0; index < available && index < capacity; ++index) {
+            values[index] = ((double (*)(id, SEL, NSInteger))objc_msgSend)(native, get, (NSInteger)index);
+        }
+    }
+    return available;
+}
+
 bool libcocoa_slider_set_callback(libcocoa_ref slider, bool continuous, libcocoa_callback callback, void *context)
 {
     if (!is_slider(slider) || !libcocoa_control_bind_action(slider, callback, context)) {

@@ -228,7 +228,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 161 | 一覧の総行数を C から読む。対象は `NSTableView.numberOfRows`。 | 完了 | [第161サイクルの結果](#第161サイクルの結果)を参照。 |
 | 162 | スクロールバーをオーバーレイ形式に切り替える。対象は `NSScrollView.scrollerStyle`。 | 完了 | [第162サイクルの結果](#第162サイクルの結果)を参照。 |
 | 163 | スクロールバーをビューポートの端から内側にずらす。対象は `NSScrollView.scrollerInsets`。 | 完了 | [第163サイクルの結果](#第163サイクルの結果)を参照。 |
-| 164 | スライダーの目盛りに対応する値を読む。対象は `NSSlider.tickMarkValueAtIndex:`。 | 候補 | 範囲や目盛り数を変更した後も、表示中の目盛りの値を C から取得できることを確認する。 |
+| 164 | スライダーの目盛りに対応する値を読む。対象は `NSSlider.tickMarkValueAtIndex:`。 | 完了 | [第164サイクルの結果](#第164サイクルの結果)を参照。 |
+| 165 | スライダーを縦向きに切り替える。対象は `NSSlider.vertical`。 | 候補 | 同じ値と目盛りを保持したまま、向きに応じてノブを操作できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1368,3 +1369,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。オーバーレイ形式の Inset Bars でネイティブの余白と縦バーの配置が変わり、同じ文書をそのままスクロールできた。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第164サイクルの結果
+
+`libcocoa_slider_tick_values` は AppKit の目盛りの値を順に呼び出し側のバッファへコピーする。バッファの容量に関係なく総数を返す。 [NSSlider](https://developer.apple.com/documentation/appkit/nsslider) · [利用例](../examples/slider_progress.c) · [テスト](../tests/slider.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Ticks の表示が範囲の切り替えに追従して5個から3個に変わり、元の範囲に戻すと5個の値が復帰することを確認した。 旧版 macOS と Intel 実機は実行未確認。

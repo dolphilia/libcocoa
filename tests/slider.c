@@ -48,6 +48,11 @@ int main(void)
     CHECK(libcocoa_slider_set_ticks(slider, 4, true));
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 4);
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
+    double values[] = {999, 999, 999};
+    CHECK(libcocoa_slider_tick_values(NULL, values, 3) == 0 && values[0] == 999);
+    CHECK(libcocoa_slider_tick_values(slider, NULL, 0) == 4);
+    CHECK(libcocoa_slider_tick_values(slider, values, 2) == 4);
+    CHECK(values[0] == -20 && values[1] == -15 && values[2] == 999);
     CHECK(!libcocoa_slider_set_ticks(slider, 1, false));
     CHECK(!libcocoa_slider_set_ticks(slider, SIZE_MAX, false));
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 4);
@@ -70,6 +75,7 @@ int main(void)
     CHECK(libcocoa_slider_set_callback(slider, false, NULL, NULL));
     CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, get_action));
     CHECK(libcocoa_slider_set_ticks(slider, 0, true));
+    CHECK(libcocoa_slider_tick_values(slider, values, 3) == 0 && values[2] == 999);
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)slider, count) == 0);
     CHECK(!((BOOL (*)(id, SEL))objc_msgSend)((id)slider, snaps));
     CHECK(!libcocoa_slider_set_range(NULL, 0, 100));

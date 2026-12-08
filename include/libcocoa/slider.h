@@ -23,6 +23,9 @@ bool libcocoa_slider_set_range(libcocoa_ref slider, double minimum, double maxim
  * When snap is true, AppKit restricts the slider to the marked values.
  * Invalid input leaves the slider unchanged. */
 bool libcocoa_slider_set_ticks(libcocoa_ref slider, size_t count, bool snap);
+/* Returns the number of tick marks and copies up to capacity values in
+ * tick index order. Pass NULL to read only the count. */
+size_t libcocoa_slider_tick_values(libcocoa_ref slider, double *values, size_t capacity);
 /* Registers an action callback on the main thread. When continuous is true,
  * it also fires while dragging the knob. Keep context alive while registered.
  * Pass NULL to clear. Setting the value directly does not send an action. */
