@@ -292,7 +292,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 225 | メニュー付きセグメントに矢印を表示 | 完了 | [第225サイクルの結果](#第225サイクルの結果)を参照。 |
 | 226 | ポップアップに選択肢を途中挿入 | 完了 | [第226サイクルの結果](#第226サイクルの結果)を参照。 |
 | 227 | ポップアップ項目に補足を付ける | 完了 | [第227サイクルの結果](#第227サイクルの結果)を参照。 |
-| 228 | 同じタイトルの選択肢を数値 ID で識別 | 候補 | NSMenuItem.tag を使い、項目を挿入した後も ID で選択と読み出しができるか確認する。 |
+| 228 | 同じタイトルの選択肢を数値 ID で識別 | 完了 | [第228サイクルの結果](#第228サイクルの結果)を参照。 |
+| 229 | ポップアップの選択肢を一時的に隠す | 候補 | NSMenuItem.hidden を切り替え、項目の順番と ID を保持できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1880,3 +1881,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Coffee にだけ説明が設定され、選択値を保持して消去できることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第228サイクルの結果
+
+`libcocoa_popup_button_set_item_tag` · `libcocoa_popup_button_select_tag` · `libcocoa_popup_button_selected_tag` · [AppKit](https://developer.apple.com/documentation/appkit/nsmenuitem/tag) · [利用例](../examples/popup_choices.c) · [テスト](../tests/popup_button.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。抹茶を挿入後、ID 102 の抹茶を選び、移動後の行番号と元の ID を表示することを確認した。 旧版 macOS と Intel 実機は実行未確認。

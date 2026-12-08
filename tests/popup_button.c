@@ -133,6 +133,19 @@ int main(void)
     CHECK(libcocoa_popup_button_set_item_tooltip(choices_with_tip, 0, NULL));
     CHECK(!get_tip(item, tip));
     libcocoa_release(choices_with_tip);
+    const char *tag_choices[] = {"Matcha", "Matcha"};
+    libcocoa_ref tagged = libcocoa_popup_button_create(tag_choices, 2);
+    long tag = 99;
+    CHECK(tagged && libcocoa_popup_button_set_item_tag(tagged, 1, -7));
+    CHECK(!libcocoa_popup_button_set_item_tag(tagged, 2, 5));
+    CHECK(libcocoa_popup_button_insert(tagged, 0, "Tea"));
+    CHECK(!libcocoa_popup_button_select_tag(tagged, 900));
+    CHECK(libcocoa_popup_button_select_tag(tagged, -7));
+    CHECK(libcocoa_popup_button_selected_index(tagged) == 2);
+    CHECK(libcocoa_popup_button_selected_tag(tagged, &tag) && tag == -7);
+    CHECK(libcocoa_popup_button_select(tagged, -1));
+    CHECK(!libcocoa_popup_button_selected_tag(tagged, &tag) && tag == -7);
+    libcocoa_release(tagged);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
 }

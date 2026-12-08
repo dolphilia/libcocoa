@@ -44,6 +44,13 @@ bool libcocoa_popup_button_insert(libcocoa_ref button, size_t index, const char 
 /* Main thread. Copies a UTF-8 tool tip to one item. Pass NULL to clear. */
 bool libcocoa_popup_button_set_item_tooltip(libcocoa_ref button, size_t index, const char *tooltip);
 
+/* Main thread. Associates a numeric identifier with an item. */
+bool libcocoa_popup_button_set_item_tag(libcocoa_ref button, size_t index, long tag);
+/* Selects the first item with this tag. No action is sent. */
+bool libcocoa_popup_button_select_tag(libcocoa_ref button, long tag);
+/* Returns the selected tag, or false with the output untouched if absent. */
+bool libcocoa_popup_button_selected_tag(libcocoa_ref button, long *tag);
+
 #ifdef __cplusplus
 }
 #endif

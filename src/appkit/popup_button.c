@@ -169,3 +169,36 @@ bool libcocoa_popup_button_set_item_tooltip(libcocoa_ref button, size_t index, c
     ((void (*)(id, SEL, id))objc_msgSend)(item, sel_registerName("setToolTip:"), text);
     return true;
 }
+
+bool libcocoa_popup_button_set_item_tag(libcocoa_ref button, size_t index, long tag)
+{
+    id item = popup_item_at(button, index);
+    if (!item) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(item, sel_registerName("setTag:"), (NSInteger)tag);
+    return true;
+}
+
+bool libcocoa_popup_button_select_tag(libcocoa_ref button, long tag)
+{
+    if (!is_popup_button(button)) {
+        return false;
+    }
+    NSInteger index = ((NSInteger (*)(id, SEL, NSInteger))objc_msgSend)(
+        (id)button, sel_registerName("indexOfItemWithTag:"), (NSInteger)tag);
+    return index >= 0 && libcocoa_popup_button_select(button, index);
+}
+
+bool libcocoa_popup_button_selected_tag(libcocoa_ref button, long *tag)
+{
+    if (!tag || !is_popup_button(button)) {
+        return false;
+    }
+    id item = ((id (*)(id, SEL))objc_msgSend)((id)button, sel_registerName("selectedItem"));
+    if (!item) {
+        return false;
+    }
+    *tag = ((NSInteger (*)(id, SEL))objc_msgSend)(item, sel_registerName("tag"));
+    return true;
+}
