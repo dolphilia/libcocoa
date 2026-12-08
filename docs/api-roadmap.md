@@ -283,7 +283,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 216 | ウィンドウの背景をつかんで移動 | 完了 | [第216サイクルの結果](#第216サイクルの結果)を参照。 |
 | 217 | ウィンドウを移動できないよう固定 | 完了 | [第217サイクルの結果](#第217サイクルの結果)を参照。 |
 | 218 | タイトルバーの区切り線を選ぶ | 完了 | [第218サイクルの結果](#第218サイクルの結果)を参照。 |
-| 219 | タイトルバーの背景を透明にする | 候補 | NSWindow.titlebarAppearsTransparent の切り替えと、標準ボタンの保持を確認する。 |
+| 219 | タイトルバーの背景を透明にする | 完了 | [第219サイクルの結果](#第219サイクルの結果)を参照。 |
+| 220 | タイトルバーまでコンテンツを広げる | 候補 | NSWindowStyleMaskFullSizeContentView を使い、タイトルバーを含むコンテンツの寸法を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1808,3 +1809,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のウィンドウでタイトルバーの区切り設定が罫線と自動の間で変わることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第219サイクルの結果
+
+`libcocoa_window_set_titlebar_transparent` · [AppKit](https://developer.apple.com/documentation/appkit/nswindow/titlebarappearstransparent) · [利用例](../examples/window_appearance.c) · [テスト](../tests/window_appearance.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。タイトルバーの描画設定を切り替え、標準のウィンドウボタンと枠・寸法が維持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。

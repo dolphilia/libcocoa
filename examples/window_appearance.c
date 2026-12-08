@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref shadow;
     libcocoa_ref tint;
     libcocoa_ref hide_title;
+    libcocoa_ref clear_titlebar;
     libcocoa_ref separator;
     libcocoa_ref pin;
     libcocoa_ref drag_background;
@@ -78,6 +79,12 @@ static void change_separator(void *context)
         ? LIBCOCOA_TITLEBAR_SEPARATOR_LINE : LIBCOCOA_TITLEBAR_SEPARATOR_AUTOMATIC);
 }
 
+static void change_clear_titlebar(void *context)
+{
+    Example *example = context;
+    libcocoa_window_set_titlebar_transparent(example->window, libcocoa_checkbox_checked(example->clear_titlebar));
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -91,10 +98,11 @@ static void start(void *context)
     example->pin = libcocoa_control_checkbox("Pin Window", false, change_pin, example);
     libcocoa_ref shift = libcocoa_control_button("Move Right", move_right, example);
     example->separator = libcocoa_control_checkbox("Title Bar Line", false, change_separator, example);
-    const libcocoa_ref controls[] = {example->separator, shift, example->pin, example->drag_background, example->choices, example->shadow, example->tint, example->hide_title};
+    example->clear_titlebar = libcocoa_control_checkbox("Transparent Title Bar", false, change_clear_titlebar, example);
+    const libcocoa_ref controls[] = {example->clear_titlebar, example->separator, shift, example->pin, example->drag_background, example->choices, example->shadow, example->tint, example->hide_title};
     libcocoa_ref header = libcocoa_stack_create(true, 8, controls,
         sizeof(controls) / sizeof(controls[0]));
-    if (!example->drag_background || !shift || !example->pin || !example->separator || !example->window || !example->shadow || !example->tint || !example->hide_title || !header ||
+    if (!example->drag_background || !shift || !example->pin || !example->separator || !example->clear_titlebar || !example->window || !example->shadow || !example->tint || !example->hide_title || !header ||
         !libcocoa_segmented_control_set_callback(example->choices, change, example)) {
         fputs("Could not create the appearance window.\n", stderr);
         exit(EXIT_FAILURE);
@@ -118,6 +126,7 @@ static void shutdown(void *context)
     libcocoa_release(example->shadow);
     libcocoa_release(example->tint);
     libcocoa_release(example->hide_title);
+    libcocoa_release(example->clear_titlebar);
     libcocoa_release(example->separator);
     libcocoa_release(example->pin);
     libcocoa_release(example->drag_background);

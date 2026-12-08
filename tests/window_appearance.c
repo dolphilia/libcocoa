@@ -56,6 +56,12 @@ int main(void)
     CHECK(style((id)window, separator) == 2);
     CHECK(libcocoa_window_set_titlebar_separator(window, LIBCOCOA_TITLEBAR_SEPARATOR_AUTOMATIC));
     CHECK(style((id)window, separator) == 0);
+    SEL transparent = sel_registerName("titlebarAppearsTransparent");
+    CHECK(!libcocoa_window_set_titlebar_transparent(NULL, true));
+    CHECK(libcocoa_window_set_titlebar_transparent(window, true));
+    CHECK(window_flag((id)window, transparent));
+    CHECK(libcocoa_window_set_titlebar_transparent(window, false));
+    CHECK(!window_flag((id)window, transparent));
     libcocoa_release(window);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

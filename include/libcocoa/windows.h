@@ -140,6 +140,10 @@ typedef enum {
 /* Main thread, macOS 11+. Sets the transition between the title bar and content. */
 bool libcocoa_window_set_titlebar_separator(libcocoa_ref window, libcocoa_titlebar_separator separator);
 
+/* Main thread, macOS 10.10+. Lets content or window color show through
+ * the title bar. This leaves the window style mask and controls in place. */
+bool libcocoa_window_set_titlebar_transparent(libcocoa_ref window, bool transparent);
+
 #ifdef __cplusplus
 }
 #endif

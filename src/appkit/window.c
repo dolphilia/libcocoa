@@ -280,3 +280,13 @@ bool libcocoa_window_set_titlebar_separator(libcocoa_ref window, libcocoa_titleb
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)window, setter, (NSInteger)separator);
     return true;
 }
+
+bool libcocoa_window_set_titlebar_transparent(libcocoa_ref window, bool transparent)
+{
+    SEL setter = sel_registerName("setTitlebarAppearsTransparent:");
+    if (!is_kind_of(window, "NSWindow") || !class_getInstanceMethod(object_getClass((id)window), setter)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, setter, transparent);
+    return true;
+}

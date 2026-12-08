@@ -194,7 +194,7 @@ libcocoa/
 
 `masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。 Use Backup Code で入力欄の案内を切り替えます。
 
-`window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。 現在の外観をウィンドウのタイトルにも表示します。 Window Shadow でウィンドウの影を切り替えます。 Tint Background で背景を着色します。 Hide Title でタイトル表示を切り替えます。 Drag Background を選ぶと背景の空き領域をつかんで移動できます。 Pin Window でドラッグを止めた状態でも Move Right から位置を変更できます。 macOS 11 以降では Title Bar Line がタイトルバーと本文の間に罫線を指定します。
+`window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。 現在の外観をウィンドウのタイトルにも表示します。 Window Shadow でウィンドウの影を切り替えます。 Tint Background で背景を着色します。 Hide Title でタイトル表示を切り替えます。 Drag Background を選ぶと背景の空き領域をつかんで移動できます。 Pin Window でドラッグを止めた状態でも Move Right から位置を変更できます。 macOS 11 以降では Title Bar Line がタイトルバーと本文の間に罫線を指定します。 Transparent Title Bar はタイトルバーの背景を透明にします。
 
 `edit_history` は Undo・Redo とネイティブの検索バーを備えたプレーンテキストエディタです。Replace Selection は選択箇所を Replacement Text で置き換えます。
 
