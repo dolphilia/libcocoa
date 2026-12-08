@@ -301,7 +301,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 234 | 単語補完の設定を切り替える | 完了 | [第234サイクルの結果](#第234サイクルの結果)を参照。 |
 | 235 | キャレットを見やすい色に変更 | 完了 | [第235サイクルの結果](#第235サイクルの結果)を参照。 |
 | 236 | テキスト編集欄の背景を着色 | 完了 | [第236サイクルの結果](#第236サイクルの結果)を参照。 |
-| 237 | プレーンテキストを中央に配置 | 候補 | NSText.alignment がプレーンテキスト全体と次の入力に適用されるか確認する。 |
+| 237 | プレーンテキストを中央に配置 | 完了 | [第237サイクルの結果](#第237サイクルの結果)を参照。 |
+| 238 | 選択を保持して文章の末尾を表示 | 候補 | NSText.scrollRangeToVisible: に UTF-16 の範囲を渡し、選択の保持を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1952,3 +1953,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Warm Background を切り替え、指定した色と既定色が AppKit に反映されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第237サイクルの結果
+
+`libcocoa_text_editor_set_alignment` · [AppKit](https://developer.apple.com/documentation/appkit/nstext/alignment) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。本文と選択範囲を維持して中央揃えと既定の文字方向による揃えを切り替えた。 旧版 macOS と Intel 実機は実行未確認。

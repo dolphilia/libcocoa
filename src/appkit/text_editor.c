@@ -1,4 +1,5 @@
 #include "libcocoa/text_editor.h"
+#include "text_alignment.h"
 #include "text_range.h"
 #include "color_internal.h"
 #include "libcocoa/common/types.h"
@@ -419,5 +420,17 @@ bool libcocoa_text_editor_set_background_color(libcocoa_ref editor, const libcoc
         return false;
     }
     ((void (*)(id, SEL, id))objc_msgSend)((id)editor, sel_registerName("setBackgroundColor:"), native);
+    return true;
+}
+
+bool libcocoa_text_editor_set_alignment(libcocoa_ref editor, libcocoa_text_editor_alignment alignment)
+{
+    if (!is_text_view(editor) || alignment < LIBCOCOA_TEXT_EDITOR_ALIGN_LEFT ||
+        alignment > LIBCOCOA_TEXT_EDITOR_ALIGN_NATURAL ||
+        ((BOOL (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("isRichText"))) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)editor, sel_registerName("setAlignment:"),
+        text_alignment_to_native(alignment));
     return true;
 }

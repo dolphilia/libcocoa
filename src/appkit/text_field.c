@@ -3,10 +3,9 @@
 #include "libcocoa/entry.h"
 #include "libcocoa/windows.h"
 #include "control_action.h"
+#include "text_alignment.h"
 #include "text_observer.h"
 #include "text_range.h"
-
-#include <TargetConditionals.h>
 
 extern id const NSControlTextDidChangeNotification;
 static char change_key;
@@ -96,11 +95,7 @@ bool libcocoa_entry_set_alignment(libcocoa_ref field, libcocoa_entry_alignment a
     if (!is_entry(field) || alignment < LIBCOCOA_ENTRY_ALIGN_LEFT || alignment > LIBCOCOA_ENTRY_ALIGN_NATURAL) {
         return false;
     }
-    NSInteger native_alignment = alignment;
-#if TARGET_ABI_USES_IOS_VALUES
-    if (alignment == LIBCOCOA_ENTRY_ALIGN_RIGHT) native_alignment = 2;
-    if (alignment == LIBCOCOA_ENTRY_ALIGN_CENTER) native_alignment = 1;
-#endif
+    NSInteger native_alignment = text_alignment_to_native(alignment);
     id native = (id)field;
     NSInteger current = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("alignment"));
     if (current == native_alignment) return true;

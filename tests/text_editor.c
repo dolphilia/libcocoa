@@ -2,6 +2,7 @@
 #include <libcocoa/interface.h>
 #include <libcocoa/text_editor.h>
 
+#include <TargetConditionals.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -159,6 +160,16 @@ int main(void)
     CHECK(get_object((id)editor, white_paper));
     CHECK(libcocoa_text_editor_set_background_color(editor, NULL));
     CHECK(get_object((id)editor, white_paper) == get_object((id)objc_getClass("NSColor"), sel_registerName("textBackgroundColor")));
+    NSInteger (*alignment)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    SEL get_alignment = sel_registerName("alignment");
+    CHECK(!libcocoa_text_editor_set_alignment(NULL, LIBCOCOA_TEXT_EDITOR_ALIGN_CENTER));
+    CHECK(libcocoa_text_editor_set_alignment(editor, LIBCOCOA_TEXT_EDITOR_ALIGN_CENTER));
+    CHECK(!libcocoa_text_editor_set_alignment(editor, (libcocoa_text_editor_alignment)99));
+    CHECK(alignment((id)editor, get_alignment) == (TARGET_ABI_USES_IOS_VALUES ? 1 : 2));
+    CHECK(libcocoa_text_editor_set_alignment(editor, LIBCOCOA_TEXT_EDITOR_ALIGN_RIGHT));
+    CHECK(alignment((id)editor, get_alignment) == (TARGET_ABI_USES_IOS_VALUES ? 2 : 1));
+    CHECK(libcocoa_text_editor_set_alignment(editor, LIBCOCOA_TEXT_EDITOR_ALIGN_NATURAL));
+    CHECK(alignment((id)editor, get_alignment) == 4);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

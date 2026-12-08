@@ -111,6 +111,17 @@ bool libcocoa_text_editor_set_caret_color(libcocoa_ref editor, const libcocoa_rg
  * Pass NULL to restore the system's semantic color. */
 bool libcocoa_text_editor_set_background_color(libcocoa_ref editor, const libcocoa_rgba *color);
 
+typedef enum {
+    LIBCOCOA_TEXT_EDITOR_ALIGN_LEFT,
+    LIBCOCOA_TEXT_EDITOR_ALIGN_RIGHT,
+    LIBCOCOA_TEXT_EDITOR_ALIGN_CENTER,
+    LIBCOCOA_TEXT_EDITOR_ALIGN_JUSTIFIED,
+    LIBCOCOA_TEXT_EDITOR_ALIGN_NATURAL,
+} libcocoa_text_editor_alignment;
+
+/* Main thread. Sets paragraph alignment for the whole plain-text editor. */
+bool libcocoa_text_editor_set_alignment(libcocoa_ref editor, libcocoa_text_editor_alignment alignment);
+
 #ifdef __cplusplus
 }
 #endif
