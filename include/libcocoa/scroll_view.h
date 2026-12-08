@@ -147,6 +147,14 @@ bool libcocoa_scroll_view_set_automatic_content_insets(libcocoa_ref scroll, bool
  * handles it; actual visibility depends on the current scroller style. */
 bool libcocoa_scroll_view_flash_scrollers(libcocoa_ref scroll);
 
+
+/* Main thread, macOS 10.7+. Calculates the outer frame for a viewport of
+ * the given size in points, with standard regular-size scrollers and the
+ * specified style and border. On failure, leaves the output untouched. */
+bool libcocoa_scroll_view_frame_size_for_content(libcocoa_scroll_size content, bool horizontal, bool vertical,
+                                                 libcocoa_scroll_border border, libcocoa_scroll_style style,
+                                                 libcocoa_scroll_size *frame);
+
 #ifdef __cplusplus
 }
 #endif

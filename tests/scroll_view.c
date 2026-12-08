@@ -285,6 +285,20 @@ int main(void)
     CGRect before_flash = visible_rect(scroll);
     CHECK(libcocoa_scroll_view_flash_scrollers(scroll));
     CHECK(CGRectEqualToRect(visible_rect(scroll), before_flash));
+
+    libcocoa_scroll_size desired = {320, 180};
+    libcocoa_scroll_size estimate = {-1, -1};
+    CHECK(!libcocoa_scroll_view_frame_size_for_content(desired, false, false, LIBCOCOA_SCROLL_BORDER_NONE,
+        (libcocoa_scroll_style)99, &estimate));
+    CHECK(!libcocoa_scroll_view_frame_size_for_content((libcocoa_scroll_size){NAN, 20}, true, true,
+        LIBCOCOA_SCROLL_BORDER_LINE, LIBCOCOA_SCROLL_STYLE_LEGACY, &estimate));
+    CHECK(estimate.width == -1 && estimate.height == -1);
+    CHECK(libcocoa_scroll_view_frame_size_for_content(desired, false, false, LIBCOCOA_SCROLL_BORDER_NONE,
+        LIBCOCOA_SCROLL_STYLE_OVERLAY, &estimate));
+    CHECK(estimate.width == desired.width && estimate.height == desired.height);
+    CHECK(libcocoa_scroll_view_frame_size_for_content(desired, true, true, LIBCOCOA_SCROLL_BORDER_LINE,
+        LIBCOCOA_SCROLL_STYLE_LEGACY, &estimate));
+    CHECK(estimate.width > desired.width && estimate.height > desired.height);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

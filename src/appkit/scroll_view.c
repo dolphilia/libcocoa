@@ -405,3 +405,28 @@ bool libcocoa_scroll_view_flash_scrollers(libcocoa_ref scroll)
     ((void (*)(id, SEL))objc_msgSend)((id)scroll, selector);
     return true;
 }
+
+bool libcocoa_scroll_view_frame_size_for_content(libcocoa_scroll_size content, bool horizontal, bool vertical,
+                                                 libcocoa_scroll_border border, libcocoa_scroll_style style,
+                                                 libcocoa_scroll_size *frame)
+{
+    SEL selector = sel_registerName(
+        "frameSizeForContentSize:horizontalScrollerClass:verticalScrollerClass:borderType:controlSize:scrollerStyle:");
+    Class scroll = objc_getClass("NSScrollView");
+    if (!frame || !isfinite(content.width) || content.width <= 0 || !isfinite(content.height) || content.height <= 0 ||
+        border < LIBCOCOA_SCROLL_BORDER_NONE || border > LIBCOCOA_SCROLL_BORDER_GROOVE ||
+        (style != LIBCOCOA_SCROLL_STYLE_LEGACY && style != LIBCOCOA_SCROLL_STYLE_OVERLAY) ||
+        !class_getClassMethod(scroll, selector)) {
+        return false;
+    }
+    Class scroller = objc_getClass("NSScroller");
+    const NSUInteger regular = 0; /* NSControlSizeRegular */
+    CGSize outer = ((CGSize (*)(Class, SEL, CGSize, Class, Class, NSUInteger, NSUInteger, NSInteger))objc_msgSend)(
+        scroll, selector, CGSizeMake(content.width, content.height),
+        horizontal ? scroller : Nil, vertical ? scroller : Nil, (NSUInteger)border, regular, (NSInteger)style);
+    if (!isfinite(outer.width) || !isfinite(outer.height)) {
+        return false;
+    }
+    *frame = (libcocoa_scroll_size){outer.width, outer.height};
+    return true;
+}
