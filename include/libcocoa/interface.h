@@ -171,6 +171,18 @@ bool libcocoa_label_measure_height(libcocoa_ref label, double width, double *hei
  * unbordered label. Pass NULL for a transparent background. */
 bool libcocoa_label_set_background_color(libcocoa_ref label, const libcocoa_rgba *color);
 
+typedef enum {
+    LIBCOCOA_LABEL_ALIGN_LEFT,
+    LIBCOCOA_LABEL_ALIGN_RIGHT,
+    LIBCOCOA_LABEL_ALIGN_CENTER,
+    LIBCOCOA_LABEL_ALIGN_JUSTIFIED,
+    LIBCOCOA_LABEL_ALIGN_NATURAL,
+} libcocoa_label_alignment;
+
+/* Main thread. Aligns text within a noneditable, unbordered label.
+ * Sets the alignment of its rows without changing its wrapping mode. */
+bool libcocoa_label_set_alignment(libcocoa_ref label, libcocoa_label_alignment alignment);
+
 #ifdef __cplusplus
 }
 #endif

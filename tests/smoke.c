@@ -1,6 +1,7 @@
 #include <libcocoa/interface.h>
 #include <libcocoa/libcocoa.h>
 
+#include <TargetConditionals.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -216,6 +217,18 @@ int main(void) {
     CHECK(libcocoa_label_set_background_color(accent_label, NULL));
     CHECK(!label_flag((id)accent_label, draws_background));
     CHECK(label_color((id)accent_label, text_color) == original_text_color);
+    NSInteger (*get_alignment)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    SEL alignment = sel_registerName("alignment");
+    CHECK(!libcocoa_label_set_alignment((libcocoa_ref)button, LIBCOCOA_LABEL_ALIGN_LEFT));
+    CHECK(libcocoa_label_set_wrapping(accent_label, LIBCOCOA_LABEL_WRAP_WORD));
+    CHECK(libcocoa_label_set_alignment(accent_label, LIBCOCOA_LABEL_ALIGN_CENTER));
+    CHECK(!libcocoa_label_set_alignment(accent_label, (libcocoa_label_alignment)99));
+    CHECK(get_alignment((id)accent_label, alignment) == (TARGET_ABI_USES_IOS_VALUES ? 1 : 2));
+    CHECK(libcocoa_label_set_alignment(accent_label, LIBCOCOA_LABEL_ALIGN_RIGHT));
+    CHECK(get_alignment((id)accent_label, alignment) == (TARGET_ABI_USES_IOS_VALUES ? 2 : 1));
+    CHECK(libcocoa_label_set_alignment(accent_label, LIBCOCOA_LABEL_ALIGN_NATURAL));
+    CHECK(get_alignment((id)accent_label, alignment) == 4);
+    CHECK(line_break_mode((id)accent_label, line_break) == 0);
     libcocoa_release(accent_label);
     ObjC_release(window);
     ObjC_release(target);

@@ -321,7 +321,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 254 | 折り返しラベルの希望幅を指定する | 完了 | [第254サイクルの結果](#第254サイクルの結果)を参照。 |
 | 255 | 指定幅でラベルに必要な高さを取得する | 完了 | [第255サイクルの結果](#第255サイクルの結果)を参照。 |
 | 256 | 説明ラベルの背景に色を付ける | 完了 | [第256サイクルの結果](#第256サイクルの結果)を参照。 |
-| 257 | 説明ラベルの文字を中央揃えにする | 候補 | NSControl.alignment で折り返した説明の各行を中央揃えにできるか確認する。 |
+| 257 | 説明ラベルの文字を中央揃えにする | 完了 | [第257サイクルの結果](#第257サイクルの結果)を参照。 |
+| 258 | 説明ラベルの書体を保って文字サイズを変える | 候補 | NSControl.font を使い、ポイントサイズだけを変更して折り返しも更新できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2112,3 +2113,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。説明ラベルの背景を sRGB の色で着色して透明に戻し、折り返し、文字色と表示位置が保持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第257サイクルの結果
+
+`libcocoa_label_set_alignment` · [AppKit](https://developer.apple.com/documentation/appkit/nscontrol/alignment) · [利用例](../examples/label_options.c) · [テスト](../tests/smoke.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。説明の各行を中央揃えに切り替えて描画を確認し、希望幅と折り返し設定を保ったまま自然な揃え方に戻した。 旧版 macOS と Intel 実機は実行未確認。

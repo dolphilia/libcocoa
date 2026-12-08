@@ -18,6 +18,7 @@ typedef struct {
     libcocoa_ref ellipsis;
     libcocoa_ref narrow;
     libcocoa_ref tint;
+    libcocoa_ref center_text;
     libcocoa_ref line_break;
 } Example;
 
@@ -93,6 +94,13 @@ static void set_line_break(void *context)
     }
 }
 
+static void set_center_text(void *context)
+{
+    Example *example = context;
+    libcocoa_label_set_alignment(example->explanation, libcocoa_checkbox_checked(example->center_text)
+        ? LIBCOCOA_LABEL_ALIGN_CENTER : LIBCOCOA_LABEL_ALIGN_NATURAL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -105,6 +113,7 @@ static void start(void *context)
     example->compact = libcocoa_control_checkbox("Limit to Two Lines", false, set_compact, example);
     example->ellipsis = libcocoa_control_checkbox("Last-Line Ellipsis", false, set_ellipsis, example);
     example->narrow = libcocoa_control_checkbox("Narrow Explanation", false, set_explanation_width, example);
+    example->center_text = libcocoa_control_checkbox("Center Explanation", false, set_center_text, example);
     example->tint = libcocoa_control_checkbox("Tint Explanation", false, set_explanation_tint, example);
     example->accent = libcocoa_control_checkbox("Highlight Reference", false, set_accent, example);
     example->selectable = libcocoa_control_checkbox("Selectable Reference", false, set_selectable, example);
@@ -113,7 +122,7 @@ static void start(void *context)
     libcocoa_ref preview = libcocoa_view_create(0, 0, 0, 0);
     libcocoa_ref measure = libcocoa_control_button("Print Measured Heights", print_measured_heights, example);
     if (!example->explanation || !example->compact || !example->ellipsis || !example->narrow || !example->accent ||
-        !example->window || !example->label || !example->selectable || !example->tint || !preview || !measure ||
+        !example->window || !example->label || !example->selectable || !example->tint || !example->center_text || !preview || !measure ||
         !libcocoa_segmented_control_select(example->line_break, 2) ||
         !libcocoa_segmented_control_set_callback(example->line_break, set_line_break, example)) {
         fputs("Could not create the label window.\n", stderr);
@@ -126,7 +135,7 @@ static void start(void *context)
     libcocoa_ref options = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
     const libcocoa_ref explanation_controls[] = {example->compact, example->ellipsis, example->narrow};
     libcocoa_ref explanation_options = libcocoa_stack_create(false, 8, explanation_controls, 3);
-    const libcocoa_ref style_controls[] = {example->tint};
+    const libcocoa_ref style_controls[] = {example->tint, example->center_text};
     libcocoa_ref style_options = libcocoa_stack_create(false, 8, style_controls, sizeof(style_controls) / sizeof(style_controls[0]));
     const libcocoa_ref header_items[] = {
         options, example->line_break, explanation_options, style_options, example->explanation, measure,
@@ -157,6 +166,7 @@ static void shutdown(void *context)
     libcocoa_release(example->ellipsis);
     libcocoa_release(example->narrow);
     libcocoa_release(example->tint);
+    libcocoa_release(example->center_text);
     libcocoa_release(example->line_break);
 }
 

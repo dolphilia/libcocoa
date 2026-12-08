@@ -3,6 +3,7 @@
 #include "libcocoa/interface.h"
 #include "control_action.h"
 #include "color_internal.h"
+#include "text_alignment.h"
 
 #include <limits.h>
 #include <math.h>
@@ -280,5 +281,15 @@ bool libcocoa_label_set_background_color(libcocoa_ref label, const libcocoa_rgba
         ((void (*)(id, SEL, id))objc_msgSend)(native, sel_registerName("setBackgroundColor:"), background);
     }
     ((void (*)(id, SEL, BOOL))objc_msgSend)(native, sel_registerName("setDrawsBackground:"), color != NULL);
+    return true;
+}
+
+bool libcocoa_label_set_alignment(libcocoa_ref label, libcocoa_label_alignment alignment)
+{
+    if (alignment < LIBCOCOA_LABEL_ALIGN_LEFT || alignment > LIBCOCOA_LABEL_ALIGN_NATURAL || !is_label(label)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)label, sel_registerName("setAlignment:"),
+        text_alignment_to_native(alignment));
     return true;
 }
