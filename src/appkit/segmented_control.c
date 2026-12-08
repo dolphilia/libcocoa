@@ -174,3 +174,14 @@ bool libcocoa_segmented_control_set_menu(libcocoa_ref control, size_t index, lib
         (id)menu, (NSInteger)index);
     return true;
 }
+
+bool libcocoa_segmented_control_set_menu_indicator(libcocoa_ref control, size_t index, bool shown)
+{
+    SEL set = sel_registerName("setShowsMenuIndicator:forSegment:");
+    if (!has_segment(control, index) || !class_getInstanceMethod(object_getClass((id)control), set)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL, NSInteger))objc_msgSend)((id)control, set, shown, (NSInteger)index);
+    ((void (*)(id, SEL))objc_msgSend)((id)control, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}

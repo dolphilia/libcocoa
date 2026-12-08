@@ -127,6 +127,15 @@ int main(void)
     CHECK(calls == 1);
     CHECK(libcocoa_segmented_control_set_menu(control, 0, NULL));
     CHECK(!segment_menu(native, menu_selector, 0));
+    SEL indicator = sel_registerName("showsMenuIndicatorForSegment:");
+    BOOL (*shown)(id, SEL, NSInteger) = (BOOL (*)(id, SEL, NSInteger))objc_msgSend;
+    if (class_getInstanceMethod(objc_getClass("NSSegmentedControl"), indicator)) {
+        CHECK(!libcocoa_segmented_control_set_menu_indicator(control, 2, true));
+        CHECK(libcocoa_segmented_control_set_menu_indicator(control, 0, true));
+        CHECK(shown(native, indicator, 0));
+        CHECK(libcocoa_segmented_control_set_menu_indicator(control, 0, false));
+        CHECK(!shown(native, indicator, 0));
+    }
     libcocoa_release(control);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

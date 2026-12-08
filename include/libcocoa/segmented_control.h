@@ -65,6 +65,10 @@ bool libcocoa_segmented_control_set_selected_color(libcocoa_ref control, const l
  * AppKit retains it. Pass NULL to remove it. */
 bool libcocoa_segmented_control_set_menu(libcocoa_ref control, size_t index, libcocoa_ref menu);
 
+/* Main thread, macOS 10.13+. Shows the menu indicator for a zero-based
+ * segment. Attach the menu separately with libcocoa_segmented_control_set_menu. */
+bool libcocoa_segmented_control_set_menu_indicator(libcocoa_ref control, size_t index, bool shown);
+
 #ifdef __cplusplus
 }
 #endif
