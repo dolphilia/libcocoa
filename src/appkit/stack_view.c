@@ -58,3 +58,21 @@ bool libcocoa_stack_set_spacing_after(libcocoa_ref stack, libcocoa_ref view, dou
         (id)stack, set_spacing, spacing, (id)view);
     return true;
 }
+
+bool libcocoa_stack_set_alignment(libcocoa_ref stack, libcocoa_stack_alignment alignment)
+{
+    if (alignment < LIBCOCOA_STACK_ALIGN_START || alignment > LIBCOCOA_STACK_ALIGN_END ||
+        !is_stack_view(stack)) {
+        return false;
+    }
+    enum {
+        Top = 3, Bottom = 4, Leading = 5, Trailing = 6, CenterX = 9, CenterY = 10,
+    }; /* NSLayoutAttribute */
+    const NSInteger horizontal[] = {Top, CenterY, Bottom};
+    const NSInteger vertical[] = {Leading, CenterX, Trailing};
+    NSInteger direction = ((NSInteger (*)(id, SEL))objc_msgSend)((id)stack, sel_registerName("orientation"));
+    NSInteger attribute = direction == NSUserInterfaceLayoutOrientationVertical
+        ? vertical[alignment] : horizontal[alignment];
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)stack, sel_registerName("setAlignment:"), attribute);
+    return true;
+}

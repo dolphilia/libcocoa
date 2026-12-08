@@ -114,6 +114,38 @@ int main(void) {
     gap = flipped ? CGRectGetMinY(secondRect) - CGRectGetMaxY(firstRect)
                   : CGRectGetMinY(firstRect) - CGRectGetMaxY(secondRect);
     CHECK(fabs(gap - 17.25) < 1);
+    NSInteger (*get_attribute)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    SEL alignment = sel_registerName("alignment");
+    CHECK(!libcocoa_stack_set_alignment(NULL, LIBCOCOA_STACK_ALIGN_CENTER));
+    CHECK(!libcocoa_stack_set_alignment((libcocoa_ref)first, LIBCOCOA_STACK_ALIGN_CENTER));
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_CENTER));
+    CHECK(!libcocoa_stack_set_alignment(arranged_stack, (libcocoa_stack_alignment)99));
+    CHECK(get_attribute(stack, alignment) == 9);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_START));
+    layout(content);
+    CHECK(fabs(CGRectGetMinX(alignmentRect(first))) < 1);
+    CHECK(fabs(CGRectGetMinX(alignmentRect(second))) < 1);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_END));
+    layout(content);
+    CGFloat width = CGRectGetWidth(viewFrame(stack));
+    CHECK(fabs(CGRectGetMaxX(alignmentRect(first)) - width) < 1);
+    CHECK(fabs(CGRectGetMaxX(alignmentRect(second)) - width) < 1);
+
+    const NSInteger rightToLeft = 1; // NSUserInterfaceLayoutDirectionRightToLeft
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(stack,
+        ObjC_selRegisterName("setUserInterfaceLayoutDirection:"), rightToLeft);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_START));
+    layout(content);
+    CHECK(fabs(CGRectGetMaxX(alignmentRect(first)) - width) < 1);
+    CHECK(fabs(CGRectGetMaxX(alignmentRect(second)) - width) < 1);
+
+    NSStackView_setOrientation(stack, NSUserInterfaceLayoutOrientationHorizontal);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_START));
+    CHECK(get_attribute(stack, alignment) == 3);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_END));
+    CHECK(get_attribute(stack, alignment) == 4);
+    CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_CENTER));
+    CHECK(get_attribute(stack, alignment) == 10);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

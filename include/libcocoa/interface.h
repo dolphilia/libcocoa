@@ -89,6 +89,17 @@ libcocoa_ref libcocoa_stack_create(bool vertical, double spacing, const libcocoa
  * Set a finite nonnegative point distance below FLT_MAX, or
  * LIBCOCOA_STACK_DEFAULT_SPACING. Both references are borrowed. */
 bool libcocoa_stack_set_spacing_after(libcocoa_ref stack, libcocoa_ref view, double points);
+
+typedef enum {
+    LIBCOCOA_STACK_ALIGN_START,
+    LIBCOCOA_STACK_ALIGN_CENTER,
+    LIBCOCOA_STACK_ALIGN_END,
+} libcocoa_stack_alignment;
+/* Main thread, macOS 10.9+. Aligns items across the stack's orientation.
+ * Start and end are leading and trailing for vertical stacks, and top
+ * and bottom for horizontal stacks.
+ * The stack's distribution and spacing are preserved. */
+bool libcocoa_stack_set_alignment(libcocoa_ref stack, libcocoa_stack_alignment alignment);
 void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
 void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
                             double margin, double spacing);
