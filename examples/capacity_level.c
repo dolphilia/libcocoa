@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref level;
     libcocoa_ref earlier;
     libcocoa_ref scale;
+    libcocoa_ref custom_colors;
 } Example;
 
 static void apply(void *context)
@@ -34,6 +35,17 @@ static void change_scale(void *context)
     libcocoa_capacity_indicator_set_ticks(example->level, visible ? 11 : 0, visible ? 3 : 0);
 }
 
+static void change_colors(void *context)
+{
+    Example *example = context;
+    const bool custom = libcocoa_checkbox_checked(example->custom_colors);
+    const libcocoa_rgba blue = {0.12, 0.51, 0.86, 1};
+    const libcocoa_rgba orange = {0.9, 0.47, 0.08, 1};
+    const libcocoa_rgba purple = {0.68, 0.25, 0.64, 1};
+    libcocoa_capacity_indicator_set_colors(example->level, custom ? &blue : NULL,
+        custom ? &orange : NULL, custom ? &purple : NULL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -43,15 +55,20 @@ static void start(void *context)
     libcocoa_ref button = libcocoa_control_button("Apply Usage", apply, example);
     example->earlier = libcocoa_control_checkbox("Earlier Warnings", false, change_thresholds, example);
     example->scale = libcocoa_control_checkbox("Show Scale", false, change_scale, example);
-    if (!example->window || !example->slider || !example->level || !button || !example->earlier || !example->scale) {
+    example->custom_colors = libcocoa_control_checkbox("Custom Colors", false, change_colors, example);
+    if (!example->window || !example->slider || !example->level || !button || !example->earlier ||
+        !example->scale || !example->custom_colors) {
         fputs("Could not create the capacity window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     apply(example);
     const libcocoa_ref inputs[] = {example->slider, button};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, inputs, 2);
-    const libcocoa_ref toggles[] = {example->earlier, example->scale};
-    libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 2);
+    if (!libcocoa_capacity_indicator_set_colors(example->level, NULL, NULL, NULL)) {
+        libcocoa_control_set_enabled(example->custom_colors, false);
+    }
+    const libcocoa_ref toggles[] = {example->earlier, example->scale, example->custom_colors};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 3);
     const libcocoa_ref header_items[] = {toolbar, options};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
     libcocoa_window_layout(example->window, header, example->level, 12, 8);
@@ -72,6 +89,7 @@ static void shutdown(void *context)
     libcocoa_release(example->slider);
     libcocoa_release(example->earlier);
     libcocoa_release(example->scale);
+    libcocoa_release(example->custom_colors);
 }
 
 int main(void)

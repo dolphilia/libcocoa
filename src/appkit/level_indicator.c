@@ -1,5 +1,6 @@
 #include "libcocoa/level_indicator.h"
 #include "libcocoa/common/types.h"
+#include "color_internal.h"
 
 #include <limits.h>
 #include <math.h>
@@ -66,6 +67,27 @@ bool libcocoa_capacity_indicator_set_ticks(libcocoa_ref indicator, size_t count,
     set(level, major_ticks, 0);
     set(level, sel_registerName("setNumberOfTickMarks:"), (NSInteger)count);
     set(level, major_ticks, (NSInteger)major);
+    return true;
+}
+
+bool libcocoa_capacity_indicator_set_colors(libcocoa_ref indicator, const libcocoa_rgba *normal,
+                                            const libcocoa_rgba *warning, const libcocoa_rgba *critical)
+{
+    if (!is_level_indicator(indicator)) return false;
+    id level = (id)indicator;
+    Class cls = object_getClass(level);
+    const SEL setters[] = {sel_registerName("setFillColor:"), sel_registerName("setWarningFillColor:"),
+        sel_registerName("setCriticalFillColor:")};
+    const libcocoa_rgba *colors[] = {normal, warning, critical};
+    id native[3];
+    for (size_t index = 0; index < sizeof(native) / sizeof(native[0]); ++index) {
+        if (!class_getInstanceMethod(cls, setters[index])) return false;
+        native[index] = colors[index] ? libcocoa_color_make_srgb(*colors[index]) : nil;
+        if (colors[index] && !native[index]) return false;
+    }
+    for (size_t index = 0; index < sizeof(native) / sizeof(native[0]); ++index) {
+        ((void (*)(id, SEL, id))objc_msgSend)(level, setters[index], native[index]);
+    }
     return true;
 }
 

@@ -51,6 +51,25 @@ int main(void)
     CHECK(get_count((id)indicator, ticks) == 0 && get_count((id)indicator, major_ticks) == 0);
     CHECK(libcocoa_capacity_indicator_set_fraction(indicator, 1));
     CHECK(value((id)indicator, current) == 1);
+    const libcocoa_rgba blue = {0.12, 0.51, 0.86, 1};
+    const libcocoa_rgba bad = {NAN, 0, 0, 1};
+    SEL get_fill = sel_registerName("fillColor");
+    CHECK(!libcocoa_capacity_indicator_set_colors(NULL, &blue, NULL, NULL));
+    if (class_getInstanceMethod(object_getClass((id)indicator), get_fill)) {
+        id (*get_color)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+        id original = get_color((id)indicator, get_fill);
+        CHECK(libcocoa_capacity_indicator_set_colors(indicator, &blue, NULL, &blue));
+        id fill = get_color((id)indicator, get_fill);
+        CHECK(fill);
+        CHECK(!libcocoa_capacity_indicator_set_colors(indicator, NULL, &bad, NULL));
+        CHECK(fill == get_color((id)indicator, get_fill));
+        CHECK(libcocoa_capacity_indicator_set_colors(indicator, NULL, NULL, NULL));
+        id restored = get_color((id)indicator, get_fill);
+        CHECK(restored == original || ((BOOL (*)(id, SEL, id))objc_msgSend)(
+            restored, sel_registerName("isEqual:"), original));
+    } else {
+        CHECK(!libcocoa_capacity_indicator_set_colors(indicator, &blue, NULL, NULL));
+    }
     libcocoa_release(indicator);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

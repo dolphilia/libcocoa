@@ -232,7 +232,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 165 | スライダーを縦向きに切り替える。対象は `NSSlider.vertical`。 | 完了 | [第165サイクルの結果](#第165サイクルの結果)を参照。 |
 | 166 | 進捗表示のサイズを変更する。対象は `NSProgressIndicator.controlSize`。 | 完了 | [第166サイクルの結果](#第166サイクルの結果)を参照。 |
 | 167 | 容量インジケーターに目盛りを設定する。対象は `NSLevelIndicator.numberOfTickMarks` と `numberOfMajorTickMarks`。 | 完了 | [第167サイクルの結果](#第167サイクルの結果)を参照。 |
-| 168 | 容量インジケーターの通常時・警告時・危険時の色を指定する。対象は `NSLevelIndicator.fillColor`、`warningFillColor`、`criticalFillColor`。 | 候補 | 使用量としきい値を維持し、指定色からシステムの既定色へ戻せることを確認する。 |
+| 168 | 容量インジケーターの通常時・警告時・危険時の色を指定する。対象は `NSLevelIndicator.fillColor`、`warningFillColor`、`criticalFillColor`。 | 完了 | [第168サイクルの結果](#第168サイクルの結果)を参照。 |
+| 169 | 日時ピッカーのロケールを明示する。対象は `NSDatePicker.locale`。 | 候補 | 地域の書式を切り替えても選択中の絶対時刻と上下限が同じことを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1400,3 +1401,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Scale で11本の目盛りと3本の主要目盛りを表示し、解除後も使用量と警告レベルが残った。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第168サイクルの結果
+
+`libcocoa_capacity_indicator_set_colors` は macOS 10.13 以降で通常・警告・危険の sRGB 色を指定する。各状態に `NULL` を渡すとシステム色に戻す。 [NSLevelIndicator](https://developer.apple.com/documentation/appkit/nslevelindicator) · [利用例](../examples/capacity_level.c) · [テスト](../tests/level_indicator.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Custom Colors で3種類の AppKit の色を更新し、既定色に戻せることを確認した。Earlier Warnings と Apply Usage は引き続き使用量としきい値を更新する。 旧版 macOS と Intel 実機は実行未確認。
