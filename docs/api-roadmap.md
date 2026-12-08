@@ -242,7 +242,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 175 | 一覧の1行だけを更新する。対象は `NSTableView.reloadDataForRowIndexes:columnIndexes:`。 | 完了 | [第175サイクルの結果](#第175サイクルの結果)を参照。 |
 | 176 | テキストエディタで入力中のスペルチェックを切り替える。対象は `NSTextView.continuousSpellCheckingEnabled`。 | 完了 | [第176サイクルの結果](#第176サイクルの結果)を参照。 |
 | 177 | 自動スペル修正の設定 | 完了 | [第177サイクルの結果](#第177サイクルの結果)を参照。 |
-| 178 | 引用符とダッシュの自動置換 | 候補 | コードや定型文で入力した記号を使えるよう、各置換を制御できるか確認する。 |
+| 178 | 引用符とダッシュの自動置換 | 完了 | [第178サイクルの結果](#第178サイクルの結果)を参照。 |
+| 179 | エディター本文の余白 | 候補 | 折り返しを保ちつつ左右と上下の余白を変えられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1480,3 +1481,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。自動修正を有効にしても入力中のスペルチェック設定と本文・選択を保持することを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第178サイクルの結果
+
+`libcocoa_text_editor_set_smart_punctuation` · [NSTextView.isautomaticquotesubstitutionenabled](https://developer.apple.com/documentation/appkit/nstextview/isautomaticquotesubstitutionenabled) · [NSTextView.isAutomaticDashSubstitutionEnabled](https://developer.apple.com/documentation/appkit/nstextview/isautomaticdashsubstitutionenabled) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。C テストで引用符とダッシュの個別指定を確認。GUI で両方を切り替え、選択済みの本文が保持されることを確認。 旧版 macOS と Intel 実機は実行未確認。

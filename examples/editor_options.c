@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref read_only;
     libcocoa_ref size_stepper;
     libcocoa_ref size_label;
+    libcocoa_ref smart_punctuation;
     libcocoa_ref spell_correction;
     libcocoa_ref spell_check;
 } Example;
@@ -55,6 +56,13 @@ static void set_spell_correction(void *context)
     libcocoa_text_editor_set_spelling_correction(example->editor, checked);
 }
 
+static void set_smart_punctuation(void *context)
+{
+    Example *example = context;
+    bool checked = libcocoa_checkbox_checked(example->smart_punctuation);
+    libcocoa_text_editor_set_smart_punctuation(example->editor, checked, checked);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -64,31 +72,34 @@ static void start(void *context)
     example->read_only = libcocoa_control_checkbox("Read Only", false, set_read_only, example);
     example->size_stepper = libcocoa_stepper_create(9, 32, libcocoa_text_editor_font_size(example->editor), 1);
     example->size_label = libcocoa_control_label("");
+    example->smart_punctuation = libcocoa_control_checkbox("Smart Punctuation", false, set_smart_punctuation, example);
     example->spell_correction = libcocoa_control_checkbox("Correct Spelling", false, set_spell_correction, example);
     example->spell_check = libcocoa_control_checkbox("Check Spelling", false, set_spell_check, example);
     if (!example->window || !example->scroll || !example->wrap || !example->read_only || !example->size_label ||
         !example->spell_check ||
         !example->spell_correction ||
+        !example->smart_punctuation ||
         !libcocoa_stepper_set_callback(example->size_stepper, set_size, example)) {
         fputs("Could not create the editor options window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     const libcocoa_ref controls[] = {example->wrap, example->read_only, example->size_label, example->size_stepper};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 4);
-    const libcocoa_ref checking_controls[] = {example->spell_check, example->spell_correction};
-    libcocoa_ref checking = libcocoa_stack_create(false, 12, checking_controls, 2);
+    const libcocoa_ref checking_controls[] = {example->spell_check, example->spell_correction, example->smart_punctuation};
+    libcocoa_ref checking = libcocoa_stack_create(false, 12, checking_controls, 3);
     const libcocoa_ref rows[] = {toolbar, checking};
     libcocoa_ref settings = libcocoa_stack_create(true, 6, rows, 2);
     libcocoa_window_layout(example->window, settings, example->scroll, 12, 8);
     libcocoa_release(settings);
     libcocoa_release(checking);
     libcocoa_release(toolbar);
-    libcocoa_window_minimum(example->window, 360, 160);
+    libcocoa_window_minimum(example->window, 440, 200);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
     libcocoa_window_focus_view(example->window, example->editor);
     set_wrap(example);
     set_size(example);
+    set_smart_punctuation(example);
     set_spell_correction(example);
     set_spell_check(example);
 }
@@ -98,6 +109,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_checkbox_clear_callback(example->wrap);
     libcocoa_checkbox_clear_callback(example->read_only);
+    libcocoa_checkbox_clear_callback(example->smart_punctuation);
     libcocoa_checkbox_clear_callback(example->spell_correction);
     libcocoa_checkbox_clear_callback(example->spell_check);
     libcocoa_stepper_set_callback(example->size_stepper, NULL, NULL);
@@ -107,6 +119,7 @@ static void shutdown(void *context)
     libcocoa_release(example->read_only);
     libcocoa_release(example->size_stepper);
     libcocoa_release(example->size_label);
+    libcocoa_release(example->smart_punctuation);
     libcocoa_release(example->spell_correction);
     libcocoa_release(example->spell_check);
 }

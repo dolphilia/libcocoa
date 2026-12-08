@@ -78,6 +78,13 @@ int main(void)
     CHECK(flag((id)editor, sel_registerName("isAutomaticSpellingCorrectionEnabled")));
     CHECK(libcocoa_text_editor_set_spelling_correction(editor, false));
     CHECK(!flag((id)editor, sel_registerName("isAutomaticSpellingCorrectionEnabled")));
+    CHECK(!libcocoa_text_editor_set_smart_punctuation(NULL, true, true));
+    CHECK(libcocoa_text_editor_set_smart_punctuation(editor, true, false));
+    CHECK(flag((id)editor, sel_registerName("isAutomaticQuoteSubstitutionEnabled")));
+    CHECK(!flag((id)editor, sel_registerName("isAutomaticDashSubstitutionEnabled")));
+    CHECK(libcocoa_text_editor_set_smart_punctuation(editor, false, true));
+    CHECK(!flag((id)editor, sel_registerName("isAutomaticQuoteSubstitutionEnabled")));
+    CHECK(flag((id)editor, sel_registerName("isAutomaticDashSubstitutionEnabled")));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

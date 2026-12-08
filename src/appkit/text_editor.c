@@ -260,6 +260,17 @@ bool libcocoa_text_editor_set_spelling_correction(libcocoa_ref editor, bool enab
     return true;
 }
 
+bool libcocoa_text_editor_set_smart_punctuation(libcocoa_ref editor, bool quotes, bool dashes)
+{
+    if (!is_text_view(editor)) {
+        return false;
+    }
+    void (*set_flag)(id, SEL, BOOL) = (void (*)(id, SEL, BOOL))objc_msgSend;
+    set_flag((id)editor, sel_registerName("setAutomaticQuoteSubstitutionEnabled:"), quotes);
+    set_flag((id)editor, sel_registerName("setAutomaticDashSubstitutionEnabled:"), dashes);
+    return true;
+}
+
 static id editor_font(libcocoa_ref editor)
 {
     return is_text_view(editor)
