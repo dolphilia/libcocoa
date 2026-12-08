@@ -38,18 +38,31 @@ static bool is_stack_view(libcocoa_ref stack)
         objc_getClass("NSStackView"));
 }
 
+static id stack_arranged_views(libcocoa_ref stack)
+{
+    SEL selector = sel_registerName("arrangedSubviews");
+    if (!is_stack_view(stack) || !class_getInstanceMethod(object_getClass((id)stack), selector)) {
+        return nil;
+    }
+    return ((id (*)(id, SEL))objc_msgSend)((id)stack, selector);
+}
+
+static NSUInteger arranged_view_index(id views, libcocoa_ref view)
+{
+    return ((NSUInteger (*)(id, SEL, id))objc_msgSend)(
+        views, sel_registerName("indexOfObjectIdenticalTo:"), (id)view);
+}
+
 bool libcocoa_stack_set_spacing_after(libcocoa_ref stack, libcocoa_ref view, double points)
 {
     bool use_default = points == LIBCOCOA_STACK_DEFAULT_SPACING;
     SEL set_spacing = sel_registerName("setCustomSpacing:afterView:");
-    if (!isfinite(points) || (!use_default && points < 0) || points >= FLT_MAX || !view ||
-        !is_stack_view(stack) || !class_getInstanceMethod(object_getClass((id)stack), set_spacing)) {
+    if (!isfinite(points) || (!use_default && points < 0) || points >= FLT_MAX || !view) {
         return false;
     }
-    id arranged = ((id (*)(id, SEL))objc_msgSend)((id)stack, sel_registerName("arrangedSubviews"));
-    NSUInteger index = ((NSUInteger (*)(id, SEL, id))objc_msgSend)(
-        arranged, sel_registerName("indexOfObjectIdenticalTo:"), (id)view);
-    if (index >= libcocoa_array_count((libcocoa_ref)arranged)) {
+    id arranged = stack_arranged_views(stack);
+    if (!arranged || !class_getInstanceMethod(object_getClass((id)stack), set_spacing) ||
+        arranged_view_index(arranged, view) >= libcocoa_array_count((libcocoa_ref)arranged)) {
         return false;
     }
     /* NSStackViewSpacingUseDefault from AppKit. */
@@ -74,5 +87,26 @@ bool libcocoa_stack_set_alignment(libcocoa_ref stack, libcocoa_stack_alignment a
     NSInteger attribute = direction == NSUserInterfaceLayoutOrientationVertical
         ? vertical[alignment] : horizontal[alignment];
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)stack, sel_registerName("setAlignment:"), attribute);
+    return true;
+}
+
+bool libcocoa_stack_move_view(libcocoa_ref stack, libcocoa_ref view, size_t index)
+{
+    if (!view) {
+        return false;
+    }
+    id arranged = stack_arranged_views(stack);
+    size_t count = libcocoa_array_count((libcocoa_ref)arranged);
+    if (index >= count) {
+        return false;
+    }
+    size_t current = arranged_view_index(arranged, view);
+    if (current >= count) {
+        return false;
+    }
+    if (current != index) {
+        ((void (*)(id, SEL, id, NSInteger))objc_msgSend)(
+            (id)stack, sel_registerName("insertArrangedSubview:atIndex:"), (id)view, (NSInteger)index);
+    }
     return true;
 }

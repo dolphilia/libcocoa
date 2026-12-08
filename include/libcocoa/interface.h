@@ -100,6 +100,9 @@ typedef enum {
  * and bottom for horizontal stacks.
  * The stack's distribution and spacing are preserved. */
 bool libcocoa_stack_set_alignment(libcocoa_ref stack, libcocoa_stack_alignment alignment);
+/* Main thread, macOS 10.11+. Moves an existing arranged view to its final
+ * zero-based index, keeping its parent and custom spacing. References are borrowed. */
+bool libcocoa_stack_move_view(libcocoa_ref stack, libcocoa_ref view, size_t index);
 void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
 void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
                             double margin, double spacing);

@@ -146,6 +146,22 @@ int main(void) {
     CHECK(get_attribute(stack, alignment) == 4);
     CHECK(libcocoa_stack_set_alignment(arranged_stack, LIBCOCOA_STACK_ALIGN_CENTER));
     CHECK(get_attribute(stack, alignment) == 10);
+
+    CHECK(libcocoa_stack_set_spacing_after(arranged_stack, (libcocoa_ref)first, 19));
+    CHECK(!libcocoa_stack_move_view(arranged_stack, (libcocoa_ref)content, 0));
+    CHECK(!libcocoa_stack_move_view(arranged_stack, (libcocoa_ref)first, 2));
+    CHECK(!libcocoa_stack_move_view(arranged_stack, NULL, 0));
+    CHECK(libcocoa_stack_move_view(arranged_stack, (libcocoa_ref)first, 1));
+    arranged = ((id (*)(id, SEL))objc_msgSend)(stack, ObjC_selRegisterName("arrangedSubviews"));
+    CHECK(libcocoa_array_count((libcocoa_ref)arranged) == 2);
+    CHECK(libcocoa_array_at((libcocoa_ref)arranged, 0) == (libcocoa_ref)second);
+    CHECK(libcocoa_array_at((libcocoa_ref)arranged, 1) == (libcocoa_ref)first);
+    CHECK(libcocoa_view_parent((libcocoa_ref)first) == arranged_stack);
+    CHECK(get_spacing(stack, custom_spacing, first) == 19);
+    CHECK(libcocoa_stack_move_view(arranged_stack, (libcocoa_ref)first, 1));
+    CHECK(libcocoa_stack_move_view(arranged_stack, (libcocoa_ref)first, 0));
+    arranged = ((id (*)(id, SEL))objc_msgSend)(stack, ObjC_selRegisterName("arrangedSubviews"));
+    CHECK(libcocoa_array_at((libcocoa_ref)arranged, 0) == (libcocoa_ref)first);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

@@ -10,6 +10,7 @@ typedef struct {
     libcocoa_ref heading;
     libcocoa_ref gap;
     libcocoa_ref center;
+    libcocoa_ref heading_last;
 } Example;
 
 static void change_gap(void *context)
@@ -26,6 +27,13 @@ static void change_alignment(void *context)
         ? LIBCOCOA_STACK_ALIGN_CENTER : LIBCOCOA_STACK_ALIGN_START);
 }
 
+static void move_heading(void *context)
+{
+    Example *example = context;
+    size_t index = libcocoa_checkbox_checked(example->heading_last) ? 2 : 0;
+    libcocoa_stack_move_view(example->stack, example->heading, index);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -35,15 +43,17 @@ static void start(void *context)
     libcocoa_ref footer = libcocoa_control_label("Tracking updates appear here.");
     example->gap = libcocoa_control_checkbox("Space After Heading", false, change_gap, example);
     example->center = libcocoa_control_checkbox("Center Rows", false, change_alignment, example);
-    if (!example->window || !example->heading || !detail || !footer || !example->gap || !example->center) {
+    example->heading_last = libcocoa_control_checkbox("Heading Last", false, move_heading, example);
+    if (!example->window || !example->heading || !detail || !footer || !example->gap || !example->center ||
+        !example->heading_last) {
         fputs("Could not create the stack layout window.\n", stderr);
         exit(EXIT_FAILURE);
     }
 
     const libcocoa_ref content[] = {example->heading, detail, footer};
     example->stack = libcocoa_stack_create(true, 8, content, 3);
-    const libcocoa_ref choices[] = {example->gap, example->center};
-    libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 2);
+    const libcocoa_ref choices[] = {example->gap, example->center, example->heading_last};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
     const libcocoa_ref rows[] = {options, example->stack};
     libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 2);
     libcocoa_window_layout(example->window, body, NULL, 16, 0);
@@ -63,6 +73,7 @@ static void shutdown(void *context)
     libcocoa_release(example->heading);
     libcocoa_release(example->gap);
     libcocoa_release(example->center);
+    libcocoa_release(example->heading_last);
 }
 
 int main(void)

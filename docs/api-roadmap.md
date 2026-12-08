@@ -325,7 +325,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 258 | 説明ラベルの書体を保って文字サイズを変える | 完了 | [第258サイクルの結果](#第258サイクルの結果)を参照。 |
 | 259 | スタック内の一箇所だけ間隔を広げる | 完了 | [第259サイクルの結果](#第259サイクルの結果)を参照。 |
 | 260 | 幅の異なるスタック項目を中央に揃える | 完了 | [第260サイクルの結果](#第260サイクルの結果)を参照。 |
-| 261 | スタックの並び順を表示中に変える | 候補 | NSStackView.insertArrangedSubview:atIndex: で既存項目を移動し、表示内容と所有関係が保たれるか確認する。 |
+| 261 | スタックの並び順を表示中に変える | 完了 | [第261サイクルの結果](#第261サイクルの結果)を参照。 |
+| 262 | 表示中のスタックの途中に行を追加する | 候補 | NSStackView.insertArrangedSubview:atIndex: で新しい子ビューを指定位置に追加し、追加後の所有期間を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2145,3 +2146,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。幅の異なる行の中央を揃え、先頭の位置に戻した。行間の指定を保持し、C テストでは横向きと縦向きの対応、および書字方向に応じた端揃えを検証した。 旧版 macOS と Intel 実機は実行未確認。
 - 同じユニバーサルビルドの CTest 全48件を `/usr/bin/arch -x86_64` 経由でも実行し、Rosetta で全件が通過した。
+
+## 第261サイクルの結果
+
+`libcocoa_stack_move_view` · [AppKit](https://developer.apple.com/documentation/appkit/nsstackview/insertarrangedsubview(_:at:)) · [利用例](../examples/stack_layout.c) · [テスト](../tests/stack_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。見出しを末尾と先頭の間で移動し、描画順、ビューの同一性、親ビュー、指定した直後の間隔を確認した。 旧版 macOS と Intel 実機は実行未確認。
