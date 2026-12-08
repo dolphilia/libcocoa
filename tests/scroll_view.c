@@ -272,6 +272,13 @@ int main(void)
     CHECK(libcocoa_scroll_view_set_elasticity(scroll, LIBCOCOA_SCROLL_ELASTIC_ALLOWED, LIBCOCOA_SCROLL_ELASTIC_NONE));
     CHECK(!libcocoa_scroll_view_set_elasticity(scroll, LIBCOCOA_SCROLL_ELASTIC_AUTOMATIC, (libcocoa_scroll_elasticity)99));
     CHECK(get_style((id)scroll, elastic_x) == 2 && get_style((id)scroll, elastic_y) == 1);
+
+    SEL auto_insets = sel_registerName("automaticallyAdjustsContentInsets");
+    CHECK(!libcocoa_scroll_view_set_automatic_content_insets(NULL, true));
+    CHECK(libcocoa_scroll_view_set_content_insets(scroll, 18, 12, 7, 12));
+    CHECK(!get_flag((id)scroll, auto_insets));
+    CHECK(libcocoa_scroll_view_set_automatic_content_insets(scroll, true));
+    CHECK(get_flag((id)scroll, auto_insets));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

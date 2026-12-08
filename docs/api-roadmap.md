@@ -359,7 +359,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 292 | 拡大中でもビューポート自体の大きさを取得する | 完了 | [第292サイクルの結果](#第292サイクルの結果)を参照。 |
 | 293 | 文書の先頭と末尾へ縦に移動する | 完了 | [第293サイクルの結果](#第293サイクルの結果)を参照。 |
 | 294 | 軸ごとのスクロールの跳ね返りを設定する | 完了 | [第294サイクルの結果](#第294サイクルの結果)を参照。 |
-| 295 | スクロール余白を自動調整に戻す | 候補 | NSScrollView.automaticallyAdjustsContentInsets で手動の余白から AppKit の自動調整へ切り替える。 |
+| 295 | スクロール余白を自動調整に戻す | 完了 | [第295サイクルの結果](#第295サイクルの結果)を参照。 |
+| 296 | オーバーレイのスクロールバーを一時表示する | 候補 | NSScrollView.flashScrollers で、文書を移動せずにスクロールバーの位置を示す。 |
 
 ## 初回サイクルの結果
 
@@ -2417,3 +2418,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中の文書で縦の跳ね返り設定を無効と自動の間で切り替え、その間も横設定とスクロール位置が保持された。実機のトラックパッド操作は未確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第295サイクルの結果
+
+`libcocoa_scroll_view_set_automatic_content_insets` · [AppKit](https://developer.apple.com/documentation/appkit/nsscrollview/automaticallyadjustscontentinsets) · [利用例](../examples/scroll_catalog.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。手動余白の適用と、自動調整への切り替えを同じスクロール枠で確認した。表示中の文書と倍率を保った。 旧版 macOS と Intel 実機は実行未確認。

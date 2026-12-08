@@ -136,6 +136,11 @@ typedef enum {
 bool libcocoa_scroll_view_set_elasticity(libcocoa_ref scroll, libcocoa_scroll_elasticity horizontal,
                                         libcocoa_scroll_elasticity vertical);
 
+
+/* Main thread, macOS 10.10+. Chooses whether AppKit automatically manages
+ * the scroll view's content insets around overlapping window chrome. */
+bool libcocoa_scroll_view_set_automatic_content_insets(libcocoa_ref scroll, bool automatic);
+
 #ifdef __cplusplus
 }
 #endif

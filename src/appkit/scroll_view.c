@@ -385,3 +385,13 @@ bool libcocoa_scroll_view_set_elasticity(libcocoa_ref scroll, libcocoa_scroll_el
     set((id)scroll, set_y, (NSInteger)vertical);
     return true;
 }
+
+bool libcocoa_scroll_view_set_automatic_content_insets(libcocoa_ref scroll, bool automatic)
+{
+    SEL selector = sel_registerName("setAutomaticallyAdjustsContentInsets:");
+    if (!is_kind_of(scroll, "NSScrollView") || !class_getInstanceMethod(object_getClass((id)scroll), selector)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, selector, automatic);
+    return true;
+}
