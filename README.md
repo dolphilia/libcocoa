@@ -141,6 +141,7 @@ libcocoa/
 ./build/examples/window_details
 ./build/examples/window_zoom
 ./build/examples/grid_form
+./build/examples/grid_layout
 ./build/examples/popup_choices
 ./build/examples/progress_meter
 ./build/examples/spinner_status
@@ -210,6 +211,8 @@ libcocoa/
 `split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。Stack Panes で上下に並べ替えます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。 English Names は選択を保って一部の行名を英語に切り替えます。 Keep List Size はウィンドウのリサイズ時に一覧ペインの寸法を優先して保ちます。
 
 `tabbed_views` は一覧とノートをタブで切り替え、現在のタブを画面に示します。Long Tab Titles で表示中のタブを選び直さずに、タイトルを切り替えられます。 Tabs Below でタブを下部に移します。 Add Preview で既存の選択を保ったまま Preview タブを追加できます。 Close Preview で追加したタブを閉じます。 Shorten Tab Labels は長いタブ見出しの省略表示を許可します。 Compact Tabs でタブ見出しを小型表示に切り替えます。
+
+`grid_layout` は macOS 10.12 以降でフォームを表示します。Hide Labels でラベル列を折りたたみ、入力値を保持したまま表示を戻せます。
 
 `scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。 Show Border で枠線を切り替えます。 Auto Hide Bars は文書が収まる方向の従来型スクロールバーを隠します。 Fill Background でスクロール領域の背景を切り替えます。 Show Middle は文書座標で指定した位置に移動します。 Overlay Bars でスクロールバーを文書に重ねます。 Inset Bars でスクロールバーの上下に余白を追加します。 Inset Content はスクロール内容全体の縁に余白を設けます。
 

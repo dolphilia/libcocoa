@@ -33,6 +33,10 @@ typedef enum {
  * column. INHERITED follows the grid's setting. Cell overrides still apply. */
 bool libcocoa_grid_column_set_placement(libcocoa_ref grid, size_t column, libcocoa_grid_placement placement);
 
+/* Main thread, macOS 10.12+. Collapses a zero-based column and retains
+ * its cell views so they can be shown again. */
+bool libcocoa_grid_column_set_hidden(libcocoa_ref grid, size_t column, bool hidden);
+
 #ifdef __cplusplus
 }
 #endif

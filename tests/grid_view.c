@@ -60,6 +60,13 @@ int main(void)
     CHECK(!libcocoa_grid_column_set_placement(grid, 0, (libcocoa_grid_placement)1));
     id column = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)grid, sel_registerName("columnAtIndex:"), 0);
     CHECK(((NSInteger (*)(id, SEL))objc_msgSend)(column, sel_registerName("xPlacement")) == 3);
+    CHECK(!libcocoa_grid_column_set_hidden(label, 0, true));
+    CHECK(!libcocoa_grid_column_set_hidden(grid, SIZE_MAX, true));
+    CHECK(libcocoa_grid_column_set_hidden(grid, 0, true));
+    CHECK(flag(column, sel_registerName("isHidden")));
+    CHECK(libcocoa_grid_column_set_hidden(grid, 0, false));
+    CHECK(!flag(column, sel_registerName("isHidden")));
+    CHECK(((id (*)(id, SEL))objc_msgSend)(cell, sel_registerName("contentView")) == (id)field);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

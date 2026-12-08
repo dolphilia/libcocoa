@@ -59,3 +59,13 @@ bool libcocoa_grid_row_set_hidden(libcocoa_ref grid, size_t row, bool hidden)
     ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setHidden:"), hidden);
     return true;
 }
+
+bool libcocoa_grid_column_set_hidden(libcocoa_ref grid, size_t column, bool hidden)
+{
+    id item = grid_part(grid, column, "numberOfColumns", "columnAtIndex:");
+    if (!item) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setHidden:"), hidden);
+    return true;
+}

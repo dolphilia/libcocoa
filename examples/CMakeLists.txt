@@ -17,7 +17,9 @@ add_executable(window_zoom window_zoom.c)
 target_link_libraries(window_zoom PRIVATE libcocoa)
 
 add_executable(grid_form grid_form.c)
+add_executable(grid_layout grid_layout.c)
 target_link_libraries(grid_form PRIVATE libcocoa)
+target_link_libraries(grid_layout PRIVATE libcocoa)
 
 add_executable(color_sample color_sample.c)
 target_link_libraries(color_sample PRIVATE libcocoa)
