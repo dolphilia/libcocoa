@@ -41,6 +41,9 @@ bool libcocoa_popup_button_set_callback(libcocoa_ref button, libcocoa_callback c
  * is selected. Duplicate titles are allowed. No action is sent. */
 bool libcocoa_popup_button_insert(libcocoa_ref button, size_t index, const char *title);
 
+/* Main thread. Copies a UTF-8 tool tip to one item. Pass NULL to clear. */
+bool libcocoa_popup_button_set_item_tooltip(libcocoa_ref button, size_t index, const char *tooltip);
+
 #ifdef __cplusplus
 }
 #endif

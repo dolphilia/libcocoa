@@ -155,3 +155,17 @@ bool libcocoa_popup_button_set_callback(libcocoa_ref button, libcocoa_callback c
 {
     return is_popup_button(button) && libcocoa_control_bind_action(button, callback, context);
 }
+
+bool libcocoa_popup_button_set_item_tooltip(libcocoa_ref button, size_t index, const char *tooltip)
+{
+    id item = popup_item_at(button, index);
+    if (!item) {
+        return false;
+    }
+    id text = tooltip ? NSString_stringWithUTF8String(tooltip) : nil;
+    if (tooltip && !text) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)(item, sel_registerName("setToolTip:"), text);
+    return true;
+}

@@ -119,6 +119,20 @@ int main(void)
     CHECK(libcocoa_popup_button_insert(insertion, 0, "Tea"));
     CHECK(libcocoa_popup_button_selected_index(insertion) == -1);
     libcocoa_release(insertion);
+    const char *tip_choices[] = {"Coffee"};
+    libcocoa_ref choices_with_tip = libcocoa_popup_button_create(tip_choices, 1);
+    id item = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)choices_with_tip, sel_registerName("itemAtIndex:"), 0);
+    id (*get_tip)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL tip = sel_registerName("toolTip");
+    char tip_input[] = "熱いコーヒー";
+    CHECK(item && libcocoa_popup_button_set_item_tooltip(choices_with_tip, 0, tip_input));
+    tip_input[0] = 'X';
+    CHECK(!libcocoa_popup_button_set_item_tooltip(choices_with_tip, 0, "\xff"));
+    CHECK(!libcocoa_popup_button_set_item_tooltip(choices_with_tip, 1, NULL));
+    CHECK(libcocoa_string_equal((libcocoa_ref)get_tip(item, tip), libcocoa_string_from_utf8("熱いコーヒー")));
+    CHECK(libcocoa_popup_button_set_item_tooltip(choices_with_tip, 0, NULL));
+    CHECK(!get_tip(item, tip));
+    libcocoa_release(choices_with_tip);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
 }
