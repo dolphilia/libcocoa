@@ -126,6 +126,10 @@ libcocoa_ref libcocoa_window_content(libcocoa_ref window);
 /* Main thread. Lets the user drag a movable window by its background. */
 bool libcocoa_window_set_movable_by_background(libcocoa_ref window, bool movable);
 
+/* Main thread, macOS 10.6+. Enables or disables user dragging via the
+ * title bar or background. Programmatic movement is still possible. */
+bool libcocoa_window_set_movable(libcocoa_ref window, bool movable);
+
 #ifdef __cplusplus
 }
 #endif

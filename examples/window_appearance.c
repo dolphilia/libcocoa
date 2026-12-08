@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref shadow;
     libcocoa_ref tint;
     libcocoa_ref hide_title;
+    libcocoa_ref pin;
     libcocoa_ref drag_background;
 } Example;
 
@@ -57,6 +58,18 @@ static void change_drag_background(void *context)
     libcocoa_window_set_movable_by_background(example->window, libcocoa_checkbox_checked(example->drag_background));
 }
 
+static void change_pin(void *context)
+{
+    Example *example = context;
+    libcocoa_window_set_movable(example->window, !libcocoa_checkbox_checked(example->pin));
+}
+
+static void move_right(void *context)
+{
+    Example *example = context;
+    libcocoa_window_offset(example->window, 16, 0);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -67,10 +80,12 @@ static void start(void *context)
     example->tint = libcocoa_control_checkbox("Tint Background", false, change_tint, example);
     example->hide_title = libcocoa_control_checkbox("Hide Title", false, change_title_visibility, example);
     example->drag_background = libcocoa_control_checkbox("Drag Background", false, change_drag_background, example);
-    const libcocoa_ref controls[] = {example->drag_background, example->choices, example->shadow, example->tint, example->hide_title};
+    example->pin = libcocoa_control_checkbox("Pin Window", false, change_pin, example);
+    libcocoa_ref shift = libcocoa_control_button("Move Right", move_right, example);
+    const libcocoa_ref controls[] = {shift, example->pin, example->drag_background, example->choices, example->shadow, example->tint, example->hide_title};
     libcocoa_ref header = libcocoa_stack_create(true, 8, controls,
         sizeof(controls) / sizeof(controls[0]));
-    if (!example->drag_background || !example->window || !example->shadow || !example->tint || !example->hide_title || !header ||
+    if (!example->drag_background || !shift || !example->pin || !example->window || !example->shadow || !example->tint || !example->hide_title || !header ||
         !libcocoa_segmented_control_set_callback(example->choices, change, example)) {
         fputs("Could not create the appearance window.\n", stderr);
         exit(EXIT_FAILURE);
@@ -79,6 +94,7 @@ static void start(void *context)
     libcocoa_window_layout(example->window, header, background, 16, 8);
     libcocoa_release(background);
     libcocoa_release(header);
+    libcocoa_release(shift);
     libcocoa_window_minimum(example->window, 280, 225);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -93,6 +109,7 @@ static void shutdown(void *context)
     libcocoa_release(example->shadow);
     libcocoa_release(example->tint);
     libcocoa_release(example->hide_title);
+    libcocoa_release(example->pin);
     libcocoa_release(example->drag_background);
 }
 

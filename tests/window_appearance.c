@@ -42,6 +42,12 @@ int main(void)
     CHECK(window_flag((id)window, background_drag));
     CHECK(libcocoa_window_set_movable_by_background(window, false));
     CHECK(!window_flag((id)window, background_drag));
+    SEL movable = sel_registerName("isMovable");
+    CHECK(!libcocoa_window_set_movable(NULL, false));
+    CHECK(libcocoa_window_set_movable(window, false));
+    CHECK(!window_flag((id)window, movable));
+    CHECK(libcocoa_window_set_movable(window, true));
+    CHECK(window_flag((id)window, movable));
     libcocoa_release(window);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
