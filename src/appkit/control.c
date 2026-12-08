@@ -5,6 +5,7 @@
 #include "color_internal.h"
 
 #include <limits.h>
+#include <math.h>
 
 typedef struct {
     libcocoa_callback callback;
@@ -235,5 +236,16 @@ bool libcocoa_label_set_last_line_ellipsis(libcocoa_ref label, bool enabled)
     void (*set_flag)(id, SEL, BOOL) = (void (*)(id, SEL, BOOL))objc_msgSend;
     set_flag(cell, setter, enabled);
     set_flag(native, sel_registerName("setNeedsDisplay:"), YES);
+    return true;
+}
+
+bool libcocoa_label_set_preferred_width(libcocoa_ref label, double points)
+{
+    SEL setter = sel_registerName("setPreferredMaxLayoutWidth:");
+    if (!isfinite(points) || points < 0 || !is_label(label) ||
+        !class_getInstanceMethod(object_getClass((id)label), setter)) {
+        return false;
+    }
+    ((void (*)(id, SEL, CGFloat))objc_msgSend)((id)label, setter, points);
     return true;
 }

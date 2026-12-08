@@ -1,6 +1,7 @@
 #include <libcocoa/interface.h>
 #include <libcocoa/libcocoa.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -145,6 +146,25 @@ int main(void) {
     CHECK(libcocoa_label_set_last_line_ellipsis(limited, false));
     CHECK(!label_flag(cell, ellipsis));
     CHECK(line_break_mode((id)limited, line_break) == 1 && line_limit((id)limited, max_lines) == 2);
+    CGFloat (*get_width)(id, SEL) = (CGFloat (*)(id, SEL))objc_msgSend;
+    SEL preferred_width = sel_registerName("preferredMaxLayoutWidth");
+    CHECK(!libcocoa_label_set_preferred_width(NULL, 240));
+    CHECK(!libcocoa_label_set_preferred_width((libcocoa_ref)button, 240));
+    CHECK(libcocoa_label_set_preferred_width(limited, 240));
+    CHECK(!libcocoa_label_set_preferred_width(limited, -1));
+    CHECK(!libcocoa_label_set_preferred_width(limited, NAN));
+    CHECK(!libcocoa_label_set_preferred_width(limited, INFINITY));
+    CHECK(get_width((id)limited, preferred_width) == 240);
+    CHECK(line_break_mode((id)limited, line_break) == 1 && line_limit((id)limited, max_lines) == 2);
+    CHECK(libcocoa_label_set_line_limit(limited, 0));
+    CGSize (*get_size)(id, SEL) = (CGSize (*)(id, SEL))objc_msgSend;
+    SEL intrinsic = sel_registerName("intrinsicContentSize");
+    CGSize wide = get_size((id)limited, intrinsic);
+    CHECK(libcocoa_label_set_preferred_width(limited, 120));
+    CGSize narrow = get_size((id)limited, intrinsic);
+    CHECK(narrow.width < wide.width && narrow.height > wide.height);
+    CHECK(libcocoa_label_set_preferred_width(limited, 0));
+    CHECK(get_width((id)limited, preferred_width) == 0);
     CHECK(libcocoa_string_equal((libcocoa_ref)NSControl_stringValue((id)limited), libcocoa_string_from_utf8(identifier)));
     libcocoa_release(limited);
     libcocoa_ref accent_label = libcocoa_control_label("Color");

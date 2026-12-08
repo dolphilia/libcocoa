@@ -154,6 +154,13 @@ bool libcocoa_label_set_wrapping(libcocoa_ref label, libcocoa_label_wrapping wra
  * wrapping mode, and line limit of the borrowed label stay intact. */
 bool libcocoa_label_set_last_line_ellipsis(libcocoa_ref label, bool enabled);
 
+/* Main thread, macOS 10.8+. Sets the maximum intrinsic width of a
+ * noneditable, unbordered NSTextField label in finite, nonnegative points.
+ * Pass zero to clear the preference. On macOS 10.11+, wrapping labels
+ * compute their intrinsic height at this width, subject to the line limit.
+ * Auto Layout constraints govern the actual frame. */
+bool libcocoa_label_set_preferred_width(libcocoa_ref label, double points);
+
 #ifdef __cplusplus
 }
 #endif
