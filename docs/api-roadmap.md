@@ -261,7 +261,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 194 | スクロールビューのコンテンツ余白 | 完了 | [第194サイクルの結果](#第194サイクルの結果)を参照。 |
 | 195 | スライダーの塗り色 | 完了 | [第195サイクルの結果](#第195サイクルの結果)を参照。 |
 | 196 | スライダーの目盛りの側 | 完了 | [第196サイクルの結果](#第196サイクルの結果)を参照。 |
-| 197 | ステッパーの範囲を変更 | 候補 | 上下限を変えたときに現在値を範囲内に収め、その後の矢印操作が新しい範囲に従うか確認する。 |
+| 197 | ステッパーの範囲を変更 | 完了 | [第197サイクルの結果](#第197サイクルの結果)を参照。 |
+| 198 | 進捗バーの処理中表示 | 候補 | 割合を取得できない間だけアニメーションし、終わったら元の割合へ戻れるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1632,3 +1633,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。横向きと縦向きで C の指定が AppKit のスライダーとセルの設定に反映され、現在値と目盛り数が保持されることを確認。検証環境の描画キャッシュでは、目盛り位置の視覚的な差までは確認できなかった。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第197サイクルの結果
+
+`libcocoa_stepper_set_range` · [NSStepper.minValue](https://developer.apple.com/documentation/appkit/nsstepper/minvalue) · [利用例](../examples/stepper_quantity.c) · [テスト](../tests/stepper.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。互いに重ならない範囲の変更と境界値の補正を C で検証し、GUI では矢印が新しい上限に従うことを確認。 旧版 macOS と Intel 実機は実行未確認。

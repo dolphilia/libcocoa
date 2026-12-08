@@ -20,9 +20,14 @@ static void set_value(id stepper, const char *selector, double value)
     ((void (*)(id, SEL, double))objc_msgSend)(stepper, sel_registerName(selector), value);
 }
 
+static bool valid_range(double minimum, double maximum)
+{
+    return isfinite(minimum) && isfinite(maximum) && minimum < maximum;
+}
+
 libcocoa_ref libcocoa_stepper_create(double minimum, double maximum, double value, double increment)
 {
-    if (!isfinite(minimum) || !isfinite(maximum) || minimum >= maximum ||
+    if (!valid_range(minimum, maximum) ||
         !isfinite(value) || value < minimum || value > maximum ||
         !isfinite(increment) || increment <= 0) {
         return NULL;
@@ -50,6 +55,23 @@ bool libcocoa_stepper_set_value(libcocoa_ref stepper, double value)
         return false;
     }
     set_value((id)stepper, "setDoubleValue:", value);
+    return true;
+}
+
+bool libcocoa_stepper_set_range(libcocoa_ref stepper, double minimum, double maximum)
+{
+    if (!is_stepper(stepper) || !valid_range(minimum, maximum)) {
+        return false;
+    }
+    double previous = get_value(stepper, "doubleValue");
+    if (minimum >= get_value(stepper, "maxValue")) {
+        set_value((id)stepper, "setMaxValue:", maximum);
+        set_value((id)stepper, "setMinValue:", minimum);
+    } else {
+        set_value((id)stepper, "setMinValue:", minimum);
+        set_value((id)stepper, "setMaxValue:", maximum);
+    }
+    set_value((id)stepper, "setDoubleValue:", fmin(fmax(previous, minimum), maximum));
     return true;
 }
 

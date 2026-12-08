@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref wraps;
     libcocoa_ref autorepeat;
     libcocoa_ref double_step;
+    libcocoa_ref limit;
 } Example;
 
 static void update_quantity(void *context)
@@ -40,6 +41,15 @@ static void change_increment(void *context)
     libcocoa_stepper_set_increment(example->stepper, libcocoa_checkbox_checked(example->double_step) ? 2 : 1);
 }
 
+static void change_limit(void *context)
+{
+    Example *example = context;
+    bool limited = libcocoa_checkbox_checked(example->limit);
+    if (libcocoa_stepper_set_range(example->stepper, 1, limited ? 3 : 5)) {
+        update_quantity(example);
+    }
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -49,16 +59,17 @@ static void start(void *context)
     example->wraps = libcocoa_control_checkbox("Wrap at Limits", false, change_wraps, example);
     example->autorepeat = libcocoa_control_checkbox("Repeat While Held", false, change_repeat, example);
     example->double_step = libcocoa_control_checkbox("Step by Two", false, change_increment, example);
+    example->limit = libcocoa_control_checkbox("Limit to Three", false, change_limit, example);
     if (!example->window || !example->label || !example->wraps || !example->autorepeat ||
-        !example->double_step ||
+        !example->double_step || !example->limit ||
         !libcocoa_stepper_set_callback(example->stepper, update_quantity, example) ||
         !libcocoa_stepper_set_autorepeat(example->stepper, false)) {
         fputs("Could not create the quantity controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
     update_quantity(example);
-    const libcocoa_ref items[] = {example->label, example->stepper};
-    libcocoa_ref row = libcocoa_stack_create(false, 10, items, 2);
+    const libcocoa_ref items[] = {example->label, example->stepper, example->limit};
+    libcocoa_ref row = libcocoa_stack_create(false, 10, items, 3);
     const libcocoa_ref options[] = {example->wraps, example->autorepeat, example->double_step};
     libcocoa_ref toggles = libcocoa_stack_create(false, 10, options, 3);
     const libcocoa_ref rows[] = {row, toggles};
@@ -82,6 +93,7 @@ static void shutdown(void *context)
     libcocoa_release(example->wraps);
     libcocoa_release(example->autorepeat);
     libcocoa_release(example->double_step);
+    libcocoa_release(example->limit);
 }
 
 int main(void)

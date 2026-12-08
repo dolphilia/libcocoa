@@ -231,7 +231,7 @@ libcocoa/
 
 `slider_progress` はスライダーの目盛りで 0・25・50・75・100 を選ぶと、進捗バーと割合が更新されます。 Limit to 50% をオンにすると、範囲が 0・25・50 に変わり、現在値が上限内に収まります。 表示中の目盛りは Ticks に一覧表示します。 Vertical Slider で同じ目盛りを縦向きに配置します。 Colored Track は対応する外観でスライダーの塗り色を切り替えます。 Ticks Above / Left で AppKit の目盛りの配置を指定します。
 
-`stepper_quantity` は上下の矢印で数量を増減します。Wrap at Limits は範囲の端を越えたときの回り込みを、Repeat While Held は矢印の長押しによる連続増減を切り替えます。 Step by Two で次の操作から数量を2ずつ増減します。
+`stepper_quantity` は上下の矢印で数量を増減します。Wrap at Limits は範囲の端を越えたときの回り込みを、Repeat While Held は矢印の長押しによる連続増減を切り替えます。 Step by Two で次の操作から数量を2ずつ増減します。 Limit to Three は数量の上限を3にし、現在値が上限を超えていれば補正します。
 
 `quantity_settings` は数量を変更するとウィンドウに未保存状態を表示し、Save で設定を保存するとその表示を解除します。
 

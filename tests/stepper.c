@@ -51,6 +51,16 @@ int main(void)
     CHECK(((double (*)(id, SEL))objc_msgSend)((id)stepper, sel_registerName("increment")) == 1.5);
     CHECK(libcocoa_stepper_value(stepper) == 128.5 && calls == 0);
 
+    CHECK(!libcocoa_stepper_set_range(NULL, 0, 4));
+    CHECK(!libcocoa_stepper_set_range(stepper, 130, 120));
+    CHECK(!libcocoa_stepper_set_range(stepper, -INFINITY, 130));
+    CHECK(libcocoa_stepper_value(stepper) == 128.5);
+    CHECK(libcocoa_stepper_set_range(stepper, 140, 150) && libcocoa_stepper_value(stepper) == 140);
+    CHECK(libcocoa_stepper_set_range(stepper, 80, 90) && libcocoa_stepper_value(stepper) == 90);
+    CHECK(libcocoa_stepper_set_range(stepper, 85, 95) && libcocoa_stepper_value(stepper) == 90);
+    CHECK(((double (*)(id, SEL))objc_msgSend)((id)stepper, sel_registerName("increment")) == 1.5);
+    CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)stepper, autorepeat) && calls == 0);
+
     id native = (id)stepper;
     id target = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("target"));
     SEL action = ((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action"));
