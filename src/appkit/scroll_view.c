@@ -364,3 +364,24 @@ bool libcocoa_scroll_view_go_to_edge(libcocoa_ref scroll, libcocoa_scroll_vertic
     double y = minimum ? CGRectGetMinY(bounds) : fmax(CGRectGetMinY(bounds), CGRectGetMaxY(bounds) - visible.height);
     return libcocoa_scroll_view_scroll_to(scroll, visible.x, y);
 }
+
+static bool valid_elasticity(libcocoa_scroll_elasticity mode)
+{
+    return mode >= LIBCOCOA_SCROLL_ELASTIC_AUTOMATIC && mode <= LIBCOCOA_SCROLL_ELASTIC_ALLOWED;
+}
+
+bool libcocoa_scroll_view_set_elasticity(libcocoa_ref scroll, libcocoa_scroll_elasticity horizontal,
+                                        libcocoa_scroll_elasticity vertical)
+{
+    SEL set_x = sel_registerName("setHorizontalScrollElasticity:");
+    SEL set_y = sel_registerName("setVerticalScrollElasticity:");
+    if (!valid_elasticity(horizontal) || !valid_elasticity(vertical) ||
+        !is_kind_of(scroll, "NSScrollView") || !class_getInstanceMethod(object_getClass((id)scroll), set_x) ||
+        !class_getInstanceMethod(object_getClass((id)scroll), set_y)) {
+        return false;
+    }
+    void (*set)(id, SEL, NSInteger) = (void (*)(id, SEL, NSInteger))objc_msgSend;
+    set((id)scroll, set_x, (NSInteger)horizontal);
+    set((id)scroll, set_y, (NSInteger)vertical);
+    return true;
+}

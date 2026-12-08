@@ -125,6 +125,17 @@ typedef enum {
  * its coordinate orientation and keeping the current horizontal position. */
 bool libcocoa_scroll_view_go_to_edge(libcocoa_ref scroll, libcocoa_scroll_vertical_edge edge);
 
+
+typedef enum {
+    LIBCOCOA_SCROLL_ELASTIC_AUTOMATIC,
+    LIBCOCOA_SCROLL_ELASTIC_NONE,
+    LIBCOCOA_SCROLL_ELASTIC_ALLOWED,
+} libcocoa_scroll_elasticity;
+/* Main thread, macOS 10.7+. Sets the elasticity independently for the
+ * horizontal and vertical scroll axes. */
+bool libcocoa_scroll_view_set_elasticity(libcocoa_ref scroll, libcocoa_scroll_elasticity horizontal,
+                                        libcocoa_scroll_elasticity vertical);
+
 #ifdef __cplusplus
 }
 #endif

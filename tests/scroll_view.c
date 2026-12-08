@@ -265,6 +265,13 @@ int main(void)
     CHECK(CGRectGetMinX(visible_rect(scroll)) == 65 && CGRectGetMinY(visible_rect(scroll)) == 0);
     CHECK(libcocoa_scroll_view_go_to_edge(scroll, LIBCOCOA_SCROLL_BOTTOM));
     CHECK(CGRectGetMinX(visible_rect(scroll)) == 65 && CGRectGetMaxY(visible_rect(scroll)) == 800);
+
+    SEL elastic_x = sel_registerName("horizontalScrollElasticity");
+    SEL elastic_y = sel_registerName("verticalScrollElasticity");
+    CHECK(!libcocoa_scroll_view_set_elasticity(NULL, LIBCOCOA_SCROLL_ELASTIC_ALLOWED, LIBCOCOA_SCROLL_ELASTIC_NONE));
+    CHECK(libcocoa_scroll_view_set_elasticity(scroll, LIBCOCOA_SCROLL_ELASTIC_ALLOWED, LIBCOCOA_SCROLL_ELASTIC_NONE));
+    CHECK(!libcocoa_scroll_view_set_elasticity(scroll, LIBCOCOA_SCROLL_ELASTIC_AUTOMATIC, (libcocoa_scroll_elasticity)99));
+    CHECK(get_style((id)scroll, elastic_x) == 2 && get_style((id)scroll, elastic_y) == 1);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
