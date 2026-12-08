@@ -2,6 +2,7 @@
 #include "libcocoa/appkit/control.h"
 #include "libcocoa/interface.h"
 #include "control_action.h"
+#include "color_internal.h"
 
 #include <limits.h>
 
@@ -165,5 +166,24 @@ bool libcocoa_label_set_line_limit(libcocoa_ref label, size_t lines)
         return false;
     }
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)label, setter, (NSInteger)lines);
+    return true;
+}
+
+bool libcocoa_label_set_text_color(libcocoa_ref label, const libcocoa_rgba *color)
+{
+    if (!is_label(label)) {
+        return false;
+    }
+    Class color_class = objc_getClass("NSColor");
+    SEL semantic = sel_registerName("labelColor");
+    if (!class_getClassMethod(color_class, semantic)) {
+        return false;
+    }
+    id text = color ? libcocoa_color_make_srgb(*color) :
+        ((id (*)(Class, SEL))objc_msgSend)(color_class, semantic);
+    if (!text) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)label, sel_registerName("setTextColor:"), text);
     return true;
 }

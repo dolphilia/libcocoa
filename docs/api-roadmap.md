@@ -314,7 +314,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 247 | ラベルの文字を選択できるようにする | 完了 | [第247サイクルの結果](#第247サイクルの結果)を参照。 |
 | 248 | 長い説明を複数行のラベルで表示 | 完了 | [第248サイクルの結果](#第248サイクルの結果)を参照。 |
 | 249 | 説明ラベルの最大行数を設定 | 完了 | [第249サイクルの結果](#第249サイクルの結果)を参照。 |
-| 250 | 参照番号のラベルに色を付ける | 候補 | NSTextField.textColor を使い、UTF-8 のラベルを保持したまま sRGB と標準色を切り替える。 |
+| 250 | 参照番号のラベルに色を付ける | 完了 | [第250サイクルの結果](#第250サイクルの結果)を参照。 |
+| 251 | 収まらないラベルの省略位置を選ぶ | 候補 | NSTextField.lineBreakMode で先頭・中央・末尾の省略を使い分けられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2056,3 +2057,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。説明を最大1行にすると必要な高さが減り、上限を解除して全文と元の高さが復帰することを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第250サイクルの結果
+
+`libcocoa_label_set_text_color` · [AppKit](https://developer.apple.com/documentation/appkit/nstextfield/textcolor) · [利用例](../examples/label_options.c) · [テスト](../tests/smoke.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。参照番号に指定した sRGB 色を表示中のラベルで確認し、標準色に戻した。文字列と選択設定は保持された。 旧版 macOS と Intel 実機は実行未確認。

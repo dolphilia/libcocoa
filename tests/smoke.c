@@ -105,6 +105,20 @@ int main(void) {
     CHECK(libcocoa_label_set_line_limit(limited, 0));
     CHECK(line_limit((id)limited, max_lines) == 0);
     libcocoa_release(limited);
+    libcocoa_ref accent_label = libcocoa_control_label("Color");
+    const libcocoa_rgba accent = {0.18, 0.52, 0.74, 1};
+    const libcocoa_rgba invalid_accent = {0.18, 0.52, 0.74, 2};
+    id (*label_color)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL text_color = sel_registerName("textColor");
+    CHECK(!libcocoa_label_set_text_color((libcocoa_ref)button, &accent));
+    CHECK(libcocoa_label_set_text_color(accent_label, &accent));
+    id colored = label_color((id)accent_label, text_color);
+    CHECK(colored && !libcocoa_label_set_text_color(accent_label, &invalid_accent));
+    CHECK(label_color((id)accent_label, text_color) == colored);
+    CHECK(libcocoa_label_set_text_color(accent_label, NULL));
+    CHECK(label_color((id)accent_label, text_color) ==
+        label_color((id)objc_getClass("NSColor"), sel_registerName("labelColor")));
+    libcocoa_release(accent_label);
     ObjC_release(window);
     ObjC_release(target);
     NSApplication_setMainMenu(app, nil);

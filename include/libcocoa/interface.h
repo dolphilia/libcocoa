@@ -2,6 +2,7 @@
 #define LIBCOCOA_INTERFACE_H
 
 #include "panels.h"
+#include "color_well.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -120,6 +121,10 @@ libcocoa_ref libcocoa_control_wrapping_label(const char *value);
 /* Main thread, macOS 10.11+. Limits visible lines in a wrapping label.
  * Use zero for no limit. A limit does not change the underlying text. */
 bool libcocoa_label_set_line_limit(libcocoa_ref label, size_t lines);
+
+/* Main thread, macOS 10.10+. Sets the sRGB RGBA foreground of a noneditable label.
+ * Pass NULL to restore the semantic label color. */
+bool libcocoa_label_set_text_color(libcocoa_ref label, const libcocoa_rgba *color);
 
 #ifdef __cplusplus
 }
