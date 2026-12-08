@@ -82,6 +82,13 @@ void libcocoa_control_text(libcocoa_ref control, const char *value);
 libcocoa_ref libcocoa_text_log(const char *label, double font_size, double inset, libcocoa_ref *editor);
 void libcocoa_text_log_write(libcocoa_ref editor, const char *value, bool append);
 libcocoa_ref libcocoa_stack_create(bool vertical, double spacing, const libcocoa_ref *items, size_t count);
+
+/* Restore the stack's default spacing after a child. */
+#define LIBCOCOA_STACK_DEFAULT_SPACING (-1.0)
+/* Main thread, macOS 10.11+. Overrides the gap following an arranged view.
+ * Set a finite nonnegative point distance below FLT_MAX, or
+ * LIBCOCOA_STACK_DEFAULT_SPACING. Both references are borrowed. */
+bool libcocoa_stack_set_spacing_after(libcocoa_ref stack, libcocoa_ref view, double points);
 void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
 void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
                             double margin, double spacing);

@@ -323,7 +323,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 256 | 説明ラベルの背景に色を付ける | 完了 | [第256サイクルの結果](#第256サイクルの結果)を参照。 |
 | 257 | 説明ラベルの文字を中央揃えにする | 完了 | [第257サイクルの結果](#第257サイクルの結果)を参照。 |
 | 258 | 説明ラベルの書体を保って文字サイズを変える | 完了 | [第258サイクルの結果](#第258サイクルの結果)を参照。 |
-| 259 | スタック内の一箇所だけ間隔を広げる | 候補 | NSStackView.setCustomSpacing:afterView: で特定の子ビューの後ろだけ余白を設定し、既定に戻す。 |
+| 259 | スタック内の一箇所だけ間隔を広げる | 完了 | [第259サイクルの結果](#第259サイクルの結果)を参照。 |
+| 260 | 幅の異なるスタック項目を中央に揃える | 候補 | NSStackView.alignment で配置方向に応じた中央・端への配置を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2128,3 +2129,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。フォントファミリーと特性、希望幅を維持したまま説明の文字を3 pt大きくし、折り返しラベルの必要な高さが増え、元へ戻ることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第259サイクルの結果
+
+`libcocoa_stack_set_spacing_after` · [AppKit](https://developer.apple.com/documentation/appkit/nsstackview/setcustomspacing(_:after:)) · [利用例](../examples/stack_layout.c) · [テスト](../tests/stack_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。見出し直後の間隔を 8 pt から 26 pt に変更し、後続の間隔を維持して既定に戻した。 旧版 macOS と Intel 実機は実行未確認。

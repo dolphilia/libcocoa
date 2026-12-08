@@ -1,3 +1,4 @@
+#include <libcocoa/interface.h>
 #include <libcocoa/libcocoa.h>
 #include <libcocoa/views.h>
 #include <math.h>
@@ -95,6 +96,24 @@ int main(void) {
     CHECK(fabs(gap - 17.25) < 1);
     CHECK(fabs(CGRectGetMidX(firstRect) - CGRectGetMidX(secondRect)) < 1);
 
+    libcocoa_ref arranged_stack = (libcocoa_ref)stack;
+    CHECK(!libcocoa_stack_set_spacing_after(NULL, (libcocoa_ref)first, 26));
+    CHECK(!libcocoa_stack_set_spacing_after(arranged_stack, (libcocoa_ref)content, 26));
+    CHECK(!libcocoa_stack_set_spacing_after(arranged_stack, (libcocoa_ref)first, NAN));
+    CHECK(libcocoa_stack_set_spacing_after(arranged_stack, (libcocoa_ref)first, 26));
+    CHECK(!libcocoa_stack_set_spacing_after(arranged_stack, (libcocoa_ref)first, -2));
+    CGFloat (*get_spacing)(id, SEL, id) = (CGFloat (*)(id, SEL, id))objc_msgSend;
+    SEL custom_spacing = sel_registerName("customSpacingAfterView:");
+    CHECK(get_spacing(stack, custom_spacing, first) == 26);
+    CHECK(libcocoa_stack_set_spacing_after(arranged_stack, (libcocoa_ref)first, 0));
+    CHECK(get_spacing(stack, custom_spacing, first) == 0);
+    CHECK(libcocoa_stack_set_spacing_after(arranged_stack, (libcocoa_ref)first, LIBCOCOA_STACK_DEFAULT_SPACING));
+    layout(content);
+    firstRect = alignmentRect(first);
+    secondRect = alignmentRect(second);
+    gap = flipped ? CGRectGetMinY(secondRect) - CGRectGetMaxY(firstRect)
+                  : CGRectGetMinY(firstRect) - CGRectGetMaxY(secondRect);
+    CHECK(fabs(gap - 17.25) < 1);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;
