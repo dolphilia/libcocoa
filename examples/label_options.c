@@ -13,7 +13,7 @@ typedef struct {
     libcocoa_ref selectable;
     libcocoa_ref accent;
     libcocoa_ref compact;
-    libcocoa_ref truncation;
+    libcocoa_ref line_break;
 } Example;
 
 static void set_selectable(void *context)
@@ -35,15 +35,21 @@ static void set_accent(void *context)
     libcocoa_label_set_text_color(example->label, libcocoa_checkbox_checked(example->accent) ? &accent : NULL);
 }
 
-static void set_truncation(void *context)
+static void set_line_break(void *context)
 {
     Example *example = context;
     const libcocoa_label_truncation positions[] = {
         LIBCOCOA_LABEL_TRUNCATE_HEAD, LIBCOCOA_LABEL_TRUNCATE_MIDDLE, LIBCOCOA_LABEL_TRUNCATE_TAIL,
     };
-    long selected = libcocoa_segmented_control_selection(example->truncation);
-    if (selected >= 0 && (size_t)selected < sizeof(positions) / sizeof(positions[0])) {
+    const size_t truncation_count = sizeof(positions) / sizeof(positions[0]);
+    long selected = libcocoa_segmented_control_selection(example->line_break);
+    if (selected < 0) {
+        return;
+    }
+    if ((size_t)selected < truncation_count) {
         libcocoa_label_set_truncation(example->label, positions[selected]);
+    } else if ((size_t)selected == truncation_count) {
+        libcocoa_label_set_wrapping(example->label, LIBCOCOA_LABEL_WRAP_CHARACTER);
     }
 }
 
@@ -52,24 +58,24 @@ static void start(void *context)
     Example *example = context;
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 525, 210, "Label Options");
     example->label = libcocoa_control_label(
-        "Reference: AX-4812 · Regional support requested a replacement part and is waiting for shipping confirmation · Order: WS-90352");
+        "ReferenceAX4812RegionalSupportReplacementOrderWS90352WarehouseDispatchConfirmationTokyoWarehouseInboundCoordinator");
     example->explanation = libcocoa_control_wrapping_label(
         "Keep this reference number so support can look up the details of your request after the window closes.");
     example->compact = libcocoa_control_checkbox("Limit to One Line", false, set_compact, example);
     example->accent = libcocoa_control_checkbox("Highlight Reference", false, set_accent, example);
     example->selectable = libcocoa_control_checkbox("Selectable Reference", false, set_selectable, example);
-    const char *positions[] = {"Omit Start", "Omit Middle", "Omit End"};
-    example->truncation = libcocoa_segmented_control_create(positions, sizeof(positions) / sizeof(positions[0]));
+    const char *line_breaks[] = {"Omit Start", "Omit Middle", "Omit End", "Wrap by Character"};
+    example->line_break = libcocoa_segmented_control_create(line_breaks, sizeof(line_breaks) / sizeof(line_breaks[0]));
     libcocoa_ref preview = libcocoa_view_create(0, 0, 0, 0);
     if (!example->explanation || !example->compact || !example->accent || !example->window || !example->label ||
-        !example->selectable || !preview || !libcocoa_segmented_control_select(example->truncation, 2) ||
-        !libcocoa_segmented_control_set_callback(example->truncation, set_truncation, example)) {
+        !example->selectable || !preview || !libcocoa_segmented_control_select(example->line_break, 2) ||
+        !libcocoa_segmented_control_set_callback(example->line_break, set_line_break, example)) {
         fputs("Could not create the label window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     const libcocoa_ref controls[] = {example->accent, example->compact, example->selectable};
     libcocoa_ref options = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
-    const libcocoa_ref header_items[] = {options, example->truncation};
+    const libcocoa_ref header_items[] = {options, example->line_break};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
     libcocoa_view_attach_fill(example->label, preview);
     const libcocoa_ref labels[] = {preview, example->explanation};
@@ -87,14 +93,14 @@ static void start(void *context)
 static void shutdown(void *context)
 {
     Example *example = context;
-    libcocoa_segmented_control_set_callback(example->truncation, NULL, NULL);
+    libcocoa_segmented_control_set_callback(example->line_break, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->label);
     libcocoa_release(example->explanation);
     libcocoa_release(example->selectable);
     libcocoa_release(example->accent);
     libcocoa_release(example->compact);
-    libcocoa_release(example->truncation);
+    libcocoa_release(example->line_break);
 }
 
 int main(void)

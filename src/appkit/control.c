@@ -135,6 +135,16 @@ static bool is_label(libcocoa_ref label)
         !flag(native, sel_registerName("isBezeled")) && !flag(native, sel_registerName("isBordered"));
 }
 
+static bool set_label_line_break_mode(libcocoa_ref label, NSUInteger mode)
+{
+    SEL setter = sel_registerName("setLineBreakMode:");
+    if (!is_label(label) || !class_getInstanceMethod(object_getClass((id)label), setter)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)label, setter, mode);
+    return true;
+}
+
 bool libcocoa_label_set_selectable(libcocoa_ref label, bool selectable)
 {
     if (!is_label(label)) {
@@ -198,10 +208,15 @@ bool libcocoa_label_set_truncation(libcocoa_ref label, libcocoa_label_truncation
         case LIBCOCOA_LABEL_TRUNCATE_TAIL: mode = TruncateTail; break;
         default: return false;
     }
-    SEL setter = sel_registerName("setLineBreakMode:");
-    if (!is_label(label) || !class_getInstanceMethod(object_getClass((id)label), setter)) {
-        return false;
+    return set_label_line_break_mode(label, mode);
+}
+
+bool libcocoa_label_set_wrapping(libcocoa_ref label, libcocoa_label_wrapping wrapping)
+{
+    enum { WrapWords = 0, WrapCharacters = 1 }; /* NSLineBreakMode */
+    switch (wrapping) {
+        case LIBCOCOA_LABEL_WRAP_WORD: return set_label_line_break_mode(label, WrapWords);
+        case LIBCOCOA_LABEL_WRAP_CHARACTER: return set_label_line_break_mode(label, WrapCharacters);
+        default: return false;
     }
-    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)label, setter, mode);
-    return true;
 }

@@ -316,7 +316,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 249 | 説明ラベルの最大行数を設定 | 完了 | [第249サイクルの結果](#第249サイクルの結果)を参照。 |
 | 250 | 参照番号のラベルに色を付ける | 完了 | [第250サイクルの結果](#第250サイクルの結果)を参照。 |
 | 251 | 収まらないラベルの省略位置を選ぶ | 完了 | [第251サイクルの結果](#第251サイクルの結果)を参照。 |
-| 252 | 空白のない長いラベルを文字単位で折り返す | 候補 | `NSLineBreakByCharWrapping` で長い識別子を表示幅に合わせて複数行にできるか確認する。 |
+| 252 | 空白のない長いラベルを文字単位で折り返す | 完了 | [第252サイクルの結果](#第252サイクルの結果)を参照。 |
+| 253 | 行数を制限したラベルの最終行に省略記号を表示する | 候補 | `NSCell.truncatesLastVisibleLine` を使い、折り返しと最大行数の設定を保って省略記号を切り替えられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2072,3 +2073,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認した。`ctest --output-on-failure` の全48件が Apple Silicon と Rosetta の両方で通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクした。両アーキテクチャで利用例を操作し、狭い幅で省略記号が先頭・中央・末尾に切り替わり、ウィンドウを広げると全文が表示されることを確認した。旧版 macOS と Intel 実機は実行未確認。
+
+## 第252サイクルの結果
+
+`libcocoa_label_set_wrapping` は macOS 10.10 以降で、借用した非編集ラベルの折り返しを単語単位または文字単位に設定する。メインスレッドで設定し、元の文字列と最大行数を保持する。複数行を表示できる高さをレイアウトで確保する。 [AppKit の NSControl.lineBreakMode](https://developer.apple.com/documentation/appkit/nscontrol/linebreakmode) · [利用例](../examples/label_options.c) · [テスト](../tests/smoke.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認した。`ctest --output-on-failure` の全48件が Apple Silicon と Rosetta の両方で通過した。結合文字と絵文字を含む文字列と、設定済みの最大行数が保持されることも C テストで確認した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクした。両アーキテクチャで空白のない参照番号が文字境界で2行に折り返され、幅を広げると1行に戻ることを描画で確認した。旧版 macOS と Intel 実機は実行未確認。

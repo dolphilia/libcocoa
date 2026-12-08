@@ -138,6 +138,16 @@ typedef enum {
  * The underlying string stays intact. */
 bool libcocoa_label_set_truncation(libcocoa_ref label, libcocoa_label_truncation position);
 
+typedef enum {
+    LIBCOCOA_LABEL_WRAP_WORD,
+    LIBCOCOA_LABEL_WRAP_CHARACTER,
+} libcocoa_label_wrapping;
+
+/* Main thread, macOS 10.10+. Sets a noneditable, unbordered NSTextField
+ * label to wrap at word or character boundaries. Provide enough layout
+ * height for multiple lines. The string and any line limit stay intact. */
+bool libcocoa_label_set_wrapping(libcocoa_ref label, libcocoa_label_wrapping wrapping);
+
 #ifdef __cplusplus
 }
 #endif
