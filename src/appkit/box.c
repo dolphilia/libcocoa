@@ -2,8 +2,6 @@
 #include "libcocoa/common/types.h"
 #include "libcocoa/views.h"
 
-enum { NoTitle = 0, TitleAtTop = 2 };
-
 static bool is_kind_of(libcocoa_ref object, const char *class_name)
 {
     return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
@@ -23,12 +21,23 @@ libcocoa_ref libcocoa_box_create(const char *title, libcocoa_ref content)
     box = ((id (*)(id, SEL, CGRect))objc_msgSend)(box, sel_registerName("initWithFrame:"),
         CGRectMake(0, 0, 240, 100));
     ((void (*)(id, SEL, id))objc_msgSend)(box, sel_registerName("setTitle:"), (id)text);
-    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
-        box, sel_registerName("setTitlePosition:"), *title ? TitleAtTop : NoTitle);
+    libcocoa_box_set_title_position((libcocoa_ref)box,
+        *title ? LIBCOCOA_BOX_TITLE_AT_TOP : LIBCOCOA_BOX_TITLE_HIDDEN);
     if (content) {
         ((void (*)(id, SEL, id))objc_msgSend)(box, sel_registerName("setContentView:"), (id)content);
     }
     return (libcocoa_ref)box;
+}
+
+bool libcocoa_box_set_title_position(libcocoa_ref box, libcocoa_box_title_position position)
+{
+    if (!is_kind_of(box, "NSBox") || position < LIBCOCOA_BOX_TITLE_HIDDEN ||
+        position > LIBCOCOA_BOX_TITLE_BELOW_BOTTOM) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(
+        (id)box, sel_registerName("setTitlePosition:"), (NSUInteger)position);
+    return true;
 }
 
 libcocoa_ref libcocoa_box_content(libcocoa_ref box)

@@ -14,6 +14,18 @@ libcocoa_ref libcocoa_box_create(const char *title, libcocoa_ref content);
 /* Returns the borrowed content view. Add the group's controls to it. */
 libcocoa_ref libcocoa_box_content(libcocoa_ref box);
 
+typedef enum {
+    LIBCOCOA_BOX_TITLE_HIDDEN = 0,
+    LIBCOCOA_BOX_TITLE_ABOVE_TOP = 1,
+    LIBCOCOA_BOX_TITLE_AT_TOP = 2,
+    LIBCOCOA_BOX_TITLE_BELOW_TOP = 3,
+    LIBCOCOA_BOX_TITLE_ABOVE_BOTTOM = 4,
+    LIBCOCOA_BOX_TITLE_AT_BOTTOM = 5,
+    LIBCOCOA_BOX_TITLE_BELOW_BOTTOM = 6
+} libcocoa_box_title_position;
+/* Main thread. Moves or hides the title. The title and content view are retained. */
+bool libcocoa_box_set_title_position(libcocoa_ref box, libcocoa_box_title_position position);
+
 #ifdef __cplusplus
 }
 #endif

@@ -28,6 +28,13 @@ int main(void)
     libcocoa_ref blank = libcocoa_box_create("", NULL);
     CHECK(blank && libcocoa_box_content(blank));
     libcocoa_release(blank);
+    CHECK(!libcocoa_box_set_title_position(content, LIBCOCOA_BOX_TITLE_AT_BOTTOM));
+    CHECK(libcocoa_box_set_title_position(box, LIBCOCOA_BOX_TITLE_AT_BOTTOM));
+    CHECK(!libcocoa_box_set_title_position(box, (libcocoa_box_title_position)99));
+    SEL title_position = sel_registerName("titlePosition");
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)box, title_position) == 5);
+    CHECK(libcocoa_box_set_title_position(box, LIBCOCOA_BOX_TITLE_HIDDEN));
+    CHECK(libcocoa_box_content(box) == content);
     libcocoa_release(box);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
