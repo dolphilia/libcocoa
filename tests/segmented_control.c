@@ -45,6 +45,13 @@ int main(void)
     CHECK(libcocoa_segmented_control_select(control, 1));
     CHECK(!libcocoa_segmented_control_select(control, 2));
     CHECK(libcocoa_segmented_control_selection(control) == 1 && calls == 0);
+    SEL tracking = sel_registerName("trackingMode");
+    NSUInteger (*get_mode)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_segmented_control_set_momentary(NULL, true));
+    CHECK(libcocoa_segmented_control_set_momentary(control, true));
+    CHECK(get_mode(native, tracking) == 2);
+    CHECK(libcocoa_segmented_control_set_momentary(control, false));
+    CHECK(get_mode(native, tracking) == 0 && calls == 0);
     CHECK(libcocoa_segmented_control_set_callback(control, NULL, NULL));
     CHECK(!((SEL (*)(id, SEL))objc_msgSend)(native, sel_registerName("action")));
     SEL tooltip = sel_registerName("toolTipForSegment:");

@@ -2,6 +2,7 @@
 #include <libcocoa/segmented_control.h>
 #include <libcocoa/windows.h>
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -10,13 +11,21 @@ typedef struct {
     libcocoa_ref units;
     libcocoa_ref label;
     libcocoa_ref metric_only;
+    libcocoa_ref adjust;
+    double centimeters;
 } Example;
 
 static void update(void *context)
 {
     Example *example = context;
     long selected = libcocoa_segmented_control_selection(example->units);
-    libcocoa_control_text(example->label, selected == 1 ? "10.0 in" : "25.4 cm");
+    char text[48];
+    if (selected == 1) {
+        snprintf(text, sizeof(text), "%.1f in", example->centimeters / 2.54);
+    } else {
+        snprintf(text, sizeof(text), "%.1f cm", example->centimeters);
+    }
+    libcocoa_control_text(example->label, text);
 }
 
 static void change_available_units(void *context)
@@ -30,15 +39,30 @@ static void change_available_units(void *context)
     libcocoa_segmented_control_set_enabled(example->units, 1, !metric_only);
 }
 
+static void adjust_length(void *context)
+{
+    Example *example = context;
+    long selected = libcocoa_segmented_control_selection(example->adjust);
+    if (selected < 0) return;
+    example->centimeters = fmax(0, example->centimeters + (selected == 0 ? -2.54 : 2.54));
+    update(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     const char *labels[] = {"cm", "in"};
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 240, 100, "Length");
+    const char *adjustments[] = {"−", "+"};
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 360, 130, "Length");
+    example->centimeters = 25.4;
     example->units = libcocoa_segmented_control_create(labels, 2);
+    example->adjust = libcocoa_segmented_control_create(adjustments, 2);
     example->label = libcocoa_control_label("");
     example->metric_only = libcocoa_control_checkbox("Metric Only", false, change_available_units, example);
     if (!example->window || !example->label || !example->metric_only ||
+
+        !libcocoa_segmented_control_set_momentary(example->adjust, true) ||
+        !libcocoa_segmented_control_set_callback(example->adjust, adjust_length, example) ||
         !libcocoa_segmented_control_set_callback(example->units, update, example)) {
         fputs("Could not create the length controls.\n", stderr);
         exit(EXIT_FAILURE);
@@ -48,9 +72,17 @@ static void start(void *context)
     libcocoa_segmented_control_set_tooltip(example->units, 1, "Inches");
     const libcocoa_ref items[] = {example->units, example->label, example->metric_only};
     libcocoa_ref row = libcocoa_stack_create(false, 12, items, 3);
-    libcocoa_window_layout(example->window, row, NULL, 12, 8);
+    libcocoa_ref caption = libcocoa_control_label("Adjust Length");
+    const libcocoa_ref actions[] = {caption, example->adjust};
+    libcocoa_ref adjustments_row = libcocoa_stack_create(false, 8, actions, 2);
+    const libcocoa_ref rows[] = {row, adjustments_row};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 2);
+    libcocoa_window_layout(example->window, header, NULL, 12, 8);
+    libcocoa_release(header);
+    libcocoa_release(adjustments_row);
+    libcocoa_release(caption);
     libcocoa_release(row);
-    libcocoa_window_minimum(example->window, 235, 80);
+    libcocoa_window_minimum(example->window, 340, 105);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -59,10 +91,12 @@ static void shutdown(void *context)
 {
     Example *example = context;
     libcocoa_segmented_control_set_callback(example->units, NULL, NULL);
+    libcocoa_segmented_control_set_callback(example->adjust, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->units);
     libcocoa_release(example->label);
     libcocoa_release(example->metric_only);
+    libcocoa_release(example->adjust);
 }
 
 int main(void)

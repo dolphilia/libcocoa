@@ -14,6 +14,10 @@ libcocoa_ref libcocoa_segmented_control_create(const char *const *labels, size_t
 long libcocoa_segmented_control_selection(libcocoa_ref control);
 /* Invalid indexes leave the selection unchanged. Sends no action. */
 bool libcocoa_segmented_control_select(libcocoa_ref control, size_t index);
+/* Switches between single selection and momentary actions. In momentary
+ * mode use the selection index during the action callback. AppKit removes
+ * the highlight after the click (macOS 10.10.3+). */
+bool libcocoa_segmented_control_set_momentary(libcocoa_ref control, bool momentary);
 /* Controls whether the user can choose a segment. Invalid indexes leave
  * all segments unchanged. Changing availability does not send an action. */
 bool libcocoa_segmented_control_set_enabled(libcocoa_ref control, size_t index, bool enabled);

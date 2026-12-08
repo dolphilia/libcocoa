@@ -235,7 +235,7 @@ libcocoa/
 
 `quantity_settings` は数量を変更するとウィンドウに未保存状態を表示し、Save で設定を保存するとその表示を解除します。
 
-`segment_units` は cm と in で同じ長さを表示します。Metric Only をオンにすると cm が選ばれ、in を選べなくなります。macOS 10.13 以降ではポインターを各項目に重ねると単位の正式名が表示されます。
+`segment_units` は cm と in で同じ長さを表示します。Metric Only をオンにすると cm が選ばれ、in を選べなくなります。macOS 10.13 以降ではポインターを各項目に重ねると単位の正式名が表示されます。 Adjust Length の − と + は押したときに長さを増減します。
 
 `color_sample` は色見本からカラーパネルを開き、選んだ色の sRGB RGBA 成分をその場で表示します。 macOS 14 以降では Allow Opacity でカラーパネルに透明度の調整を表示するか選べます。
 

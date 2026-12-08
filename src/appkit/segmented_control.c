@@ -2,7 +2,7 @@
 #include "libcocoa/common/types.h"
 #include "control_action.h"
 
-enum { SelectOne = 0, MaximumSegments = 2049 };
+enum { SelectOne = 0, Momentary = 2, MaximumSegments = 2049 };
 
 static bool is_segmented_control(libcocoa_ref control)
 {
@@ -54,6 +54,17 @@ bool libcocoa_segmented_control_select(libcocoa_ref control, size_t index)
         return false;
     }
     ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)control, sel_registerName("setSelectedSegment:"), index);
+    return true;
+}
+
+bool libcocoa_segmented_control_set_momentary(libcocoa_ref control, bool momentary)
+{
+    SEL set = sel_registerName("setTrackingMode:");
+    if (!is_segmented_control(control) || !class_getInstanceMethod(object_getClass((id)control), set)) {
+        return false;
+    }
+    id native = (id)control;
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)(native, set, momentary ? Momentary : SelectOne);
     return true;
 }
 
