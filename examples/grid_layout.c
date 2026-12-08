@@ -10,6 +10,7 @@
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref grid;
+    libcocoa_ref roomy;
     libcocoa_ref center_email;
     libcocoa_ref tall_email;
     libcocoa_ref wide_labels;
@@ -49,6 +50,13 @@ static void update_center_email(void *context)
         ? LIBCOCOA_GRID_PLACEMENT_CENTER : LIBCOCOA_GRID_PLACEMENT_INHERITED);
 }
 
+static void update_roomy(void *context)
+{
+    Example *example = context;
+    bool roomy = libcocoa_checkbox_checked(example->roomy);
+    libcocoa_grid_set_spacing(example->grid, roomy ? 20 : 8, roomy ? 26 : 12);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -67,7 +75,9 @@ static void start(void *context)
     example->wide_labels = libcocoa_control_checkbox("Wide Label Column", false, update_wide_labels, example);
     example->tall_email = libcocoa_control_checkbox("Tall Email Row", false, update_tall_email, example);
     example->center_email = libcocoa_control_checkbox("Center Email Vertically", false, update_center_email, example);
+    example->roomy = libcocoa_control_checkbox("Roomy Layout", false, update_roomy, example);
     const libcocoa_ref controls[] = {
+        example->roomy,
         example->center_email,
         example->tall_email,
         example->wide_labels,
@@ -96,6 +106,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_release(example->window);
     libcocoa_release(example->grid);
+    libcocoa_release(example->roomy);
     libcocoa_release(example->center_email);
     libcocoa_release(example->tall_email);
     libcocoa_release(example->wide_labels);

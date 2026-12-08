@@ -6,10 +6,15 @@
 /* Defined by AppKit in NSGridView.h starting in macOS 10.12. */
 extern const CGFloat NSGridViewSizeForContent __attribute__((weak_import));
 
+static bool is_grid(libcocoa_ref grid)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        (id)grid, sel_registerName("isKindOfClass:"), objc_getClass("NSGridView"));
+}
+
 static id grid_part(libcocoa_ref grid, size_t index, const char *count_property, const char *accessor)
 {
-    if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(
-        (id)grid, sel_registerName("isKindOfClass:"), objc_getClass("NSGridView"))) {
+    if (!is_grid(grid)) {
         return nil;
     }
     NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)grid, sel_registerName(count_property));
@@ -131,5 +136,16 @@ bool libcocoa_grid_row_set_placement(libcocoa_ref grid, size_t row, libcocoa_gri
         return false;
     }
     ((void (*)(id, SEL, NSInteger))objc_msgSend)(item, sel_registerName("setYPlacement:"), (NSInteger)placement);
+    return true;
+}
+
+bool libcocoa_grid_set_spacing(libcocoa_ref grid, double row_spacing, double column_spacing)
+{
+    if (!is_grid(grid) || !isfinite(row_spacing) || !isfinite(column_spacing) || row_spacing < 0 || column_spacing < 0) {
+        return false;
+    }
+    void (*set_spacing)(id, SEL, CGFloat) = (void (*)(id, SEL, CGFloat))objc_msgSend;
+    set_spacing((id)grid, sel_registerName("setRowSpacing:"), row_spacing);
+    set_spacing((id)grid, sel_registerName("setColumnSpacing:"), column_spacing);
     return true;
 }

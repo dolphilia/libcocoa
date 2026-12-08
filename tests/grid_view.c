@@ -92,6 +92,13 @@ int main(void)
     CHECK(!libcocoa_grid_row_set_placement(grid, 0, (libcocoa_grid_placement)1));
     CHECK(placement(row, sel_registerName("yPlacement")) == LIBCOCOA_GRID_PLACEMENT_CENTER);
     CHECK(libcocoa_grid_row_set_placement(grid, 0, LIBCOCOA_GRID_PLACEMENT_INHERITED));
+    CHECK(!libcocoa_grid_set_spacing(field, 0, 0));
+    CHECK(libcocoa_grid_set_spacing(grid, 20, 26));
+    CHECK(!libcocoa_grid_set_spacing(grid, 5, NAN));
+    CHECK(padding((id)grid, sel_registerName("rowSpacing")) == 20);
+    CHECK(padding((id)grid, sel_registerName("columnSpacing")) == 26);
+    CHECK(padding(row, sel_registerName("topPadding")) == 11);
+    CHECK(padding(column, sel_registerName("leadingPadding")) == 18);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

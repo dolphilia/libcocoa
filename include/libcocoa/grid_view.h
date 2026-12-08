@@ -54,6 +54,10 @@ bool libcocoa_grid_row_set_height(libcocoa_ref grid, size_t row, double height);
  * INHERITED follows the grid's setting. Cell overrides still apply. */
 bool libcocoa_grid_row_set_placement(libcocoa_ref grid, size_t row, libcocoa_grid_placement placement);
 
+/* Main thread, macOS 10.12+. Changes both gaps in finite, nonnegative
+ * points. Extra padding on individual rows and columns is preserved. */
+bool libcocoa_grid_set_spacing(libcocoa_ref grid, double row_spacing, double column_spacing);
+
 #ifdef __cplusplus
 }
 #endif
