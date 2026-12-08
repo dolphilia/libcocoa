@@ -332,7 +332,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 265 | スタック内容の周囲に余白を設定する | 完了 | [第265サイクルの結果](#第265サイクルの結果)を参照。 |
 | 266 | スタック内の項目を等しい高さにする | 完了 | [第266サイクルの結果](#第266サイクルの結果)を参照。 |
 | 267 | 横に並ぶ大きさの異なる文字のベースラインを揃える | 完了 | [第267サイクルの結果](#第267サイクルの結果)を参照。 |
-| 268 | グリッドフォームのセルを差し替える | 候補 | NSGridCell.contentView で同じセルに表示するビューを入れ替え、行や列の設定が保たれることを確かめる。 |
+| 268 | グリッドフォームのセルを差し替える | 完了 | [第268サイクルの結果](#第268サイクルの結果)を参照。 |
+| 269 | グリッドの一つのセルだけ配置を変える | 候補 | NSGridCell.xPlacement と yPlacement で個別セルの配置を上書きし、行と列の既定値を保つ。 |
 
 ## 初回サイクルの結果
 
@@ -2201,3 +2202,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。文字サイズの異なる2つのラベルを横に並べ、中央揃えから先頭行のベースライン揃えへ切り替えて文字の描画位置を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第268サイクルの結果
+
+`libcocoa_grid_cell_set_view` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridcell) · [利用例](../examples/packing_slip.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。梱包票の作業場所を別のビューへ差し替え、同じセルに元のビューを戻した。ほかのセルの内容、行間、列間を保持した。 旧版 macOS と Intel 実機は実行未確認。

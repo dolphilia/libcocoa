@@ -58,6 +58,12 @@ bool libcocoa_grid_row_set_placement(libcocoa_ref grid, size_t row, libcocoa_gri
  * points. Extra padding on individual rows and columns is preserved. */
 bool libcocoa_grid_set_spacing(libcocoa_ref grid, double row_spacing, double column_spacing);
 
+
+/* Main thread, macOS 10.12+. Replaces the content of a zero-based cell,
+ * detaches its previous view and retains the new view. Pass an unparented
+ * view or NULL to clear the cell. The cell's placement settings are preserved. */
+bool libcocoa_grid_cell_set_view(libcocoa_ref grid, size_t row, size_t column, libcocoa_ref view);
+
 #ifdef __cplusplus
 }
 #endif

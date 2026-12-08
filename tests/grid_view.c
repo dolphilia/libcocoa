@@ -99,6 +99,24 @@ int main(void)
     CHECK(padding((id)grid, sel_registerName("columnSpacing")) == 26);
     CHECK(padding(row, sel_registerName("topPadding")) == 11);
     CHECK(padding(column, sel_registerName("leadingPadding")) == 18);
+
+    libcocoa_ref station = libcocoa_control_label("Replacement");
+    id (*content_view)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL content = sel_registerName("contentView");
+    CHECK(station && !libcocoa_grid_cell_set_view(grid, 0, 2, station));
+    CHECK(!libcocoa_grid_cell_set_view(grid, SIZE_MAX, 1, station));
+    CHECK(!libcocoa_grid_cell_set_view(grid, 0, 1, label));
+    CHECK(!libcocoa_grid_cell_set_view(grid, 0, 1, grid));
+    CHECK(content_view(cell, content) == (id)field);
+    CHECK(libcocoa_grid_cell_set_view(grid, 0, 1, field));
+    libcocoa_retain(field);
+    CHECK(libcocoa_grid_cell_set_view(grid, 0, 1, station));
+    CHECK(content_view(cell, content) == (id)station);
+    CHECK(!libcocoa_view_parent(field));
+    libcocoa_release(field);
+    libcocoa_release(station);
+    CHECK(libcocoa_grid_cell_set_view(grid, 0, 1, NULL));
+    CHECK(!content_view(cell, content));
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

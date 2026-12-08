@@ -143,6 +143,7 @@ libcocoa/
 ./build/examples/window_details
 ./build/examples/window_zoom
 ./build/examples/grid_form
+./build/examples/packing_slip
 ./build/examples/grid_layout
 ./build/examples/popup_choices
 ./build/examples/progress_meter
@@ -218,6 +219,8 @@ libcocoa/
 `split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。Stack Panes で上下に並べ替えます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。 English Names は選択を保って一部の行名を英語に切り替えます。 Keep List Size はウィンドウのリサイズ時に一覧ペインの寸法を優先して保ちます。
 
 `tabbed_views` は一覧とノートをタブで切り替え、現在のタブを画面に示します。Long Tab Titles で表示中のタブを選び直さずに、タイトルを切り替えられます。 Tabs Below でタブを下部に移します。 Add Preview で既存の選択を保ったまま Preview タブを追加できます。 Close Preview で追加したタブを閉じます。 Shorten Tab Labels は長いタブ見出しの省略表示を許可します。 Compact Tabs でタブ見出しを小型表示に切り替えます。
+
+`packing_slip` は macOS 10.12 以降で、Use Alternate Station を選ぶと梱包票の作業場所を別の表示に差し替えます。
 
 `grid_layout` は macOS 10.12 以降でフォームを表示します。Hide Labels でラベル列を折りたたみ、入力値を保持したまま表示を戻せます。 Space Around Fields は入力欄の列に余白を加えます。 Wide Label Column はラベル列を固定幅にします。 Tall Email Row はメール欄の行を高くします。 Tall Email Row と Center Email Vertically を併用すると、高くした行の中央にメール欄を移動できます。 Roomy Layout でフォーム全体の行間と列間を広げます。
 

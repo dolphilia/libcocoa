@@ -1,5 +1,6 @@
 #include "libcocoa/grid_view.h"
 #include "libcocoa/common/types.h"
+#include "libcocoa/views.h"
 
 #include <math.h>
 
@@ -147,5 +148,53 @@ bool libcocoa_grid_set_spacing(libcocoa_ref grid, double row_spacing, double col
     void (*set_spacing)(id, SEL, CGFloat) = (void (*)(id, SEL, CGFloat))objc_msgSend;
     set_spacing((id)grid, sel_registerName("setRowSpacing:"), row_spacing);
     set_spacing((id)grid, sel_registerName("setColumnSpacing:"), column_spacing);
+    return true;
+}
+
+static NSInteger grid_count(libcocoa_ref grid, const char *property)
+{
+    return ((NSInteger (*)(id, SEL))objc_msgSend)((id)grid, sel_registerName(property));
+}
+
+static id grid_cell(libcocoa_ref grid, size_t row, size_t column)
+{
+    if (!is_grid(grid) || row >= (size_t)grid_count(grid, "numberOfRows") ||
+        column >= (size_t)grid_count(grid, "numberOfColumns")) {
+        return nil;
+    }
+    return ((id (*)(id, SEL, NSInteger, NSInteger))objc_msgSend)(
+        (id)grid, sel_registerName("cellAtColumnIndex:rowIndex:"), (NSInteger)column, (NSInteger)row);
+}
+
+static bool grid_can_add_view(libcocoa_ref grid, libcocoa_ref view)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)((id)view, sel_registerName("isKindOfClass:"),
+            objc_getClass("NSView")) &&
+        !libcocoa_view_parent(view) &&
+        !((id (*)(id, SEL))objc_msgSend)((id)view, sel_registerName("window")) &&
+        !((BOOL (*)(id, SEL, id))objc_msgSend)((id)grid, sel_registerName("isDescendantOf:"), (id)view) &&
+        !((id (*)(id, SEL, id))objc_msgSend)((id)grid, sel_registerName("cellForView:"), (id)view);
+}
+
+bool libcocoa_grid_cell_set_view(libcocoa_ref grid, size_t row, size_t column, libcocoa_ref view)
+{
+    id cell = grid_cell(grid, row, column);
+    if (!cell) {
+        return false;
+    }
+    id current = ((id (*)(id, SEL))objc_msgSend)(cell, sel_registerName("contentView"));
+    if (current == (id)view) {
+        return true;
+    }
+    if (view && !grid_can_add_view(grid, view)) {
+        return false;
+    }
+    libcocoa_ref previous = libcocoa_retain((libcocoa_ref)current);
+    ((void (*)(id, SEL, id))objc_msgSend)(cell, sel_registerName("setContentView:"), (id)view);
+    /* The cell setter leaves the previous view in the grid's hierarchy. */
+    if (libcocoa_view_parent(previous) == grid) {
+        libcocoa_view_detach(previous);
+    }
+    libcocoa_release(previous);
     return true;
 }
