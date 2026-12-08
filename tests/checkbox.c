@@ -143,6 +143,19 @@ int main(void)
         CHECK(libcocoa_button_set_image_hugs_title(passive, false));
         CHECK(!button_flag((id)passive, hugs));
     }
+
+    libcocoa_check_state check_state = LIBCOCOA_CHECK_OFF;
+    CHECK(!libcocoa_checkbox_get_state(NULL, &check_state) && check_state == LIBCOCOA_CHECK_OFF);
+    CHECK(!libcocoa_checkbox_set_state(passive, LIBCOCOA_CHECK_MIXED));
+    CHECK(libcocoa_checkbox_set_allows_mixed(passive, true));
+    CHECK(libcocoa_checkbox_set_state(passive, LIBCOCOA_CHECK_MIXED));
+    CHECK(!libcocoa_checkbox_checked(passive));
+    CHECK(libcocoa_checkbox_get_state(passive, &check_state) && check_state == LIBCOCOA_CHECK_MIXED);
+    click(passive);
+    CHECK(libcocoa_checkbox_get_state(passive, &check_state) && check_state == LIBCOCOA_CHECK_ON);
+    CHECK(libcocoa_checkbox_set_state(passive, LIBCOCOA_CHECK_MIXED));
+    CHECK(libcocoa_checkbox_set_allows_mixed(passive, false));
+    CHECK(libcocoa_checkbox_get_state(passive, &check_state) && check_state == LIBCOCOA_CHECK_OFF);
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

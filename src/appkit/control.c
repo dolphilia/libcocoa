@@ -400,3 +400,37 @@ bool libcocoa_button_set_image_hugs_title(libcocoa_ref button, bool adjacent)
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)button, setter, adjacent);
     return true;
 }
+
+bool libcocoa_checkbox_get_state(libcocoa_ref checkbox, libcocoa_check_state *state)
+{
+    if (!state || !is_button(checkbox)) {
+        return false;
+    }
+    NSInteger native = ((NSInteger (*)(id, SEL))objc_msgSend)((id)checkbox, sel_registerName("state"));
+    *state = (libcocoa_check_state)native;
+    return true;
+}
+
+bool libcocoa_checkbox_set_state(libcocoa_ref checkbox, libcocoa_check_state state)
+{
+    if (!is_button(checkbox) || state < LIBCOCOA_CHECK_MIXED || state > LIBCOCOA_CHECK_ON ||
+        (state == LIBCOCOA_CHECK_MIXED &&
+         !((BOOL (*)(id, SEL))objc_msgSend)((id)checkbox, sel_registerName("allowsMixedState")))) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)checkbox, sel_registerName("setState:"), (NSInteger)state);
+    return true;
+}
+
+bool libcocoa_checkbox_set_allows_mixed(libcocoa_ref checkbox, bool allowed)
+{
+    libcocoa_check_state previous;
+    if (!libcocoa_checkbox_get_state(checkbox, &previous)) {
+        return false;
+    }
+    if (!allowed && previous == LIBCOCOA_CHECK_MIXED) {
+        libcocoa_checkbox_set_checked(checkbox, false);
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)checkbox, sel_registerName("setAllowsMixedState:"), allowed);
+    return true;
+}

@@ -114,6 +114,17 @@ bool libcocoa_checkbox_checked(libcocoa_ref checkbox);
 /* Setting the checked state programmatically does not invoke the action. */
 void libcocoa_checkbox_set_checked(libcocoa_ref checkbox, bool checked);
 void libcocoa_checkbox_clear_callback(libcocoa_ref checkbox);
+typedef enum {
+    LIBCOCOA_CHECK_MIXED = -1,
+    LIBCOCOA_CHECK_OFF = 0,
+    LIBCOCOA_CHECK_ON = 1,
+} libcocoa_check_state;
+/* Main thread. Enables the native mixed state. Disabling it resets a
+ * mixed checkbox to off. Programmatic changes do not invoke the action. */
+bool libcocoa_checkbox_set_allows_mixed(libcocoa_ref checkbox, bool allowed);
+bool libcocoa_checkbox_set_state(libcocoa_ref checkbox, libcocoa_check_state state);
+/* Writes the state on success. An invalid checkbox or NULL output fails. */
+bool libcocoa_checkbox_get_state(libcocoa_ref checkbox, libcocoa_check_state *state);
 void libcocoa_control_text(libcocoa_ref control, const char *value);
 libcocoa_ref libcocoa_text_log(const char *label, double font_size, double inset, libcocoa_ref *editor);
 void libcocoa_text_log_write(libcocoa_ref editor, const char *value, bool append);
