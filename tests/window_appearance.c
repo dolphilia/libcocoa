@@ -62,6 +62,14 @@ int main(void)
     CHECK(window_flag((id)window, transparent));
     CHECK(libcocoa_window_set_titlebar_transparent(window, false));
     CHECK(!window_flag((id)window, transparent));
+    NSUInteger (*style_mask)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
+    SEL mask = sel_registerName("styleMask");
+    NSUInteger original = style_mask((id)window, mask);
+    CHECK(!libcocoa_window_set_full_size_content(NULL, true));
+    CHECK(libcocoa_window_set_full_size_content(window, true));
+    CHECK(style_mask((id)window, mask) == (original | (1UL << 15)));
+    CHECK(libcocoa_window_set_full_size_content(window, false));
+    CHECK(style_mask((id)window, mask) == original);
     libcocoa_release(window);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

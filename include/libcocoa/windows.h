@@ -144,6 +144,10 @@ bool libcocoa_window_set_titlebar_separator(libcocoa_ref window, libcocoa_titleb
  * the title bar. This leaves the window style mask and controls in place. */
 bool libcocoa_window_set_titlebar_transparent(libcocoa_ref window, bool transparent);
 
+/* Main thread, macOS 10.10+. Extends a titled window's content view
+ * under the title bar. Keep interactive items outside the title bar area. */
+bool libcocoa_window_set_full_size_content(libcocoa_ref window, bool full_size);
+
 #ifdef __cplusplus
 }
 #endif

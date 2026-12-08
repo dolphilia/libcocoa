@@ -290,3 +290,21 @@ bool libcocoa_window_set_titlebar_transparent(libcocoa_ref window, bool transpar
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, setter, transparent);
     return true;
 }
+
+bool libcocoa_window_set_full_size_content(libcocoa_ref window, bool full_size)
+{
+    enum { Titled = 1UL << 0, FullSizeContent = 1UL << 15 };
+    if (!is_kind_of(window, "NSWindow") ||
+        !class_getInstanceMethod(object_getClass((id)window), sel_registerName("contentLayoutRect"))) {
+        return false;
+    }
+    NSUInteger style = ((NSUInteger (*)(id, SEL))objc_msgSend)((id)window, sel_registerName("styleMask"));
+    if (!(style & Titled)) {
+        return false;
+    }
+    NSUInteger updated = full_size ? style | FullSizeContent : style & ~(NSUInteger)FullSizeContent;
+    if (updated != style) {
+        ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)window, sel_registerName("setStyleMask:"), updated);
+    }
+    return true;
+}
