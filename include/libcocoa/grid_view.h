@@ -41,6 +41,10 @@ bool libcocoa_grid_column_set_hidden(libcocoa_ref grid, size_t column, bool hidd
  * trailing sides of a zero-based column in finite, nonnegative points. */
 bool libcocoa_grid_column_set_padding(libcocoa_ref grid, size_t column, double leading, double trailing);
 
+/* Main thread, macOS 10.12+. Sets the width of a zero-based column
+ * in finite, nonnegative points. Pass zero to fit the contents. */
+bool libcocoa_grid_column_set_width(libcocoa_ref grid, size_t column, double width);
+
 #ifdef __cplusplus
 }
 #endif

@@ -3,6 +3,9 @@
 
 #include <math.h>
 
+/* Defined by AppKit in NSGridView.h starting in macOS 10.12. */
+extern const CGFloat NSGridViewSizeForContent __attribute__((weak_import));
+
 static id grid_part(libcocoa_ref grid, size_t index, const char *count_property, const char *accessor)
 {
     if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(
@@ -82,5 +85,19 @@ bool libcocoa_grid_column_set_padding(libcocoa_ref grid, size_t column, double l
     void (*set_padding)(id, SEL, CGFloat) = (void (*)(id, SEL, CGFloat))objc_msgSend;
     set_padding(item, sel_registerName("setLeadingPadding:"), leading);
     set_padding(item, sel_registerName("setTrailingPadding:"), trailing);
+    return true;
+}
+
+bool libcocoa_grid_column_set_width(libcocoa_ref grid, size_t column, double width)
+{
+    if (!isfinite(width) || width < 0) {
+        return false;
+    }
+    id item = grid_part(grid, column, "numberOfColumns", "columnAtIndex:");
+    if (!item || (width == 0 && &NSGridViewSizeForContent == NULL)) {
+        return false;
+    }
+    CGFloat size = width == 0 ? NSGridViewSizeForContent : width;
+    ((void (*)(id, SEL, CGFloat))objc_msgSend)(item, sel_registerName("setWidth:"), size);
     return true;
 }

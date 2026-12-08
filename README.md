@@ -212,7 +212,7 @@ libcocoa/
 
 `tabbed_views` は一覧とノートをタブで切り替え、現在のタブを画面に示します。Long Tab Titles で表示中のタブを選び直さずに、タイトルを切り替えられます。 Tabs Below でタブを下部に移します。 Add Preview で既存の選択を保ったまま Preview タブを追加できます。 Close Preview で追加したタブを閉じます。 Shorten Tab Labels は長いタブ見出しの省略表示を許可します。 Compact Tabs でタブ見出しを小型表示に切り替えます。
 
-`grid_layout` は macOS 10.12 以降でフォームを表示します。Hide Labels でラベル列を折りたたみ、入力値を保持したまま表示を戻せます。 Space Around Fields は入力欄の列に余白を加えます。
+`grid_layout` は macOS 10.12 以降でフォームを表示します。Hide Labels でラベル列を折りたたみ、入力値を保持したまま表示を戻せます。 Space Around Fields は入力欄の列に余白を加えます。 Wide Label Column はラベル列を固定幅にします。
 
 `scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。 Show Border で枠線を切り替えます。 Auto Hide Bars は文書が収まる方向の従来型スクロールバーを隠します。 Fill Background でスクロール領域の背景を切り替えます。 Show Middle は文書座標で指定した位置に移動します。 Overlay Bars でスクロールバーを文書に重ねます。 Inset Bars でスクロールバーの上下に余白を追加します。 Inset Content はスクロール内容全体の縁に余白を設けます。
 

@@ -72,6 +72,13 @@ int main(void)
     CHECK(!libcocoa_grid_column_set_padding(grid, 0, 2, -1));
     CHECK(padding(column, sel_registerName("leadingPadding")) == 18);
     CHECK(padding(column, sel_registerName("trailingPadding")) == 6);
+    CGFloat original_width = padding(column, sel_registerName("width"));
+    CHECK(!libcocoa_grid_column_set_width(grid, SIZE_MAX, 0));
+    CHECK(libcocoa_grid_column_set_width(grid, 0, 139));
+    CHECK(!libcocoa_grid_column_set_width(grid, 0, -1));
+    CHECK(padding(column, sel_registerName("width")) == 139);
+    CHECK(libcocoa_grid_column_set_width(grid, 0, 0));
+    CHECK(padding(column, sel_registerName("width")) == original_width);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
