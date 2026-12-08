@@ -11,6 +11,7 @@ typedef struct {
     libcocoa_ref slider;
     libcocoa_ref level;
     libcocoa_ref earlier;
+    libcocoa_ref scale;
 } Example;
 
 static void apply(void *context)
@@ -26,25 +27,39 @@ static void change_thresholds(void *context)
     libcocoa_capacity_indicator_set_thresholds(example->level, earlier ? 0.55 : 0.70, earlier ? 0.75 : 0.90);
 }
 
+static void change_scale(void *context)
+{
+    Example *example = context;
+    bool visible = libcocoa_checkbox_checked(example->scale);
+    libcocoa_capacity_indicator_set_ticks(example->level, visible ? 11 : 0, visible ? 3 : 0);
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 130, "Capacity");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 450, 160, "Capacity");
     example->slider = libcocoa_slider_create(0, 1, 0.65);
     example->level = libcocoa_capacity_indicator_create(0.70, 0.90);
     libcocoa_ref button = libcocoa_control_button("Apply Usage", apply, example);
     example->earlier = libcocoa_control_checkbox("Earlier Warnings", false, change_thresholds, example);
-    if (!example->window || !example->slider || !example->level || !button || !example->earlier) {
+    example->scale = libcocoa_control_checkbox("Show Scale", false, change_scale, example);
+    if (!example->window || !example->slider || !example->level || !button || !example->earlier || !example->scale) {
         fputs("Could not create the capacity window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     apply(example);
-    const libcocoa_ref inputs[] = {example->slider, button, example->earlier};
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, inputs, 3);
-    libcocoa_window_layout(example->window, toolbar, example->level, 12, 8);
+    const libcocoa_ref inputs[] = {example->slider, button};
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, inputs, 2);
+    const libcocoa_ref toggles[] = {example->earlier, example->scale};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 2);
+    const libcocoa_ref header_items[] = {toolbar, options};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    libcocoa_window_layout(example->window, header, example->level, 12, 8);
+    libcocoa_release(header);
+    libcocoa_release(options);
     libcocoa_release(toolbar);
     libcocoa_release(button);
-    libcocoa_window_minimum(example->window, 400, 100);
+    libcocoa_window_minimum(example->window, 420, 135);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -56,6 +71,7 @@ static void shutdown(void *context)
     libcocoa_release(example->level);
     libcocoa_release(example->slider);
     libcocoa_release(example->earlier);
+    libcocoa_release(example->scale);
 }
 
 int main(void)

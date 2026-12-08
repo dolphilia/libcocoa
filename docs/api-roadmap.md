@@ -231,7 +231,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 164 | スライダーの目盛りに対応する値を読む。対象は `NSSlider.tickMarkValueAtIndex:`。 | 完了 | [第164サイクルの結果](#第164サイクルの結果)を参照。 |
 | 165 | スライダーを縦向きに切り替える。対象は `NSSlider.vertical`。 | 完了 | [第165サイクルの結果](#第165サイクルの結果)を参照。 |
 | 166 | 進捗表示のサイズを変更する。対象は `NSProgressIndicator.controlSize`。 | 完了 | [第166サイクルの結果](#第166サイクルの結果)を参照。 |
-| 167 | 容量インジケーターに目盛りを設定する。対象は `NSLevelIndicator.numberOfTickMarks` と `numberOfMajorTickMarks`。 | 候補 | 使用量と警告のしきい値を保ったまま目盛りを追加・解除する。 |
+| 167 | 容量インジケーターに目盛りを設定する。対象は `NSLevelIndicator.numberOfTickMarks` と `numberOfMajorTickMarks`。 | 完了 | [第167サイクルの結果](#第167サイクルの結果)を参照。 |
+| 168 | 容量インジケーターの通常時・警告時・危険時の色を指定する。対象は `NSLevelIndicator.fillColor`、`warningFillColor`、`criticalFillColor`。 | 候補 | 使用量としきい値を維持し、指定色からシステムの既定色へ戻せることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1392,3 +1393,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。スピナーの動作中に Small Spinner を切り替えて、表示サイズと Start／Stop の状態が独立していることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第167サイクルの結果
+
+`libcocoa_capacity_indicator_set_ticks` は全体の目盛り数と、そのうち大きい目盛りの数を指定する。使用量としきい値を保持する。 [AppKit の主要目盛り](https://developer.apple.com/documentation/appkit/nslevelindicator/numberofmajortickmarks) · [利用例](../examples/capacity_level.c) · [テスト](../tests/level_indicator.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Scale で11本の目盛りと3本の主要目盛りを表示し、解除後も使用量と警告レベルが残った。 旧版 macOS と Intel 実機は実行未確認。

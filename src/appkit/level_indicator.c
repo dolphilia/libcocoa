@@ -1,6 +1,7 @@
 #include "libcocoa/level_indicator.h"
 #include "libcocoa/common/types.h"
 
+#include <limits.h>
 #include <math.h>
 
 enum { ContinuousCapacity = 1 };
@@ -53,6 +54,18 @@ bool libcocoa_capacity_indicator_set_fraction(libcocoa_ref indicator, double fra
         return false;
     }
     set_value(level, "setDoubleValue:", fraction);
+    return true;
+}
+
+bool libcocoa_capacity_indicator_set_ticks(libcocoa_ref indicator, size_t count, size_t major)
+{
+    if (!is_level_indicator(indicator) || major > count || count > LONG_MAX) return false;
+    id level = (id)indicator;
+    void (*set)(id, SEL, NSInteger) = (void (*)(id, SEL, NSInteger))objc_msgSend;
+    SEL major_ticks = sel_registerName("setNumberOfMajorTickMarks:");
+    set(level, major_ticks, 0);
+    set(level, sel_registerName("setNumberOfTickMarks:"), (NSInteger)count);
+    set(level, major_ticks, (NSInteger)major);
     return true;
 }
 
