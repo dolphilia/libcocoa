@@ -3,6 +3,8 @@
 #include "libcocoa/interface.h"
 #include "control_action.h"
 
+#include <limits.h>
+
 typedef struct {
     libcocoa_callback callback;
     void *context;
@@ -154,4 +156,14 @@ libcocoa_ref libcocoa_control_wrapping_label(const char *value)
     }
     id label = ((id (*)(Class, SEL, id))objc_msgSend)(field, create, (id)text);
     return libcocoa_retain((libcocoa_ref)label);
+}
+
+bool libcocoa_label_set_line_limit(libcocoa_ref label, size_t lines)
+{
+    SEL setter = sel_registerName("setMaximumNumberOfLines:");
+    if (lines > LONG_MAX || !is_label(label) || !class_getInstanceMethod(object_getClass((id)label), setter)) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)label, setter, (NSInteger)lines);
+    return true;
 }

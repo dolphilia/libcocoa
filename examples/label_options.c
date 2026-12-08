@@ -9,12 +9,19 @@ typedef struct {
     libcocoa_ref label;
     libcocoa_ref explanation;
     libcocoa_ref selectable;
+    libcocoa_ref compact;
 } Example;
 
 static void set_selectable(void *context)
 {
     Example *example = context;
     libcocoa_label_set_selectable(example->label, libcocoa_checkbox_checked(example->selectable));
+}
+
+static void set_compact(void *context)
+{
+    Example *example = context;
+    libcocoa_label_set_line_limit(example->explanation, libcocoa_checkbox_checked(example->compact) ? 1 : 0);
 }
 
 static void start(void *context)
@@ -24,12 +31,13 @@ static void start(void *context)
     example->label = libcocoa_control_label("Reference: AX-4812");
     example->explanation = libcocoa_control_wrapping_label(
         "Keep this reference number so support can look up the details of your request after the window closes.");
+    example->compact = libcocoa_control_checkbox("Limit to One Line", false, set_compact, example);
     example->selectable = libcocoa_control_checkbox("Selectable Reference", false, set_selectable, example);
-    if (!example->explanation || !example->window || !example->label || !example->selectable) {
+    if (!example->explanation || !example->compact || !example->window || !example->label || !example->selectable) {
         fputs("Could not create the label window.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    const libcocoa_ref controls[] = {example->selectable};
+    const libcocoa_ref controls[] = {example->compact, example->selectable};
     libcocoa_ref options = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
     const libcocoa_ref header_items[] = {options, example->label};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
@@ -47,6 +55,7 @@ static void shutdown(void *context)
     libcocoa_release(example->label);
     libcocoa_release(example->explanation);
     libcocoa_release(example->selectable);
+    libcocoa_release(example->compact);
 }
 
 int main(void)

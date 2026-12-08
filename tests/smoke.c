@@ -96,6 +96,15 @@ int main(void) {
             libcocoa_string_from_utf8("Long explanatory label")));
         libcocoa_release(wrapping);
     }
+    libcocoa_ref limited = libcocoa_control_wrapping_label("An explanation");
+    SEL max_lines = sel_registerName("maximumNumberOfLines");
+    NSInteger (*line_limit)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    CHECK(limited && libcocoa_label_set_line_limit(limited, 1));
+    CHECK(!libcocoa_label_set_line_limit(limited, SIZE_MAX));
+    CHECK(line_limit((id)limited, max_lines) == 1);
+    CHECK(libcocoa_label_set_line_limit(limited, 0));
+    CHECK(line_limit((id)limited, max_lines) == 0);
+    libcocoa_release(limited);
     ObjC_release(window);
     ObjC_release(target);
     NSApplication_setMainMenu(app, nil);

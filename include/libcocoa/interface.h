@@ -117,6 +117,10 @@ bool libcocoa_label_set_selectable(libcocoa_ref label, bool selectable);
  * wraps at the width provided by its layout. Copies the UTF-8 text. */
 libcocoa_ref libcocoa_control_wrapping_label(const char *value);
 
+/* Main thread, macOS 10.11+. Limits visible lines in a wrapping label.
+ * Use zero for no limit. A limit does not change the underlying text. */
+bool libcocoa_label_set_line_limit(libcocoa_ref label, size_t lines);
+
 #ifdef __cplusplus
 }
 #endif
