@@ -160,6 +160,16 @@ int main(void)
     CHECK(libcocoa_grid_move_row(grid, 1, 1));
     CHECK(libcocoa_grid_move_row(grid, 1, 0));
     CHECK(cell_at((id)grid, cell_selector, 1, 0) == cell);
+
+    libcocoa_ref code = libcocoa_control_label("F-241");
+    const libcocoa_ref codes[] = {code, NULL};
+    CHECK(code && !libcocoa_grid_insert_column(grid, 1, codes, 1));
+    CHECK(!libcocoa_grid_insert_column(grid, 3, codes, 2));
+    CHECK(libcocoa_grid_insert_column(grid, 1, codes, 2));
+    libcocoa_release(code);
+    CHECK(content_view(cell_at((id)grid, cell_selector, 1, 0), content) == (id)code);
+    CHECK(!content_view(cell_at((id)grid, cell_selector, 1, 1), content));
+    CHECK(cell_at((id)grid, cell_selector, 2, 0) == cell);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

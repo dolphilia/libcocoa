@@ -337,7 +337,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 270 | 表示中のグリッドに行を挿入する | 完了 | [第270サイクルの結果](#第270サイクルの結果)を参照。 |
 | 271 | 配送方法の行をグリッドから削除する | 完了 | [第271サイクルの結果](#第271サイクルの結果)を参照。 |
 | 272 | 表示中のグリッドの行を並べ替える | 完了 | [第272サイクルの結果](#第272サイクルの結果)を参照。 |
-| 273 | グリッドの途中に補足情報の列を加える | 候補 | NSGridView.insertColumnAtIndex:withViews: で既存の値の隣に補足列を追加し、必要な行だけに内容を持たせる。 |
+| 273 | グリッドの途中に補足情報の列を加える | 完了 | [第273サイクルの結果](#第273サイクルの結果)を参照。 |
+| 274 | 補足情報の列をグリッドから取り除く | 候補 | NSGridView.removeColumnAtIndex: で補足列とその表示を削除し、既存セルの移動を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2241,3 +2242,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。配送方法を2行目から先頭に移し、解除して元の位置に戻した。既存行のセル参照と余白の設定を保った。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第273サイクルの結果
+
+`libcocoa_grid_insert_column` · [AppKit](https://developer.apple.com/documentation/appkit/nsgridview) · [利用例](../examples/packing_slip.c) · [テスト](../tests/grid_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。既存のラベル列と値の列の間に品目コードの列を挿入した。コードがない行は空セルとし、既存の値と欄の設定を保った。 旧版 macOS と Intel 実機は実行未確認。

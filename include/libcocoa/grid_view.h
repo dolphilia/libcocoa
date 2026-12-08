@@ -86,6 +86,12 @@ bool libcocoa_grid_remove_row(libcocoa_ref grid, size_t row);
  * final position. Both indices must identify existing rows. */
 bool libcocoa_grid_move_row(libcocoa_ref grid, size_t from, size_t to);
 
+
+/* Main thread, macOS 10.12+. Inserts a column at a zero-based index.
+ * Supply one detached view (or NULL for an empty cell) per existing row.
+ * The grid retains the views. Invalid input leaves the grid untouched. */
+bool libcocoa_grid_insert_column(libcocoa_ref grid, size_t column, const libcocoa_ref *views, size_t count);
+
 #ifdef __cplusplus
 }
 #endif
