@@ -75,7 +75,7 @@ bool libcocoa_popover_show(libcocoa_ref popover, libcocoa_ref anchor)
     return libcocoa_popover_show_at_edge(popover, anchor, LIBCOCOA_POPOVER_RIGHT);
 }
 
-bool libcocoa_popover_show_at_edge(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge)
+static bool show_at_rect(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge, CGRect rect)
 {
     if (!is_kind_of(popover, "NSPopover") || !is_kind_of(anchor, "NSView") ||
         edge < LIBCOCOA_POPOVER_LEFT || edge > LIBCOCOA_POPOVER_ABOVE) {
@@ -95,8 +95,23 @@ bool libcocoa_popover_show_at_edge(libcocoa_ref popover, libcocoa_ref anchor, li
     if (flipped && edge == LIBCOCOA_POPOVER_BELOW) preferred = CGRectMaxYEdge;
     if (flipped && edge == LIBCOCOA_POPOVER_ABOVE) preferred = CGRectMinYEdge;
     ((void (*)(id, SEL, CGRect, id, NSUInteger))objc_msgSend)((id)popover,
-        sel_registerName("showRelativeToRect:ofView:preferredEdge:"), CGRectZero, (id)anchor, preferred);
+        sel_registerName("showRelativeToRect:ofView:preferredEdge:"), rect, (id)anchor, preferred);
     return libcocoa_popover_is_shown(popover);
+}
+
+bool libcocoa_popover_show_at_edge(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge)
+{
+    return show_at_rect(popover, anchor, edge, CGRectZero);
+}
+
+bool libcocoa_popover_show_relative_to_rect(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge,
+                                          double x, double y, double width, double height)
+{
+    if (!isfinite(x) || !isfinite(y) || !valid_size(width, height) ||
+        !isfinite(x + width) || !isfinite(y + height)) {
+        return false;
+    }
+    return show_at_rect(popover, anchor, edge, CGRectMake(x, y, width, height));
 }
 
 bool libcocoa_popover_is_shown(libcocoa_ref popover)

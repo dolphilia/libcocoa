@@ -16,6 +16,7 @@ typedef struct {
     libcocoa_ref below;
     libcocoa_ref animate;
     libcocoa_ref larger;
+    libcocoa_ref left_anchor;
 } Example;
 
 static void hide_details(void *context)
@@ -31,8 +32,13 @@ static void show_details(void *context)
     char text[96];
     snprintf(text, sizeof(text), "Content size: %.0f × %.0f pt", metrics.width, metrics.height);
     libcocoa_control_text(example->message, text);
-    libcocoa_popover_show_at_edge(example->panel, example->anchor, libcocoa_checkbox_checked(example->below)
-        ? LIBCOCOA_POPOVER_BELOW : LIBCOCOA_POPOVER_RIGHT);
+    libcocoa_popover_edge edge = libcocoa_checkbox_checked(example->below)
+        ? LIBCOCOA_POPOVER_BELOW : LIBCOCOA_POPOVER_RIGHT;
+    if (libcocoa_checkbox_checked(example->left_anchor)) {
+        libcocoa_popover_show_relative_to_rect(example->panel, example->anchor, edge, 4, 4, 12, 12);
+    } else {
+        libcocoa_popover_show_at_edge(example->panel, example->anchor, edge);
+    }
 }
 
 static void change_dismissal(void *context)
@@ -64,6 +70,7 @@ static void start(void *context)
     example->below = libcocoa_control_checkbox("Show Below", false, NULL, NULL);
     example->animate = libcocoa_control_checkbox("Animate Details", true, change_animation, example);
     example->larger = libcocoa_control_checkbox("Larger Details", false, change_content_size, example);
+    example->left_anchor = libcocoa_control_checkbox("Anchor to Left Side", false, NULL, NULL);
     example->message = libcocoa_control_label("");
     libcocoa_ref content = libcocoa_view_create(0, 0, 250, 90);
     libcocoa_ref close = libcocoa_control_button("Close Details", hide_details, example);
@@ -75,15 +82,15 @@ static void start(void *context)
     libcocoa_release(close);
     libcocoa_release(content);
     if (!example->window || !example->anchor || !example->panel || !example->keep_open ||
-        !example->below || !example->animate || !example->larger) {
+        !example->below || !example->animate || !example->larger || !example->left_anchor) {
         fputs("Could not create the details popover.\n", stderr);
         exit(EXIT_FAILURE);
     }
 
     const libcocoa_ref controls[] = {example->anchor, example->keep_open, example->below, example->animate};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 4);
-    const libcocoa_ref settings[] = {example->larger};
-    libcocoa_ref options = libcocoa_stack_create(false, 8, settings, 1);
+    const libcocoa_ref settings[] = {example->larger, example->left_anchor};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, settings, 2);
     const libcocoa_ref rows[] = {toolbar, options};
     libcocoa_ref layout = libcocoa_stack_create(true, 6, rows, 2);
     libcocoa_window_layout(example->window, layout, NULL, 12, 8);
@@ -106,6 +113,7 @@ static void shutdown(void *context)
     libcocoa_release(example->below);
     libcocoa_release(example->animate);
     libcocoa_release(example->larger);
+    libcocoa_release(example->left_anchor);
 }
 
 int main(void)

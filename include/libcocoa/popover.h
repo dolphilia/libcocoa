@@ -38,6 +38,11 @@ typedef enum {
  * coordinate direction. AppKit can choose another edge to fit the screen.
  * Semitransient popovers require an anchor in an ordinary window. */
 bool libcocoa_popover_show_at_edge(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge);
+/* Main thread, macOS 10.7+. Positions relative to a positive-size
+ * rectangle in the anchor view's local coordinates. Values must be finite.
+ * If already shown, updates the anchor and positioning rectangle. */
+bool libcocoa_popover_show_relative_to_rect(libcocoa_ref popover, libcocoa_ref anchor, libcocoa_popover_edge edge,
+                                          double x, double y, double width, double height);
 bool libcocoa_popover_is_shown(libcocoa_ref popover);
 void libcocoa_popover_close(libcocoa_ref popover);
 

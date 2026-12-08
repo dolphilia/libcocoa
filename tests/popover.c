@@ -56,6 +56,9 @@ int main(void)
     CHECK(!libcocoa_popover_show_at_edge(popover, anchor, LIBCOCOA_POPOVER_BELOW));
     CHECK(!libcocoa_popover_show_at_edge(popover, anchor, (libcocoa_popover_edge)99));
     CHECK(!libcocoa_popover_show(popover, NULL));
+    CHECK(!libcocoa_popover_show_relative_to_rect(popover, anchor, LIBCOCOA_POPOVER_BELOW, 4, 4, 12, 12));
+    CHECK(!libcocoa_popover_show_relative_to_rect(popover, anchor, LIBCOCOA_POPOVER_BELOW, INFINITY, 0, 10, 10));
+    CHECK(!libcocoa_popover_show_relative_to_rect(popover, anchor, LIBCOCOA_POPOVER_BELOW, 0, 0, 0, 10));
     libcocoa_popover_close(popover);
     CHECK(!libcocoa_popover_is_shown(popover));
     libcocoa_release(popover);
