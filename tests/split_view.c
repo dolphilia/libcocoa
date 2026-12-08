@@ -110,6 +110,16 @@ static int check_split(bool side_by_side)
     CHECK(libcocoa_split_view_get_pane_collapsed(split, 0, &collapsed) && collapsed);
     CHECK(libcocoa_view_set_hidden(first, false));
     CHECK(libcocoa_split_view_get_pane_collapsed(split, 0, &collapsed) && !collapsed);
+
+    CHECK(!libcocoa_split_view_set_divider_position(NULL, 96));
+    CHECK(!libcocoa_split_view_set_divider_position(split, INFINITY));
+    CHECK(!libcocoa_split_view_set_divider_position(split, -10));
+    CHECK(libcocoa_split_view_set_divider_position(split, 96));
+    CGRect positioned = frame_of(first);
+    double divider = side_by_side ? CGRectGetMaxX(positioned) : CGRectGetMaxY(positioned);
+    CHECK(fabs(divider - 96) < 1);
+    CHECK(!libcocoa_split_view_set_divider_position(split, 4000));
+    CHECK(CGRectEqualToRect(frame_of(first), positioned));
     libcocoa_view_detach(second);
     CHECK(isnan(libcocoa_split_view_divider_fraction(split)));
     CHECK(!libcocoa_split_view_set_divider_fraction(split, 0.5));

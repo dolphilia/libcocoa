@@ -101,6 +101,16 @@ static void change_list_visibility(void *context)
     report_list_state(example);
 }
 
+static void set_known_divider(void *context)
+{
+    Example *example = context;
+    if (libcocoa_split_view_set_divider_position(example->split, 96)) {
+        libcocoa_control_text(example->position, "Requested divider at 96 pt");
+    } else {
+        libcocoa_control_text(example->position, "96 pt unavailable");
+    }
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -129,8 +139,10 @@ static void start(void *context)
     const libcocoa_ref toggles[] = {example->wide, example->stack_panes, example->english, example->keep_list_size};
     libcocoa_ref options = libcocoa_stack_create(false, 8, toggles, 4);
     libcocoa_ref state = libcocoa_control_button("Read Pane Status", report_list_state, example);
-    const libcocoa_ref pane_controls[] = {example->hide_list, state};
-    libcocoa_ref panes = libcocoa_stack_create(false, 8, pane_controls, 2);
+    libcocoa_ref exact = libcocoa_control_button("Set Divider to 96 pt", set_known_divider, example);
+    const libcocoa_ref pane_controls[] = {example->hide_list, state, exact};
+    libcocoa_ref panes = libcocoa_stack_create(false, 8, pane_controls, 3);
+    libcocoa_release(exact);
     const libcocoa_ref rows[] = {toolbar, options, panes};
     libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 3);
     libcocoa_release(state);

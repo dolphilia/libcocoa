@@ -363,7 +363,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 296 | オーバーレイのスクロールバーを一時表示する | 完了 | [第296サイクルの結果](#第296サイクルの結果)を参照。 |
 | 297 | 必要なスクロール表示領域から枠の寸法を求める | 完了 | [第297サイクルの結果](#第297サイクルの結果)を参照。 |
 | 298 | 分割ビューのペインが折りたたまれているかを調べる | 完了 | [第298サイクルの結果](#第298サイクルの結果)を参照。 |
-| 299 | 分割位置をポイント単位で指定する | 候補 | NSSplitView.setPosition:ofDividerAtIndex: で指定した分割位置へ移動し、範囲外を拒否する。 |
+| 299 | 分割位置をポイント単位で指定する | 完了 | [第299サイクルの結果](#第299サイクルの結果)を参照。 |
+| 300 | 分割位置の現在の可動範囲を取得する | 候補 | NSSplitView の minPossiblePositionOfDividerAtIndex: と maxPossiblePositionOfDividerAtIndex: で、リサイズ前後の範囲を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2449,3 +2450,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一覧ペインを折りたたんで状態を C のラベルに表示し、再表示すると状態も戻ることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第299サイクルの結果
+
+`libcocoa_split_view_set_divider_position` · [AppKit](https://developer.apple.com/documentation/appkit/nssplitview/setposition(_:ofdividerat:)) · [利用例](../examples/split_details.c) · [テスト](../tests/split_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。GUI で左右のペインの分割位置を96 ptに設定し、C テストでは左右・上下とも同じ座標になることを実測した。ペインの寸法制約がある場合は AppKit が位置を調整する。範囲外の指定は拒否した。 旧版 macOS と Intel 実機は実行未確認。

@@ -45,6 +45,13 @@ bool libcocoa_split_view_set_autosave_name(libcocoa_ref split_view, const char *
  * is collapsed. An invalid pane or split leaves the output untouched. */
 bool libcocoa_split_view_get_pane_collapsed(libcocoa_ref split_view, size_t pane, bool *collapsed);
 
+
+/* Main thread, macOS 10.11+. Sets the divider in a two-pane split at an
+ * absolute point position in the split's own coordinates. Positions
+ * outside the current native range are rejected. AppKit can limit the
+ * resulting position to honor the panes' layout constraints. */
+bool libcocoa_split_view_set_divider_position(libcocoa_ref split_view, double points);
+
 #ifdef __cplusplus
 }
 #endif
