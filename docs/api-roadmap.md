@@ -264,7 +264,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 197 | ステッパーの範囲を変更 | 完了 | [第197サイクルの結果](#第197サイクルの結果)を参照。 |
 | 198 | 進捗バーの処理中表示 | 完了 | [第198サイクルの結果](#第198サイクルの結果)を参照。 |
 | 199 | 表示中の画像を別のプレビューで再利用 | 完了 | [第199サイクルの結果](#第199サイクルの結果)を参照。 |
-| 200 | 画像を拡大せずに枠内へ収める | 候補 | 小さい画像は等倍で表示し、大きい画像のみ同比率で縮小できるか確認する。 |
+| 200 | 画像を拡大せずに枠内へ収める | 完了 | [第200サイクルの結果](#第200サイクルの結果)を参照。 |
+| 201 | 画像の伸縮表示 | 候補 | アスペクト比を維持する既存モードと区別し、画像を表示枠全体に伸縮できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1656,3 +1657,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ファイルを開き直さずに元画像からサムネイルを開閉し、元ビューの破棄後も取得済みの画像を使えることを C で確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第200サイクルの結果
+
+`libcocoa_image_view_set_scaling` (`LIBCOCOA_IMAGE_SCALE_SHRINK_ONLY`) · [NSImageScaling.scaleProportionallyDown](https://developer.apple.com/documentation/appkit/nsimagescaling/scaleproportionallydown) · [利用例](../examples/image_preview.c) · [テスト](../tests/image_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。同じ画像の拡大可能な Fit と Shrink Only を切り替え、縮小専用モードでは小さい画像が等倍で、枠が狭まると同比率で縮むことを描画結果から確認。 旧版 macOS と Intel 実機は実行未確認。

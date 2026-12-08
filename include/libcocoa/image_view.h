@@ -14,10 +14,12 @@ libcocoa_ref libcocoa_image_view_create(void);
 typedef enum {
     LIBCOCOA_IMAGE_SCALE_FIT,
     LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE,
+    LIBCOCOA_IMAGE_SCALE_SHRINK_ONLY,
 } libcocoa_image_scaling;
 
-/* Main thread. Fits proportionally or displays at the image's own size
- * in points. Invalid modes leave the current scaling unchanged. */
+/* Main thread. Fits proportionally, displays at the image's own size
+ * in points, or scales down proportionally only when needed to fit.
+ * Invalid modes leave the current scaling unchanged. */
 bool libcocoa_image_view_set_scaling(libcocoa_ref view, libcocoa_image_scaling scaling);
 
 typedef enum {

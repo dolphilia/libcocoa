@@ -37,11 +37,16 @@ static void reveal(void *context)
 static void change_scaling(void *context)
 {
     Example *example = context;
-    bool actual = libcocoa_segmented_control_selection(example->scaling) == 1;
-    libcocoa_image_view_set_scaling(example->preview,
-        actual ? LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE : LIBCOCOA_IMAGE_SCALE_FIT);
-    libcocoa_context_menu_set_item_enabled(example->menu, 0, actual);
-    libcocoa_context_menu_set_item_enabled(example->menu, 1, !actual);
+    const libcocoa_image_scaling modes[] = {
+        LIBCOCOA_IMAGE_SCALE_FIT, LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE, LIBCOCOA_IMAGE_SCALE_SHRINK_ONLY,
+    };
+    long selected = libcocoa_segmented_control_selection(example->scaling);
+    size_t count = sizeof(modes) / sizeof(modes[0]);
+    if (selected < 0 || (size_t)selected >= count) return;
+    libcocoa_image_view_set_scaling(example->preview, modes[selected]);
+    for (size_t index = 0; index < count; ++index) {
+        libcocoa_context_menu_set_item_enabled(example->menu, index, index != (size_t)selected);
+    }
 }
 
 static void fit_image(void *context)
@@ -55,6 +60,13 @@ static void show_actual_size(void *context)
 {
     Example *example = context;
     libcocoa_segmented_control_select(example->scaling, 1);
+    change_scaling(example);
+}
+
+static void shrink_image(void *context)
+{
+    Example *example = context;
+    libcocoa_segmented_control_select(example->scaling, 2);
     change_scaling(example);
 }
 
@@ -78,6 +90,7 @@ static void rename_menu(void *context)
     bool detailed = libcocoa_checkbox_checked(example->descriptive_menu);
     libcocoa_context_menu_set_item_title(example->menu, 0, detailed ? "Fit in Preview" : "Fit");
     libcocoa_context_menu_set_item_title(example->menu, 1, detailed ? "Show Original Size" : "Actual Size");
+    libcocoa_context_menu_set_item_title(example->menu, 2, detailed ? "Fit Without Enlarging" : "Shrink Only");
 }
 
 static void change_animation(void *context)
@@ -110,8 +123,8 @@ static void start(void *context)
 
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 270, "Image Preview");
     libcocoa_ref button = libcocoa_control_button("Show in Finder", reveal, example);
-    const char *modes[] = {"Fit", "Actual Size"};
-    example->scaling = libcocoa_segmented_control_create(modes, 2);
+    const char *modes[] = {"Fit", "Actual Size", "Shrink Only"};
+    example->scaling = libcocoa_segmented_control_create(modes, sizeof(modes) / sizeof(modes[0]));
     example->frame = libcocoa_control_checkbox("Photo Frame", false, change_frame, example);
     example->top_left = libcocoa_control_checkbox("Align Top Left", false, change_alignment, example);
     example->descriptive_menu = libcocoa_control_checkbox("Descriptive Menu", false, rename_menu, example);
@@ -129,8 +142,9 @@ static void start(void *context)
     }
     const libcocoa_context_menu_item menu_items[] = {
         {"Fit", fit_image, example}, {"Actual Size", show_actual_size, example},
+        {"Shrink Only", shrink_image, example},
     };
-    example->menu = libcocoa_context_menu_create(menu_items, 2);
+    example->menu = libcocoa_context_menu_create(menu_items, sizeof(menu_items) / sizeof(menu_items[0]));
     if (!example->menu || !libcocoa_view_set_context_menu(example->preview, example->menu)) {
         fputs("Could not create the image menu.\n", stderr);
         exit(EXIT_FAILURE);

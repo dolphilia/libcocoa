@@ -78,6 +78,10 @@ int main(void)
     CHECK(libcocoa_image_view_set_scaling(view, LIBCOCOA_IMAGE_SCALE_FIT));
     CHECK(get_scaling((id)view, scaling) == 3);
 
+    CHECK(libcocoa_image_view_set_scaling(view, LIBCOCOA_IMAGE_SCALE_SHRINK_ONLY));
+    CHECK(!libcocoa_image_view_set_scaling(view, (libcocoa_image_scaling)99));
+    CHECK(get_scaling((id)view, scaling) == 0 && current_image(view) == image);
+
     CHECK(unlink(path) == 0);
     CHECK(!libcocoa_image_view_set_file(view, url));
     libcocoa_ref invalid = libcocoa_url_from_path(libcocoa_string_from_utf8(invalid_path));
