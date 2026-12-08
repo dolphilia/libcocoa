@@ -353,7 +353,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 286 | 枠のないボタンの文字とテンプレート画像を着色する | 完了 | [第286サイクルの結果](#第286サイクルの結果)を参照。 |
 | 287 | 幅広いボタンでアイコンをタイトルに隣接させる | 完了 | [第287サイクルの結果](#第287サイクルの結果)を参照。 |
 | 288 | チェックボックスで一部の項目だけが選択された状態を示す | 完了 | [第288サイクルの結果](#第288サイクルの結果)を参照。 |
-| 289 | 持続するオン・オフ状態を切り替える操作ボタンを作る | 候補 | NSButtonTypeToggle と alternateTitle でプレビューの開始・停止を区別する。 |
+| 289 | 持続するオン・オフ状態を切り替える操作ボタンを作る | 完了 | [第289サイクルの結果](#第289サイクルの結果)を参照。 |
+| 290 | トグルボタンのオン状態を別のアイコンで示す | 候補 | NSButton.alternateImage で開始と停止の画像を切り替え、通常時の画像を保持する。 |
 
 ## 初回サイクルの結果
 
@@ -2369,3 +2370,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。一部・全件・なしをチェックボックスで順に表示し、クリック時に C のコールバックで受け取った。混在を無効にするとオフへ戻した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第289サイクルの結果
+
+`libcocoa_control_toggle_button` · [AppKit](https://developer.apple.com/documentation/appkit/nsbutton/alternatetitle) · [利用例](../examples/button_options.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。同じボタンでプレビューの開始と停止を切り替え、オン・オフのタイトルとコールバックを確認した。 旧版 macOS と Intel 実機は実行未確認。

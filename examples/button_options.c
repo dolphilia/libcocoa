@@ -19,6 +19,8 @@ typedef struct {
     libcocoa_ref icon;
     libcocoa_ref archived;
     libcocoa_ref archive_status;
+    libcocoa_ref preview;
+    libcocoa_ref preview_status;
 } Example;
 
 static void apply_filters(void *context)
@@ -91,14 +93,23 @@ static void report_archive_status(void *context)
     }
 }
 
+static void show_preview(void *context)
+{
+    Example *example = context;
+    libcocoa_control_text(example->preview_status, libcocoa_checkbox_checked(example->preview)
+        ? "Preview running" : "Preview stopped");
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 495, 305, "Filter Controls");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 495, 355, "Filter Controls");
     example->apply = libcocoa_control_button("Apply Filters", apply_filters, example);
     example->status = libcocoa_control_label("No filters applied");
     example->archived = libcocoa_control_checkbox("Include Archived", false, report_archive_status, example);
     example->archive_status = libcocoa_control_label("");
+    example->preview = libcocoa_control_toggle_button("Start Preview", "Stop Preview", false, show_preview, example);
+    example->preview_status = libcocoa_control_label("Preview stopped");
     example->pack_icon = libcocoa_control_checkbox("Keep Icon with Title", false, change_pack_icon, example);
     example->tint_content = libcocoa_control_checkbox("Tint Borderless Action", false, change_tint_content, example);
     example->toolbar_bezel = libcocoa_control_checkbox("Toolbar Style", false, change_toolbar_bezel, example);
@@ -107,7 +118,7 @@ static void start(void *context)
     example->icon_at_end = libcocoa_control_checkbox("Icon After Title", false, change_icon_at_end, example);
     example->show_icon = libcocoa_control_checkbox("Show Action Icon", false, change_icon, example);
     example->icon = libcocoa_image_create_system_symbol("line.3.horizontal.decrease.circle", NULL);
-    if (!example->archived || !example->archive_status || !example->pack_icon || !example->tint_content || !example->toolbar_bezel || !example->borderless || !example->colored_bezel || !example->icon_at_end || !example->window || !example->apply || !example->status || !example->show_icon) {
+    if (!example->preview || !example->preview_status || !example->archived || !example->archive_status || !example->pack_icon || !example->tint_content || !example->toolbar_bezel || !example->borderless || !example->colored_bezel || !example->icon_at_end || !example->window || !example->apply || !example->status || !example->show_icon) {
         fputs("Could not create the filter controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -125,9 +136,12 @@ static void start(void *context)
     libcocoa_ref row3 = libcocoa_stack_create(false, 8, options3, 1);
     const libcocoa_ref archive_options[] = {example->archived, example->archive_status};
     libcocoa_ref archive_row = libcocoa_stack_create(false, 8, archive_options, 2);
-    const libcocoa_ref rows[] = {row1, row2, row3, archive_row, example->status};
-    libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 5);
+    const libcocoa_ref preview_options[] = {example->preview, example->preview_status};
+    libcocoa_ref preview_row = libcocoa_stack_create(false, 8, preview_options, 2);
+    const libcocoa_ref rows[] = {row1, row2, row3, archive_row, preview_row, example->status};
+    libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 6);
     libcocoa_release(archive_row);
+    libcocoa_release(preview_row);
     libcocoa_window_layout(example->window, body, example->apply, 16, 12);
     libcocoa_release(row1);
     libcocoa_release(row2);
@@ -153,6 +167,8 @@ static void shutdown(void *context)
     libcocoa_release(example->icon);
     libcocoa_release(example->archived);
     libcocoa_release(example->archive_status);
+    libcocoa_release(example->preview);
+    libcocoa_release(example->preview_status);
 }
 
 int main(void)

@@ -96,6 +96,10 @@ bool libcocoa_button_set_content_tint(libcocoa_ref button, const libcocoa_rgba *
 /* Main thread, macOS 10.12+. Places the image next to the title as a
  * single unit. Pass false to position it toward the bezel edge. */
 bool libcocoa_button_set_image_hugs_title(libcocoa_ref button, bool adjacent);
+/* Main thread, macOS 10.12+. Returns an owned toggle button with copied
+ * UTF-8 titles for its off and on states. Its C action runs on user clicks. */
+libcocoa_ref libcocoa_control_toggle_button(const char *off_title, const char *on_title, bool on,
+                                           libcocoa_callback invoke, void *context);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

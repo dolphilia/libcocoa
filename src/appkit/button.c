@@ -62,3 +62,18 @@ void libcocoa_checkbox_clear_callback(libcocoa_ref checkbox)
     NSButton_setAction((id)checkbox, NULL);
     NSButton_setTarget((id)checkbox, nil);
 }
+
+libcocoa_ref libcocoa_control_toggle_button(const char *off_title, const char *on_title, bool on,
+                                           libcocoa_callback invoke, void *context)
+{
+    libcocoa_ref alternate = on_title ? libcocoa_string_from_utf8(on_title) : NULL;
+    if (!off_title || !libcocoa_string_from_utf8(off_title) || !alternate) {
+        return NULL;
+    }
+    libcocoa_ref button = libcocoa_control_button(off_title, invoke ? invoke : ignore_check, context);
+    const NSUInteger toggle_type = 2; /* NSButtonTypeToggle */
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)button, sel_registerName("setButtonType:"), toggle_type);
+    ((void (*)(id, SEL, id))objc_msgSend)((id)button, sel_registerName("setAlternateTitle:"), (id)alternate);
+    libcocoa_checkbox_set_checked(button, on);
+    return button;
+}

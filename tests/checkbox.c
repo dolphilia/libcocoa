@@ -156,6 +156,20 @@ int main(void)
     CHECK(libcocoa_checkbox_set_state(passive, LIBCOCOA_CHECK_MIXED));
     CHECK(libcocoa_checkbox_set_allows_mixed(passive, false));
     CHECK(libcocoa_checkbox_get_state(passive, &check_state) && check_state == LIBCOCOA_CHECK_OFF);
+
+    Click preview = {0};
+    char on_title[] = "Stop";
+    CHECK(!libcocoa_control_toggle_button(NULL, on_title, false, NULL, NULL));
+    CHECK(!libcocoa_control_toggle_button("Start", "\xff", false, NULL, NULL));
+    preview.button = libcocoa_control_toggle_button("Start", on_title, true, changed, &preview);
+    CHECK(preview.button && libcocoa_checkbox_checked(preview.button) && preview.calls == 0);
+    on_title[0] = 'X';
+    CHECK(strcmp(NSString_UTF8String(get_text((id)preview.button, sel_registerName("alternateTitle"))), "Stop") == 0);
+    click(preview.button);
+    CHECK(preview.calls == 1 && !preview.checked);
+    click(preview.button);
+    CHECK(preview.calls == 2 && preview.checked);
+    libcocoa_release(preview.button);
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
