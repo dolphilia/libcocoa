@@ -14,6 +14,10 @@ extern "C" {
 libcocoa_ref libcocoa_grid_create(size_t rows, size_t columns, const libcocoa_ref *views,
                                   double row_spacing, double column_spacing);
 
+/* Main thread, macOS 10.12+. Collapses a zero-based row and hides its
+ * cells. The grid retains the cell views for restoration. */
+bool libcocoa_grid_row_set_hidden(libcocoa_ref grid, size_t row, bool hidden);
+
 #ifdef __cplusplus
 }
 #endif

@@ -21,6 +21,8 @@ typedef struct {
     libcocoa_ref select;
     libcocoa_ref preview_selection;
     libcocoa_ref right_align;
+    libcocoa_ref grid;
+    libcocoa_ref email_only;
 } Example;
 
 static void preview_email(void *context)
@@ -115,10 +117,16 @@ static void change_alignment(void *context)
         ? LIBCOCOA_ENTRY_ALIGN_RIGHT : LIBCOCOA_ENTRY_ALIGN_NATURAL);
 }
 
+static void update_email_only(void *context)
+{
+    Example *example = context;
+    libcocoa_grid_row_set_hidden(example->grid, 0, libcocoa_checkbox_checked(example->email_only));
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 250, "Contact Form");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 520, 330, "Contact Form");
     example->name = libcocoa_control_entry("Your name", 170);
     example->email = libcocoa_control_entry("name@example.com", 170);
     example->status = libcocoa_control_label("");
@@ -126,7 +134,7 @@ static void start(void *context)
         libcocoa_control_label("Name"), example->name,
         libcocoa_control_label("Email address"), example->email,
     };
-    libcocoa_ref grid = libcocoa_grid_create(2, 2, cells, 10, 12);
+    example->grid = libcocoa_grid_create(2, 2, cells, 10, 12);
     example->preview = libcocoa_control_button("Preview Email", preview_email, example);
     example->clear = libcocoa_control_button("Clear Form", clear_form, example);
     example->select = libcocoa_control_button("Select Email", select_email, example);
@@ -136,9 +144,10 @@ static void start(void *context)
     example->work = libcocoa_control_checkbox("Work Address", false, change_placeholder, example);
     example->preview_selection = libcocoa_control_checkbox("Selection Only", false, NULL, NULL);
     example->right_align = libcocoa_control_checkbox("Right Align", false, change_alignment, example);
-    if (!example->window || !grid || !example->preview || !example->clear || !example->select || !example->review ||
+    example->email_only = libcocoa_control_checkbox("Email Only", false, update_email_only, example);
+    if (!example->window || !example->grid || !example->preview || !example->clear || !example->select || !example->review ||
         !example->work || !example->status || !example->preview_selection || !domain || !replace ||
-        !example->right_align ||
+        !example->right_align || !example->email_only ||
         !libcocoa_entry_set_change_callback(example->email, mark_email_edit, example) ||
         !libcocoa_entry_set_submit_callback(example->email, preview_email, example)) {
         fputs("Could not create the contact form.\n", stderr);
@@ -155,19 +164,21 @@ static void start(void *context)
     libcocoa_ref selection = libcocoa_stack_create(false, 8, ranges, 3);
     const libcocoa_ref choices[] = {example->review, example->work, example->preview_selection};
     libcocoa_ref options = libcocoa_stack_create(false, 8, choices, 3);
-    const libcocoa_ref items[] = {grid, actions, selection, options, example->status};
-    libcocoa_ref body = libcocoa_stack_create(true, 8, items, 5);
+    const libcocoa_ref layout_choices[] = {example->email_only};
+    libcocoa_ref layout_options = libcocoa_stack_create(false, 8, layout_choices, 1);
+    const libcocoa_ref items[] = {example->grid, actions, selection, options, layout_options, example->status};
+    libcocoa_ref body = libcocoa_stack_create(true, 8, items, 6);
     libcocoa_window_layout(example->window, body, NULL, 12, 0);
     libcocoa_release(body);
     libcocoa_release(actions);
     libcocoa_release(options);
+    libcocoa_release(layout_options);
     libcocoa_release(selection);
     libcocoa_release(domain);
     libcocoa_release(replace);
     libcocoa_release(cells[0]);
     libcocoa_release(cells[2]);
-    libcocoa_release(grid);
-    libcocoa_window_minimum(example->window, 390, 230);
+    libcocoa_window_minimum(example->window, 460, 290);
     libcocoa_window_center(example->window);
     libcocoa_window_set_initial_focus(example->window, example->email);
     libcocoa_window_focus(example->window);
@@ -179,6 +190,7 @@ static void shutdown(void *context)
     libcocoa_entry_set_change_callback(example->email, NULL, NULL);
     libcocoa_entry_set_submit_callback(example->email, NULL, NULL);
     libcocoa_release(example->window);
+    libcocoa_release(example->grid);
     libcocoa_release(example->name);
     libcocoa_release(example->email);
     libcocoa_release(example->status);
@@ -189,6 +201,7 @@ static void shutdown(void *context)
     libcocoa_release(example->select);
     libcocoa_release(example->preview_selection);
     libcocoa_release(example->right_align);
+    libcocoa_release(example->email_only);
 }
 
 int main(void)

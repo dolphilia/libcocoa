@@ -40,6 +40,15 @@ int main(void)
     id cell = ((id (*)(id, SEL, NSInteger, NSInteger))objc_msgSend)(
         (id)grid, sel_registerName("cellAtColumnIndex:rowIndex:"), 1, 0);
     CHECK(((id (*)(id, SEL))objc_msgSend)(cell, sel_registerName("contentView")) == (id)field);
+    CHECK(!libcocoa_grid_row_set_hidden(label, 0, true));
+    CHECK(!libcocoa_grid_row_set_hidden(grid, SIZE_MAX, true));
+    CHECK(libcocoa_grid_row_set_hidden(grid, 0, true));
+    id row = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)grid, sel_registerName("rowAtIndex:"), 0);
+    BOOL (*flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    CHECK(row && flag(row, sel_registerName("isHidden")));
+    CHECK(libcocoa_grid_row_set_hidden(grid, 0, false));
+    CHECK(!flag(row, sel_registerName("isHidden")));
+    CHECK(((id (*)(id, SEL))objc_msgSend)(cell, sel_registerName("contentView")) == (id)field);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
