@@ -335,3 +335,13 @@ bool libcocoa_scroll_view_set_document(libcocoa_ref scroll, libcocoa_ref documen
     ((void (*)(id, SEL, id))objc_msgSend)((id)scroll, sel_registerName("setDocumentView:"), (id)document);
     return true;
 }
+
+bool libcocoa_scroll_view_get_content_size(libcocoa_ref scroll, libcocoa_scroll_size *size)
+{
+    if (!size || !is_kind_of(scroll, "NSScrollView")) {
+        return false;
+    }
+    CGSize content = ((CGSize (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("contentSize"));
+    *size = (libcocoa_scroll_size){content.width, content.height};
+    return true;
+}

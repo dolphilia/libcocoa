@@ -14,6 +14,8 @@ typedef struct {
     libcocoa_ref schedule;
     libcocoa_ref show_schedule;
     libcocoa_ref summary;
+    libcocoa_ref zoom;
+    libcocoa_ref measure;
 } Example;
 
 static void add_text(libcocoa_ref document, const char *text, double x, double y, double width, double size)
@@ -45,6 +47,27 @@ static void update_document(void *context)
     }
 }
 
+static void change_measure(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_size viewport;
+    libcocoa_scroll_rect document;
+    if (libcocoa_scroll_view_get_content_size(example->scroll, &viewport) &&
+        libcocoa_scroll_view_get_visible_rect(example->scroll, &document)) {
+        char text[125];
+        snprintf(text, sizeof(text), "Viewport %.0f × %.0f pt · Visible document %.0f × %.0f pt",
+            viewport.width, viewport.height, document.width, document.height);
+        libcocoa_control_text(example->summary, text);
+    }
+}
+
+static void change_zoom(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_set_magnification(example->scroll,
+        libcocoa_checkbox_checked(example->zoom) ? 2 : 1.25);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -54,15 +77,17 @@ static void start(void *context)
     example->scroll = libcocoa_scroll_view_create(example->stock, true, true);
     example->show_schedule = libcocoa_control_checkbox("Show Dispatch Schedule", false, update_document, example);
     example->summary = libcocoa_control_label("");
-    if (!example->window || !example->stock || !example->schedule || !example->scroll ||
+    example->zoom = libcocoa_control_checkbox("Zoom Catalog", false, change_zoom, example);
+    example->measure = libcocoa_control_button("Measure Viewport", change_measure, example);
+    if (!example->zoom || !example->measure || !example->window || !example->stock || !example->schedule || !example->scroll ||
         !example->show_schedule || !example->summary) {
         fputs("Could not create the warehouse documents.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_scroll_view_enable_magnification(example->scroll, 1, 2);
     libcocoa_scroll_view_set_magnification(example->scroll, 1.25);
-    const libcocoa_ref choices1[] = {example->show_schedule};
-    libcocoa_ref row1 = libcocoa_stack_create(false, 8, choices1, 1);
+    const libcocoa_ref choices1[] = {example->show_schedule, example->zoom, example->measure};
+    libcocoa_ref row1 = libcocoa_stack_create(false, 8, choices1, 3);
     const libcocoa_ref header_items[] = {row1, example->summary};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
     libcocoa_window_layout(example->window, header, example->scroll, 16, 12);
@@ -82,6 +107,8 @@ static void shutdown(void *context)
     libcocoa_release(example->schedule);
     libcocoa_release(example->show_schedule);
     libcocoa_release(example->summary);
+    libcocoa_release(example->zoom);
+    libcocoa_release(example->measure);
 }
 
 int main(void)

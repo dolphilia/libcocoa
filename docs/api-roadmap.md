@@ -356,7 +356,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 289 | 持続するオン・オフ状態を切り替える操作ボタンを作る | 完了 | [第289サイクルの結果](#第289サイクルの結果)を参照。 |
 | 290 | トグルボタンのオン状態を別のアイコンで示す | 完了 | [第290サイクルの結果](#第290サイクルの結果)を参照。 |
 | 291 | 同じスクロール枠で表示する文書を差し替える | 完了 | [第291サイクルの結果](#第291サイクルの結果)を参照。 |
-| 292 | 拡大中でもビューポート自体の大きさを取得する | 候補 | NSScrollView.contentSize で画面上の内容領域の寸法を、文書座標の表示範囲と別に読み取る。 |
+| 292 | 拡大中でもビューポート自体の大きさを取得する | 完了 | [第292サイクルの結果](#第292サイクルの結果)を参照。 |
+| 293 | 文書の先頭と末尾へ縦に移動する | 候補 | NSView.bounds と isFlipped から文書の上下を求め、現在の横位置を保持してスクロールする。 |
 
 ## 初回サイクルの結果
 
@@ -2393,3 +2394,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。在庫一覧を発送予定に差し替えて元に戻した。スクロール枠とスクロールバー、現在の拡大率を保持した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第292サイクルの結果
+
+`libcocoa_scroll_view_get_content_size` · [AppKit](https://developer.apple.com/documentation/appkit/nsscrollview/contentsize) · [利用例](../examples/scroll_catalog.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。倍率を変更すると文書座標の表示範囲が変わる一方、ビューポート自体の幅と高さは一定であることを確認した。 旧版 macOS と Intel 実機は実行未確認。

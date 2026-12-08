@@ -110,6 +110,12 @@ bool libcocoa_scroll_view_set_knob_style(libcocoa_ref scroll, libcocoa_scroll_kn
  * are preserved. AppKit constrains the origin for the new document. */
 bool libcocoa_scroll_view_set_document(libcocoa_ref scroll, libcocoa_ref document);
 
+
+typedef struct { double width, height; } libcocoa_scroll_size;
+/* Main thread. Reads the viewport's size in points, even when magnified.
+ * This is independent of the rectangle in document coordinates. */
+bool libcocoa_scroll_view_get_content_size(libcocoa_ref scroll, libcocoa_scroll_size *size);
+
 #ifdef __cplusplus
 }
 #endif

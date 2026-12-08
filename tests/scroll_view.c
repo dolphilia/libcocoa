@@ -216,6 +216,21 @@ int main(void)
     CHECK(libcocoa_scroll_view_magnification(scroll) == 1.25);
     CHECK(libcocoa_scroll_view_set_document(scroll, NULL));
     CHECK(!get_doc((id)scroll, document_view));
+
+    libcocoa_scroll_size viewport = {-1, -1};
+    CHECK(!libcocoa_scroll_view_get_content_size(NULL, &viewport));
+    CHECK(viewport.width == -1 && viewport.height == -1);
+    CHECK(!libcocoa_scroll_view_get_content_size(scroll, NULL));
+    libcocoa_ref sized_doc = libcocoa_view_create(0, 0, 800, 800);
+    CHECK(sized_doc && libcocoa_scroll_view_set_document(scroll, sized_doc));
+    libcocoa_release(sized_doc);
+    CHECK(libcocoa_scroll_view_get_content_size(scroll, &viewport));
+    CHECK(viewport.width > 0 && viewport.height > 0);
+    CHECK(libcocoa_scroll_view_set_magnification(scroll, 2));
+    libcocoa_scroll_size zoomed_viewport;
+    CHECK(libcocoa_scroll_view_get_content_size(scroll, &zoomed_viewport));
+    CHECK(zoomed_viewport.width == viewport.width && zoomed_viewport.height == viewport.height);
+    CHECK(libcocoa_scroll_view_set_document(scroll, NULL));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
