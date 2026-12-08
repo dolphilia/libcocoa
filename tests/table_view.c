@@ -64,6 +64,10 @@ int main(void) {
     libcocoa_ref empty = libcocoa_table_create(NULL, 0);
     CHECK(empty != NULL);
     CHECK(libcocoa_table_selected_row(empty) == -1);
+    CHECK(!libcocoa_table_copy_selected_texts(NULL));
+    libcocoa_ref noSelection = libcocoa_table_copy_selected_texts(empty);
+    CHECK(noSelection && libcocoa_array_count(noSelection) == 0);
+    libcocoa_release(noSelection);
     CHECK(libcocoa_table_row_count(empty) == 0 && libcocoa_table_row_count(NULL) == 0);
     CHECK(!libcocoa_table_select_row(empty, 0));
     CHECK(!libcocoa_table_reveal_row(empty, 0));
@@ -251,7 +255,13 @@ int main(void) {
     CHECK(libcocoa_table_selected_rows(table, buffer, 3) == 1 && buffer[0] == (size_t)last);
     CHECK(libcocoa_table_set_multiple_selection(table, true));
     CHECK(libcocoa_table_select_rows(table, requested, 3));
+    libcocoa_ref selectedTexts = libcocoa_table_copy_selected_texts(table);
+    CHECK(selectedTexts && libcocoa_array_count(selectedTexts) == 2);
+    CHECK(strcmp(libcocoa_string_utf8(libcocoa_array_at(selectedTexts, 0)), "1") == 0);
+    CHECK(strcmp(libcocoa_string_utf8(libcocoa_array_at(selectedTexts, 1)), "3") == 0);
     CHECK(libcocoa_table_replace_rows(table, NULL, 0));
+    CHECK(strcmp(libcocoa_string_utf8(libcocoa_array_at(selectedTexts, 1)), "3") == 0);
+    libcocoa_release(selectedTexts);
     CHECK(libcocoa_table_row_count(table) == 0);
     CHECK(libcocoa_table_selected_rows(table, buffer, 3) == 0);
     CHECK(libcocoa_table_selected_row(table) == -1);

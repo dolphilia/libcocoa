@@ -482,6 +482,26 @@ size_t libcocoa_table_selected_rows(libcocoa_ref table, size_t *rows, size_t cap
     return count;
 }
 
+libcocoa_ref libcocoa_table_copy_selected_texts(libcocoa_ref table) {
+    id document = tableDocument(table);
+    if (!document) return NULL;
+    id indexes = objectProperty(document, "selectedRowIndexes");
+    CFMutableArrayRef texts = CFArrayCreateMutable(NULL, 0, &kCFTypeArrayCallBacks);
+    if (!texts) return NULL;
+    NSUInteger row = ((NSUInteger (*)(id, SEL))objc_msgSend)(indexes, sel_registerName("firstIndex"));
+    SEL next = sel_registerName("indexGreaterThanIndex:");
+    for (NSUInteger count = indexCount(indexes); count > 0; --count) {
+        CFStringRef value = rowText(document, row);
+        if (!value) {
+            CFRelease(texts);
+            return NULL;
+        }
+        CFArrayAppendValue(texts, value);
+        row = ((NSUInteger (*)(id, SEL, NSUInteger))objc_msgSend)(indexes, next, row);
+    }
+    return (libcocoa_ref)texts;
+}
+
 bool libcocoa_table_reveal_row(libcocoa_ref table, ptrdiff_t row) {
     id document = tableDocument(table);
     if (!document || row < 0 || row >= numberOfRows(nil, NULL, document)) {

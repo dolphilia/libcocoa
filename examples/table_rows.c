@@ -80,14 +80,21 @@ static void printSelection(void *context) {
     Example *example = context;
     size_t selected[sizeof(rows) / sizeof(rows[0])];
     size_t capacity = sizeof(selected) / sizeof(selected[0]);
-    size_t count = libcocoa_table_selected_rows(example->table, selected, capacity);
-    if (!count) {
+    libcocoa_table_selected_rows(example->table, selected, capacity);
+    libcocoa_ref texts = libcocoa_table_copy_selected_texts(example->table);
+    size_t count = texts ? libcocoa_array_count(texts) : 0;
+    if (!texts) {
+        fputs("Could not read the selection.\n", stderr);
+    } else if (!count) {
         puts("No selection");
     } else {
         for (size_t i = 0; i < count && i < capacity; ++i) {
-            printRow(example, selected[i], "Row");
+            libcocoa_ref item = libcocoa_array_at(texts, i);
+            const char *text = libcocoa_string_utf8(item);
+            if (text) printf("Row %zu: %s\n", selected[i], text);
         }
     }
+    libcocoa_release(texts);
     fflush(stdout);
 }
 

@@ -238,7 +238,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 171 | 日時ピッカーの枠を表示または非表示にする。対象は `NSDatePicker.bezeled`。 | 完了 | [第171サイクルの結果](#第171サイクルの結果)を参照。 |
 | 172 | 表を横幅いっぱいの行と内側に余白を取る行の間で切り替える。対象は `NSTableView.style`。 | 完了 | [第172サイクルの結果](#第172サイクルの結果)を参照。 |
 | 173 | 一覧で名前の先頭を入力して行を選択する。対象は `NSTableView.allowsTypeSelect` と行の検索文字列。 | 完了 | [第173サイクルの結果](#第173サイクルの結果)を参照。 |
-| 174 | 複数の選択行の文字列をまとめて取得する。対象は `NSTableView.selectedRowIndexes` と行データ。 | 候補 | 離れた選択行の文字列を順に読み出し、一覧を入れ替えた後も取得結果が残ることを確認する。 |
+| 174 | 複数の選択行の文字列をまとめて取得する。対象は `NSTableView.selectedRowIndexes` と行データ。 | 完了 | [第174サイクルの結果](#第174サイクルの結果)を参照。 |
+| 175 | 一覧の1行だけを更新する。対象は `NSTableView.reloadDataForRowIndexes:columnIndexes:`。 | 候補 | 他のデータ、選択、詳細ペインを保ったまま行名を更新する。 |
 
 ## 初回サイクルの結果
 
@@ -1448,3 +1449,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。キー入力で画面外の Raspberry が選ばれて表示され、Type to Select を解除すると別の文字を入力しても通常の選択が残ることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第174サイクルの結果
+
+`libcocoa_table_copy_selected_texts` は選択行の不変の文字列を行番号順に並べた所有参照の配列を返す。選択とデータが変わっても配列から読める。 [AppKit の選択インデックス](https://developer.apple.com/documentation/appkit/nstableview/selectedrowindexes) · [利用例](../examples/table_rows.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。離れた2行を選んで Print Selection から順番通りに出力できた。C テストは表を空にした後も取得済みの選択文字列を参照できることを確認した。 旧版 macOS と Intel 実機は実行未確認。

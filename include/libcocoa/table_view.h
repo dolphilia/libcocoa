@@ -90,6 +90,10 @@ bool libcocoa_table_select_rows(libcocoa_ref table, const size_t *rows, size_t c
 /* Returns the total selected count and copies up to capacity indexes in
  * ascending order. Pass NULL to read only the count. */
 size_t libcocoa_table_selected_rows(libcocoa_ref table, size_t *rows, size_t capacity);
+/* Returns an owned array of the selected UTF-8 strings in row order.
+ * The immutable strings survive selection and data changes. Release the
+ * array with libcocoa_release. An empty selection yields an empty array. */
+libcocoa_ref libcocoa_table_copy_selected_texts(libcocoa_ref table);
 
 typedef void (*libcocoa_table_selection_callback)(void *context, ptrdiff_t row);
 /* Sets one main-thread callback for selection changes. The row is the last
