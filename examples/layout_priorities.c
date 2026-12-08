@@ -10,6 +10,7 @@ typedef struct {
     libcocoa_ref reference;
     libcocoa_ref method;
     libcocoa_ref expand_reference;
+    libcocoa_ref protect_reference;
 } Example;
 
 static void change_hugging(void *context)
@@ -20,6 +21,14 @@ static void change_hugging(void *context)
     libcocoa_view_set_hugging_priority(example->method, LIBCOCOA_LAYOUT_HORIZONTAL, expand ? 251 : 200);
 }
 
+static void change_resistance(void *context)
+{
+    Example *example = context;
+    bool protect = libcocoa_checkbox_checked(example->protect_reference);
+    libcocoa_view_set_compression_resistance(example->reference, LIBCOCOA_LAYOUT_HORIZONTAL, protect ? 751 : 450);
+    libcocoa_view_set_compression_resistance(example->method, LIBCOCOA_LAYOUT_HORIZONTAL, protect ? 450 : 751);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -27,7 +36,8 @@ static void start(void *context)
     example->reference = libcocoa_control_label("Tracking reference: TRK-377934");
     example->method = libcocoa_control_label("Packing method: insulated sorting");
     example->expand_reference = libcocoa_control_checkbox("Expand Reference", false, change_hugging, example);
-    if (!example->window || !example->reference || !example->method || !example->expand_reference) {
+    example->protect_reference = libcocoa_control_checkbox("Keep Reference Visible", false, change_resistance, example);
+    if (!example->window || !example->reference || !example->method || !example->expand_reference || !example->protect_reference) {
         fputs("Could not create the packing layout.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -36,10 +46,14 @@ static void start(void *context)
     libcocoa_label_set_background_color(example->reference, &blue);
     libcocoa_label_set_background_color(example->method, &green);
     change_hugging(example);
+    change_resistance(example);
     const libcocoa_ref fields[] = {example->reference, example->method};
     libcocoa_ref strip = libcocoa_stack_create(false, 10, fields, 2);
     libcocoa_stack_set_distribution(strip, LIBCOCOA_STACK_DISTRIBUTE_FILL);
-    libcocoa_window_layout(example->window, example->expand_reference, strip, 16, 10);
+    const libcocoa_ref controls[] = {example->expand_reference, example->protect_reference};
+    libcocoa_ref options = libcocoa_stack_create(false, 10, controls, 2);
+    libcocoa_window_layout(example->window, options, strip, 16, 10);
+    libcocoa_release(options);
     libcocoa_release(strip);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -52,6 +66,7 @@ static void shutdown(void *context)
     libcocoa_release(example->reference);
     libcocoa_release(example->method);
     libcocoa_release(example->expand_reference);
+    libcocoa_release(example->protect_reference);
 }
 
 int main(void)

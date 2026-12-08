@@ -138,3 +138,9 @@ bool libcocoa_view_set_hugging_priority(libcocoa_ref view, libcocoa_layout_axis 
 {
     return set_layout_priority(view, axis, priority, sel_registerName("setContentHuggingPriority:forOrientation:"));
 }
+
+bool libcocoa_view_set_compression_resistance(libcocoa_ref view, libcocoa_layout_axis axis, float priority)
+{
+    return set_layout_priority(view, axis, priority,
+        sel_registerName("setContentCompressionResistancePriority:forOrientation:"));
+}

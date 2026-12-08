@@ -124,6 +124,14 @@ int main(void) {
     CHECK(libcocoa_view_set_hugging_priority(priority_view, LIBCOCOA_LAYOUT_HORIZONTAL, 217.5f));
     CHECK(axis_priority((id)priority_view, hugging, LIBCOCOA_LAYOUT_HORIZONTAL) == 217.5f);
     CHECK(axis_priority((id)priority_view, hugging, LIBCOCOA_LAYOUT_VERTICAL) == vertical_hug);
+
+    SEL resistance = sel_registerName("contentCompressionResistancePriorityForOrientation:");
+    float horizontal_resistance = axis_priority((id)priority_view, resistance, LIBCOCOA_LAYOUT_HORIZONTAL);
+    CHECK(!libcocoa_view_set_compression_resistance(priority_view, LIBCOCOA_LAYOUT_VERTICAL, NAN));
+    CHECK(libcocoa_view_set_compression_resistance(priority_view, LIBCOCOA_LAYOUT_VERTICAL, 809.5f));
+    CHECK(axis_priority((id)priority_view, resistance, LIBCOCOA_LAYOUT_VERTICAL) == 809.5f);
+    CHECK(axis_priority((id)priority_view, resistance, LIBCOCOA_LAYOUT_HORIZONTAL) == horizontal_resistance);
+    CHECK(axis_priority((id)priority_view, hugging, LIBCOCOA_LAYOUT_HORIZONTAL) == 217.5f);
     libcocoa_release(priority_view);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

@@ -48,6 +48,12 @@ typedef enum {
  * Pass a finite priority from 1 through 1000. */
 bool libcocoa_view_set_hugging_priority(libcocoa_ref view, libcocoa_layout_axis axis, float priority);
 
+
+/* Main thread, macOS 10.7+. Higher resistance makes the view more likely
+ * to keep its intrinsic size when space is tight along the given axis.
+ * Pass a finite priority from 1 through 1000. */
+bool libcocoa_view_set_compression_resistance(libcocoa_ref view, libcocoa_layout_axis axis, float priority);
+
 #ifdef __cplusplus
 }
 #endif
