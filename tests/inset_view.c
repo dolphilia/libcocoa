@@ -1,3 +1,4 @@
+#include <libcocoa/interface.h>
 #include <libcocoa/libcocoa.h>
 #include <libcocoa/views.h>
 #include <libcocoa/windows.h>
@@ -111,6 +112,19 @@ int main(void) {
     ObjC_release(flipped);
     libcocoa_release(child);
     libcocoa_release(window);
+
+    libcocoa_ref priority_view = libcocoa_control_label("Priority");
+    CHECK(priority_view);
+    CHECK(!libcocoa_view_set_hugging_priority(NULL, LIBCOCOA_LAYOUT_HORIZONTAL, 250));
+    CHECK(!libcocoa_view_set_hugging_priority(priority_view, (libcocoa_layout_axis)99, 200));
+    CHECK(!libcocoa_view_set_hugging_priority(priority_view, LIBCOCOA_LAYOUT_VERTICAL, 1001));
+    float (*axis_priority)(id, SEL, NSInteger) = (float (*)(id, SEL, NSInteger))objc_msgSend;
+    SEL hugging = sel_registerName("contentHuggingPriorityForOrientation:");
+    float vertical_hug = axis_priority((id)priority_view, hugging, LIBCOCOA_LAYOUT_VERTICAL);
+    CHECK(libcocoa_view_set_hugging_priority(priority_view, LIBCOCOA_LAYOUT_HORIZONTAL, 217.5f));
+    CHECK(axis_priority((id)priority_view, hugging, LIBCOCOA_LAYOUT_HORIZONTAL) == 217.5f);
+    CHECK(axis_priority((id)priority_view, hugging, LIBCOCOA_LAYOUT_VERTICAL) == vertical_hug);
+    libcocoa_release(priority_view);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;
 }

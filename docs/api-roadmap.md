@@ -343,7 +343,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 276 | グリッドで複数列にまたがる見出しを表示する | 完了 | [第276サイクルの結果](#第276サイクルの結果)を参照。 |
 | 277 | グリッド全体の配置の既定値を切り替える | 完了 | [第277サイクルの結果](#第277サイクルの結果)を参照。 |
 | 278 | グリッドの行で文字のベースラインを揃える | 完了 | [第278サイクルの結果](#第278サイクルの結果)を参照。 |
-| 279 | 余った領域をどのビューに割り当てるか設定する | 候補 | NSView.setContentHuggingPriority:forOrientation: でスタックの余分な幅を伸ばす項目を指定する。 |
+| 279 | 余った領域をどのビューに割り当てるか設定する | 完了 | [第279サイクルの結果](#第279サイクルの結果)を参照。 |
+| 280 | 幅が狭いときに重要なラベルを優先する | 候補 | NSView.setContentCompressionResistancePriority:forOrientation: で横方向に縮ませる側を選び、省略される内容を比較する。 |
 
 ## 初回サイクルの結果
 
@@ -2289,3 +2290,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。数量のラベルと大きな数値の文字ベースラインを揃え、元のグリッド設定へ戻した。範囲外の行と不正な値も検証した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第279サイクルの結果
+
+`libcocoa_view_set_hugging_priority` · [AppKit](https://developer.apple.com/documentation/appkit/nsview/setcontenthuggingpriority(_:for:)) · [利用例](../examples/layout_priorities.c) · [テスト](../tests/inset_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。色の付いた2つのラベルで、どちらに余った幅が割り当てられるかを切り替えて実測した。縦方向の優先度は維持した。 旧版 macOS と Intel 実機は実行未確認。

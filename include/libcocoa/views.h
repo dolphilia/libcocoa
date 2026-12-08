@@ -38,6 +38,16 @@ bool libcocoa_view_set_accessibility_label(libcocoa_ref view, const char *label)
  * Pass NULL to remove it. Returns false if the view lacks this property. */
 bool libcocoa_view_set_accessibility_identifier(libcocoa_ref view, const char *identifier);
 
+
+typedef enum {
+    LIBCOCOA_LAYOUT_HORIZONTAL,
+    LIBCOCOA_LAYOUT_VERTICAL,
+} libcocoa_layout_axis;
+/* Main thread, macOS 10.7+. Lower hugging priority makes the view more
+ * willing to grow beyond its intrinsic size along the given axis.
+ * Pass a finite priority from 1 through 1000. */
+bool libcocoa_view_set_hugging_priority(libcocoa_ref view, libcocoa_layout_axis axis, float priority);
+
 #ifdef __cplusplus
 }
 #endif

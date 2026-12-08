@@ -13,6 +13,9 @@ target_link_libraries(label_options PRIVATE libcocoa)
 add_executable(stack_layout stack_layout.c)
 target_link_libraries(stack_layout PRIVATE libcocoa)
 
+add_executable(layout_priorities layout_priorities.c)
+target_link_libraries(layout_priorities PRIVATE libcocoa)
+
 add_executable(checkbox_options checkbox_options.c)
 target_link_libraries(checkbox_options PRIVATE libcocoa)
 

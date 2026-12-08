@@ -121,3 +121,20 @@ bool libcocoa_view_set_accessibility_identifier(libcocoa_ref view, const char *i
 {
     return set_accessibility_string(view, sel_registerName("setAccessibilityIdentifier:"), identifier);
 }
+
+static bool set_layout_priority(libcocoa_ref view, libcocoa_layout_axis axis, float priority, SEL setter)
+{
+    if (!is_view(view) || (axis != LIBCOCOA_LAYOUT_HORIZONTAL && axis != LIBCOCOA_LAYOUT_VERTICAL) ||
+        !isfinite(priority) || priority < 1 || priority > 1000 ||
+        !class_getInstanceMethod(object_getClass((id)view), setter)) {
+        return false;
+    }
+    /* NSLayoutPriority is float; NSLayoutConstraintOrientation is NSInteger. */
+    ((void (*)(id, SEL, float, NSInteger))objc_msgSend)((id)view, setter, priority, (NSInteger)axis);
+    return true;
+}
+
+bool libcocoa_view_set_hugging_priority(libcocoa_ref view, libcocoa_layout_axis axis, float priority)
+{
+    return set_layout_priority(view, axis, priority, sel_registerName("setContentHuggingPriority:forOrientation:"));
+}

@@ -1,4 +1,3 @@
-#include <libcocoa/common/types.h>
 #include <libcocoa/interface.h>
 #include <libcocoa/views.h>
 #include <libcocoa/windows.h>
@@ -90,14 +89,6 @@ static void change_distribution(void *context)
         ? LIBCOCOA_STACK_DISTRIBUTE_EQUAL_SIZE : LIBCOCOA_STACK_DISTRIBUTE_FILL);
 }
 
-static void allow_taller_row(libcocoa_ref label)
-{
-    const NSInteger vertical = 1; /* NSLayoutConstraintOrientationVertical */
-    const float low = 250; /* NSLayoutPriorityDefaultLow */
-    ((void (*)(id, SEL, float, NSInteger))objc_msgSend)(
-        (id)label, sel_registerName("setContentHuggingPriority:forOrientation:"), low, vertical);
-}
-
 static void change_baseline(void *context)
 {
     Example *example = context;
@@ -134,9 +125,9 @@ static void start(void *context)
     const libcocoa_ref content[] = {example->heading, detail, footer};
     libcocoa_label_set_font_size(detail, 20);
     for (size_t i = 0; i < 3; ++i) {
-        allow_taller_row(content[i]);
+        libcocoa_view_set_hugging_priority(content[i], LIBCOCOA_LAYOUT_VERTICAL, 250);
     }
-    allow_taller_row(example->pickup_row);
+    libcocoa_view_set_hugging_priority(example->pickup_row, LIBCOCOA_LAYOUT_VERTICAL, 250);
     example->stack = libcocoa_stack_create(true, 8, content, 3);
     libcocoa_stack_set_distribution(example->stack, LIBCOCOA_STACK_DISTRIBUTE_FILL);
     const libcocoa_ref choices[] = {example->gap, example->center, example->heading_last};
