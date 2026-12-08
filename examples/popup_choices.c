@@ -9,6 +9,7 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref popup;
     libcocoa_ref coffee;
+    libcocoa_ref hide_coffee;
     libcocoa_ref choose_id;
     libcocoa_ref tips;
     libcocoa_ref insert;
@@ -97,6 +98,17 @@ static void change_choose_id(void *context)
     }
 }
 
+static void change_hide_coffee(void *context)
+{
+    Example *example = context;
+    bool hidden = libcocoa_checkbox_checked(example->hide_coffee);
+    if (hidden && libcocoa_popup_button_selected_index(example->popup) == 1) {
+        libcocoa_popup_button_select(example->popup, 0);
+    }
+    libcocoa_popup_button_set_item_hidden(example->popup, 1, hidden);
+    show_choice(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -106,13 +118,14 @@ static void start(void *context)
     example->insert = libcocoa_control_button("Insert Matcha", change_insert, example);
     example->tips = libcocoa_control_checkbox("Coffee Description", false, change_tips, example);
     example->choose_id = libcocoa_control_button("Choose Matcha 102", change_choose_id, example);
+    example->hide_coffee = libcocoa_control_checkbox("Hide Coffee", false, change_hide_coffee, example);
     example->coffee = libcocoa_control_checkbox("Coffee Available", true, change_coffee, example);
     example->long_title = libcocoa_control_checkbox("Long Coffee Title", false, rename_coffee, example);
     example->add_tea = libcocoa_control_button("Add Tea", add_tea, example);
     example->remove_tea = libcocoa_control_button("Remove Tea", remove_tea, example);
     libcocoa_control_set_enabled(example->remove_tea, false);
     example->status = libcocoa_control_label("");
-    if (!example->insert || !example->tips || !example->choose_id || !example->window || !example->popup || !example->coffee || !example->status ||
+    if (!example->insert || !example->tips || !example->choose_id || !example->hide_coffee || !example->window || !example->popup || !example->coffee || !example->status ||
         !example->long_title || !example->add_tea || !example->remove_tea ||
         !libcocoa_popup_button_set_callback(example->popup, show_choice, example)) {
         fputs("Could not create the pop-up window.\n", stderr);
@@ -122,8 +135,8 @@ static void start(void *context)
     libcocoa_popup_button_set_item_tag(example->popup, 1, 200);
     libcocoa_popup_button_set_item_tag(example->popup, 2, 102);
     show_choice(example);
-    const libcocoa_ref items[] = {example->popup, example->coffee};
-    libcocoa_ref row = libcocoa_stack_create(false, 8, items, 2);
+    const libcocoa_ref items[] = {example->popup, example->coffee, example->hide_coffee};
+    libcocoa_ref row = libcocoa_stack_create(false, 8, items, 3);
     const libcocoa_ref options[] = {example->long_title, example->add_tea, example->remove_tea};
     libcocoa_ref actions = libcocoa_stack_create(false, 8, options, 3);
     const libcocoa_ref extra[] = {example->insert, example->tips, example->choose_id};
@@ -146,6 +159,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->popup);
     libcocoa_release(example->coffee);
+    libcocoa_release(example->hide_coffee);
     libcocoa_release(example->choose_id);
     libcocoa_release(example->tips);
     libcocoa_release(example->insert);

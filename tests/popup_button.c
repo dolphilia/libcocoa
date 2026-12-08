@@ -146,6 +146,16 @@ int main(void)
     CHECK(libcocoa_popup_button_select(tagged, -1));
     CHECK(!libcocoa_popup_button_selected_tag(tagged, &tag) && tag == -7);
     libcocoa_release(tagged);
+    const char *hide_choices[] = {"Matcha", "Coffee"};
+    libcocoa_ref hideable = libcocoa_popup_button_create(hide_choices, 2);
+    id coffee = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)hideable, sel_registerName("itemAtIndex:"), 1);
+    BOOL (*item_hidden)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL is_hidden = sel_registerName("isHidden");
+    CHECK(coffee && !libcocoa_popup_button_set_item_hidden(hideable, 2, true));
+    CHECK(libcocoa_popup_button_set_item_hidden(hideable, 1, true));
+    CHECK(item_hidden(coffee, is_hidden) && libcocoa_popup_button_selected_index(hideable) == 0);
+    CHECK(libcocoa_popup_button_set_item_hidden(hideable, 1, false) && !item_hidden(coffee, is_hidden));
+    libcocoa_release(hideable);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
 }

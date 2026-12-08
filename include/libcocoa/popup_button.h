@@ -51,6 +51,11 @@ bool libcocoa_popup_button_select_tag(libcocoa_ref button, long tag);
 /* Returns the selected tag, or false with the output untouched if absent. */
 bool libcocoa_popup_button_selected_tag(libcocoa_ref button, long *tag);
 
+/* Main thread. Hides a menu item while preserving its index and tag.
+ * To avoid displaying a hidden item as the current choice, select another
+ * item before hiding the current one. No action is sent. */
+bool libcocoa_popup_button_set_item_hidden(libcocoa_ref button, size_t index, bool hidden);
+
 #ifdef __cplusplus
 }
 #endif

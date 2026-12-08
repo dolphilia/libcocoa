@@ -220,7 +220,7 @@ libcocoa/
 
 `window_details` はポップオーバーにウィンドウのコンテンツサイズを表示します。Show Below で配置を Details ボタンの右側から下側へ切り替えます。Keep Details Open を選ぶと、Close Details で閉じるまで表示します。 Animate Details で開閉時などのアニメーションを指定できます。 Larger Details は開いているポップオーバーの幅と高さも切り替えます。 Anchor to Left Side は Details ボタンの左寄りを表示位置の基準にします。 Summary Only を選ぶと、次に Details を開いたときに概要用の内容を表示します。
 
-`popup_choices` はポップアップで項目を選ぶと、番号とタイトルを表示します。同じタイトルの項目も番号で区別できます。Coffee Available で Coffee を選択できるかを切り替えます。 Long Coffee Title で Coffee のタイトルを切り替えます。 Add Tea で Herbal Tea を追加できます。 Remove Tea で追加した選択肢を削除します。 Insert Matcha は一覧の途中に同じ表記の選択肢を追加し、選択済みの項目を保持します。 Coffee Description は Coffee メニュー項目に補足を付けます。 Choose Matcha 102 は整理番号を使って同じ名前の項目を区別します。
+`popup_choices` はポップアップで項目を選ぶと、番号とタイトルを表示します。同じタイトルの項目も番号で区別できます。Coffee Available で Coffee を選択できるかを切り替えます。 Long Coffee Title で Coffee のタイトルを切り替えます。 Add Tea で Herbal Tea を追加できます。 Remove Tea で追加した選択肢を削除します。 Insert Matcha は一覧の途中に同じ表記の選択肢を追加し、選択済みの項目を保持します。 Coffee Description は Coffee メニュー項目に補足を付けます。 Choose Matcha 102 は整理番号を使って同じ名前の項目を区別します。 Hide Coffee は一覧からコーヒーを隠し、同じ ID のまま元に戻します。
 
 `progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。 Working は処理中のアニメーションを表示し、解除すると直前の進捗に戻ります。
 

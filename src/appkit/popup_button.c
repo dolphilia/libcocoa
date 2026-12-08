@@ -202,3 +202,13 @@ bool libcocoa_popup_button_selected_tag(libcocoa_ref button, long *tag)
     *tag = ((NSInteger (*)(id, SEL))objc_msgSend)(item, sel_registerName("tag"));
     return true;
 }
+
+bool libcocoa_popup_button_set_item_hidden(libcocoa_ref button, size_t index, bool hidden)
+{
+    id item = popup_item_at(button, index);
+    if (!item) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(item, sel_registerName("setHidden:"), hidden);
+    return true;
+}
