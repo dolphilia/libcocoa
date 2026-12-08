@@ -107,3 +107,19 @@ bool libcocoa_image_view_set_image(libcocoa_ref view, libcocoa_ref image)
     ((void (*)(id, SEL, id))objc_msgSend)((id)view, sel_registerName("setImage:"), (id)image);
     return true;
 }
+
+libcocoa_ref libcocoa_image_create_system_symbol(const char *name, const char *accessibility_description)
+{
+    Class cls = objc_getClass("NSImage");
+    SEL make = sel_registerName("imageWithSystemSymbolName:accessibilityDescription:");
+    if (!name || !*name || !class_getClassMethod(cls, make)) {
+        return NULL;
+    }
+    libcocoa_ref symbol = libcocoa_string_from_utf8(name);
+    libcocoa_ref label = accessibility_description ? libcocoa_string_from_utf8(accessibility_description) : NULL;
+    if (!symbol || (accessibility_description && !label)) {
+        return NULL;
+    }
+    id image = ((id (*)(Class, SEL, id, id))objc_msgSend)(cls, make, (id)symbol, (id)label);
+    return libcocoa_retain((libcocoa_ref)image);
+}

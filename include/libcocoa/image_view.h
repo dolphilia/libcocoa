@@ -64,6 +64,11 @@ libcocoa_ref libcocoa_image_view_copy_image(libcocoa_ref view);
  * clear the image. On failure, returns false and keeps the current image. */
 bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url);
 
+/* Main thread, macOS 11+. Returns an owned SF Symbol image for a UTF-8
+ * symbol name and an optional accessibility description. Returns NULL for
+ * an unknown symbol, invalid UTF-8 or unavailability. Release with libcocoa_release. */
+libcocoa_ref libcocoa_image_create_system_symbol(const char *name, const char *accessibility_description);
+
 #ifdef __cplusplus
 }
 #endif

@@ -110,6 +110,17 @@ int main(void)
     libcocoa_release(snapshot);
     CGSize copied_size = ((CGSize (*)(id, SEL))objc_msgSend)(current_image(thumbnail), sel_registerName("size"));
     CHECK(copied_size.width == 2 && copied_size.height == 1);
+    CHECK(!libcocoa_image_create_system_symbol(NULL, NULL));
+    CHECK(!libcocoa_image_create_system_symbol("star", "\xff"));
+    CHECK(!libcocoa_image_create_system_symbol("no.such.libcocoa.symbol", NULL));
+    if (class_getClassMethod(objc_getClass("NSImage"), sel_registerName("imageWithSystemSymbolName:accessibilityDescription:"))) {
+        libcocoa_ref inner = libcocoa_pool_create();
+        libcocoa_ref star = libcocoa_image_create_system_symbol("star", "Outline star");
+        libcocoa_pool_drain(inner);
+        CHECK(star && libcocoa_image_view_set_image(thumbnail, star));
+        libcocoa_release(star);
+        CHECK(get_flag(current_image(thumbnail), sel_registerName("isValid")));
+    }
     libcocoa_release(thumbnail);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

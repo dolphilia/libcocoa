@@ -27,6 +27,9 @@ target_link_libraries(color_sample PRIVATE libcocoa)
 add_executable(image_preview image_preview.c)
 target_link_libraries(image_preview PRIVATE libcocoa)
 
+add_executable(system_symbol system_symbol.c)
+target_link_libraries(system_symbol PRIVATE libcocoa)
+
 add_executable(image_zoom image_zoom.c)
 target_link_libraries(image_zoom PRIVATE libcocoa)
 

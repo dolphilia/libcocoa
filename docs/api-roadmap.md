@@ -305,7 +305,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 238 | 選択を保持して文章の末尾を表示 | 完了 | [第238サイクルの結果](#第238サイクルの結果)を参照。 |
 | 239 | 選択中のプレーンテキストをコピー | 完了 | [第239サイクルの結果](#第239サイクルの結果)を参照。 |
 | 240 | 検索バーの入力中の検索を切り替える | 完了 | [第240サイクルの結果](#第240サイクルの結果)を参照。 |
-| 241 | 標準のシステムシンボル画像を表示 | 候補 | NSImage の imageWithSystemSymbolName:accessibilityDescription: を C から呼び出し、表示と取得の失敗を確認する。 |
+| 241 | 標準のシステムシンボル画像を表示 | 完了 | [第241サイクルの結果](#第241サイクルの結果)を参照。 |
+| 242 | シンボル画像を着色 | 候補 | NSImageView.contentTintColor がテンプレート画像の描画へ反映されるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1984,3 +1985,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Search While Typing を切り替え、AppKit の入力中の検索の設定と本文・選択の保持を確認した。検索バーの表示も確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第241サイクルの結果
+
+`libcocoa_image_create_system_symbol` · [AppKit](https://developer.apple.com/documentation/appkit/nsimage/init(systemsymbolname:accessibilitydescription:)) · [利用例](../examples/system_symbol.c) · [テスト](../tests/image_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。星の輪郭と塗りつぶしを切り替え、画像に付けた読み上げ用の説明を確認した。 旧版 macOS と Intel 実機は実行未確認。
