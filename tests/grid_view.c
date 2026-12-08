@@ -86,6 +86,12 @@ int main(void)
     CHECK(padding(row, sel_registerName("height")) == 55);
     CHECK(libcocoa_grid_row_set_height(grid, 0, 0));
     CHECK(padding(row, sel_registerName("height")) == original_height);
+    NSInteger (*placement)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_grid_row_set_placement(grid, 2, LIBCOCOA_GRID_PLACEMENT_CENTER));
+    CHECK(libcocoa_grid_row_set_placement(grid, 0, LIBCOCOA_GRID_PLACEMENT_CENTER));
+    CHECK(!libcocoa_grid_row_set_placement(grid, 0, (libcocoa_grid_placement)1));
+    CHECK(placement(row, sel_registerName("yPlacement")) == LIBCOCOA_GRID_PLACEMENT_CENTER);
+    CHECK(libcocoa_grid_row_set_placement(grid, 0, LIBCOCOA_GRID_PLACEMENT_INHERITED));
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

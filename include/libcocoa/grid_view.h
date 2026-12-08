@@ -49,6 +49,11 @@ bool libcocoa_grid_column_set_width(libcocoa_ref grid, size_t column, double wid
  * in finite, nonnegative points. Pass zero to fit the contents. */
 bool libcocoa_grid_row_set_height(libcocoa_ref grid, size_t row, double height);
 
+/* Main thread, macOS 10.12+. Sets vertical placement for a zero-based
+ * row. LEADING and TRAILING mean top and bottom respectively.
+ * INHERITED follows the grid's setting. Cell overrides still apply. */
+bool libcocoa_grid_row_set_placement(libcocoa_ref grid, size_t row, libcocoa_grid_placement placement);
+
 #ifdef __cplusplus
 }
 #endif

@@ -24,10 +24,15 @@ static id grid_row(libcocoa_ref grid, size_t row)
     return grid_part(grid, row, "numberOfRows", "rowAtIndex:");
 }
 
+static bool valid_placement(libcocoa_grid_placement placement)
+{
+    return placement == LIBCOCOA_GRID_PLACEMENT_INHERITED ||
+        (placement >= LIBCOCOA_GRID_PLACEMENT_LEADING && placement <= LIBCOCOA_GRID_PLACEMENT_FILL);
+}
+
 bool libcocoa_grid_column_set_placement(libcocoa_ref grid, size_t column, libcocoa_grid_placement placement)
 {
-    if (placement != LIBCOCOA_GRID_PLACEMENT_INHERITED &&
-        (placement < LIBCOCOA_GRID_PLACEMENT_LEADING || placement > LIBCOCOA_GRID_PLACEMENT_FILL)) {
+    if (!valid_placement(placement)) {
         return false;
     }
     id item = grid_part(grid, column, "numberOfColumns", "columnAtIndex:");
@@ -113,5 +118,18 @@ bool libcocoa_grid_row_set_height(libcocoa_ref grid, size_t row, double height)
     }
     CGFloat size = height == 0 ? NSGridViewSizeForContent : height;
     ((void (*)(id, SEL, CGFloat))objc_msgSend)(item, sel_registerName("setHeight:"), size);
+    return true;
+}
+
+bool libcocoa_grid_row_set_placement(libcocoa_ref grid, size_t row, libcocoa_grid_placement placement)
+{
+    if (!valid_placement(placement)) {
+        return false;
+    }
+    id item = grid_row(grid, row);
+    if (!item) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(item, sel_registerName("setYPlacement:"), (NSInteger)placement);
     return true;
 }
