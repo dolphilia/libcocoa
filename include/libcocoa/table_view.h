@@ -55,6 +55,9 @@ bool libcocoa_table_set_sort_callback(libcocoa_ref table, libcocoa_table_sort_ca
 /* Copies the replacement rows and clears selection. NULL with count zero
  * empties the table. On failure the data and selection stay unchanged. */
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count);
+/* Copies text for one row and refreshes that cell. The selection and
+ * other rows stay in place. Invalid indexes or UTF-8 leave it unchanged. */
+bool libcocoa_table_set_row_text(libcocoa_ref table, size_t row, const char *text);
 /* Returns an owned immutable string from the zero-based row. It stays
  * valid after row replacement. Returns NULL for an invalid table or index. */
 libcocoa_ref libcocoa_table_copy_row_text(libcocoa_ref table, size_t row);

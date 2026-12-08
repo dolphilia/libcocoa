@@ -239,7 +239,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 172 | 表を横幅いっぱいの行と内側に余白を取る行の間で切り替える。対象は `NSTableView.style`。 | 完了 | [第172サイクルの結果](#第172サイクルの結果)を参照。 |
 | 173 | 一覧で名前の先頭を入力して行を選択する。対象は `NSTableView.allowsTypeSelect` と行の検索文字列。 | 完了 | [第173サイクルの結果](#第173サイクルの結果)を参照。 |
 | 174 | 複数の選択行の文字列をまとめて取得する。対象は `NSTableView.selectedRowIndexes` と行データ。 | 完了 | [第174サイクルの結果](#第174サイクルの結果)を参照。 |
-| 175 | 一覧の1行だけを更新する。対象は `NSTableView.reloadDataForRowIndexes:columnIndexes:`。 | 候補 | 他のデータ、選択、詳細ペインを保ったまま行名を更新する。 |
+| 175 | 一覧の1行だけを更新する。対象は `NSTableView.reloadDataForRowIndexes:columnIndexes:`。 | 完了 | [第175サイクルの結果](#第175サイクルの結果)を参照。 |
+| 176 | テキストエディタで入力中のスペルチェックを切り替える。対象は `NSTextView.continuousSpellCheckingEnabled`。 | 候補 | 本文と選択を維持して、入力中にスペルチェック設定を切り替えられることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1456,3 +1457,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。離れた2行を選んで Print Selection から順番通りに出力できた。C テストは表を空にした後も取得済みの選択文字列を参照できることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第175サイクルの結果
+
+`libcocoa_table_set_row_text` は指定した1行の UTF-8 文字列をコピーして、そのセルの表示だけを更新する。 [AppKit の行単位の再読み込み](https://developer.apple.com/documentation/appkit/nstableview/reloaddata(forrowindexes:columnindexes:)) · [利用例](../examples/split_details.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。English Names を切り替えて梨の行に Pear を表示し、同じ選択行と詳細本文が残ることを確認した。更新した入力バッファを書き換えても表の文字列は保持される。 旧版 macOS と Intel 実機は実行未確認。

@@ -219,6 +219,15 @@ int main(void) {
     CHECK(!libcocoa_table_replace_rows(table, invalid, 2));
     CHECK(libcocoa_table_row_count(table) == 3);
     CHECK(libcocoa_table_selected_row(table) == 2);
+    char oneRow[] = "更新済み 🍐";
+    CHECK(libcocoa_table_set_row_text(table, 2, oneRow));
+    memset(oneRow, 'x', sizeof(oneRow) - 1);
+    CHECK(!libcocoa_table_set_row_text(table, 2, "\xff"));
+    CHECK(!libcocoa_table_set_row_text(table, 3, "Outside"));
+    libcocoa_ref updated = libcocoa_table_copy_row_text(table, 2);
+    CHECK(updated && strcmp(libcocoa_string_utf8(updated), "更新済み 🍐") == 0);
+    libcocoa_release(updated);
+    CHECK(libcocoa_table_selected_row(table) == 2 && selection.calls == 2);
     char changed[] = "新しい行";
     const char *const next[] = {changed};
     CHECK(libcocoa_table_replace_rows(table, next, 1));

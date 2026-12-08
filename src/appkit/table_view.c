@@ -155,7 +155,7 @@ static id createView(const char *className, CGRect frame) {
     return ((id (*)(id, SEL, CGRect))objc_msgSend)(view, sel_registerName("initWithFrame:"), frame);
 }
 
-static CFArrayRef copyRows(const char *const *rows, size_t count) {
+static CFMutableArrayRef copyRows(const char *const *rows, size_t count) {
     if ((rows == NULL && count != 0) || count > LONG_MAX) {
         return NULL;
     }
@@ -175,7 +175,7 @@ static CFArrayRef copyRows(const char *const *rows, size_t count) {
     return values;
 }
 
-static void setRows(id table, CFArrayRef values) {
+static void setRows(id table, CFMutableArrayRef values) {
     objc_setAssociatedObject(table, &rowsKey, (id)values, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 }
 
@@ -187,7 +187,7 @@ libcocoa_ref libcocoa_table_create(const char *const *rows, size_t count) {
     if (cls == Nil) {
         return NULL;
     }
-    CFArrayRef values = copyRows(rows, count);
+    CFMutableArrayRef values = copyRows(rows, count);
     if (!values) {
         return NULL;
     }
@@ -352,7 +352,7 @@ bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, si
     if (!registration || registration->replacingRows) {
         return false;
     }
-    CFArrayRef values = copyRows(rows, count);
+    CFMutableArrayRef values = copyRows(rows, count);
     if (!values) {
         return false;
     }
@@ -366,6 +366,27 @@ bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, si
     if (cleared) {
         notifySelection(delegate, document);
     }
+    return true;
+}
+
+bool libcocoa_table_set_row_text(libcocoa_ref table, size_t row, const char *text) {
+    id document = tableDocument(table);
+    if (!text || !rowText(document, row)) return false;
+    id delegate = objc_getAssociatedObject(document, &delegateKey);
+    TableRegistration *registration = object_getIndexedIvars(delegate);
+    if (registration->replacingRows) return false;
+    libcocoa_ref replacement = libcocoa_string_from_utf8(text);
+    if (!replacement) return false;
+    Class indexSet = objc_getClass("NSIndexSet");
+    SEL atIndex = sel_registerName("indexSetWithIndex:");
+    id rows = ((id (*)(Class, SEL, NSUInteger))objc_msgSend)(indexSet, atIndex, row);
+    id column = ((id (*)(Class, SEL, NSUInteger))objc_msgSend)(indexSet, atIndex, 0);
+    if (!rows || !column) return false;
+
+    CFMutableArrayRef values = (CFMutableArrayRef)objc_getAssociatedObject(document, &rowsKey);
+    CFArraySetValueAtIndex(values, (CFIndex)row, replacement);
+    ((void (*)(id, SEL, id, id))objc_msgSend)(document, sel_registerName("reloadDataForRowIndexes:columnIndexes:"),
+        rows, column);
     return true;
 }
 
