@@ -109,6 +109,10 @@ bool libcocoa_window_confirm_save(libcocoa_ref window, const char *title, const 
                                   const char *const buttons[3], libcocoa_save_decision_callback completed,
                                   void *context);
 
+/* Main thread. Allows text selection in a noneditable, unbordered
+ * NSTextField label. The text remains noneditable. */
+bool libcocoa_label_set_selectable(libcocoa_ref label, bool selectable);
+
 #ifdef __cplusplus
 }
 #endif

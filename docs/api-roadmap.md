@@ -311,7 +311,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 244 | テーブル区切り線の色を変更 | 完了 | [第244サイクルの結果](#第244サイクルの結果)を参照。 |
 | 245 | テーブルに選択を必須にする | 完了 | [第245サイクルの結果](#第245サイクルの結果)を参照。 |
 | 246 | 縞模様を使わないテーブルの背景を着色 | 完了 | [第246サイクルの結果](#第246サイクルの結果)を参照。 |
-| 247 | ラベルの文字を選択できるようにする | 候補 | NSTextField.selectable で、編集不可のラベルから文字をコピーできるか確認する。 |
+| 247 | ラベルの文字を選択できるようにする | 完了 | [第247サイクルの結果](#第247サイクルの結果)を参照。 |
+| 248 | 長い説明を複数行のラベルで表示 | 候補 | NSTextField.wrappingLabelWithString: と、狭い表示幅での折り返しを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2032,3 +2033,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Tint Rows で表示中のテーブルの色設定を変更し、選択した惑星を保持して既定色へ戻せることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第247サイクルの結果
+
+`libcocoa_label_set_selectable` · [AppKit](https://developer.apple.com/documentation/appkit/nstextfield/isselectable) · [利用例](../examples/label_options.c) · [テスト](../tests/smoke.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。参照番号ラベルの選択を有効にし、フィールドエディタで文字を選択してもラベルが編集不可であることを確認した。 旧版 macOS と Intel 実機は実行未確認。

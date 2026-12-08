@@ -137,6 +137,7 @@ libcocoa/
 ./build/examples/minimal_window
 ./build/examples/simple_window
 ./build/examples/button_example
+./build/examples/label_options
 ./build/examples/checkbox_options
 ./build/examples/window_details
 ./build/examples/window_zoom
@@ -194,6 +195,8 @@ libcocoa/
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。Search on Return をオンにすると、Return キーで検索を確定できます。 Recent Searches で、検索アイコンから確定済みの検索を選べます。 Keep Last Two は最近の検索を2件に制限します。
 
 `masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。 Use Backup Code で入力欄の案内を切り替えます。
+
+`label_options` は Selectable Reference で、ラベルの参照番号を選択できるようにします。
 
 `window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。 現在の外観をウィンドウのタイトルにも表示します。 Window Shadow でウィンドウの影を切り替えます。 Tint Background で背景を着色します。 Hide Title でタイトル表示を切り替えます。 Drag Background を選ぶと背景の空き領域をつかんで移動できます。 Pin Window でドラッグを止めた状態でも Move Right から位置を変更できます。 macOS 11 以降では Title Bar Line がタイトルバーと本文の間に罫線を指定します。 Transparent Title Bar はタイトルバーの背景を透明にします。 Extend Content を選ぶとコンテンツビューがタイトルバーの下まで広がります。
 

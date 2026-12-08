@@ -1,3 +1,4 @@
+#include <libcocoa/interface.h>
 #include <libcocoa/libcocoa.h>
 
 #include <stdio.h>
@@ -74,6 +75,16 @@ int main(void) {
     NSAlert_release(alert);
     CHECK(NSAlert_runModal(target) == expectedResponse);
 
+    libcocoa_ref label = libcocoa_control_label("Reference: AX-4812");
+    BOOL (*label_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL selectable = sel_registerName("isSelectable");
+    SEL editable = sel_registerName("isEditable");
+    CHECK(label && !libcocoa_label_set_selectable((libcocoa_ref)button, true));
+    CHECK(libcocoa_label_set_selectable(label, true));
+    CHECK(label_flag((id)label, selectable) && !label_flag((id)label, editable));
+    CHECK(libcocoa_label_set_selectable(label, false));
+    CHECK(!label_flag((id)label, selectable));
+    libcocoa_release(label);
     ObjC_release(window);
     ObjC_release(target);
     NSApplication_setMainMenu(app, nil);

@@ -122,3 +122,21 @@ void NSControl_setStringValue(id control, id value) {
 id NSControl_stringValue(id control) {
     return ((id (*)(id, SEL))objc_msgSend)(control, sel_registerName("stringValue"));
 }
+
+static bool is_label(libcocoa_ref label)
+{
+    id native = (id)label;
+    BOOL (*flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
+        objc_getClass("NSTextField")) && !flag(native, sel_registerName("isEditable")) &&
+        !flag(native, sel_registerName("isBezeled")) && !flag(native, sel_registerName("isBordered"));
+}
+
+bool libcocoa_label_set_selectable(libcocoa_ref label, bool selectable)
+{
+    if (!is_label(label)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)label, sel_registerName("setSelectable:"), selectable);
+    return true;
+}
