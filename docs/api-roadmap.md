@@ -357,7 +357,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 290 | トグルボタンのオン状態を別のアイコンで示す | 完了 | [第290サイクルの結果](#第290サイクルの結果)を参照。 |
 | 291 | 同じスクロール枠で表示する文書を差し替える | 完了 | [第291サイクルの結果](#第291サイクルの結果)を参照。 |
 | 292 | 拡大中でもビューポート自体の大きさを取得する | 完了 | [第292サイクルの結果](#第292サイクルの結果)を参照。 |
-| 293 | 文書の先頭と末尾へ縦に移動する | 候補 | NSView.bounds と isFlipped から文書の上下を求め、現在の横位置を保持してスクロールする。 |
+| 293 | 文書の先頭と末尾へ縦に移動する | 完了 | [第293サイクルの結果](#第293サイクルの結果)を参照。 |
+| 294 | 軸ごとのスクロールの跳ね返りを設定する | 候補 | NSScrollView.horizontalScrollElasticity と verticalScrollElasticity で横と縦の端を個別に設定する。 |
 
 ## 初回サイクルの結果
 
@@ -2401,3 +2402,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。倍率を変更すると文書座標の表示範囲が変わる一方、ビューポート自体の幅と高さは一定であることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第293サイクルの結果
+
+`libcocoa_scroll_view_go_to_edge` · [AppKit](https://developer.apple.com/documentation/appkit/nsview/bounds) · [利用例](../examples/scroll_catalog.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。拡大した文書を下端と上端まで移動し、横のスクロール位置が保持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。

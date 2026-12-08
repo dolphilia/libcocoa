@@ -116,6 +116,15 @@ typedef struct { double width, height; } libcocoa_scroll_size;
  * This is independent of the rectangle in document coordinates. */
 bool libcocoa_scroll_view_get_content_size(libcocoa_ref scroll, libcocoa_scroll_size *size);
 
+
+typedef enum {
+    LIBCOCOA_SCROLL_TOP,
+    LIBCOCOA_SCROLL_BOTTOM,
+} libcocoa_scroll_vertical_edge;
+/* Main thread. Scrolls vertically to the selected document edge, following
+ * its coordinate orientation and keeping the current horizontal position. */
+bool libcocoa_scroll_view_go_to_edge(libcocoa_ref scroll, libcocoa_scroll_vertical_edge edge);
+
 #ifdef __cplusplus
 }
 #endif

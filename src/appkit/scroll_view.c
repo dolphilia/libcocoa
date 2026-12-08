@@ -104,18 +104,22 @@ bool libcocoa_scroll_view_set_draws_background(libcocoa_ref scroll, bool draws_b
     return true;
 }
 
+static CGRect scroll_rect_for(id object, SEL selector)
+{
+#if defined(__x86_64__)
+    return ((CGRect (*)(id, SEL))objc_msgSend_stret)(object, selector);
+#else
+    return ((CGRect (*)(id, SEL))objc_msgSend)(object, selector);
+#endif
+}
+
 bool libcocoa_scroll_view_get_visible_rect(libcocoa_ref scroll, libcocoa_scroll_rect *visible)
 {
     if (!visible || !is_kind_of(scroll, "NSScrollView") ||
         !((id (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("documentView"))) {
         return false;
     }
-    SEL selector = sel_registerName("documentVisibleRect");
-#if defined(__x86_64__)
-    CGRect rect = ((CGRect (*)(id, SEL))objc_msgSend_stret)((id)scroll, selector);
-#else
-    CGRect rect = ((CGRect (*)(id, SEL))objc_msgSend)((id)scroll, selector);
-#endif
+    CGRect rect = scroll_rect_for((id)scroll, sel_registerName("documentVisibleRect"));
     *visible = (libcocoa_scroll_rect){rect.origin.x, rect.origin.y, rect.size.width, rect.size.height};
     return true;
 }
@@ -344,4 +348,19 @@ bool libcocoa_scroll_view_get_content_size(libcocoa_ref scroll, libcocoa_scroll_
     CGSize content = ((CGSize (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("contentSize"));
     *size = (libcocoa_scroll_size){content.width, content.height};
     return true;
+}
+
+bool libcocoa_scroll_view_go_to_edge(libcocoa_ref scroll, libcocoa_scroll_vertical_edge edge)
+{
+    libcocoa_scroll_rect visible;
+    if ((edge != LIBCOCOA_SCROLL_TOP && edge != LIBCOCOA_SCROLL_BOTTOM) ||
+        !libcocoa_scroll_view_get_visible_rect(scroll, &visible)) {
+        return false;
+    }
+    id document = ((id (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("documentView"));
+    CGRect bounds = scroll_rect_for(document, sel_registerName("bounds"));
+    bool flipped = ((BOOL (*)(id, SEL))objc_msgSend)(document, sel_registerName("isFlipped"));
+    bool minimum = (edge == LIBCOCOA_SCROLL_TOP) == flipped;
+    double y = minimum ? CGRectGetMinY(bounds) : fmax(CGRectGetMinY(bounds), CGRectGetMaxY(bounds) - visible.height);
+    return libcocoa_scroll_view_scroll_to(scroll, visible.x, y);
 }

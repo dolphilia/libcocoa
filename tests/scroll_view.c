@@ -35,6 +35,13 @@ static EdgeInsets read_insets(libcocoa_ref scroll, const char *property)
 #endif
 }
 
+static BOOL flipped_document(id view, SEL selector)
+{
+    (void)view;
+    (void)selector;
+    return YES;
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -231,6 +238,33 @@ int main(void)
     CHECK(libcocoa_scroll_view_get_content_size(scroll, &zoomed_viewport));
     CHECK(zoomed_viewport.width == viewport.width && zoomed_viewport.height == viewport.height);
     CHECK(libcocoa_scroll_view_set_document(scroll, NULL));
+
+    CHECK(!libcocoa_scroll_view_go_to_edge(scroll, LIBCOCOA_SCROLL_TOP));
+    CHECK(libcocoa_scroll_view_set_magnification(scroll, 1));
+    libcocoa_ref edge_doc = libcocoa_view_create(0, 0, 800, 800);
+    CHECK(libcocoa_scroll_view_set_document(scroll, edge_doc));
+    libcocoa_release(edge_doc);
+    CHECK(libcocoa_scroll_view_scroll_to(scroll, 60, 360));
+    CHECK(!libcocoa_scroll_view_go_to_edge(scroll, (libcocoa_scroll_vertical_edge)99));
+    CHECK(libcocoa_scroll_view_go_to_edge(scroll, LIBCOCOA_SCROLL_TOP));
+    CHECK(CGRectGetMinX(visible_rect(scroll)) == 60 && CGRectGetMaxY(visible_rect(scroll)) == 800);
+    CHECK(libcocoa_scroll_view_go_to_edge(scroll, LIBCOCOA_SCROLL_BOTTOM));
+    CHECK(CGRectGetMinX(visible_rect(scroll)) == 60 && CGRectGetMinY(visible_rect(scroll)) == 0);
+
+    Class flipped_class = objc_allocateClassPair(objc_getClass("NSView"), "LibcocoaFlippedScrollDocument", 0);
+    CHECK(flipped_class && class_addMethod(flipped_class, sel_registerName("isFlipped"), (IMP)flipped_document,
+        OBJC_BOOL_IS_BOOL ? "B@:" : "c@:"));
+    objc_registerClassPair(flipped_class);
+    id flipped_doc = ((id (*)(Class, SEL))objc_msgSend)(flipped_class, sel_registerName("alloc"));
+    flipped_doc = ((id (*)(id, SEL, CGRect))objc_msgSend)(flipped_doc, sel_registerName("initWithFrame:"),
+        CGRectMake(0, 0, 800, 800));
+    CHECK(libcocoa_scroll_view_set_document(scroll, (libcocoa_ref)flipped_doc));
+    libcocoa_release((libcocoa_ref)flipped_doc);
+    CHECK(libcocoa_scroll_view_scroll_to(scroll, 65, 350));
+    CHECK(libcocoa_scroll_view_go_to_edge(scroll, LIBCOCOA_SCROLL_TOP));
+    CHECK(CGRectGetMinX(visible_rect(scroll)) == 65 && CGRectGetMinY(visible_rect(scroll)) == 0);
+    CHECK(libcocoa_scroll_view_go_to_edge(scroll, LIBCOCOA_SCROLL_BOTTOM));
+    CHECK(CGRectGetMinX(visible_rect(scroll)) == 65 && CGRectGetMaxY(visible_rect(scroll)) == 800);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

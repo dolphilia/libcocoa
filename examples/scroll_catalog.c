@@ -14,6 +14,8 @@ typedef struct {
     libcocoa_ref schedule;
     libcocoa_ref show_schedule;
     libcocoa_ref summary;
+    libcocoa_ref bottom;
+    libcocoa_ref top;
     libcocoa_ref zoom;
     libcocoa_ref measure;
 } Example;
@@ -43,7 +45,8 @@ static void update_document(void *context)
     Example *example = context;
     libcocoa_ref selected = libcocoa_checkbox_checked(example->show_schedule) ? example->schedule : example->stock;
     if (libcocoa_scroll_view_set_document(example->scroll, selected)) {
-        libcocoa_scroll_view_scroll_to(example->scroll, 0, 600);
+        libcocoa_scroll_view_scroll_to(example->scroll, 0, 0);
+        libcocoa_scroll_view_go_to_edge(example->scroll, LIBCOCOA_SCROLL_TOP);
     }
 }
 
@@ -68,6 +71,18 @@ static void change_zoom(void *context)
         libcocoa_checkbox_checked(example->zoom) ? 2 : 1.25);
 }
 
+static void change_top(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_go_to_edge(example->scroll, LIBCOCOA_SCROLL_TOP);
+}
+
+static void change_bottom(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_go_to_edge(example->scroll, LIBCOCOA_SCROLL_BOTTOM);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -77,21 +92,26 @@ static void start(void *context)
     example->scroll = libcocoa_scroll_view_create(example->stock, true, true);
     example->show_schedule = libcocoa_control_checkbox("Show Dispatch Schedule", false, update_document, example);
     example->summary = libcocoa_control_label("");
+    example->bottom = libcocoa_control_button("Document Bottom", change_bottom, example);
+    example->top = libcocoa_control_button("Document Top", change_top, example);
     example->zoom = libcocoa_control_checkbox("Zoom Catalog", false, change_zoom, example);
     example->measure = libcocoa_control_button("Measure Viewport", change_measure, example);
-    if (!example->zoom || !example->measure || !example->window || !example->stock || !example->schedule || !example->scroll ||
+    if (!example->bottom || !example->top || !example->zoom || !example->measure || !example->window || !example->stock || !example->schedule || !example->scroll ||
         !example->show_schedule || !example->summary) {
         fputs("Could not create the warehouse documents.\n", stderr);
         exit(EXIT_FAILURE);
     }
     libcocoa_scroll_view_enable_magnification(example->scroll, 1, 2);
     libcocoa_scroll_view_set_magnification(example->scroll, 1.25);
-    const libcocoa_ref choices1[] = {example->show_schedule, example->zoom, example->measure};
-    libcocoa_ref row1 = libcocoa_stack_create(false, 8, choices1, 3);
-    const libcocoa_ref header_items[] = {row1, example->summary};
-    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    const libcocoa_ref choices1[] = {example->show_schedule, example->zoom};
+    libcocoa_ref row1 = libcocoa_stack_create(false, 8, choices1, 2);
+    const libcocoa_ref choices2[] = {example->measure, example->top, example->bottom};
+    libcocoa_ref row2 = libcocoa_stack_create(false, 8, choices2, 3);
+    const libcocoa_ref header_items[] = {row1, row2, example->summary};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 3);
     libcocoa_window_layout(example->window, header, example->scroll, 16, 12);
     libcocoa_release(row1);
+    libcocoa_release(row2);
     libcocoa_release(header);
     update_document(example);
     libcocoa_window_center(example->window);
@@ -107,6 +127,8 @@ static void shutdown(void *context)
     libcocoa_release(example->schedule);
     libcocoa_release(example->show_schedule);
     libcocoa_release(example->summary);
+    libcocoa_release(example->bottom);
+    libcocoa_release(example->top);
     libcocoa_release(example->zoom);
     libcocoa_release(example->measure);
 }
