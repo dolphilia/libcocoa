@@ -328,7 +328,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 261 | スタックの並び順を表示中に変える | 完了 | [第261サイクルの結果](#第261サイクルの結果)を参照。 |
 | 262 | 表示中のスタックの途中に行を追加する | 完了 | [第262サイクルの結果](#第262サイクルの結果)を参照。 |
 | 263 | 不要になった行をスタックから取り除く | 完了 | [第263サイクルの結果](#第263サイクルの結果)を参照。 |
-| 264 | 現在のスタックの並び順を C で取得する | 候補 | NSStackView.arrangedSubviews を所有参照として取得し、後続の並べ替え後も取得時の順序を使えることを確かめる。 |
+| 264 | 現在のスタックの並び順を C で取得する | 完了 | [第264サイクルの結果](#第264サイクルの結果)を参照。 |
+| 265 | スタック内容の周囲に余白を設定する | 候補 | NSStackView.edgeInsets で4辺の内側余白を指定し、行間とは独立して変わることを確かめる。 |
 
 ## 初回サイクルの結果
 
@@ -2169,3 +2170,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。集荷時間の行を削除し、描画とレイアウトの両方から消えることを確認した。所有参照を使って同じ行を再挿入した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第264サイクルの結果
+
+`libcocoa_stack_copy_arranged_views` · [AppKit](https://developer.apple.com/documentation/appkit/nsstackview/arrangedsubviews) · [利用例](../examples/stack_layout.c) · [テスト](../tests/stack_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。実行時の行数と先頭行を C の配列から表示した。取得した配列が並べ替えや削除の前の順序と要素を保持することも確認した。 旧版 macOS と Intel 実機は実行未確認。

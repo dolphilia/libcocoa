@@ -110,6 +110,10 @@ bool libcocoa_stack_insert_view(libcocoa_ref stack, libcocoa_ref view, size_t in
 /* Main thread, macOS 10.11+. Removes an arranged view from the stack's
  * layout and view hierarchy. Keep an owned reference if it will be reused. */
 bool libcocoa_stack_remove_view(libcocoa_ref stack, libcocoa_ref view);
+/* Main thread, macOS 10.11+. Returns an owned array of the arranged views in
+ * layout order, or NULL for an invalid stack. The snapshot retains its views
+ * and keeps its order when the stack changes. Release it with libcocoa_release. */
+libcocoa_ref libcocoa_stack_copy_arranged_views(libcocoa_ref stack);
 void libcocoa_stack_fill_equally(libcocoa_ref stack, double margin);
 void libcocoa_window_layout(libcocoa_ref window, libcocoa_ref top, libcocoa_ref fill,
                             double margin, double spacing);

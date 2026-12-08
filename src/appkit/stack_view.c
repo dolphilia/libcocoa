@@ -147,3 +147,9 @@ bool libcocoa_stack_remove_view(libcocoa_ref stack, libcocoa_ref view)
     libcocoa_release(view);
     return true;
 }
+
+libcocoa_ref libcocoa_stack_copy_arranged_views(libcocoa_ref stack)
+{
+    id arranged = stack_arranged_views(stack);
+    return (libcocoa_ref)((id (*)(id, SEL))objc_msgSend)(arranged, sel_registerName("copy"));
+}

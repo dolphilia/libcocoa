@@ -189,6 +189,21 @@ int main(void) {
     CHECK(libcocoa_array_at((libcocoa_ref)arranged, 1) == (libcocoa_ref)second);
     CHECK(libcocoa_stack_insert_view(arranged_stack, pickup, 2));
     libcocoa_release(pickup);
+
+    CHECK(!libcocoa_stack_copy_arranged_views(NULL));
+    CHECK(!libcocoa_stack_copy_arranged_views((libcocoa_ref)first));
+    libcocoa_ref snapshot_pool = libcocoa_pool_create();
+    libcocoa_ref snapshot = libcocoa_stack_copy_arranged_views(arranged_stack);
+    libcocoa_pool_drain(snapshot_pool);
+    CHECK(snapshot && libcocoa_array_count(snapshot) == 3);
+    CHECK(libcocoa_array_at(snapshot, 0) == (libcocoa_ref)first);
+    CHECK(libcocoa_stack_move_view(arranged_stack, (libcocoa_ref)first, 2));
+    CHECK(libcocoa_stack_remove_view(arranged_stack, pickup));
+    CHECK(libcocoa_array_count(snapshot) == 3);
+    CHECK(libcocoa_array_at(snapshot, 2) == pickup);
+    CHECK(libcocoa_array_at(snapshot, 0) == (libcocoa_ref)first);
+    CHECK(!libcocoa_view_parent(pickup));
+    libcocoa_release(snapshot);
     NSWindow_close(window);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;
