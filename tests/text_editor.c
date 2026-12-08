@@ -73,6 +73,11 @@ int main(void)
     CHECK(flag((id)editor, sel_registerName("isContinuousSpellCheckingEnabled")));
     CHECK(libcocoa_text_editor_set_spell_checking(editor, false));
     CHECK(!flag((id)editor, sel_registerName("isContinuousSpellCheckingEnabled")));
+    CHECK(!libcocoa_text_editor_set_spelling_correction(NULL, true));
+    CHECK(libcocoa_text_editor_set_spelling_correction(editor, true));
+    CHECK(flag((id)editor, sel_registerName("isAutomaticSpellingCorrectionEnabled")));
+    CHECK(libcocoa_text_editor_set_spelling_correction(editor, false));
+    CHECK(!flag((id)editor, sel_registerName("isAutomaticSpellingCorrectionEnabled")));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
