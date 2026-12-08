@@ -51,6 +51,11 @@ bool libcocoa_image_view_set_animates(libcocoa_ref view, bool animates);
  * Pass NULL to clear. Invalid objects leave the current image unchanged. */
 bool libcocoa_image_view_set_image(libcocoa_ref view, libcocoa_ref image);
 
+/* Main thread. Returns an owned NSImage copy of the displayed image,
+ * or NULL for an empty or invalid view. Release it with libcocoa_release.
+ * The copy can be used after changing or destroying the view. */
+libcocoa_ref libcocoa_image_view_copy_image(libcocoa_ref view);
+
 /* Main thread. Loads an image from a borrowed file NSURL. Pass NULL to
  * clear the image. On failure, returns false and keeps the current image. */
 bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url);

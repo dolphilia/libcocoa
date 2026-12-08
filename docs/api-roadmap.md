@@ -263,7 +263,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 196 | スライダーの目盛りの側 | 完了 | [第196サイクルの結果](#第196サイクルの結果)を参照。 |
 | 197 | ステッパーの範囲を変更 | 完了 | [第197サイクルの結果](#第197サイクルの結果)を参照。 |
 | 198 | 進捗バーの処理中表示 | 完了 | [第198サイクルの結果](#第198サイクルの結果)を参照。 |
-| 199 | 表示中の画像を別のプレビューで再利用 | 候補 | 画像を C から所有権付きで取得し、ファイルを開き直さずにサムネイルに使えるか確認する。 |
+| 199 | 表示中の画像を別のプレビューで再利用 | 完了 | [第199サイクルの結果](#第199サイクルの結果)を参照。 |
+| 200 | 画像を拡大せずに枠内へ収める | 候補 | 小さい画像は等倍で表示し、大きい画像のみ同比率で縮小できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1648,3 +1649,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。進捗バーを 25% から処理中表示へ切り替え、停止後に 25% を復元して通常の進捗操作を続けられることを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第199サイクルの結果
+
+`libcocoa_image_view_copy_image` · [NSImageView.image](https://developer.apple.com/documentation/appkit/nsimageview/image) · [NSCopying.copy(with:)](https://developer.apple.com/documentation/foundation/nscopying/copy(with:)) · [利用例](../examples/image_preview.c) · [テスト](../tests/image_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。ファイルを開き直さずに元画像からサムネイルを開閉し、元ビューの破棄後も取得済みの画像を使えることを C で確認。 旧版 macOS と Intel 実機は実行未確認。

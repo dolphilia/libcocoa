@@ -88,9 +88,21 @@ int main(void)
     CHECK(!libcocoa_image_view_set_file(view, libcocoa_string_from_utf8(path)));
     CHECK(!libcocoa_image_view_set_file(NULL, url));
     CHECK(current_image(view) == image);
+    CHECK(!libcocoa_image_view_copy_image(NULL));
+    libcocoa_ref temporary = libcocoa_pool_create();
+    libcocoa_ref snapshot = libcocoa_image_view_copy_image(view);
+    libcocoa_pool_drain(temporary);
+    CHECK(snapshot && snapshot != (libcocoa_ref)image);
     CHECK(libcocoa_image_view_set_file(view, NULL));
     CHECK(!current_image(view));
     libcocoa_release(view);
+    libcocoa_ref thumbnail = libcocoa_image_view_create();
+    CHECK(thumbnail && !libcocoa_image_view_copy_image(thumbnail));
+    CHECK(libcocoa_image_view_set_image(thumbnail, snapshot));
+    libcocoa_release(snapshot);
+    CGSize copied_size = ((CGSize (*)(id, SEL))objc_msgSend)(current_image(thumbnail), sel_registerName("size"));
+    CHECK(copied_size.width == 2 && copied_size.height == 1);
+    libcocoa_release(thumbnail);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
 }

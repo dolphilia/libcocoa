@@ -58,6 +58,14 @@ bool libcocoa_image_view_set_animates(libcocoa_ref view, bool animates)
     return true;
 }
 
+libcocoa_ref libcocoa_image_view_copy_image(libcocoa_ref view)
+{
+    if (!is_kind_of(view, "NSImageView")) return NULL;
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id image = get_object((id)view, sel_registerName("image"));
+    return (libcocoa_ref)get_object(image, sel_registerName("copy"));
+}
+
 bool libcocoa_image_view_set_file(libcocoa_ref view, libcocoa_ref file_url)
 {
     if (!is_kind_of(view, "NSImageView")) {

@@ -1,7 +1,9 @@
 #include <libcocoa/context_menu.h>
+#include <libcocoa/appkit/view.h>
 #include <libcocoa/image_view.h>
 #include <libcocoa/interface.h>
 #include <libcocoa/segmented_control.h>
+#include <libcocoa/views.h>
 #include <libcocoa/windows.h>
 #include <libcocoa/workspace.h>
 
@@ -19,6 +21,8 @@ typedef struct {
     libcocoa_ref menu;
     libcocoa_ref descriptive_menu;
     libcocoa_ref animate;
+    libcocoa_ref show_thumbnail;
+    libcocoa_ref thumbnail;
 } Example;
 
 static void reveal(void *context)
@@ -82,6 +86,16 @@ static void change_animation(void *context)
     libcocoa_image_view_set_animates(example->preview, libcocoa_checkbox_checked(example->animate));
 }
 
+static void update_thumbnail(void *context)
+{
+    Example *example = context;
+    bool shown = libcocoa_checkbox_checked(example->show_thumbnail);
+    libcocoa_ref image = shown ? libcocoa_image_view_copy_image(example->preview) : NULL;
+    libcocoa_image_view_set_image(example->thumbnail, image);
+    libcocoa_view_set_hidden(example->thumbnail, image == NULL);
+    libcocoa_release(image);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -102,8 +116,11 @@ static void start(void *context)
     example->top_left = libcocoa_control_checkbox("Align Top Left", false, change_alignment, example);
     example->descriptive_menu = libcocoa_control_checkbox("Descriptive Menu", false, rename_menu, example);
     example->animate = libcocoa_control_checkbox("Animate GIF", true, change_animation, example);
+    example->show_thumbnail = libcocoa_control_checkbox("Show Thumbnail", false, update_thumbnail, example);
+    example->thumbnail = libcocoa_image_view_create();
+    libcocoa_ref body = libcocoa_view_create(0, 0, 0, 0);
     if (!button || !example->frame || !example->top_left || !example->descriptive_menu ||
-        !example->animate ||
+        !example->animate || !example->show_thumbnail || !example->thumbnail || !body ||
         !libcocoa_window_set_represented_file(example->window, url) ||
         !libcocoa_segmented_control_set_callback(example->scaling, change_scaling, example)) {
         fputs("Could not create the image window.\n", stderr);
@@ -124,9 +141,18 @@ static void start(void *context)
     libcocoa_ref toolbar = libcocoa_stack_create(false, 10, actions, 2);
     const libcocoa_ref options[] = {example->frame, example->top_left, example->descriptive_menu};
     libcocoa_ref display_options = libcocoa_stack_create(false, 10, options, 3);
-    const libcocoa_ref header_items[] = {toolbar, display_options, example->animate};
+    const libcocoa_ref more_options[] = {example->animate, example->show_thumbnail};
+    libcocoa_ref more = libcocoa_stack_create(false, 10, more_options, 2);
+    const libcocoa_ref header_items[] = {toolbar, display_options, more};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 3);
-    libcocoa_window_layout(example->window, header, example->preview, 12, 8);
+    libcocoa_view_attach_fill(example->preview, body);
+    NSView_setFrame((id)example->thumbnail, CGRectMake(8, 8, 68, 47));
+    libcocoa_image_view_set_frame_style(example->thumbnail, LIBCOCOA_IMAGE_FRAME_GRAY_BEZEL);
+    libcocoa_view_attach(example->thumbnail, body);
+    update_thumbnail(example);
+    libcocoa_window_layout(example->window, header, body, 12, 8);
+    libcocoa_release(body);
+    libcocoa_release(more);
     libcocoa_release(display_options);
     libcocoa_release(header);
     libcocoa_release(toolbar);
@@ -150,6 +176,8 @@ static void shutdown(void *context)
     libcocoa_release(example->top_left);
     libcocoa_release(example->descriptive_menu);
     libcocoa_release(example->animate);
+    libcocoa_release(example->show_thumbnail);
+    libcocoa_release(example->thumbnail);
 }
 
 int main(int argc, char **argv)
