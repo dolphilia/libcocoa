@@ -272,7 +272,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 205 | メール行の高さを変更 | 完了 | [第205サイクルの結果](#第205サイクルの結果)を参照。 |
 | 206 | グリッドのセルを行の中央に配置 | 完了 | [第206サイクルの結果](#第206サイクルの結果)を参照。 |
 | 207 | 作成済みフォームの行間と列間を調整 | 完了 | [第207サイクルの結果](#第207サイクルの結果)を参照。 |
-| 208 | スクロールの行単位の移動量を変更 | 候補 | NSScrollView の verticalLineScroll と horizontalLineScroll の指定とキー操作を確認する。 |
+| 208 | スクロールの行単位の移動量を変更 | 完了 | [第208サイクルの結果](#第208サイクルの結果)を参照。 |
+| 209 | ページ送りで直前の内容を残す | 候補 | NSScrollView の verticalPageScroll をページ送りで確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1720,3 +1721,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。行間と列間を広げて元に戻し、フォームの寸法が変わることを確認した。C テストで個別の余白が保持されることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第208サイクルの結果
+
+`libcocoa_scroll_view_set_line_scroll` · [AppKit](https://developer.apple.com/documentation/appkit/nsscrollview/verticallinescroll) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Larger Line Steps を切り替え、表示中の AppKit インスタンスに両軸の値が適用され、設定後もランドマークへの移動ができることを確認した。実キーによる移動量は未確認。 旧版 macOS と Intel 実機は実行未確認。

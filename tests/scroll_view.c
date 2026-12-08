@@ -136,6 +136,13 @@ int main(void)
     CHECK(libcocoa_scroll_view_enable_magnification(scroll, 0.5, 1.25));
     CHECK(libcocoa_scroll_view_magnification(scroll) == 1.25);
     CHECK(!libcocoa_scroll_view_set_magnification(scroll, NAN));
+    CGFloat (*line_distance)(id, SEL) = (CGFloat (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_scroll_view_set_line_scroll(NULL, 28, 36));
+    CHECK(libcocoa_scroll_view_set_line_scroll(scroll, 28, 36));
+    CHECK(!libcocoa_scroll_view_set_line_scroll(scroll, 1, -1));
+    CHECK(!libcocoa_scroll_view_set_line_scroll(scroll, INFINITY, 14));
+    CHECK(line_distance((id)scroll, sel_registerName("horizontalLineScroll")) == 28);
+    CHECK(line_distance((id)scroll, sel_registerName("verticalLineScroll")) == 36);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

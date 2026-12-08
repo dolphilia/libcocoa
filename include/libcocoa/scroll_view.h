@@ -66,6 +66,10 @@ double libcocoa_scroll_view_magnification(libcocoa_ref scroll);
 /* A factor outside the native limits leaves the current factor unchanged. */
 bool libcocoa_scroll_view_set_magnification(libcocoa_ref scroll, double factor);
 
+/* Main thread. Sets arrow-key and line-scroll distances for the horizontal
+ * and vertical axes in finite positive points. */
+bool libcocoa_scroll_view_set_line_scroll(libcocoa_ref scroll, double horizontal, double vertical);
+
 #ifdef __cplusplus
 }
 #endif

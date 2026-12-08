@@ -192,3 +192,14 @@ bool libcocoa_scroll_view_set_magnification(libcocoa_ref scroll, double factor)
     set_factor(scroll, "setMagnification:", factor);
     return true;
 }
+
+bool libcocoa_scroll_view_set_line_scroll(libcocoa_ref scroll, double horizontal, double vertical)
+{
+    if (!is_kind_of(scroll, "NSScrollView") || !isfinite(horizontal) || !isfinite(vertical) ||
+        horizontal <= 0 || vertical <= 0) {
+        return false;
+    }
+    set_factor(scroll, "setHorizontalLineScroll:", horizontal);
+    set_factor(scroll, "setVerticalLineScroll:", vertical);
+    return true;
+}
