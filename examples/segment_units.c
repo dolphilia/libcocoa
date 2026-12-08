@@ -15,6 +15,7 @@ typedef struct {
     double centimeters;
     libcocoa_ref long_labels;
     libcocoa_ref wide;
+    libcocoa_ref equal;
 } Example;
 
 static void update(void *context)
@@ -66,20 +67,27 @@ static void change_width(void *context)
     libcocoa_segmented_control_set_width(example->units, 1, width);
 }
 
+static void change_equal(void *context)
+{
+    Example *example = context;
+    libcocoa_segmented_control_set_distribution(example->units, libcocoa_checkbox_checked(example->equal) ? LIBCOCOA_SEGMENT_DISTRIBUTION_EQUAL : LIBCOCOA_SEGMENT_DISTRIBUTION_FILL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     const char *labels[] = {"cm", "in"};
     const char *adjustments[] = {"−", "+"};
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 540, 130, "Length");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 580, 175, "Length");
     example->centimeters = 25.4;
     example->units = libcocoa_segmented_control_create(labels, 2);
     example->adjust = libcocoa_segmented_control_create(adjustments, 2);
     example->label = libcocoa_control_label("");
     example->metric_only = libcocoa_control_checkbox("Metric Only", false, change_available_units, example);
     example->long_labels = libcocoa_control_checkbox("Full Unit Names", false, rename_units, example);
+    example->equal = libcocoa_control_checkbox("Equal Segments", false, change_equal, example);
     example->wide = libcocoa_control_checkbox("Wide Units", false, change_width, example);
-    if (!example->window || !example->label || !example->metric_only || !example->long_labels || !example->wide ||
+    if (!example->equal || !example->window || !example->label || !example->metric_only || !example->long_labels || !example->wide ||
 
         !libcocoa_segmented_control_set_momentary(example->adjust, true) ||
         !libcocoa_segmented_control_set_callback(example->adjust, adjust_length, example) ||
@@ -95,14 +103,17 @@ static void start(void *context)
     libcocoa_ref caption = libcocoa_control_label("Adjust Length");
     const libcocoa_ref actions[] = {caption, example->adjust, example->long_labels, example->wide};
     libcocoa_ref adjustments_row = libcocoa_stack_create(false, 8, actions, 4);
-    const libcocoa_ref rows[] = {row, adjustments_row};
-    libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 2);
+    const libcocoa_ref options[] = {example->equal};
+    libcocoa_ref option_row = libcocoa_stack_create(false, 8, options, sizeof(options) / sizeof(options[0]));
+    const libcocoa_ref rows[] = {row, adjustments_row, option_row};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, rows, 3);
+    libcocoa_release(option_row);
     libcocoa_window_layout(example->window, header, NULL, 12, 8);
     libcocoa_release(header);
     libcocoa_release(adjustments_row);
     libcocoa_release(caption);
     libcocoa_release(row);
-    libcocoa_window_minimum(example->window, 465, 105);
+    libcocoa_window_minimum(example->window, 510, 130);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -119,6 +130,7 @@ static void shutdown(void *context)
     libcocoa_release(example->adjust);
     libcocoa_release(example->long_labels);
     libcocoa_release(example->wide);
+    libcocoa_release(example->equal);
 }
 
 int main(void)

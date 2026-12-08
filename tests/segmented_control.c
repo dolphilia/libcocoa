@@ -84,6 +84,15 @@ int main(void)
         CHECK(libcocoa_segmented_control_set_tooltip(control, 1, NULL));
         CHECK(!((id (*)(id, SEL, NSInteger))objc_msgSend)(native, tooltip, 1));
     }
+    SEL get_distribution = sel_registerName("segmentDistribution");
+    CHECK(!libcocoa_segmented_control_set_distribution(NULL, LIBCOCOA_SEGMENT_DISTRIBUTION_EQUAL));
+    if (class_getInstanceMethod(objc_getClass("NSSegmentedControl"), get_distribution)) {
+        CHECK(libcocoa_segmented_control_set_distribution(control, LIBCOCOA_SEGMENT_DISTRIBUTION_EQUAL));
+        CHECK(!libcocoa_segmented_control_set_distribution(control, (libcocoa_segment_distribution)99));
+        CHECK(get_mode(native, get_distribution) == LIBCOCOA_SEGMENT_DISTRIBUTION_EQUAL);
+        CHECK(libcocoa_segmented_control_set_distribution(control, LIBCOCOA_SEGMENT_DISTRIBUTION_FILL));
+        CHECK(get_mode(native, get_distribution) == LIBCOCOA_SEGMENT_DISTRIBUTION_FILL);
+    }
     libcocoa_release(control);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

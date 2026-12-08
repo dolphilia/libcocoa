@@ -116,3 +116,18 @@ bool libcocoa_segmented_control_set_tooltip(libcocoa_ref control, size_t index, 
     ((void (*)(id, SEL, id, NSInteger))objc_msgSend)((id)control, setter, (id)text, (NSInteger)index);
     return true;
 }
+
+bool libcocoa_segmented_control_set_distribution(libcocoa_ref control, libcocoa_segment_distribution distribution)
+{
+    if (distribution < LIBCOCOA_SEGMENT_DISTRIBUTION_FIT || distribution > LIBCOCOA_SEGMENT_DISTRIBUTION_PROPORTIONAL) {
+        return false;
+    }
+    SEL set = sel_registerName("setSegmentDistribution:");
+    if (!is_segmented_control(control) || !class_getInstanceMethod(object_getClass((id)control), set)) {
+        return false;
+    }
+    /* The libcocoa values match NSSegmentDistribution. */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)control, set, (NSInteger)distribution);
+    ((void (*)(id, SEL))objc_msgSend)((id)control, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}

@@ -34,6 +34,16 @@ bool libcocoa_segmented_control_set_tooltip(libcocoa_ref control, size_t index, 
  * while registered and until any current callback returns. */
 bool libcocoa_segmented_control_set_callback(libcocoa_ref control, libcocoa_callback callback, void *context);
 
+typedef enum {
+    LIBCOCOA_SEGMENT_DISTRIBUTION_FIT = 0,
+    LIBCOCOA_SEGMENT_DISTRIBUTION_FILL = 1,
+    LIBCOCOA_SEGMENT_DISTRIBUTION_EQUAL = 2,
+    LIBCOCOA_SEGMENT_DISTRIBUTION_PROPORTIONAL = 3,
+} libcocoa_segment_distribution;
+
+/* Main thread, macOS 10.13+. Adjusts the widths of automatically sized segments. */
+bool libcocoa_segmented_control_set_distribution(libcocoa_ref control, libcocoa_segment_distribution distribution);
+
 #ifdef __cplusplus
 }
 #endif
