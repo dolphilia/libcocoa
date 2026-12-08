@@ -227,7 +227,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 160 | テーブルの選択ハイライトの描画を選ぶ。対象は `NSTableView.selectionHighlightStyle`。 | 完了 | [第160サイクルの結果](#第160サイクルの結果)を参照。 |
 | 161 | 一覧の総行数を C から読む。対象は `NSTableView.numberOfRows`。 | 完了 | [第161サイクルの結果](#第161サイクルの結果)を参照。 |
 | 162 | スクロールバーをオーバーレイ形式に切り替える。対象は `NSScrollView.scrollerStyle`。 | 完了 | [第162サイクルの結果](#第162サイクルの結果)を参照。 |
-| 163 | スクロールバーをビューポートの端から内側にずらす。対象は `NSScrollView.scrollerInsets`。 | 候補 | オーバーレイのスクロールバーの位置を変えても、文書の表示領域を維持できることを確認する。 |
+| 163 | スクロールバーをビューポートの端から内側にずらす。対象は `NSScrollView.scrollerInsets`。 | 完了 | [第163サイクルの結果](#第163サイクルの結果)を参照。 |
+| 164 | スライダーの目盛りに対応する値を読む。対象は `NSSlider.tickMarkValueAtIndex:`。 | 候補 | 範囲や目盛り数を変更した後も、表示中の目盛りの値を C から取得できることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1360,3 +1361,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Overlay Bars に切り替えると文書を表示できる幅が広がり、同じ文書の末尾へ移動できることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第163サイクルの結果
+
+`libcocoa_scroll_view_set_scroller_insets` は macOS 10.10 以降でスクロールバーを配置する上下左右の余白をポイントで指定する。全辺を0にすると余白を解除する。 [NSScrollView](https://developer.apple.com/documentation/appkit/nsscrollview) · [利用例](../examples/scroll_landmarks.c) · [テスト](../tests/scroll_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。オーバーレイ形式の Inset Bars でネイティブの余白と縦バーの配置が変わり、同じ文書をそのままスクロールできた。 旧版 macOS と Intel 実機は実行未確認。

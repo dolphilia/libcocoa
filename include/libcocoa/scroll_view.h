@@ -21,6 +21,10 @@ typedef enum {
 /* Requests the scroller style for this view (macOS 10.7+). AppKit can
  * choose another style for system preferences or a custom scroller. */
 bool libcocoa_scroll_view_set_scroller_style(libcocoa_ref scroll, libcocoa_scroll_style style);
+/* Insets the scrollbars by finite, nonnegative point distances
+ * (macOS 10.10+). Pass all zeros to restore edge placement. */
+bool libcocoa_scroll_view_set_scroller_insets(libcocoa_ref scroll, double top, double left,
+                                             double bottom, double right);
 typedef enum {
     LIBCOCOA_SCROLL_BORDER_NONE = 0,
     LIBCOCOA_SCROLL_BORDER_LINE = 1,

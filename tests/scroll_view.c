@@ -23,6 +23,18 @@ static CGRect visible_rect(libcocoa_ref scroll)
 #endif
 }
 
+typedef struct { CGFloat top, left, bottom, right; } EdgeInsets;
+
+static EdgeInsets scroller_insets(libcocoa_ref scroll)
+{
+    SEL get = sel_registerName("scrollerInsets");
+#if defined(__x86_64__)
+    return ((EdgeInsets (*)(id, SEL))objc_msgSend_stret)((id)scroll, get);
+#else
+    return ((EdgeInsets (*)(id, SEL))objc_msgSend)((id)scroll, get);
+#endif
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -42,6 +54,14 @@ int main(void)
     CHECK(libcocoa_scroll_view_set_scroller_style(scroll, LIBCOCOA_SCROLL_STYLE_OVERLAY));
     CHECK(get_style((id)scroll, style) == 1);
     CHECK(libcocoa_scroll_view_set_scroller_style(scroll, (libcocoa_scroll_style)preferred));
+    CHECK(libcocoa_scroll_view_set_scroller_insets(scroll, 10.5, 7, 9, 1));
+    CHECK(!libcocoa_scroll_view_set_scroller_insets(scroll, 0, NAN, 0, 0));
+    CHECK(!libcocoa_scroll_view_set_scroller_insets(scroll, 0, 0, -1, 0));
+    EdgeInsets inset = scroller_insets(scroll);
+    CHECK(inset.top == 10.5 && inset.left == 7 && inset.bottom == 9 && inset.right == 1);
+    CHECK(libcocoa_scroll_view_set_scroller_insets(scroll, 0, 0, 0, 0));
+    inset = scroller_insets(scroll);
+    CHECK(inset.top == 0 && inset.left == 0 && inset.bottom == 0 && inset.right == 0);
     CHECK(!libcocoa_scroll_view_set_scrollers(document, true, true));
     CHECK(libcocoa_scroll_view_set_scrollers(scroll, true, false));
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)((id)scroll, sel_registerName("hasHorizontalScroller")));

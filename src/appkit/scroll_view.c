@@ -42,6 +42,20 @@ bool libcocoa_scroll_view_set_scroller_style(libcocoa_ref scroll, libcocoa_scrol
     return true;
 }
 
+bool libcocoa_scroll_view_set_scroller_insets(libcocoa_ref scroll, double top, double left,
+                                             double bottom, double right)
+{
+    SEL set = sel_registerName("setScrollerInsets:");
+    if (top < 0 || left < 0 || bottom < 0 || right < 0 || !isfinite(top + bottom) ||
+        !isfinite(left + right) || !is_kind_of(scroll, "NSScrollView") ||
+        !class_getInstanceMethod(object_getClass((id)scroll), set)) {
+        return false;
+    }
+    typedef struct { CGFloat top, left, bottom, right; } EdgeInsets;
+    ((void (*)(id, SEL, EdgeInsets))objc_msgSend)((id)scroll, set, (EdgeInsets){top, left, bottom, right});
+    return true;
+}
+
 bool libcocoa_scroll_view_set_border(libcocoa_ref scroll, libcocoa_scroll_border border)
 {
     if (!is_kind_of(scroll, "NSScrollView") || border < LIBCOCOA_SCROLL_BORDER_NONE ||

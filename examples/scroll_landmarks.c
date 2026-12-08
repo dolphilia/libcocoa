@@ -17,6 +17,7 @@ typedef struct {
     libcocoa_ref autohide;
     libcocoa_ref background;
     libcocoa_ref overlay;
+    libcocoa_ref inset_bars;
 } Example;
 
 static void show_viewport(Example *example)
@@ -87,6 +88,14 @@ static void change_scroller_style(void *context)
     show_viewport(example);
 }
 
+static void change_scroller_insets(void *context)
+{
+    Example *example = context;
+    double inset = libcocoa_checkbox_checked(example->inset_bars) ? 12 : 0;
+    libcocoa_scroll_view_set_scroller_insets(example->scroll, inset, 0, inset, 0);
+    show_viewport(example);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -111,9 +120,11 @@ static void start(void *context)
     example->autohide = libcocoa_control_checkbox("Auto Hide Bars", false, change_autohide, example);
     example->background = libcocoa_control_checkbox("Fill Background", true, change_background, example);
     example->overlay = libcocoa_control_checkbox("Overlay Bars", false, change_scroller_style, example);
+    example->inset_bars = libcocoa_control_checkbox("Inset Bars", false, change_scroller_insets, example);
     example->viewport = libcocoa_control_label("");
     if (!example->window || !example->scroll || !example->horizontal || !example->vertical ||
-        !example->viewport || !example->border || !example->autohide || !example->background || !example->overlay) {
+        !example->viewport || !example->border || !example->autohide || !example->background ||
+        !example->overlay || !example->inset_bars) {
         fputs("Could not create the scroll window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -126,8 +137,8 @@ static void start(void *context)
     libcocoa_ref row = libcocoa_stack_create(false, 8, buttons, 3);
     const libcocoa_ref choices[] = {example->horizontal, example->vertical, example->autohide, example->overlay};
     libcocoa_ref bar_options = libcocoa_stack_create(false, 8, choices, 4);
-    const libcocoa_ref style_choices[] = {example->border, example->background};
-    libcocoa_ref style_options = libcocoa_stack_create(false, 8, style_choices, 2);
+    const libcocoa_ref style_choices[] = {example->border, example->background, example->inset_bars};
+    libcocoa_ref style_options = libcocoa_stack_create(false, 8, style_choices, 3);
     const libcocoa_ref header_items[] = {row, bar_options, style_options, example->viewport};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 4);
     libcocoa_window_layout(example->window, header, example->scroll, 12, 8);
@@ -155,6 +166,7 @@ static void shutdown(void *context)
     libcocoa_release(example->autohide);
     libcocoa_release(example->background);
     libcocoa_release(example->overlay);
+    libcocoa_release(example->inset_bars);
 }
 
 int main(void)
