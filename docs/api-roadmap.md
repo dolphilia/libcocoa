@@ -245,7 +245,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 178 | 引用符とダッシュの自動置換 | 完了 | [第178サイクルの結果](#第178サイクルの結果)を参照。 |
 | 179 | エディター本文の余白 | 完了 | [第179サイクルの結果](#第179サイクルの結果)を参照。 |
 | 180 | エディターで書体を選択 | 完了 | [第180サイクルの結果](#第180サイクルの結果)を参照。 |
-| 181 | エディターの本文色 | 候補 | sRGB 指定とシステム標準色に戻す操作を確認する。 |
+| 181 | エディターの本文色 | 完了 | [第181サイクルの結果](#第181サイクルの結果)を参照。 |
+| 182 | ポップオーバーの内容寸法 | 候補 | 表示中にコンテンツの幅と高さを変えられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1504,3 +1505,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。存在しない名前と不正 UTF-8 を拒否し、GUI で同じポイントサイズのまま書体を切り替えて戻すことを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第181サイクルの結果
+
+`libcocoa_text_editor_set_foreground_color` · [NSText.textColor](https://developer.apple.com/documentation/appkit/nstext/textcolor) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。不正な色を拒否し、既存の文字と次の入力の色を変更してシステム標準色に戻すことを確認。 旧版 macOS と Intel 実機は実行未確認。

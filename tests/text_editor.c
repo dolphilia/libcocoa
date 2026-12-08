@@ -102,6 +102,17 @@ int main(void)
     CHECK(libcocoa_text_editor_font_size(editor) == 19.5);
     CHECK(libcocoa_text_editor_set_font_name(editor, NULL));
     CHECK(libcocoa_text_editor_font_size(editor) == 19.5);
+    const libcocoa_rgba custom = {0.1, 0.6, 0.2, 1};
+    const libcocoa_rgba invalid = {0.1, 0.6, NAN, 1};
+    CHECK(!libcocoa_text_editor_set_foreground_color(NULL, &custom));
+    CHECK(libcocoa_text_editor_set_foreground_color(editor, &custom));
+    SEL text_color = sel_registerName("textColor");
+    id applied = get_object((id)editor, text_color);
+    CHECK(applied && !libcocoa_text_editor_set_foreground_color(editor, &invalid));
+    CHECK(get_object((id)editor, text_color) == applied);
+    CHECK(libcocoa_text_editor_set_foreground_color(editor, NULL));
+    id system_color = get_object((id)objc_getClass("NSColor"), text_color);
+    CHECK(get_object((id)editor, text_color) == system_color);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

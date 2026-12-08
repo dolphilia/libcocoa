@@ -3,6 +3,7 @@
 
 #include "text_input.h"
 #include "panels.h"
+#include "color_well.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -74,6 +75,10 @@ bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points);
 /* Main thread. Selects a UTF-8 PostScript font name at the current point size.
  * NULL selects the user's fixed-pitch font. Failed lookup preserves the font. */
 bool libcocoa_text_editor_set_font_name(libcocoa_ref editor, const char *name);
+
+/* Main thread, macOS 10.7+. Sets the plain-text editor's foreground for existing
+ * and newly typed text. Pass NULL for the system's semantic text color. */
+bool libcocoa_text_editor_set_foreground_color(libcocoa_ref editor, const libcocoa_rgba *color);
 
 /* Main thread, macOS 10.11+. Replaces the callback for committed selection
  * changes. Pass NULL to remove it. Keep context alive until removal or
