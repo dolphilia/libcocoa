@@ -181,6 +181,18 @@ int main(void)
     CHECK(!get_flag((id)scroll, predominant));
     CHECK(libcocoa_scroll_view_set_predominant_axis(scroll, true));
     CHECK(get_flag((id)scroll, predominant));
+    const libcocoa_rgba paper = {0.98, 0.91, 0.73, 1};
+    const libcocoa_rgba invalid_paper = {2, 0, 0, 1};
+    id (*get_background)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL background_color = sel_registerName("backgroundColor");
+    CHECK(!libcocoa_scroll_view_set_background_color(NULL, &paper));
+    CHECK(libcocoa_scroll_view_set_draws_background(scroll, false));
+    CHECK(libcocoa_scroll_view_set_background_color(scroll, &paper));
+    id previous_color = get_background((id)scroll, background_color);
+    CHECK(previous_color && !get_flag(clip, sel_registerName("drawsBackground")));
+    CHECK(!libcocoa_scroll_view_set_background_color(scroll, &invalid_paper));
+    CHECK(get_background((id)scroll, background_color) == previous_color);
+    CHECK(libcocoa_scroll_view_set_background_color(scroll, NULL));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

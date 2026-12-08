@@ -1,6 +1,7 @@
 #include "libcocoa/scroll_view.h"
 #include "libcocoa/common/types.h"
 #include "libcocoa/views.h"
+#include "color_internal.h"
 
 #include <math.h>
 
@@ -288,5 +289,19 @@ bool libcocoa_scroll_view_set_predominant_axis(libcocoa_ref scroll, bool enabled
         return false;
     }
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)scroll, set, enabled);
+    return true;
+}
+
+bool libcocoa_scroll_view_set_background_color(libcocoa_ref scroll, const libcocoa_rgba *color)
+{
+    if (!is_kind_of(scroll, "NSScrollView")) {
+        return false;
+    }
+    id background = color ? libcocoa_color_make_srgb(*color) :
+        ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSColor"), sel_registerName("textBackgroundColor"));
+    if (!background) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)scroll, sel_registerName("setBackgroundColor:"), background);
     return true;
 }

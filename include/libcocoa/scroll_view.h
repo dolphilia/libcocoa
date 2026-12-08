@@ -1,7 +1,7 @@
 #ifndef LIBCOCOA_SCROLL_VIEW_H
 #define LIBCOCOA_SCROLL_VIEW_H
 
-#include "native.h"
+#include "color_well.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -89,6 +89,10 @@ bool libcocoa_scroll_view_set_magnification_gestures(libcocoa_ref scroll, bool a
 /* Main thread, macOS 10.7+. Controls whether AppKit interprets scroll
  * gestures along their predominant axis. Pass false for free two-axis panning. */
 bool libcocoa_scroll_view_set_predominant_axis(libcocoa_ref scroll, bool enabled);
+
+/* Main thread. Sets a finite sRGB RGBA background. NULL restores the
+ * system text background color. The draws-background setting is preserved. */
+bool libcocoa_scroll_view_set_background_color(libcocoa_ref scroll, const libcocoa_rgba *color);
 
 #ifdef __cplusplus
 }
