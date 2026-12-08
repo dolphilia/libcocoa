@@ -1,6 +1,7 @@
 #include "libcocoa/slider.h"
 #include "libcocoa/appkit/view.h"
 #include "control_action.h"
+#include "color_internal.h"
 
 #include <limits.h>
 #include <math.h>
@@ -108,6 +109,20 @@ bool libcocoa_slider_set_vertical(libcocoa_ref slider, bool vertical)
     id native = (id)slider;
     ((void (*)(id, SEL, BOOL))objc_msgSend)(native, set, vertical);
     ((void (*)(id, SEL))objc_msgSend)(native, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
+bool libcocoa_slider_set_track_fill_color(libcocoa_ref slider, const libcocoa_rgba *color)
+{
+    SEL set = sel_registerName("setTrackFillColor:");
+    if (!is_slider(slider) || !class_getInstanceMethod(object_getClass((id)slider), set)) {
+        return false;
+    }
+    id native_color = color ? libcocoa_color_make_srgb(*color) : nil;
+    if (color && !native_color) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)slider, set, native_color);
     return true;
 }
 

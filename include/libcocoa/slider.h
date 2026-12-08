@@ -2,6 +2,7 @@
 #define LIBCOCOA_SLIDER_H
 
 #include "panels.h"
+#include "color_well.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -29,6 +30,9 @@ size_t libcocoa_slider_tick_values(libcocoa_ref slider, double *values, size_t c
 /* Sets the track orientation on macOS 10.12+. Supply a view size that
  * fits the chosen orientation. Keeps the value and tick settings. */
 bool libcocoa_slider_set_vertical(libcocoa_ref slider, bool vertical);
+/* Main thread, macOS 10.12.2+. Sets the filled track's sRGB color in
+ * appearances that support it. Pass NULL for AppKit's default color. */
+bool libcocoa_slider_set_track_fill_color(libcocoa_ref slider, const libcocoa_rgba *color);
 /* Registers an action callback on the main thread. When continuous is true,
  * it also fires while dragging the knob. Keep context alive while registered.
  * Pass NULL to clear. Setting the value directly does not send an action. */

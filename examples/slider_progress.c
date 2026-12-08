@@ -16,6 +16,7 @@ typedef struct {
     libcocoa_ref limit;
     libcocoa_ref tick_labels;
     libcocoa_ref vertical;
+    libcocoa_ref colored;
 } Example;
 
 static void update_progress(void *context)
@@ -67,6 +68,13 @@ static void change_orientation(void *context)
         vertical ? 0 : width_sizable);
 }
 
+static void change_track_color(void *context)
+{
+    Example *example = context;
+    const libcocoa_rgba teal = {0.08, 0.55, 0.48, 1};
+    libcocoa_slider_set_track_fill_color(example->slider, libcocoa_checkbox_checked(example->colored) ? &teal : NULL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -77,8 +85,9 @@ static void start(void *context)
     example->tick_labels = libcocoa_control_label("");
     example->limit = libcocoa_control_checkbox("Limit to 50%", false, change_range, example);
     example->vertical = libcocoa_control_checkbox("Vertical Slider", false, change_orientation, example);
+    example->colored = libcocoa_control_checkbox("Colored Track", false, change_track_color, example);
     if (!example->window || !example->slider || !example->progress || !example->label || !example->limit ||
-        !example->tick_labels || !example->vertical ||
+        !example->tick_labels || !example->vertical || !example->colored ||
         !libcocoa_slider_set_ticks(example->slider, 5, true) ||
         !libcocoa_slider_set_callback(example->slider, true, update_progress, example)) {
         fputs("Could not create the slider window.\n", stderr);
@@ -97,10 +106,13 @@ static void start(void *context)
     change_orientation(example);
     const libcocoa_ref controls_header[] = {example->label, example->limit, example->vertical};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls_header, 3);
-    const libcocoa_ref header_items[] = {toolbar, example->tick_labels};
-    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 2);
+    const libcocoa_ref extras[] = {example->colored};
+    libcocoa_ref options = libcocoa_stack_create(false, 8, extras, 1);
+    const libcocoa_ref header_items[] = {toolbar, options, example->tick_labels};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 3);
     libcocoa_window_layout(example->window, header, body, 12, 8);
     libcocoa_release(header);
+    libcocoa_release(options);
     libcocoa_release(toolbar);
     libcocoa_release(body);
     libcocoa_window_minimum(example->window, 400, 270);
@@ -119,6 +131,7 @@ static void shutdown(void *context)
     libcocoa_release(example->limit);
     libcocoa_release(example->tick_labels);
     libcocoa_release(example->vertical);
+    libcocoa_release(example->colored);
 }
 
 int main(void)

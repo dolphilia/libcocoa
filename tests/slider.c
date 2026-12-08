@@ -33,6 +33,20 @@ int main(void)
 
     libcocoa_ref slider = libcocoa_slider_create(-20, -5, -12.5);
     CHECK(slider);
+    const libcocoa_rgba teal = {0.08, 0.55, 0.48, 1};
+    const libcocoa_rgba invalid_color = {2, 0, 0, 1};
+    CHECK(!libcocoa_slider_set_track_fill_color(NULL, &teal));
+    SEL fill = sel_registerName("trackFillColor");
+    if (class_getInstanceMethod(object_getClass((id)slider), fill)) {
+        CHECK(libcocoa_slider_set_track_fill_color(slider, &teal));
+        id color = ((id (*)(id, SEL))objc_msgSend)((id)slider, fill);
+        CHECK(color && !libcocoa_slider_set_track_fill_color(slider, &invalid_color));
+        CHECK(((id (*)(id, SEL))objc_msgSend)((id)slider, fill) == color);
+        CHECK(libcocoa_slider_set_track_fill_color(slider, NULL));
+        CHECK(!((id (*)(id, SEL))objc_msgSend)((id)slider, fill));
+    } else {
+        CHECK(!libcocoa_slider_set_track_fill_color(slider, &teal));
+    }
     SEL vertical = sel_registerName("isVertical");
     BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
     CHECK(!libcocoa_slider_set_vertical(NULL, true));
