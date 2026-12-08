@@ -218,7 +218,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 151 | ファイルパネルでフォルダを選択できるようにする。対象は `NSOpenPanel.canChooseDirectories` と `canChooseFiles`。 | 完了 | [第151サイクルの結果](#第151サイクルの結果)を参照。 |
 | 152 | パス表示が空のときの案内を指定する。対象は `NSPathControl.placeholderString`。 | 完了 | [第152サイクルの結果](#第152サイクルの結果)を参照。 |
 | 153 | パスをポップアップ形式で表示する。対象は `NSPathControl.pathStyle`。 | 完了 | [第153サイクルの結果](#第153サイクルの結果)を参照。 |
-| 154 | マスク入力欄の案内文を切り替える。対象は `NSSecureTextField` の `placeholderString`。 | 候補 | 表示する案内を更新しても入力値のマスクと読み取りが維持されることを確認する。 |
+| 154 | マスク入力欄の案内文を切り替える。対象は `NSSecureTextField` の `placeholderString`。 | 完了 | [第154サイクルの結果](#第154サイクルの結果)を参照。 |
+| 155 | 検索欄に最近の検索メニューを追加する。対象は `NSSearchField.searchMenuTemplate`。 | 候補 | 確定した検索語がメニューに入り、同じ検索をやり直せることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1288,3 +1289,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Path Menu でポップアップ形式に切り替え、URL と階層が維持されることを確認した。階層表示へ戻すとクリックした構成要素のパスが引き続き取得できる。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第154サイクルの結果
+
+`libcocoa_secure_entry_set_placeholder` は macOS 10.11 以降でマスク入力欄の UTF-8 案内をコピーする。`NULL` で案内を解除する。 [AppKit の入力欄の案内](https://developer.apple.com/documentation/appkit/nstextfield/placeholderstring) · [利用例](../examples/masked_entry.c) · [テスト](../tests/secure_entry.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。編集中に Use Backup Code で案内を切り替え、Check Entry が既存の入力を受け取って消すことを確認した。空の状態では新しい案内を参照できる。 旧版 macOS と Intel 実機は実行未確認。

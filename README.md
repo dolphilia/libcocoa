@@ -191,7 +191,7 @@ libcocoa/
 
 `search_rows` は検索欄に入力した文字列で一覧を絞り込みます。Search on Return をオンにすると、Return キーで検索を確定できます。
 
-`masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。
+`masked_entry` は入力をマスクし、Check Entry で入力の有無を確認して欄を空に戻します。 Use Backup Code で入力欄の案内を切り替えます。
 
 `window_appearance` は対象ウィンドウの外観を System・Light・Dark の間で切り替えます。 現在の外観をウィンドウのタイトルにも表示します。 Window Shadow でウィンドウの影を切り替えます。 Tint Background で背景を着色します。 Hide Title でタイトル表示を切り替えます。
 
