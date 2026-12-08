@@ -201,6 +201,21 @@ int main(void) {
     CHECK(libcocoa_label_set_text_color(accent_label, NULL));
     CHECK(label_color((id)accent_label, text_color) ==
         label_color((id)objc_getClass("NSColor"), sel_registerName("labelColor")));
+    SEL draws_background = sel_registerName("drawsBackground");
+    SEL background_color = sel_registerName("backgroundColor");
+    id original_text_color = label_color((id)accent_label, text_color);
+    CHECK(!libcocoa_label_set_background_color((libcocoa_ref)button, &accent));
+    CHECK(!libcocoa_label_set_background_color(accent_label, &invalid_accent));
+    CHECK(!label_flag((id)accent_label, draws_background));
+    CHECK(libcocoa_label_set_background_color(accent_label, &accent));
+    id background = label_color((id)accent_label, background_color);
+    CHECK(background && label_flag((id)accent_label, draws_background));
+    CHECK(!libcocoa_label_set_background_color(accent_label, &invalid_accent));
+    CHECK(label_color((id)accent_label, background_color) == background);
+    CHECK(label_flag((id)accent_label, draws_background));
+    CHECK(libcocoa_label_set_background_color(accent_label, NULL));
+    CHECK(!label_flag((id)accent_label, draws_background));
+    CHECK(label_color((id)accent_label, text_color) == original_text_color);
     libcocoa_release(accent_label);
     ObjC_release(window);
     ObjC_release(target);

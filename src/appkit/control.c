@@ -265,3 +265,20 @@ bool libcocoa_label_measure_height(libcocoa_ref label, double width, double *hei
     *height = size.height;
     return true;
 }
+
+bool libcocoa_label_set_background_color(libcocoa_ref label, const libcocoa_rgba *color)
+{
+    if (!is_label(label)) {
+        return false;
+    }
+    id native = (id)label;
+    if (color) {
+        id background = libcocoa_color_make_srgb(*color);
+        if (!background) {
+            return false;
+        }
+        ((void (*)(id, SEL, id))objc_msgSend)(native, sel_registerName("setBackgroundColor:"), background);
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(native, sel_registerName("setDrawsBackground:"), color != NULL);
+    return true;
+}

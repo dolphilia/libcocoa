@@ -167,6 +167,10 @@ bool libcocoa_label_set_preferred_width(libcocoa_ref label, double points);
  * on invalid input or when measurement is unavailable. */
 bool libcocoa_label_measure_height(libcocoa_ref label, double width, double *height);
 
+/* Main thread. Sets and draws an sRGB RGBA background for a noneditable,
+ * unbordered label. Pass NULL for a transparent background. */
+bool libcocoa_label_set_background_color(libcocoa_ref label, const libcocoa_rgba *color);
+
 #ifdef __cplusplus
 }
 #endif
