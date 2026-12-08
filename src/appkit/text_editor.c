@@ -240,6 +240,16 @@ bool libcocoa_text_editor_editable(libcocoa_ref editor)
     return is_text_view(editor) && is_editable(editor);
 }
 
+bool libcocoa_text_editor_set_spell_checking(libcocoa_ref editor, bool enabled)
+{
+    if (!is_text_view(editor)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)editor,
+        sel_registerName("setContinuousSpellCheckingEnabled:"), enabled);
+    return true;
+}
+
 static id editor_font(libcocoa_ref editor)
 {
     return is_text_view(editor)

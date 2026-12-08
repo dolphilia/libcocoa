@@ -68,6 +68,11 @@ int main(void)
     CHECK(!libcocoa_text_editor_set_font_size(editor, INFINITY));
     CHECK(!libcocoa_text_editor_set_font_size(editor, 0));
     CHECK(libcocoa_text_editor_font_size(editor) == 19.5);
+    CHECK(!libcocoa_text_editor_set_spell_checking(NULL, true));
+    CHECK(libcocoa_text_editor_set_spell_checking(editor, true));
+    CHECK(flag((id)editor, sel_registerName("isContinuousSpellCheckingEnabled")));
+    CHECK(libcocoa_text_editor_set_spell_checking(editor, false));
+    CHECK(!flag((id)editor, sel_registerName("isContinuousSpellCheckingEnabled")));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

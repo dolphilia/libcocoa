@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref read_only;
     libcocoa_ref size_stepper;
     libcocoa_ref size_label;
+    libcocoa_ref spell_check;
 } Example;
 
 static void set_wrap(void *context)
@@ -39,6 +40,13 @@ static void set_size(void *context)
     }
 }
 
+static void set_spell_check(void *context)
+{
+    Example *example = context;
+    bool checked = libcocoa_checkbox_checked(example->spell_check);
+    libcocoa_text_editor_set_spell_checking(example->editor, checked);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -48,14 +56,22 @@ static void start(void *context)
     example->read_only = libcocoa_control_checkbox("Read Only", false, set_read_only, example);
     example->size_stepper = libcocoa_stepper_create(9, 32, libcocoa_text_editor_font_size(example->editor), 1);
     example->size_label = libcocoa_control_label("");
+    example->spell_check = libcocoa_control_checkbox("Check Spelling", false, set_spell_check, example);
     if (!example->window || !example->scroll || !example->wrap || !example->read_only || !example->size_label ||
+        !example->spell_check ||
         !libcocoa_stepper_set_callback(example->size_stepper, set_size, example)) {
         fputs("Could not create the editor options window.\n", stderr);
         exit(EXIT_FAILURE);
     }
     const libcocoa_ref controls[] = {example->wrap, example->read_only, example->size_label, example->size_stepper};
     libcocoa_ref toolbar = libcocoa_stack_create(false, 12, controls, 4);
-    libcocoa_window_layout(example->window, toolbar, example->scroll, 12, 8);
+    const libcocoa_ref checking_controls[] = {example->spell_check};
+    libcocoa_ref checking = libcocoa_stack_create(false, 12, checking_controls, 1);
+    const libcocoa_ref rows[] = {toolbar, checking};
+    libcocoa_ref settings = libcocoa_stack_create(true, 6, rows, 2);
+    libcocoa_window_layout(example->window, settings, example->scroll, 12, 8);
+    libcocoa_release(settings);
+    libcocoa_release(checking);
     libcocoa_release(toolbar);
     libcocoa_window_minimum(example->window, 360, 160);
     libcocoa_window_center(example->window);
@@ -63,6 +79,7 @@ static void start(void *context)
     libcocoa_window_focus_view(example->window, example->editor);
     set_wrap(example);
     set_size(example);
+    set_spell_check(example);
 }
 
 static void shutdown(void *context)
@@ -70,6 +87,7 @@ static void shutdown(void *context)
     Example *example = context;
     libcocoa_checkbox_clear_callback(example->wrap);
     libcocoa_checkbox_clear_callback(example->read_only);
+    libcocoa_checkbox_clear_callback(example->spell_check);
     libcocoa_stepper_set_callback(example->size_stepper, NULL, NULL);
     libcocoa_release(example->window);
     libcocoa_release(example->scroll);
@@ -77,6 +95,7 @@ static void shutdown(void *context)
     libcocoa_release(example->read_only);
     libcocoa_release(example->size_stepper);
     libcocoa_release(example->size_label);
+    libcocoa_release(example->spell_check);
 }
 
 int main(void)

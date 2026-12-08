@@ -50,6 +50,10 @@ bool libcocoa_text_editor_set_line_wrap(libcocoa_ref editor, bool wrap);
 bool libcocoa_text_editor_set_editable(libcocoa_ref editor, bool editable);
 bool libcocoa_text_editor_editable(libcocoa_ref editor);
 
+/* Main thread. Checks spelling as the user types. Accepts a borrowed NSTextView and sets only
+ * its live checking policy. */
+bool libcocoa_text_editor_set_spell_checking(libcocoa_ref editor, bool enabled);
+
 /* Main thread. Reads the plain-text editor's point size, or NaN if it has
  * no font. The setter retains the current font's traits and changes its size. */
 double libcocoa_text_editor_font_size(libcocoa_ref editor);
