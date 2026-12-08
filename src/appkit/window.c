@@ -249,3 +249,12 @@ void NSWindow_close(id window) {
 id NSWindow_contentView(id window) {
     return ((id (*)(id, SEL))objc_msgSend)(window, sel_registerName("contentView"));
 }
+
+bool libcocoa_window_set_movable_by_background(libcocoa_ref window, bool movable)
+{
+    if (!is_kind_of(window, "NSWindow")) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, sel_registerName("setMovableByWindowBackground:"), movable);
+    return true;
+}

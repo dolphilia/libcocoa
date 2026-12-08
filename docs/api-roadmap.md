@@ -280,7 +280,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 213 | 二軸の移動量で斜めにスクロール | 完了 | [第213サイクルの結果](#第213サイクルの結果)を参照。 |
 | 214 | スクロール領域の背景を着色 | 完了 | [第214サイクルの結果](#第214サイクルの結果)を参照。 |
 | 215 | オーバーレイのスクロールつまみを読みやすくする | 完了 | [第215サイクルの結果](#第215サイクルの結果)を参照。 |
-| 216 | ウィンドウの背景をつかんで移動 | 候補 | NSWindow.movableByWindowBackground を切り替えて、コンテンツ内からのウィンドウ移動を調べる。 |
+| 216 | ウィンドウの背景をつかんで移動 | 完了 | [第216サイクルの結果](#第216サイクルの結果)を参照。 |
+| 217 | ウィンドウを移動できないよう固定 | 候補 | NSWindow.movable を使い、ユーザー移動を制限しても C から位置を設定できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1784,3 +1785,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。明るいつまみの指定が表示中のオーバーレイスクローラーへ反映され、位置を変えずに既定へ戻ることを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第216サイクルの結果
+
+`libcocoa_window_set_movable_by_background` · [AppKit](https://developer.apple.com/documentation/appkit/nswindow/ismovablebywindowbackground) · [利用例](../examples/window_appearance.c) · [テスト](../tests/window_appearance.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中のウィンドウに背景ドラッグの設定が反映され、同じ位置で切り替えられることを確認した。WindowServer による実際のマウス移動は未確認。 旧版 macOS と Intel 実機は実行未確認。

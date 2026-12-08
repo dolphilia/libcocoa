@@ -35,6 +35,13 @@ int main(void)
     CHECK(is_named(window, "NSAppearanceNameAqua"));
     CHECK(libcocoa_window_set_appearance(window, LIBCOCOA_APPEARANCE_SYSTEM));
     CHECK(!appearance(window));
+    BOOL (*window_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    SEL background_drag = sel_registerName("isMovableByWindowBackground");
+    CHECK(!libcocoa_window_set_movable_by_background(NULL, true));
+    CHECK(libcocoa_window_set_movable_by_background(window, true));
+    CHECK(window_flag((id)window, background_drag));
+    CHECK(libcocoa_window_set_movable_by_background(window, false));
+    CHECK(!window_flag((id)window, background_drag));
     libcocoa_release(window);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

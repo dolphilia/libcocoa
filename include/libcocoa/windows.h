@@ -123,6 +123,9 @@ libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
 libcocoa_ref libcocoa_window_parent(libcocoa_ref window);
 libcocoa_ref libcocoa_window_content(libcocoa_ref window);
 
+/* Main thread. Lets the user drag a movable window by its background. */
+bool libcocoa_window_set_movable_by_background(libcocoa_ref window, bool movable);
+
 #ifdef __cplusplus
 }
 #endif
