@@ -11,12 +11,12 @@ static bool is_popup_button(libcocoa_ref button)
         (id)button, sel_registerName("isKindOfClass:"), objc_getClass("NSPopUpButton"));
 }
 
-static bool append_choice(id menu, const char *title)
+static bool insert_choice(id menu, NSInteger index, const char *title)
 {
     id text = title ? NSString_stringWithUTF8String(title) : nil;
     id item = text ? NSMenuItem_initWithTitle(NSMenuItem_alloc(), text, NULL, (id)CFSTR("")) : nil;
     if (!item) return false;
-    NSMenu_addItem(menu, item);
+    ((void (*)(id, SEL, id, NSInteger))objc_msgSend)(menu, sel_registerName("insertItem:atIndex:"), item, index);
     ObjC_release(item);
     return true;
 }
@@ -36,7 +36,7 @@ libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t coun
     id menu = ((id (*)(id, SEL))objc_msgSend)(button, sel_registerName("menu"));
     ((void (*)(id, SEL, BOOL))objc_msgSend)(button, sel_registerName("setAutoenablesItems:"), NO);
     for (size_t index = 0; index < count; ++index) {
-        if (!append_choice(menu, titles[index])) {
+        if (!insert_choice(menu, (NSInteger)index, titles[index])) {
             ObjC_release(button);
             return NULL;
         }
@@ -47,17 +47,38 @@ libcocoa_ref libcocoa_popup_button_create(const char *const *titles, size_t coun
     return (libcocoa_ref)button;
 }
 
+static bool insert_item(libcocoa_ref button, size_t index, NSInteger count, const char *title)
+{
+    if (index > (size_t)count || count == LONG_MAX) {
+        return false;
+    }
+    ptrdiff_t selected = libcocoa_popup_button_selected_index(button);
+    id menu = ((id (*)(id, SEL))objc_msgSend)((id)button, sel_registerName("menu"));
+    if (!menu || !insert_choice(menu, (NSInteger)index, title)) {
+        return false;
+    }
+    ptrdiff_t desired = count ? selected : 0;
+    if (selected >= 0 && (size_t)selected >= index) {
+        ++desired;
+    }
+    if (libcocoa_popup_button_selected_index(button) != desired) {
+        libcocoa_popup_button_select(button, desired);
+    }
+    return true;
+}
+
 bool libcocoa_popup_button_append(libcocoa_ref button, const char *title)
 {
     if (!is_popup_button(button)) return false;
-    id native = (id)button;
-    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)(native, sel_registerName("numberOfItems"));
-    ptrdiff_t selected = libcocoa_popup_button_selected_index(button);
-    id menu = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("menu"));
-    if (!menu || !append_choice(menu, title)) return false;
-    ptrdiff_t desired = count ? selected : 0;
-    if (libcocoa_popup_button_selected_index(button) != desired) libcocoa_popup_button_select(button, desired);
-    return true;
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)button, sel_registerName("numberOfItems"));
+    return insert_item(button, (size_t)count, count, title);
+}
+
+bool libcocoa_popup_button_insert(libcocoa_ref button, size_t index, const char *title)
+{
+    if (!is_popup_button(button)) return false;
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)button, sel_registerName("numberOfItems"));
+    return insert_item(button, index, count, title);
 }
 
 ptrdiff_t libcocoa_popup_button_selected_index(libcocoa_ref button)

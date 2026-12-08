@@ -36,6 +36,11 @@ bool libcocoa_popup_button_set_item_title(libcocoa_ref button, size_t index, con
  * does not invoke the callback. */
 bool libcocoa_popup_button_set_callback(libcocoa_ref button, libcocoa_callback callback, void *context);
 
+/* Main thread. Copies a UTF-8 item title at a zero-based insertion index.
+ * Existing selection follows its item. The first item in an empty menu
+ * is selected. Duplicate titles are allowed. No action is sent. */
+bool libcocoa_popup_button_insert(libcocoa_ref button, size_t index, const char *title);
+
 #ifdef __cplusplus
 }
 #endif

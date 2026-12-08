@@ -108,6 +108,17 @@ int main(void)
     CHECK(libcocoa_popup_button_remove(popup, 0));
     CHECK(libcocoa_popup_button_selected_index(popup) == 0);
     libcocoa_release(popup);
+    const char *choices[] = {"Matcha", "Coffee", "Matcha"};
+    libcocoa_ref insertion = libcocoa_popup_button_create(choices, 3);
+    CHECK(insertion && libcocoa_popup_button_select(insertion, 2));
+    CHECK(!libcocoa_popup_button_insert(insertion, 4, "outside"));
+    CHECK(!libcocoa_popup_button_insert(insertion, 1, "\xff"));
+    CHECK(libcocoa_popup_button_insert(insertion, 1, "Matcha"));
+    CHECK(libcocoa_popup_button_selected_index(insertion) == 3);
+    CHECK(libcocoa_popup_button_select(insertion, -1));
+    CHECK(libcocoa_popup_button_insert(insertion, 0, "Tea"));
+    CHECK(libcocoa_popup_button_selected_index(insertion) == -1);
+    libcocoa_release(insertion);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
 }
