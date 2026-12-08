@@ -11,6 +11,9 @@ extern "C" {
  * Its controller retains the detached content view. Supply positive,
  * finite dimensions in points. */
 libcocoa_ref libcocoa_popover_create(libcocoa_ref content, double width, double height);
+/* Main thread, macOS 10.7+. Sets the content dimensions in points, even
+ * while shown. Invalid dimensions leave it unchanged. */
+bool libcocoa_popover_set_content_size(libcocoa_ref popover, double width, double height);
 typedef enum {
     LIBCOCOA_POPOVER_APPLICATION_DEFINED,
     LIBCOCOA_POPOVER_TRANSIENT,

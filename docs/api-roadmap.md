@@ -246,7 +246,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 179 | エディター本文の余白 | 完了 | [第179サイクルの結果](#第179サイクルの結果)を参照。 |
 | 180 | エディターで書体を選択 | 完了 | [第180サイクルの結果](#第180サイクルの結果)を参照。 |
 | 181 | エディターの本文色 | 完了 | [第181サイクルの結果](#第181サイクルの結果)を参照。 |
-| 182 | ポップオーバーの内容寸法 | 候補 | 表示中にコンテンツの幅と高さを変えられるか確認する。 |
+| 182 | ポップオーバーの内容寸法 | 完了 | [第182サイクルの結果](#第182サイクルの結果)を参照。 |
+| 183 | ポップオーバーの部分アンカー | 候補 | ビュー全体とビュー内の指定矩形の両方を基準に表示できるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1512,3 +1513,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。不正な色を拒否し、既存の文字と次の入力の色を変更してシステム標準色に戻すことを確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第182サイクルの結果
+
+`libcocoa_popover_set_content_size` · [NSPopover.contentSize](https://developer.apple.com/documentation/appkit/nspopover/contentsize) · [利用例](../examples/window_details.c) · [テスト](../tests/popover.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。表示中に 250 × 90 pt から 322 × 124 pt へ広げ、内容と閉じる操作を保つことを確認。 旧版 macOS と Intel 実機は実行未確認。

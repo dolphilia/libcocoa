@@ -16,10 +16,14 @@ static id new_object(const char *name)
     return ((id (*)(Class, SEL))objc_msgSend)(objc_getClass(name), sel_registerName("new"));
 }
 
+static bool valid_size(double width, double height)
+{
+    return isfinite(width) && isfinite(height) && width > 0 && height > 0;
+}
+
 libcocoa_ref libcocoa_popover_create(libcocoa_ref content, double width, double height)
 {
-    if (!isfinite(width) || !isfinite(height) || width <= 0 || height <= 0 ||
-        !is_kind_of(content, "NSView") || libcocoa_view_parent(content)) {
+    if (!valid_size(width, height) || !is_kind_of(content, "NSView") || libcocoa_view_parent(content)) {
         return NULL;
     }
     id popover = new_object("NSPopover");
@@ -34,8 +38,18 @@ libcocoa_ref libcocoa_popover_create(libcocoa_ref content, double width, double 
     libcocoa_release((libcocoa_ref)controller);
 
     libcocoa_popover_set_behavior((libcocoa_ref)popover, LIBCOCOA_POPOVER_TRANSIENT);
-    ((void (*)(id, SEL, CGSize))objc_msgSend)(popover, sel_registerName("setContentSize:"), CGSizeMake(width, height));
+    libcocoa_popover_set_content_size((libcocoa_ref)popover, width, height);
     return (libcocoa_ref)popover;
+}
+
+bool libcocoa_popover_set_content_size(libcocoa_ref popover, double width, double height)
+{
+    if (!is_kind_of(popover, "NSPopover") || !valid_size(width, height)) {
+        return false;
+    }
+    ((void (*)(id, SEL, CGSize))objc_msgSend)((id)popover,
+        sel_registerName("setContentSize:"), CGSizeMake(width, height));
+    return true;
 }
 
 bool libcocoa_popover_set_behavior(libcocoa_ref popover, libcocoa_popover_behavior behavior)

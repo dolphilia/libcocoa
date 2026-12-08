@@ -28,6 +28,12 @@ int main(void)
 
     libcocoa_ref popover = libcocoa_popover_create(content, 200, 95);
     CHECK(popover && !libcocoa_popover_is_shown(popover));
+    CHECK(!libcocoa_popover_set_content_size(anchor, 300, 110));
+    CHECK(libcocoa_popover_set_content_size(popover, 300, 110));
+    CHECK(!libcocoa_popover_set_content_size(popover, 300, NAN));
+    CHECK(!libcocoa_popover_set_content_size(popover, 0, 100));
+    CGSize size = ((CGSize (*)(id, SEL))objc_msgSend)((id)popover, sel_registerName("contentSize"));
+    CHECK(size.width == 300 && size.height == 110);
     BOOL (*get_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
     SEL animates = sel_registerName("animates");
     CHECK(!libcocoa_popover_set_animates(anchor, false));
