@@ -44,6 +44,18 @@ typedef enum {
 /* Main thread, macOS 10.13+. Adjusts the widths of automatically sized segments. */
 bool libcocoa_segmented_control_set_distribution(libcocoa_ref control, libcocoa_segment_distribution distribution);
 
+typedef enum {
+    LIBCOCOA_SEGMENT_STYLE_AUTOMATIC = 0,
+    LIBCOCOA_SEGMENT_STYLE_ROUNDED = 1,
+    LIBCOCOA_SEGMENT_STYLE_ROUND_RECT = 3,
+    LIBCOCOA_SEGMENT_STYLE_TEXTURED_SQUARE = 4,
+    LIBCOCOA_SEGMENT_STYLE_SMALL_SQUARE = 6,
+    LIBCOCOA_SEGMENT_STYLE_SEPARATED = 8,
+} libcocoa_segment_style;
+
+/* Main thread, macOS 10.12+ with libcocoa-created controls. Changes the native bezel style. */
+bool libcocoa_segmented_control_set_style(libcocoa_ref control, libcocoa_segment_style style);
+
 #ifdef __cplusplus
 }
 #endif

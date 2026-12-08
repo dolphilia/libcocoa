@@ -93,6 +93,15 @@ int main(void)
         CHECK(libcocoa_segmented_control_set_distribution(control, LIBCOCOA_SEGMENT_DISTRIBUTION_FILL));
         CHECK(get_mode(native, get_distribution) == LIBCOCOA_SEGMENT_DISTRIBUTION_FILL);
     }
+    SEL get_style = sel_registerName("segmentStyle");
+    CHECK(!libcocoa_segmented_control_set_style(NULL, LIBCOCOA_SEGMENT_STYLE_SEPARATED));
+    if (class_getInstanceMethod(objc_getClass("NSSegmentedControl"), get_style)) {
+        CHECK(libcocoa_segmented_control_set_style(control, LIBCOCOA_SEGMENT_STYLE_SEPARATED));
+        CHECK(!libcocoa_segmented_control_set_style(control, (libcocoa_segment_style)99));
+        CHECK(get_mode(native, get_style) == LIBCOCOA_SEGMENT_STYLE_SEPARATED);
+        CHECK(libcocoa_segmented_control_set_style(control, LIBCOCOA_SEGMENT_STYLE_AUTOMATIC));
+        CHECK(get_mode(native, get_style) == LIBCOCOA_SEGMENT_STYLE_AUTOMATIC);
+    }
     libcocoa_release(control);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

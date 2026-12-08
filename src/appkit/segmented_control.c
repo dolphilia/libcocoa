@@ -131,3 +131,20 @@ bool libcocoa_segmented_control_set_distribution(libcocoa_ref control, libcocoa_
     ((void (*)(id, SEL))objc_msgSend)((id)control, sel_registerName("invalidateIntrinsicContentSize"));
     return true;
 }
+
+bool libcocoa_segmented_control_set_style(libcocoa_ref control, libcocoa_segment_style style)
+{
+    if (style != LIBCOCOA_SEGMENT_STYLE_AUTOMATIC && style != LIBCOCOA_SEGMENT_STYLE_ROUNDED &&
+        style != LIBCOCOA_SEGMENT_STYLE_ROUND_RECT && style != LIBCOCOA_SEGMENT_STYLE_TEXTURED_SQUARE &&
+        style != LIBCOCOA_SEGMENT_STYLE_SMALL_SQUARE && style != LIBCOCOA_SEGMENT_STYLE_SEPARATED) {
+        return false;
+    }
+    SEL set = sel_registerName("setSegmentStyle:");
+    if (!is_segmented_control(control) || !class_getInstanceMethod(object_getClass((id)control), set)) {
+        return false;
+    }
+    /* The libcocoa values match NSSegmentStyle. */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)control, set, (NSInteger)style);
+    ((void (*)(id, SEL))objc_msgSend)((id)control, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}

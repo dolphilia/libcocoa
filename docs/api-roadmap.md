@@ -286,7 +286,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 219 | タイトルバーの背景を透明にする | 完了 | [第219サイクルの結果](#第219サイクルの結果)を参照。 |
 | 220 | タイトルバーまでコンテンツを広げる | 完了 | [第220サイクルの結果](#第220サイクルの結果)を参照。 |
 | 221 | セグメントを均等幅にする | 完了 | [第221サイクルの結果](#第221サイクルの結果)を参照。 |
-| 222 | セグメントを独立した枠で表示 | 候補 | NSSegmentedControl.segmentStyle の変更で選択値が保持されるか確認する。 |
+| 222 | セグメントを独立した枠で表示 | 完了 | [第222サイクルの結果](#第222サイクルの結果)を参照。 |
+| 223 | 選択したセグメントを着色 | 候補 | selectedSegmentBezelColor と既定色へ戻す方法を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1832,3 +1833,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Equal Segments で AppKit の幅の配分を変更し、選択と長さの表示を保持することを確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第222サイクルの結果
+
+`libcocoa_segmented_control_set_style` · [AppKit](https://developer.apple.com/documentation/appkit/nssegmentedcontrol/segmentstyle-swift.property) · [利用例](../examples/segment_units.c) · [テスト](../tests/segmented_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Separate Units で AppKit の枠線のスタイルを変更し、選択と長さの表示を保持することを確認した。 旧版 macOS と Intel 実機は実行未確認。
