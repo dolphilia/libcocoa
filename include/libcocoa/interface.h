@@ -148,6 +148,12 @@ typedef enum {
  * height for multiple lines. The string and any line limit stay intact. */
 bool libcocoa_label_set_wrapping(libcocoa_ref label, libcocoa_label_wrapping wrapping);
 
+/* Main thread, macOS 10.5+. Controls whether text that exceeds the
+ * available lines ends with an ellipsis on the last visible line.
+ * AppKit applies this in word and character wrapping modes. The text,
+ * wrapping mode, and line limit of the borrowed label stay intact. */
+bool libcocoa_label_set_last_line_ellipsis(libcocoa_ref label, bool enabled);
+
 #ifdef __cplusplus
 }
 #endif

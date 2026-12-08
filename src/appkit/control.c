@@ -220,3 +220,20 @@ bool libcocoa_label_set_wrapping(libcocoa_ref label, libcocoa_label_wrapping wra
         default: return false;
     }
 }
+
+bool libcocoa_label_set_last_line_ellipsis(libcocoa_ref label, bool enabled)
+{
+    if (!is_label(label)) {
+        return false;
+    }
+    id native = (id)label;
+    id cell = ((id (*)(id, SEL))objc_msgSend)(native, sel_registerName("cell"));
+    SEL setter = sel_registerName("setTruncatesLastVisibleLine:");
+    if (!cell || !class_getInstanceMethod(object_getClass(cell), setter)) {
+        return false;
+    }
+    void (*set_flag)(id, SEL, BOOL) = (void (*)(id, SEL, BOOL))objc_msgSend;
+    set_flag(cell, setter, enabled);
+    set_flag(native, sel_registerName("setNeedsDisplay:"), YES);
+    return true;
+}
