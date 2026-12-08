@@ -268,3 +268,15 @@ bool libcocoa_window_set_movable(libcocoa_ref window, bool movable)
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)window, setter, movable);
     return true;
 }
+
+bool libcocoa_window_set_titlebar_separator(libcocoa_ref window, libcocoa_titlebar_separator separator)
+{
+    SEL setter = sel_registerName("setTitlebarSeparatorStyle:");
+    if (!is_kind_of(window, "NSWindow") || separator < LIBCOCOA_TITLEBAR_SEPARATOR_AUTOMATIC ||
+        separator > LIBCOCOA_TITLEBAR_SEPARATOR_SHADOW || !class_getInstanceMethod(object_getClass((id)window), setter)) {
+        return false;
+    }
+    /* The libcocoa values match NSTitlebarSeparatorStyle. */
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)((id)window, setter, (NSInteger)separator);
+    return true;
+}

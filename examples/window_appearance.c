@@ -12,6 +12,7 @@ typedef struct {
     libcocoa_ref shadow;
     libcocoa_ref tint;
     libcocoa_ref hide_title;
+    libcocoa_ref separator;
     libcocoa_ref pin;
     libcocoa_ref drag_background;
 } Example;
@@ -70,11 +71,18 @@ static void move_right(void *context)
     libcocoa_window_offset(example->window, 16, 0);
 }
 
+static void change_separator(void *context)
+{
+    Example *example = context;
+    libcocoa_window_set_titlebar_separator(example->window, libcocoa_checkbox_checked(example->separator)
+        ? LIBCOCOA_TITLEBAR_SEPARATOR_LINE : LIBCOCOA_TITLEBAR_SEPARATOR_AUTOMATIC);
+}
+
 static void start(void *context)
 {
     Example *example = context;
     const char *labels[] = {"System", "Light", "Dark"};
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 245, "Window Appearance");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 340, 280, "Window Appearance");
     example->choices = libcocoa_segmented_control_create(labels, 3);
     example->shadow = libcocoa_control_checkbox("Window Shadow", true, change_shadow, example);
     example->tint = libcocoa_control_checkbox("Tint Background", false, change_tint, example);
@@ -82,10 +90,11 @@ static void start(void *context)
     example->drag_background = libcocoa_control_checkbox("Drag Background", false, change_drag_background, example);
     example->pin = libcocoa_control_checkbox("Pin Window", false, change_pin, example);
     libcocoa_ref shift = libcocoa_control_button("Move Right", move_right, example);
-    const libcocoa_ref controls[] = {shift, example->pin, example->drag_background, example->choices, example->shadow, example->tint, example->hide_title};
+    example->separator = libcocoa_control_checkbox("Title Bar Line", false, change_separator, example);
+    const libcocoa_ref controls[] = {example->separator, shift, example->pin, example->drag_background, example->choices, example->shadow, example->tint, example->hide_title};
     libcocoa_ref header = libcocoa_stack_create(true, 8, controls,
         sizeof(controls) / sizeof(controls[0]));
-    if (!example->drag_background || !shift || !example->pin || !example->window || !example->shadow || !example->tint || !example->hide_title || !header ||
+    if (!example->drag_background || !shift || !example->pin || !example->separator || !example->window || !example->shadow || !example->tint || !example->hide_title || !header ||
         !libcocoa_segmented_control_set_callback(example->choices, change, example)) {
         fputs("Could not create the appearance window.\n", stderr);
         exit(EXIT_FAILURE);
@@ -109,6 +118,7 @@ static void shutdown(void *context)
     libcocoa_release(example->shadow);
     libcocoa_release(example->tint);
     libcocoa_release(example->hide_title);
+    libcocoa_release(example->separator);
     libcocoa_release(example->pin);
     libcocoa_release(example->drag_background);
 }

@@ -130,6 +130,16 @@ bool libcocoa_window_set_movable_by_background(libcocoa_ref window, bool movable
  * title bar or background. Programmatic movement is still possible. */
 bool libcocoa_window_set_movable(libcocoa_ref window, bool movable);
 
+typedef enum {
+    LIBCOCOA_TITLEBAR_SEPARATOR_AUTOMATIC,
+    LIBCOCOA_TITLEBAR_SEPARATOR_NONE,
+    LIBCOCOA_TITLEBAR_SEPARATOR_LINE,
+    LIBCOCOA_TITLEBAR_SEPARATOR_SHADOW,
+} libcocoa_titlebar_separator;
+
+/* Main thread, macOS 11+. Sets the transition between the title bar and content. */
+bool libcocoa_window_set_titlebar_separator(libcocoa_ref window, libcocoa_titlebar_separator separator);
+
 #ifdef __cplusplus
 }
 #endif
