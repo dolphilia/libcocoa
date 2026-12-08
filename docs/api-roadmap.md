@@ -351,7 +351,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 284 | ボタンを枠のない外観に切り替える | 完了 | [第284サイクルの結果](#第284サイクルの結果)を参照。 |
 | 285 | 用途に合わせてボタンの枠のスタイルを選ぶ | 完了 | [第285サイクルの結果](#第285サイクルの結果)を参照。 |
 | 286 | 枠のないボタンの文字とテンプレート画像を着色する | 完了 | [第286サイクルの結果](#第286サイクルの結果)を参照。 |
-| 287 | 幅広いボタンでアイコンをタイトルに隣接させる | 候補 | NSButton.imageHugsTitle でアイコンとタイトルをまとめて表示し、ボタンの縁に置く設定と比較する。 |
+| 287 | 幅広いボタンでアイコンをタイトルに隣接させる | 完了 | [第287サイクルの結果](#第287サイクルの結果)を参照。 |
+| 288 | チェックボックスで一部の項目だけが選択された状態を示す | 候補 | NSButton.allowsMixedState と state でオフ・オン・混在の切り替えを受け取る。 |
 
 ## 初回サイクルの結果
 
@@ -2353,3 +2354,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。枠を外した操作ボタンの文字とテンプレート画像を着色し、システムの色に戻した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第287サイクルの結果
+
+`libcocoa_button_set_image_hugs_title` · [AppKit](https://developer.apple.com/documentation/appkit/nsbutton/imagehugstitle) · [利用例](../examples/button_options.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。幅広いボタンでアイコンを枠の縁とタイトルの隣の間で切り替え、画像とタイトルを維持した。 旧版 macOS と Intel 実機は実行未確認。

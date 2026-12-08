@@ -134,6 +134,15 @@ int main(void)
         CHECK(libcocoa_button_set_content_tint(passive, NULL));
         CHECK(!get_text((id)passive, content_tint));
     }
+
+    SEL hugs = sel_registerName("imageHugsTitle");
+    if (class_getInstanceMethod(objc_getClass("NSButton"), hugs)) {
+        CHECK(!libcocoa_button_set_image_hugs_title(NULL, true));
+        CHECK(libcocoa_button_set_image_hugs_title(passive, true));
+        CHECK(button_flag((id)passive, hugs));
+        CHECK(libcocoa_button_set_image_hugs_title(passive, false));
+        CHECK(!button_flag((id)passive, hugs));
+    }
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

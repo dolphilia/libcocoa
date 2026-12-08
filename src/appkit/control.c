@@ -390,3 +390,13 @@ bool libcocoa_button_set_content_tint(libcocoa_ref button, const libcocoa_rgba *
 {
     return set_button_color(button, color, sel_registerName("setContentTintColor:"));
 }
+
+bool libcocoa_button_set_image_hugs_title(libcocoa_ref button, bool adjacent)
+{
+    SEL setter = sel_registerName("setImageHugsTitle:");
+    if (!is_button(button) || !class_getInstanceMethod(object_getClass((id)button), setter)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)button, setter, adjacent);
+    return true;
+}

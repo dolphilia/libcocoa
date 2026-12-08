@@ -93,6 +93,9 @@ bool libcocoa_button_set_bezel_style(libcocoa_ref button, libcocoa_button_bezel_
 /* Main thread, macOS 10.14+. Sets the sRGB RGBA tint for the text and
  * template image of a borderless button. NULL restores the system tint. */
 bool libcocoa_button_set_content_tint(libcocoa_ref button, const libcocoa_rgba *color);
+/* Main thread, macOS 10.12+. Places the image next to the title as a
+ * single unit. Pass false to position it toward the bezel edge. */
+bool libcocoa_button_set_image_hugs_title(libcocoa_ref button, bool adjacent);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);
