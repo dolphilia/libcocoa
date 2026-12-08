@@ -12,6 +12,9 @@ extern "C" {
 libcocoa_ref libcocoa_path_control_create(libcocoa_ref file_url);
 /* The control copies the URL. NULL clears it. Invalid input leaves it unchanged. */
 bool libcocoa_path_control_set_file(libcocoa_ref control, libcocoa_ref file_url);
+/* Copies a UTF-8 placeholder displayed when the path is empty
+ * (macOS 10.10+). Pass NULL to clear it. */
+bool libcocoa_path_control_set_placeholder(libcocoa_ref control, const char *placeholder);
 /* Registers a user action callback. NULL clears it. Keep context alive
  * while registered and until any current callback returns. */
 bool libcocoa_path_control_set_callback(libcocoa_ref control, libcocoa_callback callback, void *context);

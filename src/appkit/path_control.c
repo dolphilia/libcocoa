@@ -36,6 +36,18 @@ bool libcocoa_path_control_set_file(libcocoa_ref control, libcocoa_ref file_url)
     return true;
 }
 
+bool libcocoa_path_control_set_placeholder(libcocoa_ref control, const char *placeholder)
+{
+    SEL set = sel_registerName("setPlaceholderString:");
+    if (!is_kind_of(control, "NSPathControl") || !class_getInstanceMethod(object_getClass((id)control), set)) {
+        return false;
+    }
+    libcocoa_ref text = placeholder ? libcocoa_string_from_utf8(placeholder) : NULL;
+    if (placeholder && !text) return false;
+    ((void (*)(id, SEL, id))objc_msgSend)((id)control, set, (id)text);
+    return true;
+}
+
 bool libcocoa_path_control_set_callback(libcocoa_ref control, libcocoa_callback callback, void *context)
 {
     return is_kind_of(control, "NSPathControl") && libcocoa_control_bind_action(control, callback, context);

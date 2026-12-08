@@ -216,7 +216,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 149 | 色見本のカラーパネルで透明度を選べるようにする。対象は `NSColorWell.supportsAlpha`。 | 完了 | [第149サイクルの結果](#第149サイクルの結果)を参照。 |
 | 150 | ファイル選択・保存シートに隠しファイルを表示する。対象は `NSSavePanel.showsHiddenFiles`。 | 完了 | [第150サイクルの結果](#第150サイクルの結果)を参照。 |
 | 151 | ファイルパネルでフォルダを選択できるようにする。対象は `NSOpenPanel.canChooseDirectories` と `canChooseFiles`。 | 完了 | [第151サイクルの結果](#第151サイクルの結果)を参照。 |
-| 152 | パス表示が空のときの案内を指定する。対象は `NSPathControl.placeholderString`。 | 候補 | URL が未設定の間だけ案内が表示され、パスを設定すると各階層を選べることを確認する。 |
+| 152 | パス表示が空のときの案内を指定する。対象は `NSPathControl.placeholderString`。 | 完了 | [第152サイクルの結果](#第152サイクルの結果)を参照。 |
+| 153 | パスをポップアップ形式で表示する。対象は `NSPathControl.pathStyle`。 | 候補 | 現在の URL を保ったまま表示形式を切り替え、構成要素を選べることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1272,3 +1273,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Choose Folder でフォルダ専用シートを開いてキャンセルし、再表示して空白を含む検証用フォルダを確定した。両アーキテクチャで同じパスが画面と標準出力に返り、Quit で終了した。ファイルのみ、フォルダのみ、両方、無効なモードと保存パネルの拒否を C テストで確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第152サイクルの結果
+
+`libcocoa_path_control_set_placeholder` は macOS 10.10 以降で空のパス表示に出す UTF-8 文言をコピーする。`NULL` で文言を外す。 [AppKit](https://developer.apple.com/documentation/appkit/nspathcontrol/placeholderstring) · [利用例](../examples/path_components.c) · [テスト](../tests/path_control.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Show Path で URL を消すと案内が出る状態になり、チェックを戻すと構成要素の表示とクリックが復帰する。無効な UTF-8 が既存の案内を保持することも確認した。 旧版 macOS と Intel 実機は実行未確認。

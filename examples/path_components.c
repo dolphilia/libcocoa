@@ -10,6 +10,8 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref control;
     libcocoa_ref label;
+    libcocoa_ref file;
+    libcocoa_ref show_path;
 } Example;
 
 static void show_component(void *context)
@@ -22,6 +24,14 @@ static void show_component(void *context)
     }
 }
 
+static void change_path(void *context)
+{
+    Example *example = context;
+    bool shown = libcocoa_checkbox_checked(example->show_path);
+    libcocoa_path_control_set_file(example->control, shown ? example->file : NULL);
+    libcocoa_control_text(example->label, shown ? "Select a path component" : "");
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -30,13 +40,19 @@ static void start(void *context)
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 620, 120, "Path Components");
     example->control = libcocoa_path_control_create(file);
     example->label = libcocoa_control_label("Select a path component");
-    if (!file || !example->window || !example->label ||
+    example->file = libcocoa_retain(file);
+    example->show_path = libcocoa_control_checkbox("Show Path", true, change_path, example);
+    if (!file || !example->window || !example->label || !example->show_path ||
+        !libcocoa_path_control_set_placeholder(example->control, "No path selected") ||
         !libcocoa_path_control_set_callback(example->control, show_component, example)) {
         fputs("Could not create the path controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
-    libcocoa_window_layout(example->window, example->label, example->control, 12, 8);
-    libcocoa_window_minimum(example->window, 260, 100);
+    const libcocoa_ref controls[] = {example->show_path, example->label};
+    libcocoa_ref header = libcocoa_stack_create(false, 8, controls, 2);
+    libcocoa_window_layout(example->window, header, example->control, 12, 8);
+    libcocoa_release(header);
+    libcocoa_window_minimum(example->window, 325, 100);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }
@@ -48,6 +64,8 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->control);
     libcocoa_release(example->label);
+    libcocoa_release(example->file);
+    libcocoa_release(example->show_path);
 }
 
 int main(int argc, char **argv)

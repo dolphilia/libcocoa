@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
@@ -29,6 +30,15 @@ int main(void)
     CHECK(!libcocoa_path_control_create(web));
     libcocoa_ref control = libcocoa_path_control_create(NULL);
     CHECK(control && !file_url(control));
+    char placeholder[] = "パスを選択";
+    CHECK(libcocoa_path_control_set_placeholder(control, placeholder));
+    memset(placeholder, 'x', sizeof(placeholder) - 1);
+    CHECK(!libcocoa_path_control_set_placeholder(control, "\xff"));
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL get_placeholder = sel_registerName("placeholderString");
+    CHECK(strcmp(NSString_UTF8String(get_object((id)control, get_placeholder)), "パスを選択") == 0);
+    CHECK(libcocoa_path_control_set_placeholder(control, NULL));
+    CHECK(!get_object((id)control, get_placeholder) && !file_url(control));
     libcocoa_ref folder = libcocoa_url_from_path(libcocoa_string_from_utf8("/Applications"));
     CHECK(libcocoa_path_control_set_file(control, folder));
     CHECK(!libcocoa_path_control_set_file(control, web));
