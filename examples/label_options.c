@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+enum { NarrowExplanationWidth = 220, StandardExplanationWidth = 350 };
+
 typedef struct {
     libcocoa_ref window;
     libcocoa_ref label;
@@ -39,8 +41,23 @@ static void set_ellipsis(void *context)
 static void set_explanation_width(void *context)
 {
     Example *example = context;
-    double points = libcocoa_checkbox_checked(example->narrow) ? 220 : 350;
+    double points = libcocoa_checkbox_checked(example->narrow) ? NarrowExplanationWidth : StandardExplanationWidth;
     libcocoa_label_set_preferred_width(example->explanation, points);
+}
+
+static void print_measured_heights(void *context)
+{
+    Example *example = context;
+    const int widths[] = {NarrowExplanationWidth, StandardExplanationWidth};
+    for (size_t i = 0; i < sizeof(widths) / sizeof(widths[0]); ++i) {
+        double height;
+        if (libcocoa_label_measure_height(example->explanation, widths[i], &height)) {
+            printf("At %d pt wide, the explanation needs %.1f pt of height.\n", widths[i], height);
+        } else {
+            fputs("Could not measure the explanation.\n", stderr);
+        }
+    }
+    fflush(stdout);
 }
 
 static void set_accent(void *context)
@@ -71,7 +88,7 @@ static void set_line_break(void *context)
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 525, 260, "Label Options");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 525, 290, "Label Options");
     example->label = libcocoa_control_label(
         "ReferenceAX4812RegionalSupportReplacementOrderWS90352WarehouseDispatchConfirmationTokyoWarehouseInboundCoordinator");
     example->explanation = libcocoa_control_wrapping_label(
@@ -85,8 +102,9 @@ static void start(void *context)
     const char *line_breaks[] = {"Omit Start", "Omit Middle", "Omit End", "Wrap by Character"};
     example->line_break = libcocoa_segmented_control_create(line_breaks, sizeof(line_breaks) / sizeof(line_breaks[0]));
     libcocoa_ref preview = libcocoa_view_create(0, 0, 0, 0);
+    libcocoa_ref measure = libcocoa_control_button("Print Measured Heights", print_measured_heights, example);
     if (!example->explanation || !example->compact || !example->ellipsis || !example->narrow || !example->accent ||
-        !example->window || !example->label || !example->selectable || !preview ||
+        !example->window || !example->label || !example->selectable || !preview || !measure ||
         !libcocoa_segmented_control_select(example->line_break, 2) ||
         !libcocoa_segmented_control_set_callback(example->line_break, set_line_break, example)) {
         fputs("Could not create the label window.\n", stderr);
@@ -99,14 +117,15 @@ static void start(void *context)
     libcocoa_ref options = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
     const libcocoa_ref explanation_controls[] = {example->compact, example->ellipsis, example->narrow};
     libcocoa_ref explanation_options = libcocoa_stack_create(false, 8, explanation_controls, 3);
-    const libcocoa_ref header_items[] = {options, example->line_break, explanation_options, example->explanation};
-    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 4);
+    const libcocoa_ref header_items[] = {options, example->line_break, explanation_options, example->explanation, measure};
+    libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 5);
     libcocoa_view_attach_fill(example->label, preview);
     libcocoa_window_layout(example->window, header, preview, 12, 8);
     libcocoa_release(preview);
     libcocoa_release(header);
     libcocoa_release(options);
     libcocoa_release(explanation_options);
+    libcocoa_release(measure);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
 }

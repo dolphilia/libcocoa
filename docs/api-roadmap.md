@@ -319,7 +319,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 252 | 空白のない長いラベルを文字単位で折り返す | 完了 | [第252サイクルの結果](#第252サイクルの結果)を参照。 |
 | 253 | 行数を制限したラベルの最終行に省略記号を表示する | 完了 | [第253サイクルの結果](#第253サイクルの結果)を参照。 |
 | 254 | 折り返しラベルの希望幅を指定する | 完了 | [第254サイクルの結果](#第254サイクルの結果)を参照。 |
-| 255 | 指定幅でラベルに必要な高さを取得する | 候補 | `NSControl.sizeThatFits:` で、表示中のレイアウトを変更せずに折り返しラベルの必要寸法を取得できるか確認する。 |
+| 255 | 指定幅でラベルに必要な高さを取得する | 完了 | [第255サイクルの結果](#第255サイクルの結果)を参照。 |
+| 256 | 説明ラベルの背景に色を付ける | 候補 | `NSTextField.backgroundColor` と `drawsBackground` を使い、折り返しと文字色を保って背景の着色を切り替えられるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2096,3 +2097,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認した。`ctest --output-on-failure` の全48件が Apple Silicon と Rosetta の両方で通過した。C テストは無効な幅の拒否、ゼロでの解除、固有サイズの変化を確認した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクした。両アーキテクチャで希望幅を 350 pt から 220 pt に切り替え、ウィンドウの寸法を保ったまま説明が4行から6行に増え、ラベルの高さが伸びることを確認した。2行の上限と最終行の省略設定も併用できた。旧版 macOS と Intel 実機は実行未確認。
+
+## 第255サイクルの結果
+
+`libcocoa_label_measure_height` は macOS 10.10 以降で、借用した非編集ラベルを正の有限な幅で計測し、高さをポイントで返す。メインスレッドで `sizeThatFits:` に計測幅を渡し、現在の折り返しと最大行数を反映する。計測時の高さに上限を設けず、表示中のフレームと希望幅を保持する。 [AppKit の NSControl.sizeThatFits(_:)](https://developer.apple.com/documentation/appkit/nscontrol/sizethatfits(_:)) · [利用例](../examples/label_options.c) · [テスト](../tests/smoke.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認した。`ctest --output-on-failure` の全48件が Apple Silicon と Rosetta の両方で通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクした。両アーキテクチャで、説明の高さが幅 220 pt では 96 pt、幅 350 pt では 64 pt と計測できた。最大2行ではいずれも 32 pt だった。計測前後でウィンドウとラベルのフレーム、ラベルの描画が一致した。旧版 macOS と Intel 実機は実行未確認。

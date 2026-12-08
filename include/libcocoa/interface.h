@@ -161,6 +161,12 @@ bool libcocoa_label_set_last_line_ellipsis(libcocoa_ref label, bool enabled);
  * Auto Layout constraints govern the actual frame. */
 bool libcocoa_label_set_preferred_width(libcocoa_ref label, double points);
 
+/* Main thread, macOS 10.10+. Measures a borrowed label's height in points
+ * at the given finite, positive width. Uses its current wrapping and line
+ * limit and leaves its layout intact. Returns false without writing height
+ * on invalid input or when measurement is unavailable. */
+bool libcocoa_label_measure_height(libcocoa_ref label, double width, double *height);
+
 #ifdef __cplusplus
 }
 #endif

@@ -249,3 +249,19 @@ bool libcocoa_label_set_preferred_width(libcocoa_ref label, double points)
     ((void (*)(id, SEL, CGFloat))objc_msgSend)((id)label, setter, points);
     return true;
 }
+
+bool libcocoa_label_measure_height(libcocoa_ref label, double width, double *height)
+{
+    SEL measure = sel_registerName("sizeThatFits:");
+    if (!height || !isfinite(width) || width <= 0 || !is_label(label) ||
+        !class_getInstanceMethod(object_getClass((id)label), measure)) {
+        return false;
+    }
+    CGSize size = ((CGSize (*)(id, SEL, CGSize))objc_msgSend)(
+        (id)label, measure, CGSizeMake(width, CGFLOAT_MAX));
+    if (!isfinite(size.height) || size.height < 0) {
+        return false;
+    }
+    *height = size.height;
+    return true;
+}
