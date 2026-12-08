@@ -24,6 +24,9 @@ bool libcocoa_table_set_row_height(libcocoa_ref table, double height);
 bool libcocoa_table_set_row_spacing(libcocoa_ref table, double spacing);
 /* Uses AppKit's alternating background colors when enabled. */
 bool libcocoa_table_set_alternating_rows(libcocoa_ref table, bool enabled);
+/* Shows or hides AppKit's selection highlight. Keeps selected indexes
+ * and selection callbacks in place. */
+bool libcocoa_table_set_selection_highlight(libcocoa_ref table, bool visible);
 typedef enum {
     LIBCOCOA_TABLE_NO_SEPARATORS,
     LIBCOCOA_TABLE_SOLID_SEPARATORS,

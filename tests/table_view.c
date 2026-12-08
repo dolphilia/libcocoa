@@ -98,6 +98,13 @@ int main(void) {
     CHECK(CGSizeEqualToSize(get_spacing(document, intercell), CGSizeMake(horizontal, 0)));
     SEL alternating = sel_registerName("usesAlternatingRowBackgroundColors");
     CHECK(!libcocoa_table_set_alternating_rows(NULL, true));
+    SEL highlight = sel_registerName("selectionHighlightStyle");
+    NSInteger (*get_highlight)(id, SEL) = (NSInteger (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_table_set_selection_highlight(NULL, false));
+    CHECK(libcocoa_table_set_selection_highlight(table, false));
+    CHECK(get_highlight(document, highlight) == -1);
+    CHECK(libcocoa_table_set_selection_highlight(table, true));
+    CHECK(get_highlight(document, highlight) == 0);
     CHECK(libcocoa_table_set_alternating_rows(table, true));
     CHECK(((BOOL (*)(id, SEL))objc_msgSend)(document, alternating));
     CHECK(libcocoa_table_set_alternating_rows(table, false));

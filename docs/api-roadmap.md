@@ -224,7 +224,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 157 | セグメントを押したときだけ動作するモードを追加する。対象は `NSSegmentedControl.trackingMode`。 | 完了 | [第157サイクルの結果](#第157サイクルの結果)を参照。 |
 | 158 | セグメントのラベルを実行中に更新する。対象は `NSSegmentedControl.setLabel:forSegment:`。 | 完了 | [第158サイクルの結果](#第158サイクルの結果)を参照。 |
 | 159 | セグメントの幅をポイントで指定する。対象は `NSSegmentedControl.setWidth:forSegment:`。 | 完了 | [第159サイクルの結果](#第159サイクルの結果)を参照。 |
-| 160 | テーブルの選択ハイライトの描画を選ぶ。対象は `NSTableView.selectionHighlightStyle`。 | 候補 | ハイライトを隠しても選択行と C の選択イベントが保持されることを確認する。 |
+| 160 | テーブルの選択ハイライトの描画を選ぶ。対象は `NSTableView.selectionHighlightStyle`。 | 完了 | [第160サイクルの結果](#第160サイクルの結果)を参照。 |
+| 161 | 一覧の総行数を C から読む。対象は `NSTableView.numberOfRows`。 | 候補 | 行の追加・差し替え後に行数と末尾への移動が一致することを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1336,3 +1337,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Wide Units で2つの単位の幅を揃え、セグメントをクリックして単位を変えられることを確認した。解除すると自動サイズに戻る。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第160サイクルの結果
+
+`libcocoa_table_set_selection_highlight` はテーブルの選択ハイライトを通常表示または非表示にする。選択状態と C コールバックを保持する。 [AppKit の選択ハイライト](https://developer.apple.com/documentation/appkit/nstableview/selectionhighlightstyle-swift.property) · [利用例](../examples/table_style.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。選択ハイライトを消しても Earth が選択済みのままで、次に Mars を選んだときも C 側のラベルが更新されることを確認した。 旧版 macOS と Intel 実機は実行未確認。

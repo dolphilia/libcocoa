@@ -279,6 +279,15 @@ bool libcocoa_table_set_alternating_rows(libcocoa_ref table, bool enabled) {
     return true;
 }
 
+bool libcocoa_table_set_selection_highlight(libcocoa_ref table, bool visible) {
+    id document = tableDocument(table);
+    if (!document) return false;
+    enum { highlight_none = -1, highlight_regular = 0 };
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(document, sel_registerName("setSelectionHighlightStyle:"),
+        visible ? highlight_regular : highlight_none);
+    return true;
+}
+
 bool libcocoa_table_set_row_separators(libcocoa_ref table, libcocoa_table_row_separators style) {
     id document = tableDocument(table);
     if (!document || style < LIBCOCOA_TABLE_NO_SEPARATORS || style > LIBCOCOA_TABLE_DASHED_SEPARATORS) {
