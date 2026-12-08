@@ -230,7 +230,7 @@ libcocoa/
 
 `scroll_landmarks` は Show Start と Show End で長いビューの先頭や末尾に移動し、文書座標で表示位置と寸法を示します。Horizontal Bar と Vertical Bar ではスクロールバーを個別に切り替えます。 Show Border で枠線を切り替えます。 Auto Hide Bars は文書が収まる方向の従来型スクロールバーを隠します。 Fill Background でスクロール領域の背景を切り替えます。 Show Middle は文書座標で指定した位置に移動します。 Overlay Bars でスクロールバーを文書に重ねます。 Inset Bars でスクロールバーの上下に余白を追加します。 Inset Content はスクロール内容全体の縁に余白を設けます。 Larger Line Steps は矢印キーによるスクロールの移動量を変更します。 Keep Page Context はページ送りで直前の内容を一部残します。 Warm Paper はスクロール領域の背景を着色します。 Overlay Bars と Light Knobs を併用すると、つまみの色が明るくなります。
 
-`button_options` は Show Action Icon で Apply Filters ボタンにシステムシンボルを付け外しします。シンボルの表示には macOS 11 以降を使用します。 Icon After Title はアイコンをタイトルの前後に配置します。 Tint Action Border は対応する外観で操作ボタンの枠を着色します。 Hide Action Border はボタンの枠を隠します。 Toolbar Style はツールバー向けと標準の押しボタンの枠を切り替えます。
+`button_options` は Show Action Icon で Apply Filters ボタンにシステムシンボルを付け外しします。シンボルの表示には macOS 11 以降を使用します。 Icon After Title はアイコンをタイトルの前後に配置します。 Tint Action Border は対応する外観で操作ボタンの枠を着色します。 Hide Action Border はボタンの枠を隠します。 Toolbar Style はツールバー向けと標準の押しボタンの枠を切り替えます。 Hide Action Border と Tint Borderless Action を併用すると、文字とテンプレート画像を着色します。
 
 `checkbox_options` は Show Details で詳細ラベルの表示を切り替え、Dim Details でラベルを半透明にします。Reset Options または Return で初期状態に戻します。 Compact Controls でチェックボックスとリセットボタンを小型表示にします。 Heading Below でグループ見出しを下辺へ移動します。 Wide Margins でグループ内の余白を広げます。 Print Heading で見出しを印刷用に変更します。
 

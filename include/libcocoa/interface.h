@@ -90,6 +90,9 @@ typedef enum {
 } libcocoa_button_bezel_style;
 /* Main thread. Sets a supported bezel style without changing the button type. */
 bool libcocoa_button_set_bezel_style(libcocoa_ref button, libcocoa_button_bezel_style style);
+/* Main thread, macOS 10.14+. Sets the sRGB RGBA tint for the text and
+ * template image of a borderless button. NULL restores the system tint. */
+bool libcocoa_button_set_content_tint(libcocoa_ref button, const libcocoa_rgba *color);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

@@ -125,6 +125,15 @@ int main(void)
     CHECK(get_style((id)passive, bezel_style) == 11);
     CHECK(libcocoa_button_set_bezel_style(passive, LIBCOCOA_BUTTON_BEZEL_PUSH));
     CHECK(get_style((id)passive, bezel_style) == 1);
+
+    SEL content_tint = sel_registerName("contentTintColor");
+    if (class_getInstanceMethod(objc_getClass("NSButton"), content_tint)) {
+        CHECK(libcocoa_button_set_content_tint(passive, &button_tint));
+        CHECK(!libcocoa_button_set_content_tint(passive, &invalid_tint));
+        CHECK(get_text((id)passive, content_tint));
+        CHECK(libcocoa_button_set_content_tint(passive, NULL));
+        CHECK(!get_text((id)passive, content_tint));
+    }
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

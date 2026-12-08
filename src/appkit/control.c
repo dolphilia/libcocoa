@@ -385,3 +385,8 @@ bool libcocoa_button_set_bezel_style(libcocoa_ref button, libcocoa_button_bezel_
     NSButton_setBezelStyle((id)button, styles[style]);
     return true;
 }
+
+bool libcocoa_button_set_content_tint(libcocoa_ref button, const libcocoa_rgba *color)
+{
+    return set_button_color(button, color, sel_registerName("setContentTintColor:"));
+}

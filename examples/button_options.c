@@ -9,6 +9,7 @@ typedef struct {
     libcocoa_ref window;
     libcocoa_ref apply;
     libcocoa_ref status;
+    libcocoa_ref tint_content;
     libcocoa_ref toolbar_bezel;
     libcocoa_ref borderless;
     libcocoa_ref colored_bezel;
@@ -63,19 +64,28 @@ static void change_toolbar_bezel(void *context)
         ? LIBCOCOA_BUTTON_BEZEL_TOOLBAR : LIBCOCOA_BUTTON_BEZEL_PUSH);
 }
 
+static void change_tint_content(void *context)
+{
+    Example *example = context;
+    const libcocoa_rgba accent = {0.48, 0.19, 0.74, 1};
+    libcocoa_button_set_content_tint(example->apply,
+        libcocoa_checkbox_checked(example->tint_content) ? &accent : NULL);
+}
+
 static void start(void *context)
 {
     Example *example = context;
-    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 430, 225, "Filter Controls");
+    example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 495, 265, "Filter Controls");
     example->apply = libcocoa_control_button("Apply Filters", apply_filters, example);
     example->status = libcocoa_control_label("No filters applied");
+    example->tint_content = libcocoa_control_checkbox("Tint Borderless Action", false, change_tint_content, example);
     example->toolbar_bezel = libcocoa_control_checkbox("Toolbar Style", false, change_toolbar_bezel, example);
     example->borderless = libcocoa_control_checkbox("Hide Action Border", false, change_borderless, example);
     example->colored_bezel = libcocoa_control_checkbox("Tint Action Border", false, change_colored_bezel, example);
     example->icon_at_end = libcocoa_control_checkbox("Icon After Title", false, change_icon_at_end, example);
     example->show_icon = libcocoa_control_checkbox("Show Action Icon", false, change_icon, example);
     example->icon = libcocoa_image_create_system_symbol("line.3.horizontal.decrease.circle", NULL);
-    if (!example->toolbar_bezel || !example->borderless || !example->colored_bezel || !example->icon_at_end || !example->window || !example->apply || !example->status || !example->show_icon) {
+    if (!example->tint_content || !example->toolbar_bezel || !example->borderless || !example->colored_bezel || !example->icon_at_end || !example->window || !example->apply || !example->status || !example->show_icon) {
         fputs("Could not create the filter controls.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -85,11 +95,14 @@ static void start(void *context)
     libcocoa_ref row1 = libcocoa_stack_create(false, 8, options1, 2);
     const libcocoa_ref options2[] = {example->colored_bezel, example->borderless, example->toolbar_bezel};
     libcocoa_ref row2 = libcocoa_stack_create(false, 8, options2, 3);
-    const libcocoa_ref rows[] = {row1, row2, example->apply, example->status};
-    libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 4);
+    const libcocoa_ref options3[] = {example->tint_content};
+    libcocoa_ref row3 = libcocoa_stack_create(false, 8, options3, 1);
+    const libcocoa_ref rows[] = {row1, row2, row3, example->apply, example->status};
+    libcocoa_ref body = libcocoa_stack_create(true, 12, rows, 5);
     libcocoa_window_layout(example->window, body, NULL, 16, 0);
     libcocoa_release(row1);
     libcocoa_release(row2);
+    libcocoa_release(row3);
     libcocoa_release(body);
     libcocoa_window_center(example->window);
     libcocoa_window_focus(example->window);
@@ -101,6 +114,7 @@ static void shutdown(void *context)
     libcocoa_release(example->window);
     libcocoa_release(example->apply);
     libcocoa_release(example->status);
+    libcocoa_release(example->tint_content);
     libcocoa_release(example->toolbar_bezel);
     libcocoa_release(example->borderless);
     libcocoa_release(example->colored_bezel);
