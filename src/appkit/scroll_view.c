@@ -183,10 +183,15 @@ double libcocoa_scroll_view_magnification(libcocoa_ref scroll)
     return supports_magnification(scroll) ? get_factor(scroll, "magnification") : NAN;
 }
 
+static bool valid_factor(libcocoa_ref scroll, double factor)
+{
+    return isfinite(factor) && factor > 0 && supports_magnification(scroll) &&
+        factor >= get_factor(scroll, "minMagnification") && factor <= get_factor(scroll, "maxMagnification");
+}
+
 bool libcocoa_scroll_view_set_magnification(libcocoa_ref scroll, double factor)
 {
-    if (!isfinite(factor) || factor <= 0 || !supports_magnification(scroll) ||
-        factor < get_factor(scroll, "minMagnification") || factor > get_factor(scroll, "maxMagnification")) {
+    if (!valid_factor(scroll, factor)) {
         return false;
     }
     set_factor(scroll, "setMagnification:", factor);
@@ -212,5 +217,27 @@ bool libcocoa_scroll_view_set_page_overlap(libcocoa_ref scroll, double horizonta
     }
     set_factor(scroll, "setHorizontalPageScroll:", horizontal);
     set_factor(scroll, "setVerticalPageScroll:", vertical);
+    return true;
+}
+
+bool libcocoa_scroll_view_set_magnification_at(libcocoa_ref scroll, double factor, double x, double y)
+{
+    SEL set = sel_registerName("setMagnification:centeredAtPoint:");
+    if (!isfinite(x) || !isfinite(y) || !valid_factor(scroll, factor) ||
+        !class_getInstanceMethod(object_getClass((id)scroll), set)) {
+        return false;
+    }
+    id (*get_view)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id document = get_view((id)scroll, sel_registerName("documentView"));
+    if (!document) {
+        return false;
+    }
+    id clip = get_view((id)scroll, sel_registerName("contentView"));
+    CGPoint point = ((CGPoint (*)(id, SEL, CGPoint, id))objc_msgSend)(
+        clip, sel_registerName("convertPoint:fromView:"), CGPointMake(x, y), document);
+    if (!isfinite(point.x) || !isfinite(point.y)) {
+        return false;
+    }
+    ((void (*)(id, SEL, CGFloat, CGPoint))objc_msgSend)((id)scroll, set, factor, point);
     return true;
 }

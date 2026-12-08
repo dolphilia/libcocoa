@@ -74,6 +74,10 @@ bool libcocoa_scroll_view_set_line_scroll(libcocoa_ref scroll, double horizontal
  * Both values are finite, nonnegative point distances. */
 bool libcocoa_scroll_view_set_page_overlap(libcocoa_ref scroll, double horizontal, double vertical);
 
+/* Main thread, macOS 10.8+. Sets a factor within the current limits,
+ * anchored to a finite document point. AppKit constrains scrolling near edges. */
+bool libcocoa_scroll_view_set_magnification_at(libcocoa_ref scroll, double factor, double x, double y);
+
 #ifdef __cplusplus
 }
 #endif

@@ -150,6 +150,15 @@ int main(void)
     CHECK(!libcocoa_scroll_view_set_page_overlap(scroll, INFINITY, 14));
     CHECK(page_distance((id)scroll, sel_registerName("horizontalPageScroll")) == 35);
     CHECK(page_distance((id)scroll, sel_registerName("verticalPageScroll")) == 50);
+    CHECK(libcocoa_scroll_view_enable_magnification(scroll, 0.5, 4));
+    CHECK(libcocoa_scroll_view_set_magnification(scroll, 1));
+    CHECK(libcocoa_scroll_view_scroll_to(scroll, 200, 180));
+    CHECK(libcocoa_scroll_view_set_magnification_at(scroll, 2, 280, 240));
+    CHECK(!libcocoa_scroll_view_set_magnification_at(scroll, 9, 280, 240));
+    CHECK(!libcocoa_scroll_view_set_magnification_at(scroll, 1, INFINITY, 240));
+    CHECK(libcocoa_scroll_view_magnification(scroll) == 2);
+    CHECK(fabs(CGRectGetMinX(visible_rect(scroll)) - 240) <= 1);
+    CHECK(fabs(CGRectGetMinY(visible_rect(scroll)) - 210) <= 1);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
