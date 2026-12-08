@@ -22,6 +22,17 @@ bool libcocoa_grid_row_set_hidden(libcocoa_ref grid, size_t row, bool hidden);
  * row. The top and bottom values are finite, nonnegative point distances. */
 bool libcocoa_grid_row_set_padding(libcocoa_ref grid, size_t row, double top, double bottom);
 
+typedef enum {
+    LIBCOCOA_GRID_PLACEMENT_INHERITED = 0,
+    LIBCOCOA_GRID_PLACEMENT_LEADING = 2,
+    LIBCOCOA_GRID_PLACEMENT_TRAILING = 3,
+    LIBCOCOA_GRID_PLACEMENT_CENTER = 4,
+    LIBCOCOA_GRID_PLACEMENT_FILL = 5
+} libcocoa_grid_placement;
+/* Main thread, macOS 10.12+. Sets horizontal placement for a zero-based
+ * column. INHERITED follows the grid's setting. Cell overrides still apply. */
+bool libcocoa_grid_column_set_placement(libcocoa_ref grid, size_t column, libcocoa_grid_placement placement);
+
 #ifdef __cplusplus
 }
 #endif

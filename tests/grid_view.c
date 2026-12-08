@@ -55,6 +55,11 @@ int main(void)
     CGFloat (*padding)(id, SEL) = (CGFloat (*)(id, SEL))objc_msgSend;
     CHECK(padding(row, sel_registerName("topPadding")) == 11);
     CHECK(padding(row, sel_registerName("bottomPadding")) == 7);
+    CHECK(!libcocoa_grid_column_set_placement(grid, 2, LIBCOCOA_GRID_PLACEMENT_LEADING));
+    CHECK(libcocoa_grid_column_set_placement(grid, 0, LIBCOCOA_GRID_PLACEMENT_TRAILING));
+    CHECK(!libcocoa_grid_column_set_placement(grid, 0, (libcocoa_grid_placement)1));
+    id column = ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)grid, sel_registerName("columnAtIndex:"), 0);
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)(column, sel_registerName("xPlacement")) == 3);
     libcocoa_release(grid);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

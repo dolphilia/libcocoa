@@ -201,7 +201,7 @@ libcocoa/
 
 `window_zoom` は Toggle Zoom でウィンドウを AppKit の標準サイズに広げ、もう一度押すと元のサイズと位置に戻します。
 
-`grid_form` は macOS 10.12 以降で、起動時にメール欄へフォーカスを合わせます。Preview Email は値を表示し、Selection Only では選択部分を表示します。Select Email と Select Domain は全文とドメインを選択し、Use Example Domain はドメインを置き換えます。Clear Form は値を消去します。Right Align、Review Only、Work Address では配置、編集可否、入力例を切り替えます。 Email Only は名前欄を一時的に折りたたみます。 Space Above Email でメール欄の上に余白を追加します。
+`grid_form` は macOS 10.12 以降で、起動時にメール欄へフォーカスを合わせます。Preview Email は値を表示し、Selection Only では選択部分を表示します。Select Email と Select Domain は全文とドメインを選択し、Use Example Domain はドメインを置き換えます。Clear Form は値を消去します。Right Align、Review Only、Work Address では配置、編集可否、入力例を切り替えます。 Email Only は名前欄を一時的に折りたたみます。 Space Above Email でメール欄の上に余白を追加します。 Right Align Labels はラベル列だけを右揃えにします。
 
 `text_file` は UTF-8 ファイルを編集します。Save で保存し、Reload で読み直せます。未保存の変更があるときは、ウィンドウを閉じる場合とアプリを終了する場合に、保存・破棄・キャンセルを選べます。
 

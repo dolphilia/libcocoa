@@ -3,17 +3,36 @@
 
 #include <math.h>
 
-static id grid_row(libcocoa_ref grid, size_t row)
+static id grid_part(libcocoa_ref grid, size_t index, const char *count_property, const char *accessor)
 {
     if (!((BOOL (*)(id, SEL, Class))objc_msgSend)(
         (id)grid, sel_registerName("isKindOfClass:"), objc_getClass("NSGridView"))) {
         return nil;
     }
-    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)grid, sel_registerName("numberOfRows"));
-    if (row >= (size_t)count) {
+    NSInteger count = ((NSInteger (*)(id, SEL))objc_msgSend)((id)grid, sel_registerName(count_property));
+    if (index >= (size_t)count) {
         return nil;
     }
-    return ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)grid, sel_registerName("rowAtIndex:"), (NSInteger)row);
+    return ((id (*)(id, SEL, NSInteger))objc_msgSend)((id)grid, sel_registerName(accessor), (NSInteger)index);
+}
+
+static id grid_row(libcocoa_ref grid, size_t row)
+{
+    return grid_part(grid, row, "numberOfRows", "rowAtIndex:");
+}
+
+bool libcocoa_grid_column_set_placement(libcocoa_ref grid, size_t column, libcocoa_grid_placement placement)
+{
+    if (placement != LIBCOCOA_GRID_PLACEMENT_INHERITED &&
+        (placement < LIBCOCOA_GRID_PLACEMENT_LEADING || placement > LIBCOCOA_GRID_PLACEMENT_FILL)) {
+        return false;
+    }
+    id item = grid_part(grid, column, "numberOfColumns", "columnAtIndex:");
+    if (!item) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSInteger))objc_msgSend)(item, sel_registerName("setXPlacement:"), (NSInteger)placement);
+    return true;
 }
 
 bool libcocoa_grid_row_set_padding(libcocoa_ref grid, size_t row, double top, double bottom)
