@@ -33,6 +33,14 @@ libcocoa_ref libcocoa_file_types(const char *const *extensions, size_t count);
 libcocoa_ref libcocoa_directory_url(libcocoa_ref path);
 const char *libcocoa_url_native_path(libcocoa_ref url);
 libcocoa_ref libcocoa_file_panel(bool open, bool multiple);
+typedef enum {
+    LIBCOCOA_OPEN_PANEL_FILES,
+    LIBCOCOA_OPEN_PANEL_DIRECTORIES,
+    LIBCOCOA_OPEN_PANEL_FILES_AND_DIRECTORIES
+} libcocoa_open_panel_selection;
+/* Configures what an NSOpenPanel can select. Set before presentation on
+ * the main thread. Results use libcocoa_file_panel_urls(panel, true). */
+bool libcocoa_file_panel_set_open_selection(libcocoa_ref panel, libcocoa_open_panel_selection selection);
 /* Sets the initial visibility of hidden entries in an open or save
  * panel before presentation (macOS 10.6+). Uses the main thread. */
 bool libcocoa_file_panel_set_shows_hidden_files(libcocoa_ref panel, bool shows_hidden_files);

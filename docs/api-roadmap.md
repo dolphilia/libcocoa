@@ -215,7 +215,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 148 | 画像ビューでアニメーション GIF の自動再生を切り替える。対象は `NSImageView.animates`。 | 完了 | [第148サイクルの結果](#第148サイクルの結果)を参照。 |
 | 149 | 色見本のカラーパネルで透明度を選べるようにする。対象は `NSColorWell.supportsAlpha`。 | 完了 | [第149サイクルの結果](#第149サイクルの結果)を参照。 |
 | 150 | ファイル選択・保存シートに隠しファイルを表示する。対象は `NSSavePanel.showsHiddenFiles`。 | 完了 | [第150サイクルの結果](#第150サイクルの結果)を参照。 |
-| 151 | ファイルパネルでフォルダを選択できるようにする。対象は `NSOpenPanel.canChooseDirectories` と `canChooseFiles`。 | 候補 | 親ウィンドウの非同期シートでフォルダの URL が返り、キャンセルも処理できることを確認する。 |
+| 151 | ファイルパネルでフォルダを選択できるようにする。対象は `NSOpenPanel.canChooseDirectories` と `canChooseFiles`。 | 完了 | [第151サイクルの結果](#第151サイクルの結果)を参照。 |
+| 152 | パス表示が空のときの案内を指定する。対象は `NSPathControl.placeholderString`。 | 候補 | URL が未設定の間だけ案内が表示され、パスを設定すると各階層を選べることを確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1264,3 +1265,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。両アーキテクチャで Show Hidden Files の設定を開くシートに反映し、キャンセル応答を確認した。保存シートの一覧に検証用の隠しファイルが現れ、Save ボタンから選択したパスが C に戻った。両アーキテクチャで全48件のテストを実行した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第151サイクルの結果
+
+`libcocoa_file_panel_set_open_selection` はファイル、フォルダ、両方の3つの選択モードを開くパネルの表示前に設定する。確定したフォルダも既存の所有参照の URL 一覧から取得する。 [AppKit のフォルダ選択](https://developer.apple.com/documentation/appkit/nsopenpanel/canchoosedirectories) · [利用例](../examples/file_sheets.c) · [テスト](../tests/open_panel.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Choose Folder でフォルダ専用シートを開いてキャンセルし、再表示して空白を含む検証用フォルダを確定した。両アーキテクチャで同じパスが画面と標準出力に返り、Quit で終了した。ファイルのみ、フォルダのみ、両方、無効なモードと保存パネルの拒否を C テストで確認した。 旧版 macOS と Intel 実機は実行未確認。

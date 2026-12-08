@@ -35,13 +35,15 @@ static void finish(void *context, long response)
 
 static void dispose(void *context) { (void)context; }
 
-static void begin(demo *app, bool open)
+static void begin(demo *app, bool open, bool folders)
 {
     if (app->panel || libcocoa_window_has_sheet(app->window)) return;
     libcocoa_ref panel = libcocoa_file_panel(open, false);
     libcocoa_ref types = libcocoa_file_types(NULL, 0);
-    if (panel && types) {
-        const libcocoa_ref title = libcocoa_string_from_utf8(open ? "Open a file" : "Choose a save path");
+    if (panel && types && (!folders ||
+        libcocoa_file_panel_set_open_selection(panel, LIBCOCOA_OPEN_PANEL_DIRECTORIES))) {
+        const libcocoa_ref title = libcocoa_string_from_utf8(folders ? "Choose a folder" :
+            open ? "Open a file" : "Choose a save path");
         const libcocoa_ref name = open ? NULL : libcocoa_string_from_utf8("Example.txt");
         libcocoa_file_panel_configure(panel, title, app->directory, name, types);
         libcocoa_file_panel_set_shows_hidden_files(panel, libcocoa_checkbox_checked(app->hidden_files));
@@ -58,22 +60,25 @@ static void begin(demo *app, bool open)
     libcocoa_control_text(app->status, "Could not open the sheet");
 }
 
-static void open_sheet(void *context) { begin(context, true); }
-static void save_sheet(void *context) { begin(context, false); }
+static void open_sheet(void *context) { begin(context, true, false); }
+static void choose_folder(void *context) { begin(context, true, true); }
+static void save_sheet(void *context) { begin(context, false, false); }
 
 static void start(void *context)
 {
     demo *app = context;
-    app->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 440, 120, "Asynchronous File Sheets");
-    app->status = libcocoa_control_label("Choose Open or Save");
+    app->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 520, 120, "Asynchronous File Sheets");
+    app->status = libcocoa_control_label("Choose a file, a folder, or a save path");
     app->hidden_files = libcocoa_control_checkbox("Show Hidden Files", false, NULL, NULL);
     const libcocoa_ref controls[] = {
         libcocoa_control_button("Open…", open_sheet, app),
+        libcocoa_control_button("Choose Folder…", choose_folder, app),
         libcocoa_control_button("Save…", save_sheet, app),
         app->hidden_files,
     };
-    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 3);
-    if (!app->window || !app->status || !app->hidden_files || !toolbar) {
+    libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, 4);
+    if (!app->window || !app->status || !controls[0] || !controls[1] || !controls[2] ||
+        !app->hidden_files || !toolbar) {
         fputs("Could not create the file sheets window.\n", stderr);
         exit(EXIT_FAILURE);
     }
@@ -81,6 +86,7 @@ static void start(void *context)
     libcocoa_release(toolbar);
     libcocoa_release(controls[0]);
     libcocoa_release(controls[1]);
+    libcocoa_release(controls[2]);
     libcocoa_window_center(app->window);
     libcocoa_window_focus(app->window);
 }

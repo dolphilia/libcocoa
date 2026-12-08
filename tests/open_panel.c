@@ -47,6 +47,16 @@ int main(void) {
     CHECK(!getFlag(panel, "canChooseDirectories"));
     CHECK(!getFlag(panel, "allowsMultipleSelection"));
 
+    CHECK(!libcocoa_file_panel_set_open_selection(NULL, LIBCOCOA_OPEN_PANEL_DIRECTORIES));
+    CHECK(libcocoa_file_panel_set_open_selection((libcocoa_ref)panel, LIBCOCOA_OPEN_PANEL_DIRECTORIES));
+    CHECK(!getFlag(panel, "canChooseFiles") && getFlag(panel, "canChooseDirectories"));
+    CHECK(!libcocoa_file_panel_set_open_selection((libcocoa_ref)panel, (libcocoa_open_panel_selection)99));
+    CHECK(!getFlag(panel, "canChooseFiles") && getFlag(panel, "canChooseDirectories"));
+    CHECK(libcocoa_file_panel_set_open_selection((libcocoa_ref)panel, LIBCOCOA_OPEN_PANEL_FILES_AND_DIRECTORIES));
+    CHECK(getFlag(panel, "canChooseFiles") && getFlag(panel, "canChooseDirectories"));
+    CHECK(libcocoa_file_panel_set_open_selection((libcocoa_ref)panel, LIBCOCOA_OPEN_PANEL_FILES));
+    CHECK(getFlag(panel, "canChooseFiles") && !getFlag(panel, "canChooseDirectories"));
+
     CHECK(!libcocoa_file_panel_set_shows_hidden_files(NULL, true));
     CHECK(!libcocoa_file_panel_set_shows_hidden_files((libcocoa_ref)url, true));
     CHECK(libcocoa_file_panel_set_shows_hidden_files((libcocoa_ref)panel, true));
@@ -54,6 +64,7 @@ int main(void) {
     CHECK(libcocoa_file_panel_set_shows_hidden_files((libcocoa_ref)panel, false));
     CHECK(!getFlag(panel, "showsHiddenFiles"));
     libcocoa_ref save = libcocoa_file_panel(false, false);
+    CHECK(save && !libcocoa_file_panel_set_open_selection(save, LIBCOCOA_OPEN_PANEL_DIRECTORIES));
     CHECK(save && libcocoa_file_panel_set_shows_hidden_files(save, true));
     CHECK(getFlag((id)save, "showsHiddenFiles"));
     CHECK(libcocoa_file_panel_set_shows_hidden_files(save, false));
