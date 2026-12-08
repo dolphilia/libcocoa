@@ -363,8 +363,13 @@ bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, si
     setRows(document, values);
     CFRelease(values);
     ((void (*)(id, SEL))objc_msgSend)(document, sel_registerName("reloadData"));
+    bool selectFirst = count > 0 &&
+        !((BOOL (*)(id, SEL))objc_msgSend)(document, sel_registerName("allowsEmptySelection"));
+    if (selectFirst) {
+        libcocoa_table_select_row(table, 0);
+    }
     registration->replacingRows = false;
-    if (cleared) {
+    if (cleared || selectFirst) {
         notifySelection(delegate, document);
     }
     return true;
@@ -474,6 +479,10 @@ bool libcocoa_table_select_rows(libcocoa_ref table, const size_t *rows, size_t c
         return false;
     }
     if (count == 0) {
+        if (selectedRow(document) >= 0 &&
+            !((BOOL (*)(id, SEL))objc_msgSend)(document, sel_registerName("allowsEmptySelection"))) {
+            return false;
+        }
         setObjectProperty(document, "deselectAll:", nil);
         return true;
     }
@@ -566,4 +575,16 @@ static bool setTableColor(libcocoa_ref table, const libcocoa_rgba *color, const 
 
 bool libcocoa_table_set_grid_color(libcocoa_ref table, const libcocoa_rgba *color) {
     return setTableColor(table, color, "setGridColor:", "gridColor");
+}
+
+bool libcocoa_table_set_empty_selection_allowed(libcocoa_ref table, bool allowed) {
+    id document = tableDocument(table);
+    if (!document) {
+        return false;
+    }
+    setBoolProperty(document, "setAllowsEmptySelection:", allowed);
+    if (!allowed && selectedRow(document) < 0 && numberOfRows(nil, NULL, document) > 0) {
+        return libcocoa_table_select_row(table, 0);
+    }
+    return true;
 }

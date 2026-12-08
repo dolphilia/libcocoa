@@ -15,6 +15,7 @@ typedef struct {
     libcocoa_ref highlight;
     libcocoa_ref selected;
     libcocoa_ref inset;
+    libcocoa_ref required;
     libcocoa_ref tint_lines;
 } Example;
 
@@ -75,6 +76,13 @@ static void change_tint_lines(void *context)
     libcocoa_table_set_grid_color(example->table, libcocoa_checkbox_checked(example->tint_lines) ? &color : NULL);
 }
 
+static void change_required(void *context)
+{
+    Example *example = context;
+    bool required = libcocoa_checkbox_checked(example->required);
+    libcocoa_table_set_empty_selection_allowed(example->table, !required);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -87,9 +95,10 @@ static void start(void *context)
     example->gaps = libcocoa_control_checkbox("Row Gaps", false, updateSpacing, example);
     example->highlight = libcocoa_control_checkbox("Highlight Selection", true, updateHighlight, example);
     example->tint_lines = libcocoa_control_checkbox("Tint Separators", false, change_tint_lines, example);
+    example->required = libcocoa_control_checkbox("Require Selection", false, change_required, example);
     example->inset = libcocoa_control_checkbox("Inset Rows", false, updateStyle, example);
     example->selected = libcocoa_control_label("No selection");
-    if (!example->tint_lines || !example->window || !example->table || !example->roomy || !example->stripes || !example->separators ||
+    if (!example->tint_lines || !example->required || !example->window || !example->table || !example->roomy || !example->stripes || !example->separators ||
         !example->gaps || !libcocoa_table_set_row_spacing(example->table, 0) ||
         !example->highlight || !example->selected ||
         !example->inset ||
@@ -107,7 +116,7 @@ static void start(void *context)
     libcocoa_ref toolbar = libcocoa_stack_create(false, 8, controls, sizeof(controls) / sizeof(controls[0]));
     const libcocoa_ref selection[] = {example->highlight, example->inset, example->selected};
     libcocoa_ref selection_bar = libcocoa_stack_create(false, 8, selection, 3);
-    const libcocoa_ref extra_items[] = {example->tint_lines};
+    const libcocoa_ref extra_items[] = {example->tint_lines, example->required};
     libcocoa_ref extras = libcocoa_stack_create(false, 8, extra_items, sizeof(extra_items) / sizeof(extra_items[0]));
     const libcocoa_ref rows_of_controls[] = {toolbar, selection_bar, extras};
     libcocoa_ref header = libcocoa_stack_create(true, 8, rows_of_controls, 3);
@@ -131,6 +140,7 @@ static void shutdown(void *context)
     libcocoa_release(example->gaps);
     libcocoa_release(example->highlight);
     libcocoa_release(example->inset);
+    libcocoa_release(example->required);
     libcocoa_release(example->tint_lines);
     libcocoa_release(example->selected);
     libcocoa_release(example->window);

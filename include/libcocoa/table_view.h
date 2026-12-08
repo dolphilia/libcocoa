@@ -52,7 +52,8 @@ typedef void (*libcocoa_table_sort_callback)(void *context, bool ascending);
  * and its indicator, including from inside the callback. */
 bool libcocoa_table_set_sort_callback(libcocoa_ref table, libcocoa_table_sort_callback callback, void *context);
 
-/* Copies the replacement rows and clears selection. NULL with count zero
+/* Copies the replacement rows and clears selection. If selection is
+ * required, selects the first new row when present. NULL with count zero
  * empties the table. On failure the data and selection stay unchanged. */
 bool libcocoa_table_replace_rows(libcocoa_ref table, const char *const *rows, size_t count);
 /* Copies text for one row and refreshes that cell. The selection and
@@ -67,7 +68,7 @@ size_t libcocoa_table_row_count(libcocoa_ref table);
 
 /* Index of the last row added to the selection, or -1 if it is empty. */
 ptrdiff_t libcocoa_table_selected_row(libcocoa_ref table);
-/* Pass -1 to clear selection. An out-of-range row returns false and
+/* Pass -1 to clear selection when the table allows it. An out-of-range row returns false and
  * leaves the selection unchanged. */
 bool libcocoa_table_select_row(libcocoa_ref table, ptrdiff_t row);
 /* Scrolls the zero-based row into view while preserving the selection.
@@ -88,7 +89,7 @@ bool libcocoa_table_set_type_select(libcocoa_ref table, bool enabled);
 bool libcocoa_table_set_multiple_selection(libcocoa_ref table, bool allowed);
 /* Replaces selection with the given row indexes. Duplicates collapse to
  * one row. Selecting several distinct rows requires multiple-selection
- * mode. Pass NULL and zero to clear. Invalid input leaves selection alone. */
+ * mode. Pass NULL and zero to clear when empty selection is allowed. */
 bool libcocoa_table_select_rows(libcocoa_ref table, const size_t *rows, size_t count);
 /* Returns the total selected count and copies up to capacity indexes in
  * ascending order. Pass NULL to read only the count. */
@@ -114,6 +115,11 @@ bool libcocoa_table_set_activation_callback(libcocoa_ref table,
 /* Main thread. Sets the sRGB RGBA color for enabled grid lines.
  * Pass NULL to restore AppKit's default color. */
 bool libcocoa_table_set_grid_color(libcocoa_ref table, const libcocoa_rgba *color);
+
+/* Main thread. Controls whether a populated table can be left without
+ * a selection. If selection is required and no row is selected, selects
+ * the first row when available. An empty table has no selection. */
+bool libcocoa_table_set_empty_selection_allowed(libcocoa_ref table, bool allowed);
 
 #ifdef __cplusplus
 }

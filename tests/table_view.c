@@ -287,6 +287,19 @@ int main(void) {
     CHECK(libcocoa_table_set_grid_color(table, NULL));
     CHECK(get_tint_lines(document, tint_lines_selector) ==
         get_tint_lines((id)objc_getClass("NSColor"), sel_registerName("gridColor")));
+    CHECK(!libcocoa_table_set_empty_selection_allowed(NULL, false));
+    CHECK(libcocoa_table_set_empty_selection_allowed(table, false));
+    CHECK(libcocoa_table_selected_row(table) == -1);
+    CHECK(libcocoa_table_replace_rows(table, more, 3));
+    CHECK(libcocoa_table_selected_row(table) == 0);
+    CHECK(libcocoa_table_select_row(table, 2));
+    CHECK(!libcocoa_table_select_row(table, -1));
+    CHECK(libcocoa_table_selected_row(table) == 2);
+    CHECK(libcocoa_table_replace_rows(table, more, 3));
+    CHECK(libcocoa_table_selected_row(table) == 0);
+    CHECK(libcocoa_table_set_empty_selection_allowed(table, true));
+    CHECK(libcocoa_table_select_row(table, -1));
+    CHECK(libcocoa_table_selected_row(table) == -1);
     libcocoa_release(table);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;
