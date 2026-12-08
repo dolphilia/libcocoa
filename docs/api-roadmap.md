@@ -348,7 +348,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 281 | 操作ボタンにアイコンを加える | 完了 | [第281サイクルの結果](#第281サイクルの結果)を参照。 |
 | 282 | ボタンのアイコンをタイトルの前後に移す | 完了 | [第282サイクルの結果](#第282サイクルの結果)を参照。 |
 | 283 | 重要な操作ボタンの枠を着色する | 完了 | [第283サイクルの結果](#第283サイクルの結果)を参照。 |
-| 284 | ボタンを枠のない外観に切り替える | 候補 | NSButton.bordered で枠を除き、タイトル・画像・操作が使えることを確認する。 |
+| 284 | ボタンを枠のない外観に切り替える | 完了 | [第284サイクルの結果](#第284サイクルの結果)を参照。 |
+| 285 | 用途に合わせてボタンの枠のスタイルを選ぶ | 候補 | NSButton.bezelStyle で標準の押しボタンとツールバー向けの外観を切り替える。 |
 
 ## 初回サイクルの結果
 
@@ -2329,3 +2330,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。操作ボタンを着色して描画を確認し、同じボタンを既定の外観に戻した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第284サイクルの結果
+
+`libcocoa_button_set_bordered` · [AppKit](https://developer.apple.com/documentation/appkit/nsbutton/isbordered) · [利用例](../examples/button_options.c) · [テスト](../tests/checkbox.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。操作ボタンの枠を外してもクリックで処理を実行でき、同じボタンに枠を戻せた。 旧版 macOS と Intel 実機は実行未確認。

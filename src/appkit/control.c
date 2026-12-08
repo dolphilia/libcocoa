@@ -366,3 +366,12 @@ bool libcocoa_button_set_bezel_color(libcocoa_ref button, const libcocoa_rgba *c
 {
     return set_button_color(button, color, sel_registerName("setBezelColor:"));
 }
+
+bool libcocoa_button_set_bordered(libcocoa_ref button, bool bordered)
+{
+    if (!is_button(button)) {
+        return false;
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)((id)button, sel_registerName("setBordered:"), bordered);
+    return true;
+}

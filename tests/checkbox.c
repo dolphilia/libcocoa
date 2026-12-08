@@ -111,6 +111,13 @@ int main(void)
         CHECK(libcocoa_button_set_bezel_color(passive, NULL));
         CHECK(!get_text((id)passive, sel_registerName("bezelColor")));
     }
+
+    BOOL (*button_flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
+    CHECK(!libcocoa_button_set_bordered(NULL, false));
+    CHECK(libcocoa_button_set_bordered(passive, false));
+    CHECK(!button_flag((id)passive, sel_registerName("isBordered")));
+    CHECK(libcocoa_button_set_bordered(passive, true));
+    CHECK(button_flag((id)passive, sel_registerName("isBordered")));
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
