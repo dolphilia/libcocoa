@@ -310,7 +310,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 243 | シンボルのポイントサイズを選ぶ | 完了 | [第243サイクルの結果](#第243サイクルの結果)を参照。 |
 | 244 | テーブル区切り線の色を変更 | 完了 | [第244サイクルの結果](#第244サイクルの結果)を参照。 |
 | 245 | テーブルに選択を必須にする | 完了 | [第245サイクルの結果](#第245サイクルの結果)を参照。 |
-| 246 | 縞模様を使わないテーブルの背景を着色 | 候補 | NSTableView.backgroundColor と選択の強調表示を独立して扱えるか確認する。 |
+| 246 | 縞模様を使わないテーブルの背景を着色 | 完了 | [第246サイクルの結果](#第246サイクルの結果)を参照。 |
+| 247 | ラベルの文字を選択できるようにする | 候補 | NSTextField.selectable で、編集不可のラベルから文字をコピーできるか確認する。 |
 
 ## 初回サイクルの結果
 
@@ -2024,3 +2025,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。惑星を選んだ状態で解除操作を試し、選択必須の間の保持と、通常モードでの解除を確認した。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第246サイクルの結果
+
+`libcocoa_table_set_background_color` · [AppKit](https://developer.apple.com/documentation/appkit/nstableview/backgroundcolor) · [利用例](../examples/table_style.c) · [テスト](../tests/table_view.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。Tint Rows で表示中のテーブルの色設定を変更し、選択した惑星を保持して既定色へ戻せることを確認した。 旧版 macOS と Intel 実機は実行未確認。

@@ -300,6 +300,18 @@ int main(void) {
     CHECK(libcocoa_table_set_empty_selection_allowed(table, true));
     CHECK(libcocoa_table_select_row(table, -1));
     CHECK(libcocoa_table_selected_row(table) == -1);
+    const libcocoa_rgba tint_paper_color = {0.93, 0.88, 0.69, 1};
+    const libcocoa_rgba tint_paper_invalid = {-1, 0, 0, 1};
+    id (*get_tint_paper)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    SEL tint_paper_selector = sel_registerName("backgroundColor");
+    CHECK(!libcocoa_table_set_background_color(NULL, &tint_paper_color));
+    CHECK(libcocoa_table_set_background_color(table, &tint_paper_color));
+    id tint_paper_applied = get_tint_paper(document, tint_paper_selector);
+    CHECK(tint_paper_applied && !libcocoa_table_set_background_color(table, &tint_paper_invalid));
+    CHECK(get_tint_paper(document, tint_paper_selector) == tint_paper_applied);
+    CHECK(libcocoa_table_set_background_color(table, NULL));
+    CHECK(get_tint_paper(document, tint_paper_selector) ==
+        get_tint_paper((id)objc_getClass("NSColor"), sel_registerName("controlBackgroundColor")));
     libcocoa_release(table);
     NSAutoreleasePool_drain(pool);
     return EXIT_SUCCESS;

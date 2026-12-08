@@ -121,6 +121,10 @@ bool libcocoa_table_set_grid_color(libcocoa_ref table, const libcocoa_rgba *colo
  * the first row when available. An empty table has no selection. */
 bool libcocoa_table_set_empty_selection_allowed(libcocoa_ref table, bool allowed);
 
+/* Main thread. Sets the sRGB RGBA row background. If alternating rows are enabled, AppKit supplies their colors.
+ * Pass NULL to restore AppKit's default color. */
+bool libcocoa_table_set_background_color(libcocoa_ref table, const libcocoa_rgba *color);
+
 #ifdef __cplusplus
 }
 #endif

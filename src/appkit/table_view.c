@@ -588,3 +588,7 @@ bool libcocoa_table_set_empty_selection_allowed(libcocoa_ref table, bool allowed
     }
     return true;
 }
+
+bool libcocoa_table_set_background_color(libcocoa_ref table, const libcocoa_rgba *color) {
+    return setTableColor(table, color, "setBackgroundColor:", "controlBackgroundColor");
+}
