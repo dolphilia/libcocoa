@@ -43,6 +43,15 @@ int main(void)
     BOOL (*flag)(id, SEL) = (BOOL (*)(id, SEL))objc_msgSend;
     SEL hidden = sel_registerName("isHidden");
     CHECK(spinner && flag((id)spinner, hidden));
+    SEL indeterminate = sel_registerName("isIndeterminate");
+    CHECK(!libcocoa_progress_indicator_set_indeterminate(NULL, true));
+    CHECK(!libcocoa_progress_indicator_set_indeterminate(spinner, false));
+    CHECK(libcocoa_progress_indicator_set_fraction(progress, 0.25));
+    CHECK(libcocoa_progress_indicator_set_indeterminate(progress, true));
+    CHECK(flag((id)progress, indeterminate));
+    CHECK(libcocoa_progress_indicator_set_indeterminate(progress, false));
+    CHECK(!flag((id)progress, indeterminate));
+    CHECK(libcocoa_progress_indicator_fraction(progress) == 0.25);
     CHECK(flag((id)spinner, sel_registerName("isIndeterminate")));
     CHECK(libcocoa_progress_spinner_set_running(spinner, true));
     CHECK(!flag((id)spinner, hidden));

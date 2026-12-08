@@ -9,6 +9,10 @@ extern "C" {
 
 /* Main thread. Returns an owned determinate progress bar starting at zero. */
 libcocoa_ref libcocoa_progress_indicator_create(void);
+/* Main thread. Starts indeterminate animation in a progress bar, or
+ * stops it and restores the determinate display at its current fraction.
+ * Returns false for spinners and other view types. */
+bool libcocoa_progress_indicator_set_indeterminate(libcocoa_ref indicator, bool indeterminate);
 /* Sets regular, small or mini size for a native progress indicator.
  * Keeps its current progress or animation state. */
 bool libcocoa_progress_indicator_set_size(libcocoa_ref indicator, libcocoa_control_size size);

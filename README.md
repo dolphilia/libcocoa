@@ -219,7 +219,7 @@ libcocoa/
 
 `popup_choices` はポップアップで項目を選ぶと、番号とタイトルを表示します。同じタイトルの項目も番号で区別できます。Coffee Available で Coffee を選択できるかを切り替えます。 Long Coffee Title で Coffee のタイトルを切り替えます。 Add Tea で Herbal Tea を追加できます。 Remove Tea で追加した選択肢を削除します。
 
-`progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。
+`progress_meter` は Advance で進捗バーを25%ずつ進め、Reset で0%に戻します。 Working は処理中のアニメーションを表示し、解除すると直前の進捗に戻ります。
 
 `spinner_status` は同じボタンでスピナーを開始・停止し、ボタンのタイトルが Start と Stop の間で切り替わります。Show When Stopped で停止中も表示するかを切り替えます。 Command–R でも開始・停止できます。 Small Spinner で動作中の表示サイズを小型にできます。
 

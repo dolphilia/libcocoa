@@ -21,6 +21,17 @@ static id create_indicator(CGRect frame, NSUInteger style)
     return indicator;
 }
 
+static bool is_indicator(id view)
+{
+    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
+        view, sel_registerName("isKindOfClass:"), objc_getClass("NSProgressIndicator"));
+}
+
+static NSUInteger indicator_style(id view)
+{
+    return ((NSUInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("style"));
+}
+
 libcocoa_ref libcocoa_progress_indicator_create(void)
 {
     id indicator = create_indicator(CGRectMake(0, 0, 160, 20), BarStyle);
@@ -29,6 +40,24 @@ libcocoa_ref libcocoa_progress_indicator_create(void)
     set_value(indicator, "setMaxValue:", 1);
     set_value(indicator, "setDoubleValue:", 0);
     return (libcocoa_ref)indicator;
+}
+
+bool libcocoa_progress_indicator_set_indeterminate(libcocoa_ref indicator, bool indeterminate)
+{
+    id native = (id)indicator;
+    if (!is_indicator(native) || indicator_style(native) != BarStyle) {
+        return false;
+    }
+
+    void (*animate)(id, SEL, id) = (void (*)(id, SEL, id))objc_msgSend;
+    if (!indeterminate) {
+        animate(native, sel_registerName("stopAnimation:"), nil);
+    }
+    ((void (*)(id, SEL, BOOL))objc_msgSend)(native, sel_registerName("setIndeterminate:"), indeterminate);
+    if (indeterminate) {
+        animate(native, sel_registerName("startAnimation:"), nil);
+    }
+    return true;
 }
 
 bool libcocoa_progress_indicator_set_fraction(libcocoa_ref indicator, double fraction)
@@ -56,9 +85,7 @@ libcocoa_ref libcocoa_progress_spinner_create(void)
 bool libcocoa_progress_indicator_set_size(libcocoa_ref indicator, libcocoa_control_size size)
 {
     id native = (id)indicator;
-    if (size < LIBCOCOA_CONTROL_SIZE_REGULAR || size > LIBCOCOA_CONTROL_SIZE_MINI ||
-        !((BOOL (*)(id, SEL, Class))objc_msgSend)(native, sel_registerName("isKindOfClass:"),
-            objc_getClass("NSProgressIndicator"))) {
+    if (size < LIBCOCOA_CONTROL_SIZE_REGULAR || size > LIBCOCOA_CONTROL_SIZE_MINI || !is_indicator(native)) {
         return false;
     }
     ((void (*)(id, SEL, NSUInteger))objc_msgSend)(native, sel_registerName("setControlSize:"), size);
@@ -68,9 +95,7 @@ bool libcocoa_progress_indicator_set_size(libcocoa_ref indicator, libcocoa_contr
 
 static bool is_spinner(id view)
 {
-    return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
-        view, sel_registerName("isKindOfClass:"), objc_getClass("NSProgressIndicator")) &&
-        ((NSUInteger (*)(id, SEL))objc_msgSend)(view, sel_registerName("style")) == SpinningStyle &&
+    return is_indicator(view) && indicator_style(view) == SpinningStyle &&
         ((BOOL (*)(id, SEL))objc_msgSend)(view, sel_registerName("isIndeterminate"));
 }
 
