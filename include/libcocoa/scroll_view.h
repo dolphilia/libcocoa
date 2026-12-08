@@ -141,6 +141,12 @@ bool libcocoa_scroll_view_set_elasticity(libcocoa_ref scroll, libcocoa_scroll_el
  * the scroll view's content insets around overlapping window chrome. */
 bool libcocoa_scroll_view_set_automatic_content_insets(libcocoa_ref scroll, bool automatic);
 
+
+/* Main thread, macOS 10.7+. Requests a brief display of overlay scrollers.
+ * The scroll position is unchanged. The request succeeds when AppKit
+ * handles it; actual visibility depends on the current scroller style. */
+bool libcocoa_scroll_view_flash_scrollers(libcocoa_ref scroll);
+
 #ifdef __cplusplus
 }
 #endif

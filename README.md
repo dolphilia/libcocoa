@@ -267,7 +267,7 @@ libcocoa/
 
 `recent_preview` は開いた画像をアプリの履歴に登録します。引数なしで起動すると、履歴から画像を選んで Reopen で開けます。ローカルでビルドした未署名のアプリを Rosetta で検証する場合は、`codesign --force --sign - build/examples/recent_preview.app` でアドホック署名してから起動できます。
 
-`scroll_catalog` は Show Dispatch Schedule で、同じスクロール枠に在庫一覧と発送予定を切り替えて表示します。 Zoom Catalog と Measure Viewport で、表示枠の大きさと拡大中に見える文書上の範囲を比較できます。 Document Top と Document Bottom は横の位置を保ったまま文書の上下に移動します。 Stop Vertical Bounce は縦方向で文書の端を超えて跳ね返る動作を無効にします。 Use Custom Margins は手動のコンテンツ余白に切り替え、解除すると AppKit の自動調整に戻します。
+`scroll_catalog` は Show Dispatch Schedule で、同じスクロール枠に在庫一覧と発送予定を切り替えて表示します。 Zoom Catalog と Measure Viewport で、表示枠の大きさと拡大中に見える文書上の範囲を比較できます。 Document Top と Document Bottom は横の位置を保ったまま文書の上下に移動します。 Stop Vertical Bounce は縦方向で文書の端を超えて跳ね返る動作を無効にします。 Use Custom Margins は手動のコンテンツ余白に切り替え、解除すると AppKit の自動調整に戻します。 Show Scrollbars はオーバーレイ形式に切り替えてスクロールバーを一時表示します。
 
 `file_icon` はファイルやフォルダに対応するシステムアイコンを表示します。
 

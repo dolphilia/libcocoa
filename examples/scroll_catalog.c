@@ -14,6 +14,7 @@ typedef struct {
     libcocoa_ref schedule;
     libcocoa_ref show_schedule;
     libcocoa_ref summary;
+    libcocoa_ref flash;
     libcocoa_ref manual;
     libcocoa_ref no_bounce;
     libcocoa_ref bottom;
@@ -103,6 +104,13 @@ static void change_manual(void *context)
     }
 }
 
+static void change_flash(void *context)
+{
+    Example *example = context;
+    libcocoa_scroll_view_set_scroller_style(example->scroll, LIBCOCOA_SCROLL_STYLE_OVERLAY);
+    libcocoa_scroll_view_flash_scrollers(example->scroll);
+}
+
 static void start(void *context)
 {
     Example *example = context;
@@ -112,13 +120,14 @@ static void start(void *context)
     example->scroll = libcocoa_scroll_view_create(example->stock, true, true);
     example->show_schedule = libcocoa_control_checkbox("Show Dispatch Schedule", false, update_document, example);
     example->summary = libcocoa_control_label("");
+    example->flash = libcocoa_control_button("Show Scrollbars", change_flash, example);
     example->manual = libcocoa_control_checkbox("Use Custom Margins", false, change_manual, example);
     example->no_bounce = libcocoa_control_checkbox("Stop Vertical Bounce", false, change_no_bounce, example);
     example->bottom = libcocoa_control_button("Document Bottom", change_bottom, example);
     example->top = libcocoa_control_button("Document Top", change_top, example);
     example->zoom = libcocoa_control_checkbox("Zoom Catalog", false, change_zoom, example);
     example->measure = libcocoa_control_button("Measure Viewport", change_measure, example);
-    if (!example->manual || !example->no_bounce || !example->bottom || !example->top || !example->zoom || !example->measure || !example->window || !example->stock || !example->schedule || !example->scroll ||
+    if (!example->flash || !example->manual || !example->no_bounce || !example->bottom || !example->top || !example->zoom || !example->measure || !example->window || !example->stock || !example->schedule || !example->scroll ||
         !example->show_schedule || !example->summary) {
         fputs("Could not create the warehouse documents.\n", stderr);
         exit(EXIT_FAILURE);
@@ -129,8 +138,8 @@ static void start(void *context)
     libcocoa_ref row1 = libcocoa_stack_create(false, 8, choices1, 3);
     const libcocoa_ref choices2[] = {example->measure, example->top, example->bottom};
     libcocoa_ref row2 = libcocoa_stack_create(false, 8, choices2, 3);
-    const libcocoa_ref choices3[] = {example->manual};
-    libcocoa_ref row3 = libcocoa_stack_create(false, 8, choices3, 1);
+    const libcocoa_ref choices3[] = {example->manual, example->flash};
+    libcocoa_ref row3 = libcocoa_stack_create(false, 8, choices3, 2);
     const libcocoa_ref header_items[] = {row1, row2, row3, example->summary};
     libcocoa_ref header = libcocoa_stack_create(true, 8, header_items, 4);
     libcocoa_window_layout(example->window, header, example->scroll, 16, 12);
@@ -152,6 +161,7 @@ static void shutdown(void *context)
     libcocoa_release(example->schedule);
     libcocoa_release(example->show_schedule);
     libcocoa_release(example->summary);
+    libcocoa_release(example->flash);
     libcocoa_release(example->manual);
     libcocoa_release(example->no_bounce);
     libcocoa_release(example->bottom);

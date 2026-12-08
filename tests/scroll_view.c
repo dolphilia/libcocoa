@@ -279,6 +279,12 @@ int main(void)
     CHECK(!get_flag((id)scroll, auto_insets));
     CHECK(libcocoa_scroll_view_set_automatic_content_insets(scroll, true));
     CHECK(get_flag((id)scroll, auto_insets));
+
+    CHECK(!libcocoa_scroll_view_flash_scrollers(NULL));
+    CHECK(libcocoa_scroll_view_set_scroller_style(scroll, LIBCOCOA_SCROLL_STYLE_OVERLAY));
+    CGRect before_flash = visible_rect(scroll);
+    CHECK(libcocoa_scroll_view_flash_scrollers(scroll));
+    CHECK(CGRectEqualToRect(visible_rect(scroll), before_flash));
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;
