@@ -138,6 +138,15 @@ bool libcocoa_tab_view_set_truncates_labels(libcocoa_ref tabs, bool truncates)
     return true;
 }
 
+bool libcocoa_tab_view_set_size(libcocoa_ref tabs, libcocoa_control_size size)
+{
+    if (!is_tab_view(tabs) || size < LIBCOCOA_CONTROL_SIZE_REGULAR || size > LIBCOCOA_CONTROL_SIZE_MINI) {
+        return false;
+    }
+    ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)tabs, sel_registerName("setControlSize:"), (NSUInteger)size);
+    return true;
+}
+
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs)
 {
     id item = selected_tab_item((id)tabs);

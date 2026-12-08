@@ -2,6 +2,7 @@
 #define LIBCOCOA_TAB_VIEW_H
 
 #include "native.h"
+#include "interface.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,6 +38,10 @@ bool libcocoa_tab_view_set_position(libcocoa_ref tabs, libcocoa_tab_position pos
 /* Main thread. Allows AppKit to truncate displayed labels as needed.
  * Keeps the complete titles and the current selection. */
 bool libcocoa_tab_view_set_truncates_labels(libcocoa_ref tabs, bool truncates);
+
+/* Main thread. Sets a regular, small, or mini native tab control size.
+ * Keeps the tab views and their selection. */
+bool libcocoa_tab_view_set_size(libcocoa_ref tabs, libcocoa_control_size size);
 /* The zero-based selection, or -1 when no tab is selected. */
 ptrdiff_t libcocoa_tab_view_selected_index(libcocoa_ref tabs);
 /* An out-of-range index returns false and leaves selection unchanged. */

@@ -104,6 +104,11 @@ int main(void)
     CHECK(libcocoa_tab_view_set_truncates_labels(tabs, false));
     CHECK(!get_flag((id)tabs, truncate));
     CHECK(property((id)tabs, "selectedTabViewItem") == selected);
+    CHECK(!libcocoa_tab_view_set_size(first, LIBCOCOA_CONTROL_SIZE_SMALL));
+    CHECK(libcocoa_tab_view_set_size(tabs, LIBCOCOA_CONTROL_SIZE_MINI));
+    CHECK(!libcocoa_tab_view_set_size(tabs, (libcocoa_control_size)9));
+    CHECK(((NSUInteger (*)(id, SEL))objc_msgSend)((id)tabs, sel_registerName("controlSize")) == 2);
+    CHECK(property((id)tabs, "selectedTabViewItem") == selected);
     Selection selection = {.tabs = tabs};
     CHECK(!libcocoa_tab_view_set_selection_callback(NULL, record_selection, &selection));
     CHECK(libcocoa_tab_view_set_selection_callback(tabs, record_selection, &selection));
