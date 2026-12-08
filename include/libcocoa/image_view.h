@@ -15,10 +15,12 @@ typedef enum {
     LIBCOCOA_IMAGE_SCALE_FIT,
     LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE,
     LIBCOCOA_IMAGE_SCALE_SHRINK_ONLY,
+    LIBCOCOA_IMAGE_SCALE_STRETCH,
 } libcocoa_image_scaling;
 
 /* Main thread. Fits proportionally, displays at the image's own size
- * in points, or scales down proportionally only when needed to fit.
+ * in points, scales down proportionally only when needed, or stretches
+ * each axis independently to fill the available image area.
  * Invalid modes leave the current scaling unchanged. */
 bool libcocoa_image_view_set_scaling(libcocoa_ref view, libcocoa_image_scaling scaling);
 

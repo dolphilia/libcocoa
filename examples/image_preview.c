@@ -39,6 +39,7 @@ static void change_scaling(void *context)
     Example *example = context;
     const libcocoa_image_scaling modes[] = {
         LIBCOCOA_IMAGE_SCALE_FIT, LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE, LIBCOCOA_IMAGE_SCALE_SHRINK_ONLY,
+        LIBCOCOA_IMAGE_SCALE_STRETCH,
     };
     long selected = libcocoa_segmented_control_selection(example->scaling);
     size_t count = sizeof(modes) / sizeof(modes[0]);
@@ -70,6 +71,13 @@ static void shrink_image(void *context)
     change_scaling(example);
 }
 
+static void stretch_image(void *context)
+{
+    Example *example = context;
+    libcocoa_segmented_control_select(example->scaling, 3);
+    change_scaling(example);
+}
+
 static void change_frame(void *context)
 {
     Example *example = context;
@@ -91,6 +99,7 @@ static void rename_menu(void *context)
     libcocoa_context_menu_set_item_title(example->menu, 0, detailed ? "Fit in Preview" : "Fit");
     libcocoa_context_menu_set_item_title(example->menu, 1, detailed ? "Show Original Size" : "Actual Size");
     libcocoa_context_menu_set_item_title(example->menu, 2, detailed ? "Fit Without Enlarging" : "Shrink Only");
+    libcocoa_context_menu_set_item_title(example->menu, 3, detailed ? "Stretch to Fill Preview" : "Stretch");
 }
 
 static void change_animation(void *context)
@@ -123,7 +132,7 @@ static void start(void *context)
 
     example->window = libcocoa_window_create(LIBCOCOA_WINDOW_STANDARD, 420, 270, "Image Preview");
     libcocoa_ref button = libcocoa_control_button("Show in Finder", reveal, example);
-    const char *modes[] = {"Fit", "Actual Size", "Shrink Only"};
+    const char *modes[] = {"Fit", "Actual Size", "Shrink Only", "Stretch"};
     example->scaling = libcocoa_segmented_control_create(modes, sizeof(modes) / sizeof(modes[0]));
     example->frame = libcocoa_control_checkbox("Photo Frame", false, change_frame, example);
     example->top_left = libcocoa_control_checkbox("Align Top Left", false, change_alignment, example);
@@ -142,7 +151,7 @@ static void start(void *context)
     }
     const libcocoa_context_menu_item menu_items[] = {
         {"Fit", fit_image, example}, {"Actual Size", show_actual_size, example},
-        {"Shrink Only", shrink_image, example},
+        {"Shrink Only", shrink_image, example}, {"Stretch", stretch_image, example},
     };
     example->menu = libcocoa_context_menu_create(menu_items, sizeof(menu_items) / sizeof(menu_items[0]));
     if (!example->menu || !libcocoa_view_set_context_menu(example->preview, example->menu)) {

@@ -1,7 +1,12 @@
 #include "libcocoa/image_view.h"
 #include "libcocoa/common/types.h"
 
-enum { ImageScaleProportionallyDown = 0, ImageScaleNone = 2, ImageScaleProportionallyUpOrDown = 3 };
+enum {
+    ImageScaleProportionallyDown = 0,
+    ImageScaleAxesIndependently = 1,
+    ImageScaleNone = 2,
+    ImageScaleProportionallyUpOrDown = 3,
+};
 
 static bool is_kind_of(libcocoa_ref object, const char *class_name)
 {
@@ -26,6 +31,7 @@ bool libcocoa_image_view_set_scaling(libcocoa_ref view, libcocoa_image_scaling s
         case LIBCOCOA_IMAGE_SCALE_FIT: native = ImageScaleProportionallyUpOrDown; break;
         case LIBCOCOA_IMAGE_SCALE_ACTUAL_SIZE: native = ImageScaleNone; break;
         case LIBCOCOA_IMAGE_SCALE_SHRINK_ONLY: native = ImageScaleProportionallyDown; break;
+        case LIBCOCOA_IMAGE_SCALE_STRETCH: native = ImageScaleAxesIndependently; break;
         default: return false;
     }
     ((void (*)(id, SEL, NSUInteger))objc_msgSend)((id)view, sel_registerName("setImageScaling:"), native);
