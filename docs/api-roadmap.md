@@ -244,7 +244,8 @@ libcocoa は、AppKit などの主に Objective-C や Swift 向けに提供さ�
 | 177 | 自動スペル修正の設定 | 完了 | [第177サイクルの結果](#第177サイクルの結果)を参照。 |
 | 178 | 引用符とダッシュの自動置換 | 完了 | [第178サイクルの結果](#第178サイクルの結果)を参照。 |
 | 179 | エディター本文の余白 | 完了 | [第179サイクルの結果](#第179サイクルの結果)を参照。 |
-| 180 | エディターで書体を選択 | 候補 | ポイントサイズを維持して、等幅と比例幅の書体を選べるか確認する。 |
+| 180 | エディターで書体を選択 | 完了 | [第180サイクルの結果](#第180サイクルの結果)を参照。 |
+| 181 | エディターの本文色 | 候補 | sRGB 指定とシステム標準色に戻す操作を確認する。 |
 
 ## 初回サイクルの結果
 
@@ -1496,3 +1497,10 @@ macOS 15.8.3 で、`-Wall -Wextra -Werror` を付けたユニバーサルビル�
 
 - macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
 - `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。左右と上下に異なる余白を設定し、左上の文字領域の原点と折り返し幅が変わることを GUI で確認。 旧版 macOS と Intel 実機は実行未確認。
+
+## 第180サイクルの結果
+
+`libcocoa_text_editor_set_font_name` · [NSFont.init(name:size:)](https://developer.apple.com/documentation/appkit/nsfont/init(name:size:)) · [利用例](../examples/editor_options.c) · [テスト](../tests/text_editor.c)
+
+- macOS 15.8.3、macOS 15.5 SDK。`cmake --build` で `arm64;x86_64` と `-Wall -Wextra -Werror` のビルドを確認し、デスクトップセッションで `ctest --output-on-failure` の全48件が通過した。
+- `cmake --install` 後、別の CMake プロジェクトの `find_package(libcocoa CONFIG REQUIRED)` から利用例と対象テストをリンクし、Apple Silicon と Rosetta で実行した。存在しない名前と不正 UTF-8 を拒否し、GUI で同じポイントサイズのまま書体を切り替えて戻すことを確認。 旧版 macOS と Intel 実機は実行未確認。

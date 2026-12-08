@@ -205,7 +205,7 @@ libcocoa/
 
 `text_file` は UTF-8 ファイルを編集します。Save で保存し、Reload で読み直せます。未保存の変更があるときは、ウィンドウを閉じる場合とアプリを終了する場合に、保存・破棄・キャンセルを選べます。
 
-`editor_options` は折り返し・閲覧モードを切り替え、Text Size の矢印でフォントサイズを調整します。 Check Spelling で入力中のスペルチェックを切り替えます。 Correct Spelling は自動修正を独立に設定します。 Smart Punctuation は引用符とダッシュの自動置換を切り替えます。 Roomy Text で本文の左右と上下に余白を設けます。
+`editor_options` は折り返し・閲覧モードを切り替え、Text Size の矢印でフォントサイズを調整します。 Check Spelling で入力中のスペルチェックを切り替えます。 Correct Spelling は自動修正を独立に設定します。 Smart Punctuation は引用符とダッシュの自動置換を切り替えます。 Roomy Text で本文の左右と上下に余白を設けます。 Proportional Font は現在の文字サイズのまま Helvetica と等幅書体を切り替えます。
 
 `split_details` は一覧と選択行の詳細を左右に並べます。Center Divider は区切りを中央に戻し、Read Divider は現在位置を割合で表示します。Wide Divider で太い区切りに切り替えられます。Stack Panes で上下に並べ替えます。区切り位置とウィンドウの位置・大きさは次回起動時に復元されます。 English Names は選択を保って一部の行名を英語に切り替えます。
 

@@ -91,6 +91,17 @@ int main(void)
     CGSize inset = ((CGSize (*)(id, SEL))objc_msgSend)((id)editor, sel_registerName("textContainerInset"));
     CHECK(inset.width == 12 && inset.height == 21);
     CHECK(libcocoa_text_editor_set_text_inset(editor, 0, 0));
+    CHECK(!libcocoa_text_editor_set_font_name(NULL, "Helvetica"));
+    CHECK(libcocoa_text_editor_set_font_name(editor, "Helvetica"));
+    id (*get_object)(id, SEL) = (id (*)(id, SEL))objc_msgSend;
+    id helvetica = get_object((id)editor, sel_registerName("font"));
+    id name = get_object(helvetica, sel_registerName("fontName"));
+    CHECK(libcocoa_string_equal((libcocoa_ref)name, libcocoa_string_from_utf8("Helvetica")));
+    CHECK(!libcocoa_text_editor_set_font_name(editor, "NoSuchLibCocoaFont") && !libcocoa_text_editor_set_font_name(editor, "\xff"));
+    CHECK(get_object((id)editor, sel_registerName("font")) == helvetica);
+    CHECK(libcocoa_text_editor_font_size(editor) == 19.5);
+    CHECK(libcocoa_text_editor_set_font_name(editor, NULL));
+    CHECK(libcocoa_text_editor_font_size(editor) == 19.5);
     libcocoa_release(scroll);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

@@ -71,6 +71,10 @@ bool libcocoa_text_editor_set_spell_checking(libcocoa_ref editor, bool enabled);
 double libcocoa_text_editor_font_size(libcocoa_ref editor);
 bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points);
 
+/* Main thread. Selects a UTF-8 PostScript font name at the current point size.
+ * NULL selects the user's fixed-pitch font. Failed lookup preserves the font. */
+bool libcocoa_text_editor_set_font_name(libcocoa_ref editor, const char *name);
+
 /* Main thread, macOS 10.11+. Replaces the callback for committed selection
  * changes. Pass NULL to remove it. Keep context alive until removal or
  * editor destruction and until any active callback returns. */

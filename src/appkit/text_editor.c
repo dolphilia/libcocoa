@@ -318,6 +318,34 @@ bool libcocoa_text_editor_set_font_size(libcocoa_ref editor, double points)
     return true;
 }
 
+bool libcocoa_text_editor_set_font_name(libcocoa_ref editor, const char *name)
+{
+    id current = editor_font(editor);
+    if (!current) {
+        return false;
+    }
+
+    Class font_class = objc_getClass("NSFont");
+    CGFloat points = font_point_size(current);
+    id font;
+    if (name) {
+        libcocoa_ref native_name = libcocoa_string_from_utf8(name);
+        if (!native_name) {
+            return false;
+        }
+        font = ((id (*)(Class, SEL, id, CGFloat))objc_msgSend)(
+            font_class, sel_registerName("fontWithName:size:"), (id)native_name, points);
+    } else {
+        font = ((id (*)(Class, SEL, CGFloat))objc_msgSend)(
+            font_class, sel_registerName("userFixedPitchFontOfSize:"), points);
+    }
+    if (!font || font_point_size(font) != points) {
+        return false;
+    }
+    ((void (*)(id, SEL, id))objc_msgSend)((id)editor, sel_registerName("setFont:"), font);
+    return true;
+}
+
 libcocoa_ref libcocoa_text_editor_copy_text(libcocoa_ref editor)
 {
     if (!is_text_view(editor)) {
