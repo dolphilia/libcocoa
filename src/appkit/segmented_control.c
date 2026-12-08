@@ -68,6 +68,18 @@ bool libcocoa_segmented_control_set_momentary(libcocoa_ref control, bool momenta
     return true;
 }
 
+bool libcocoa_segmented_control_set_label(libcocoa_ref control, size_t index, const char *label)
+{
+    if (!label || !has_segment(control, index)) return false;
+    libcocoa_ref text = libcocoa_string_from_utf8(label);
+    if (!text) return false;
+    id native = (id)control;
+    ((void (*)(id, SEL, id, NSInteger))objc_msgSend)(native, sel_registerName("setLabel:forSegment:"),
+        (id)text, (NSInteger)index);
+    ((void (*)(id, SEL))objc_msgSend)(native, sel_registerName("invalidateIntrinsicContentSize"));
+    return true;
+}
+
 bool libcocoa_segmented_control_set_enabled(libcocoa_ref control, size_t index, bool enabled)
 {
     if (!has_segment(control, index)) return false;

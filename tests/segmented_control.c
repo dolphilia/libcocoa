@@ -45,6 +45,14 @@ int main(void)
     CHECK(libcocoa_segmented_control_select(control, 1));
     CHECK(!libcocoa_segmented_control_select(control, 2));
     CHECK(libcocoa_segmented_control_selection(control) == 1 && calls == 0);
+    char long_label[] = "センチメートル";
+    CHECK(libcocoa_segmented_control_set_label(control, 0, long_label));
+    memset(long_label, 'x', sizeof(long_label) - 1);
+    CHECK(!libcocoa_segmented_control_set_label(control, 0, "\xff"));
+    CHECK(!libcocoa_segmented_control_set_label(control, 2, "Outside"));
+    id copied = ((id (*)(id, SEL, NSInteger))objc_msgSend)(native, sel_registerName("labelForSegment:"), 0);
+    CHECK(copied && strcmp(NSString_UTF8String(copied), "センチメートル") == 0);
+    CHECK(libcocoa_segmented_control_selection(control) == 1 && calls == 0);
     SEL tracking = sel_registerName("trackingMode");
     NSUInteger (*get_mode)(id, SEL) = (NSUInteger (*)(id, SEL))objc_msgSend;
     CHECK(!libcocoa_segmented_control_set_momentary(NULL, true));

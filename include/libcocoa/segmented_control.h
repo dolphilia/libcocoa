@@ -18,6 +18,9 @@ bool libcocoa_segmented_control_select(libcocoa_ref control, size_t index);
  * mode use the selection index during the action callback. AppKit removes
  * the highlight after the click (macOS 10.10.3+). */
 bool libcocoa_segmented_control_set_momentary(libcocoa_ref control, bool momentary);
+/* Copies the UTF-8 label for a zero-based segment, retaining its
+ * selection, availability and tooltip. */
+bool libcocoa_segmented_control_set_label(libcocoa_ref control, size_t index, const char *label);
 /* Controls whether the user can choose a segment. Invalid indexes leave
  * all segments unchanged. Changing availability does not send an action. */
 bool libcocoa_segmented_control_set_enabled(libcocoa_ref control, size_t index, bool enabled);
