@@ -128,6 +128,15 @@ static void start(void *context)
     libcocoa_checkbox_set_allows_mixed(example->archived, true);
     libcocoa_checkbox_set_state(example->archived, LIBCOCOA_CHECK_MIXED);
     report_archive_status(example);
+    libcocoa_ref start_icon = libcocoa_image_create_system_symbol("play.circle", "Start");
+    libcocoa_ref stop_icon = libcocoa_image_create_system_symbol("stop.circle", "Stop");
+    if (start_icon && stop_icon) {
+        libcocoa_button_set_image(example->preview, start_icon);
+        libcocoa_button_set_alternate_image(example->preview, stop_icon);
+        libcocoa_button_set_image_position(example->preview, LIBCOCOA_BUTTON_IMAGE_LEADING);
+    }
+    libcocoa_release(start_icon);
+    libcocoa_release(stop_icon);
     const libcocoa_ref options1[] = {example->show_icon, example->icon_at_end, example->pack_icon};
     libcocoa_ref row1 = libcocoa_stack_create(false, 8, options1, 3);
     const libcocoa_ref options2[] = {example->colored_bezel, example->borderless, example->toolbar_bezel};

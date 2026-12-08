@@ -100,6 +100,9 @@ bool libcocoa_button_set_image_hugs_title(libcocoa_ref button, bool adjacent);
  * UTF-8 titles for its off and on states. Its C action runs on user clicks. */
 libcocoa_ref libcocoa_control_toggle_button(const char *off_title, const char *on_title, bool on,
                                            libcocoa_callback invoke, void *context);
+/* Main thread. Sets the image for an on state on button types that show
+ * alternate content. The button retains the image. NULL clears it. */
+bool libcocoa_button_set_alternate_image(libcocoa_ref button, libcocoa_ref image);
 /* Main thread. Configures whether an NSControl responds to user actions.
  * Returns false for an invalid control. */
 bool libcocoa_control_set_enabled(libcocoa_ref control, bool enabled);

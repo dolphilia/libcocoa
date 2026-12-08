@@ -30,6 +30,12 @@ static void click(libcocoa_ref checkbox)
     ((void (*)(id, SEL, id))objc_msgSend)((id)checkbox, ObjC_selRegisterName("performClick:"), nil);
 }
 
+static id blank_image(double size)
+{
+    id image = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSImage"), sel_registerName("alloc"));
+    return ((id (*)(id, SEL, CGSize))objc_msgSend)(image, sel_registerName("initWithSize:"), CGSizeMake(size, size));
+}
+
 int main(void)
 {
     libcocoa_ref pool = libcocoa_pool_create();
@@ -83,8 +89,7 @@ int main(void)
     click(passive);
     CHECK(libcocoa_checkbox_checked(passive));
 
-    id blank_icon = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSImage"), sel_registerName("alloc"));
-    blank_icon = ((id (*)(id, SEL, CGSize))objc_msgSend)(blank_icon, sel_registerName("initWithSize:"), CGSizeMake(12, 12));
+    id blank_icon = blank_image(12);
     CHECK(blank_icon && !libcocoa_button_set_image(NULL, (libcocoa_ref)blank_icon));
     CHECK(libcocoa_button_set_image(passive, (libcocoa_ref)blank_icon));
     libcocoa_release((libcocoa_ref)blank_icon);
@@ -170,6 +175,22 @@ int main(void)
     click(preview.button);
     CHECK(preview.calls == 2 && preview.checked);
     libcocoa_release(preview.button);
+
+    libcocoa_ref toggle = libcocoa_control_toggle_button("Start", "Stop", false, NULL, NULL);
+    id standard_icon = blank_image(12);
+    id alternate_icon = blank_image(10);
+    CHECK(toggle && standard_icon && alternate_icon);
+    CHECK(libcocoa_button_set_image(toggle, (libcocoa_ref)standard_icon));
+    CHECK(libcocoa_button_set_alternate_image(toggle, (libcocoa_ref)alternate_icon));
+    libcocoa_release((libcocoa_ref)standard_icon);
+    libcocoa_release((libcocoa_ref)alternate_icon);
+    CHECK(!libcocoa_button_set_alternate_image(toggle, libcocoa_string_from_utf8("not an image")));
+    CHECK(get_text((id)toggle, sel_registerName("alternateImage")) == alternate_icon);
+    CHECK(get_text((id)toggle, sel_registerName("image")) == standard_icon);
+    CHECK(libcocoa_button_set_alternate_image(toggle, NULL));
+    CHECK(!get_text((id)toggle, sel_registerName("alternateImage")));
+    CHECK(get_text((id)toggle, sel_registerName("image")) == standard_icon);
+    libcocoa_release(toggle);
     libcocoa_release(passive);
     libcocoa_pool_drain(pool);
     return EXIT_SUCCESS;

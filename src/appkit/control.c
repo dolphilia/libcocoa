@@ -434,3 +434,8 @@ bool libcocoa_checkbox_set_allows_mixed(libcocoa_ref checkbox, bool allowed)
     ((void (*)(id, SEL, BOOL))objc_msgSend)((id)checkbox, sel_registerName("setAllowsMixedState:"), allowed);
     return true;
 }
+
+bool libcocoa_button_set_alternate_image(libcocoa_ref button, libcocoa_ref image)
+{
+    return set_button_image(button, image, sel_registerName("setAlternateImage:"));
+}
