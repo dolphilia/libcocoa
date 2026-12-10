@@ -1,6 +1,8 @@
 #import "libcocoa/appkit/text_input_client.h"
 #include "libcocoa/input_view.h"
 
+#include <math.h>
+
 static unsigned input_modifiers(NSEventModifierFlags flags)
 {
     unsigned result = 0;
@@ -17,6 +19,7 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     void *context;
     __weak LibcocoaTextInputClient *input;
     BOOL focused;
+    NSData *areas; /* libcocoa_cursor_area values, or nil. */
 }
 - (void)updateFocus:(BOOL)responder;
 @end
@@ -144,11 +147,92 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     callbacks.scroll(context, &scroll);
 }
 
+static NSCursor *native_cursor(libcocoa_cursor cursor)
+{
+    switch (cursor) {
+    case LIBCOCOA_CURSOR_TEXT: return NSCursor.IBeamCursor;
+    case LIBCOCOA_CURSOR_POINTING_HAND: return NSCursor.pointingHandCursor;
+    case LIBCOCOA_CURSOR_RESIZE_LEFT_RIGHT: return NSCursor.resizeLeftRightCursor;
+    case LIBCOCOA_CURSOR_RESIZE_UP_DOWN: return NSCursor.resizeUpDownCursor;
+    default: return NSCursor.arrowCursor;
+    }
+}
+
+static NSRect area_rect(const libcocoa_cursor_area *area)
+{
+    return NSMakeRect(area->x, area->y, area->width, area->height);
+}
+
+/* Cursor rects must not overlap, so adds what the later areas leave visible. */
+- (void)addCursor:(NSCursor *)cursor rect:(NSRect)rect below:(const libcocoa_cursor_area *)above
+            count:(size_t)count
+{
+    if (NSIsEmptyRect(rect)) return;
+    while (count && !NSIntersectsRect(rect, area_rect(above))) {
+        ++above;
+        --count;
+    }
+    if (!count) {
+        [self addCursorRect:rect cursor:cursor];
+        return;
+    }
+    const NSRect cover = NSIntersectionRect(rect, area_rect(above));
+    const NSRect pieces[] = {
+        NSMakeRect(NSMinX(rect), NSMinY(rect), NSWidth(rect), NSMinY(cover) - NSMinY(rect)),
+        NSMakeRect(NSMinX(rect), NSMaxY(cover), NSWidth(rect), NSMaxY(rect) - NSMaxY(cover)),
+        NSMakeRect(NSMinX(rect), NSMinY(cover), NSMinX(cover) - NSMinX(rect), NSHeight(cover)),
+        NSMakeRect(NSMaxX(cover), NSMinY(cover), NSMaxX(rect) - NSMaxX(cover), NSHeight(cover)),
+    };
+    for (size_t i = 0; i < 4; ++i) {
+        [self addCursor:cursor rect:pieces[i] below:above + 1 count:count - 1];
+    }
+}
+
 - (void)resetCursorRects
 {
-    [self addCursorRect:self.bounds cursor:NSCursor.IBeamCursor];
+    if (!areas) {
+        [self addCursorRect:self.bounds cursor:NSCursor.IBeamCursor];
+        return;
+    }
+    const libcocoa_cursor_area *list = areas.bytes;
+    const size_t count = areas.length / sizeof(*list);
+    /* The arrow lies under every area. */
+    [self addCursor:NSCursor.arrowCursor rect:self.bounds below:list count:count];
+    for (size_t i = 0; i < count; ++i) {
+        [self addCursor:native_cursor(list[i].cursor)
+                   rect:NSIntersectionRect(area_rect(&list[i]), self.bounds)
+                  below:list + i + 1
+                  count:count - i - 1];
+    }
 }
 @end
+
+bool libcocoa_input_view_set_cursor_areas(libcocoa_ref ref, const libcocoa_cursor_area *areas, size_t count)
+{
+    LibcocoaInputView *view = (__bridge LibcocoaInputView *)ref;
+    if (!view || (count && !areas) || count > SIZE_MAX / sizeof(*areas)) return false;
+    for (size_t i = 0; i < count; ++i) {
+        const libcocoa_cursor_area *area = &areas[i];
+        if (!isfinite(area->x) || !isfinite(area->y) || !isfinite(area->width) || !isfinite(area->height) ||
+            area->width < 0 || area->height < 0 || (unsigned)area->cursor > LIBCOCOA_CURSOR_RESIZE_UP_DOWN) {
+            return false;
+        }
+    }
+    view->areas = count ? [NSData dataWithBytes:areas length:count * sizeof(*areas)] : nil;
+    [view.window invalidateCursorRectsForView:view];
+    return true;
+}
+
+libcocoa_cursor libcocoa_input_view_cursor_at(libcocoa_ref ref, double x, double y)
+{
+    LibcocoaInputView *view = (__bridge LibcocoaInputView *)ref;
+    if (!view || !view->areas) return LIBCOCOA_CURSOR_TEXT;
+    const libcocoa_cursor_area *list = view->areas.bytes;
+    for (size_t i = view->areas.length / sizeof(*list); i > 0; --i) {
+        if (NSPointInRect(NSMakePoint(x, y), area_rect(&list[i - 1]))) return list[i - 1].cursor;
+    }
+    return LIBCOCOA_CURSOR_ARROW;
+}
 
 libcocoa_ref libcocoa_input_view_create(const libcocoa_input_view_callbacks *callbacks, void *context)
 {

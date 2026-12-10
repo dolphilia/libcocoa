@@ -244,3 +244,18 @@ add_executable(libcocoa_watch watch.c)
 target_link_libraries(libcocoa_watch PRIVATE libcocoa)
 add_test(NAME libcocoa_watch COMMAND libcocoa_watch)
 set_tests_properties(libcocoa_watch PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_application_menu application_menu.c)
+target_link_libraries(libcocoa_application_menu PRIVATE libcocoa)
+add_test(NAME libcocoa_application_menu COMMAND libcocoa_application_menu)
+set_tests_properties(libcocoa_application_menu PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_preference_tabs preference_tabs.c)
+target_link_libraries(libcocoa_preference_tabs PRIVATE libcocoa)
+add_test(NAME libcocoa_preference_tabs COMMAND libcocoa_preference_tabs)
+set_tests_properties(libcocoa_preference_tabs PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_appearance appearance.c)
+target_link_libraries(libcocoa_appearance PRIVATE libcocoa)
+add_test(NAME libcocoa_appearance COMMAND libcocoa_appearance)
+set_tests_properties(libcocoa_appearance PROPERTIES TIMEOUT 15)

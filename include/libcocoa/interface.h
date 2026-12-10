@@ -41,6 +41,11 @@ bool libcocoa_application_set_termination_callback(libcocoa_termination_request 
 bool libcocoa_application_reply_to_termination(bool allow);
 void libcocoa_menu_command(const char *menu, const char *title, const char *key,
                            libcocoa_callback invoke, libcocoa_enabled_callback enabled, void *context);
+/* Adds an item such as Settings to the application menu. Items stay in the
+ * order added, above a separator that sets off the last one, which is Quit
+ * once libcocoa_application_run has installed it. Call from start. */
+void libcocoa_menu_application_command(const char *title, const char *key, libcocoa_callback invoke,
+                                       libcocoa_enabled_callback enabled, void *context);
 void libcocoa_menu_install_window_list(void);
 /* An item without a target, sending an action such as "paste:" along the
  * responder chain. Text fields and custom views that implement it receive it,

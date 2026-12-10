@@ -52,6 +52,8 @@ set(LIBCOCOA_SOURCES
     appkit/pasteboard.c
     appkit/panels.m
     appkit/watch.c
+    appkit/preference_tabs.m
+    appkit/appearance.m
     appkit/save_panel.c
     foundation/preferences.c
     foundation/file_info.c

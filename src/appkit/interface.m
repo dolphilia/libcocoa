@@ -136,6 +136,21 @@ void libcocoa_menu_command(const char *menu, const char *title, const char *key,
     item.target = action_for(item, invoke, enabled, context);
 }
 
+void libcocoa_menu_application_command(const char *title, const char *key, libcocoa_callback invoke,
+                                       libcocoa_enabled_callback enabled, void *context)
+{
+    NSMenu *menu = application_menu(NULL);
+    NSInteger index = menu.numberOfItems ? menu.numberOfItems - 1 : 0;
+    if (index > 0 && [menu itemAtIndex:index - 1].separatorItem) {
+        --index;
+    } else if (menu.numberOfItems) {
+        [menu insertItem:NSMenuItem.separatorItem atIndex:index];
+    }
+    NSMenuItem *item = [menu insertItemWithTitle:@(title) action:@selector(invoke:)
+                                   keyEquivalent:key ? @(key) : @"" atIndex:index];
+    item.target = action_for(item, invoke, enabled, context);
+}
+
 void libcocoa_menu_responder_action(const char *menu, const char *title, const char *key,
                                     const char *selector)
 {

@@ -66,6 +66,28 @@ bool libcocoa_input_view_attach(libcocoa_ref view, libcocoa_ref parent);
  * key and mouse events first. Held weakly. NULL removes it. */
 void libcocoa_input_view_set_text_input(libcocoa_ref view, libcocoa_ref input);
 bool libcocoa_input_view_take_focus(libcocoa_ref view);
+typedef enum {
+    LIBCOCOA_CURSOR_ARROW,
+    LIBCOCOA_CURSOR_TEXT,
+    LIBCOCOA_CURSOR_POINTING_HAND,
+    LIBCOCOA_CURSOR_RESIZE_LEFT_RIGHT,
+    LIBCOCOA_CURSOR_RESIZE_UP_DOWN
+} libcocoa_cursor;
+
+typedef struct {
+    double x, y, width, height;
+    libcocoa_cursor cursor;
+} libcocoa_cursor_area;
+
+/* Chooses the pointer shown over parts of the view. The areas are copied and
+ * replace earlier ones. Later areas lie over earlier ones, and the arrow shows
+ * outside them all. AppKit changes the pointer, so no events arrive for it.
+ * With a count of zero the text pointer covers the whole view again, as it
+ * does at first. Returns false, changing nothing, for invalid input. */
+bool libcocoa_input_view_set_cursor_areas(libcocoa_ref view, const libcocoa_cursor_area *areas, size_t count);
+/* The pointer these areas give a point in the view. */
+libcocoa_cursor libcocoa_input_view_cursor_at(libcocoa_ref view, double x, double y);
+
 /* Stops callbacks and removes the view from its parent. */
 void libcocoa_input_view_invalidate(libcocoa_ref view);
 
