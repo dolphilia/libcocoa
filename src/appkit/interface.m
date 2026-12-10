@@ -136,6 +136,13 @@ void libcocoa_menu_command(const char *menu, const char *title, const char *key,
     item.target = action_for(item, invoke, enabled, context);
 }
 
+void libcocoa_menu_responder_action(const char *menu, const char *title, const char *key,
+                                    const char *selector)
+{
+    [application_menu(menu) addItemWithTitle:@(title) action:sel_registerName(selector)
+                               keyEquivalent:key ? @(key) : @""];
+}
+
 void libcocoa_menu_install_window_list(void) { NSApp.windowsMenu = application_menu("Window"); }
 
 void libcocoa_application_run(const libcocoa_application_callbacks *callbacks)

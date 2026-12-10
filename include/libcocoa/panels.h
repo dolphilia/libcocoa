@@ -27,6 +27,11 @@ void *libcocoa_associated_context(libcocoa_ref object, const void *key);
 void libcocoa_set_associated_context(libcocoa_ref object, const void *key, void *context);
 void libcocoa_enqueue_main(libcocoa_callback callback, void *context);
 
+/* Runs an application modal alert and returns the index of the pressed button,
+ * or -1 for invalid input. The first button is the default. At most three. */
+long libcocoa_alert_choose(const char *message, const char *detail,
+                           const char *const *buttons, size_t count);
+
 /* Release returned types, directory URLs, panels and URL lists with libcocoa_release.
  * The native path is borrowed from its URL. */
 libcocoa_ref libcocoa_file_types(const char *const *extensions, size_t count);

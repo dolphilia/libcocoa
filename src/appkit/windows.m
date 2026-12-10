@@ -1,3 +1,4 @@
+#import <QuartzCore/QuartzCore.h>
 #import <AppKit/AppKit.h>
 
 #include "libcocoa/windows.h"
@@ -272,4 +273,35 @@ libcocoa_ref libcocoa_window_parent(libcocoa_ref window)
 libcocoa_ref libcocoa_window_content(libcocoa_ref window)
 {
     return (__bridge libcocoa_ref)((__bridge NSWindow *)window).contentView;
+}
+
+bool libcocoa_window_flush_display(libcocoa_ref ref)
+{
+    id window = (__bridge id)ref;
+    if (!NSThread.isMainThread || ![window isKindOfClass:NSWindow.class]) return false;
+    [(NSWindow *)window displayIfNeeded];
+    [CATransaction flush];
+    return true;
+}
+
+bool libcocoa_window_send_event(libcocoa_ref ref, libcocoa_ref event)
+{
+    id window = (__bridge id)ref;
+    id native = (__bridge id)event;
+    if (!NSThread.isMainThread || ![window isKindOfClass:NSWindow.class] ||
+        ![native isKindOfClass:NSEvent.class]) return false;
+    [(NSWindow *)window sendEvent:native];
+    return true;
+}
+
+libcocoa_ref libcocoa_mouse_button_event(libcocoa_ref ref, double x, double y, bool down)
+{
+    id window = (__bridge id)ref;
+    if (!NSThread.isMainThread || ![window isKindOfClass:NSWindow.class]) return NULL;
+    NSView *content = ((NSWindow *)window).contentView;
+    const NSPoint local = NSMakePoint(x, content.isFlipped ? y : NSHeight(content.bounds) - y);
+    return (__bridge_retained libcocoa_ref)[NSEvent
+        mouseEventWithType:down ? NSEventTypeLeftMouseDown : NSEventTypeLeftMouseUp
+                  location:[content convertPoint:local toView:nil] modifierFlags:0 timestamp:0
+              windowNumber:((NSWindow *)window).windowNumber context:nil eventNumber:0 clickCount:1 pressure:down];
 }

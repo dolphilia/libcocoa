@@ -42,6 +42,11 @@ bool libcocoa_application_reply_to_termination(bool allow);
 void libcocoa_menu_command(const char *menu, const char *title, const char *key,
                            libcocoa_callback invoke, libcocoa_enabled_callback enabled, void *context);
 void libcocoa_menu_install_window_list(void);
+/* An item without a target, sending an action such as "paste:" along the
+ * responder chain. Text fields and custom views that implement it receive it,
+ * and AppKit disables the item otherwise. */
+void libcocoa_menu_responder_action(const char *menu, const char *title, const char *key,
+                                    const char *selector);
 /* Stop consumes the owned timer reference. */
 libcocoa_ref libcocoa_timer_start(double interval, libcocoa_callback tick, void *context);
 void libcocoa_timer_stop(libcocoa_ref timer);

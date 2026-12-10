@@ -202,3 +202,17 @@ bool libcocoa_file_panel_begin(libcocoa_ref panel, libcocoa_ref parent,
     }];
     return true;
 }
+
+long libcocoa_alert_choose(const char *message, const char *detail,
+                           const char *const *buttons, size_t count)
+{
+    if (!NSThread.isMainThread || !message || !buttons || !count || count > 3) return -1;
+    @autoreleasepool {
+        NSAlert *alert = [[NSAlert alloc] init];
+        alert.messageText = @(message) ?: @"";
+        if (detail) alert.informativeText = @(detail) ?: @"";
+        for (size_t i = 0; i < count; ++i) [alert addButtonWithTitle:@(buttons[i]) ?: @""];
+        const NSModalResponse response = [alert runModal];
+        return response >= NSAlertFirstButtonReturn ? (long)(response - NSAlertFirstButtonReturn) : -1;
+    }
+}

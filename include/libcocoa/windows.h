@@ -119,6 +119,16 @@ bool libcocoa_window_set_appearance(libcocoa_ref window, libcocoa_window_appeara
 bool libcocoa_window_set_subtitle(libcocoa_ref window, const char *subtitle);
 void libcocoa_window_content_origin(libcocoa_ref window, double x, double y);
 libcocoa_window_metrics libcocoa_window_get_metrics(libcocoa_ref window);
+/* Main thread. Draws invalidated views now and commits the pending layer
+ * transaction. The display server still composites on its own schedule.
+ * Returns false for an invalid window. */
+bool libcocoa_window_flush_display(libcocoa_ref window);
+/* Main thread. Dispatches an NSEvent through the window, as AppKit does for
+ * queued input. Intended for tests that construct their own events. */
+bool libcocoa_window_send_event(libcocoa_ref window, libcocoa_ref event);
+/* A left button press or release at a point in logical content units from
+ * the top left. The caller owns the event. */
+libcocoa_ref libcocoa_mouse_button_event(libcocoa_ref window, double x, double y, bool down);
 /* The parent window and content view are borrowed. */
 libcocoa_ref libcocoa_window_parent(libcocoa_ref window);
 libcocoa_ref libcocoa_window_content(libcocoa_ref window);
