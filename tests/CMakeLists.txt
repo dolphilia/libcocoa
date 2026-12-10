@@ -239,3 +239,8 @@ add_executable(libcocoa_application_termination application_termination.c)
 target_link_libraries(libcocoa_application_termination PRIVATE libcocoa)
 add_test(NAME libcocoa_application_termination COMMAND libcocoa_application_termination)
 set_tests_properties(libcocoa_application_termination PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_watch watch.c)
+target_link_libraries(libcocoa_watch PRIVATE libcocoa)
+add_test(NAME libcocoa_watch COMMAND libcocoa_watch)
+set_tests_properties(libcocoa_watch PROPERTIES TIMEOUT 15)
