@@ -59,6 +59,9 @@ size_t libcocoa_text_input_screen_index(libcocoa_ref input, double x, double y);
 long libcocoa_text_input_window_level(libcocoa_ref input);
 /* A constructed key event is owned by the caller. */
 libcocoa_ref libcocoa_key_down_event(libcocoa_ref window, const char *characters, uint16_t key_code);
+/* A press or release, optionally marked as the system's repeat. */
+libcocoa_ref libcocoa_key_event(libcocoa_ref window, const char *characters, uint16_t key_code, bool down,
+                                bool repeat);
 bool libcocoa_text_input_handle_event(libcocoa_ref input, libcocoa_ref event);
 
 #ifdef __cplusplus

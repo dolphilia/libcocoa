@@ -46,6 +46,10 @@ void libcocoa_menu_command(const char *menu, const char *title, const char *key,
  * once libcocoa_application_run has installed it. Call from start. */
 void libcocoa_menu_application_command(const char *title, const char *key, libcocoa_callback invoke,
                                        libcocoa_enabled_callback enabled, void *context);
+/* Like libcocoa_menu_command, with extra LIBCOCOA_MODIFIER_ bits (from
+ * input_view.h) held together with Command. */
+void libcocoa_menu_command_modified(const char *menu, const char *title, const char *key, unsigned modifiers,
+                                    libcocoa_callback invoke, libcocoa_enabled_callback enabled, void *context);
 void libcocoa_menu_install_window_list(void);
 /* An item without a target, sending an action such as "paste:" along the
  * responder chain. Text fields and custom views that implement it receive it,
@@ -58,6 +62,7 @@ void libcocoa_timer_stop(libcocoa_ref timer);
 
 /* Constructors return owned references. The editor is borrowed from its scroll view. */
 libcocoa_ref libcocoa_control_label(const char *value);
+/* A width of zero leaves the entry's width to the caller. */
 libcocoa_ref libcocoa_control_entry(const char *placeholder, double width);
 libcocoa_ref libcocoa_control_button(const char *title, libcocoa_callback invoke, void *context);
 /* Main thread. Copies a UTF-8 title onto an NSButton and keeps its action. */

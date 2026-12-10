@@ -21,6 +21,12 @@ void libcocoa_view_attach_fill(libcocoa_ref view, libcocoa_ref parent);
  * Returns false for invalid input or when layout anchors are unavailable. */
 bool libcocoa_view_attach_inset(libcocoa_ref view, libcocoa_ref parent,
                                double top, double right, double bottom, double left);
+/* Main thread. Puts an attached view at a rectangle of its parent, in points
+ * from the parent's top left corner whichever way the parent counts. The view
+ * keeps that place from the top left when the parent is resized. Returns false
+ * for a detached view or a rectangle that is not finite or has a negative
+ * size. */
+bool libcocoa_view_place(libcocoa_ref view, double x, double y, double width, double height);
 void libcocoa_view_detach(libcocoa_ref view);
 libcocoa_ref libcocoa_view_parent(libcocoa_ref view);
 /* Sets whether AppKit hides this view and its descendants. */

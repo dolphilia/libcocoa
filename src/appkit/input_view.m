@@ -20,8 +20,14 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     __weak LibcocoaTextInputClient *input;
     BOOL focused;
     NSData *areas; /* libcocoa_cursor_area values, or nil. */
+    /* Zero while the system repeats keys. */
+    NSTimeInterval repeatDelay, repeatInterval;
+    NSEvent *held;     /* The key being repeated. */
+    NSTimer *repeater;
+    BOOL repeating;    /* A repeated press is being delivered. */
 }
 - (void)updateFocus:(BOOL)responder;
+- (void)stopRepeating;
 @end
 
 @implementation LibcocoaInputView
@@ -35,6 +41,7 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     const BOOL next = context && responder && self.window.isKeyWindow;
     if (next == focused) return;
     focused = next;
+    if (!next) [self stopRepeating]; /* The release may go elsewhere. */
     if (context && callbacks.focus) callbacks.focus(context, next);
 }
 
@@ -48,7 +55,10 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
 - (BOOL)resignFirstResponder
 {
     const BOOL accepted = [super resignFirstResponder];
-    if (accepted) [self updateFocus:NO];
+    if (accepted) {
+        [self stopRepeating];
+        [self updateFocus:NO];
+    }
     return accepted;
 }
 
@@ -63,7 +73,12 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     [super viewDidMoveToWindow];
     NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
     [center removeObserver:self];
-    if (!context || !self.window) return;
+    if (!context || !self.window) {
+        [self stopRepeating];
+        return;
+    }
+    /* A menu takes the release of a held key. */
+    [center addObserver:self selector:@selector(menuOpened:) name:NSMenuDidBeginTrackingNotification object:nil];
     for (NSNotificationName name in @[NSWindowDidBecomeKeyNotification, NSWindowDidResignKeyNotification]) {
         [center addObserver:self selector:@selector(windowKeyChanged:) name:name object:self.window];
     }
@@ -74,7 +89,7 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     if (!context || !callbacks.key) return NO;
     NSString *characters = event.charactersIgnoringModifiers ?: @"";
     const libcocoa_input_key key = {event.keyCode, input_modifiers(event.modifierFlags),
-                                    characters.UTF8String ?: "", event.isARepeat};
+                                    characters.UTF8String ?: "", event.isARepeat || repeating};
     return callbacks.key(context, &key);
 }
 
@@ -84,10 +99,76 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     return [super performKeyEquivalent:event];
 }
 
-- (void)keyDown:(NSEvent *)event
+- (void)dispatchKey:(NSEvent *)event
 {
     if (input && [input handleEvent:event]) return;
     if (![self offerKey:event]) [super keyDown:event];
+}
+
+- (void)keyDown:(NSEvent *)event
+{
+    /* The release of a key held with Command is not reported, so those are left
+     * to the system. */
+    const BOOL ours = repeatDelay > 0 && !(event.modifierFlags & NSEventModifierFlagCommand);
+    if (ours && event.isARepeat) return;
+    [self stopRepeating];
+    if (ours) {
+        held = event;
+        [self scheduleRepeat:repeatDelay];
+    }
+    [self dispatchKey:event];
+}
+
+- (void)scheduleRepeat:(NSTimeInterval)delay
+{
+    __weak LibcocoaInputView *view = self;
+    repeater = [NSTimer scheduledTimerWithTimeInterval:delay repeats:NO block:^(NSTimer *timer) {
+        (void)timer;
+        [view repeatHeldKey];
+    }];
+}
+
+- (void)repeatHeldKey
+{
+    if (!context || !held) return;
+    /* A new press rather than a repeat, so that holding a letter does not open
+     * the accent menu. */
+    NSEvent *press = [NSEvent keyEventWithType:NSEventTypeKeyDown location:held.locationInWindow
+        modifierFlags:held.modifierFlags timestamp:NSProcessInfo.processInfo.systemUptime
+        windowNumber:held.windowNumber context:nil characters:held.characters
+        charactersIgnoringModifiers:held.charactersIgnoringModifiers isARepeat:NO keyCode:held.keyCode];
+    /* Scheduled first, as delivering the key may stop the repetition. */
+    [self scheduleRepeat:repeatInterval];
+    if (!press) return;
+    repeating = YES;
+    [self dispatchKey:press];
+    repeating = NO;
+}
+
+- (void)stopRepeating
+{
+    [repeater invalidate];
+    repeater = nil;
+    held = nil;
+}
+
+- (void)keyUp:(NSEvent *)event
+{
+    if (held && event.keyCode == held.keyCode) [self stopRepeating];
+    /* Releases are not input. An input context given one types the key again. */
+    [super keyUp:event];
+}
+
+- (void)flagsChanged:(NSEvent *)event
+{
+    [self stopRepeating];
+    [super flagsChanged:event];
+}
+
+- (void)menuOpened:(NSNotification *)notification
+{
+    (void)notification;
+    [self stopRepeating];
 }
 
 /* Key binding actions arrive here from the text input client. */
@@ -118,6 +199,7 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
 - (void)mouseDown:(NSEvent *)event
 {
     if (!context) return;
+    [self stopRepeating];
     [self.window makeFirstResponder:self];
     if (input && [input handleEvent:event]) return;
     [self pointer:LIBCOCOA_INPUT_POINTER_DOWN event:event];
@@ -207,6 +289,19 @@ static NSRect area_rect(const libcocoa_cursor_area *area)
 }
 @end
 
+bool libcocoa_input_view_set_key_repeat(libcocoa_ref ref, double delay, double interval)
+{
+    LibcocoaInputView *view = (__bridge LibcocoaInputView *)ref;
+    const bool own = delay > 0 && interval > 0;
+    if (!view || !isfinite(delay) || !isfinite(interval) || (!own && (delay != 0 || interval != 0))) {
+        return false;
+    }
+    [view stopRepeating];
+    view->repeatDelay = delay;
+    view->repeatInterval = interval;
+    return true;
+}
+
 bool libcocoa_input_view_set_cursor_areas(libcocoa_ref ref, const libcocoa_cursor_area *areas, size_t count)
 {
     LibcocoaInputView *view = (__bridge LibcocoaInputView *)ref;
@@ -270,6 +365,7 @@ void libcocoa_input_view_invalidate(libcocoa_ref ref)
 {
     LibcocoaInputView *view = (__bridge LibcocoaInputView *)ref;
     if (!view) return;
+    [view stopRepeating];
     view->context = NULL;
     view->input = nil;
     [NSNotificationCenter.defaultCenter removeObserver:view];

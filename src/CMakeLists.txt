@@ -25,6 +25,7 @@ set(LIBCOCOA_SOURCES
     appkit/drawing_text.m
     appkit/editor_view.m
     appkit/input_view.m
+    appkit/entry_commands.m
     appkit/text_field.c
     appkit/secure_entry.c
     appkit/text_editor.c

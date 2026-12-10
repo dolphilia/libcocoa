@@ -272,12 +272,19 @@ size_t libcocoa_text_input_screen_index(libcocoa_ref input, double x, double y)
 
 long libcocoa_text_input_window_level(libcocoa_ref input) { return ((__bridge LibcocoaTextInputClient *)input).windowLevel; }
 
-libcocoa_ref libcocoa_key_down_event(libcocoa_ref window, const char *characters, uint16_t key_code)
+libcocoa_ref libcocoa_key_event(libcocoa_ref window, const char *characters, uint16_t key_code, bool down,
+                                bool repeat)
 {
     NSString *text = @(characters);
-    return (__bridge_retained libcocoa_ref)[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint
-        modifierFlags:0 timestamp:0 windowNumber:((__bridge NSWindow *)window).windowNumber context:nil
-        characters:text charactersIgnoringModifiers:text isARepeat:NO keyCode:key_code];
+    return (__bridge_retained libcocoa_ref)[NSEvent keyEventWithType:down ? NSEventTypeKeyDown : NSEventTypeKeyUp
+        location:NSZeroPoint modifierFlags:0 timestamp:0
+        windowNumber:((__bridge NSWindow *)window).windowNumber context:nil
+        characters:text charactersIgnoringModifiers:text isARepeat:repeat keyCode:key_code];
+}
+
+libcocoa_ref libcocoa_key_down_event(libcocoa_ref window, const char *characters, uint16_t key_code)
+{
+    return libcocoa_key_event(window, characters, key_code, true, false);
 }
 
 bool libcocoa_text_input_handle_event(libcocoa_ref input, libcocoa_ref event)

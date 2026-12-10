@@ -66,6 +66,15 @@ bool libcocoa_input_view_attach(libcocoa_ref view, libcocoa_ref parent);
  * key and mouse events first. Held weakly. NULL removes it. */
 void libcocoa_input_view_set_text_input(libcocoa_ref view, libcocoa_ref input);
 bool libcocoa_input_view_take_focus(libcocoa_ref view);
+/* With two positive times in seconds, the view repeats a held key itself: it
+ * drops the system's repeats and delivers new presses to the text input client,
+ * the first after the delay and then at the interval. The key callback reports
+ * them as repeats. Repetition ends when the key is released, another key or a
+ * modifier changes, the pointer is pressed, a menu opens or focus is lost.
+ * Keys held with Command stay with the system. Two zeros, the initial state,
+ * leave all repetition to the system. Returns false, changing nothing, for
+ * other values. */
+bool libcocoa_input_view_set_key_repeat(libcocoa_ref view, double delay, double interval);
 typedef enum {
     LIBCOCOA_CURSOR_ARROW,
     LIBCOCOA_CURSOR_TEXT,

@@ -48,6 +48,17 @@ bool libcocoa_entry_select_range(libcocoa_ref field, libcocoa_text_range range);
  * Empty text deletes the selection. Invalid text, including line breaks,
  * leaves the field untouched. AppKit may reject the edit. */
 bool libcocoa_entry_replace_selection(libcocoa_ref field, const char *replacement);
+/* A key the field's editor is about to act on, named as an AppKit selector such
+ * as "insertNewline:", "cancelOperation:" or "insertTab:", with the
+ * LIBCOCOA_MODIFIER_ bits of the current event. Keys an input method uses while
+ * composing do not arrive. Return true to replace the standard behaviour. The
+ * name is borrowed. */
+typedef bool (*libcocoa_entry_command_callback)(void *context, const char *selector, unsigned modifiers);
+/* Main thread. Uses the field's delegate, so returns false for a field that
+ * already has another one. Keep context alive while registered. Pass NULL to
+ * clear. */
+bool libcocoa_entry_set_command_callback(libcocoa_ref field, libcocoa_entry_command_callback callback,
+                                         void *context);
 typedef enum {
     LIBCOCOA_ENTRY_ALIGN_LEFT,
     LIBCOCOA_ENTRY_ALIGN_RIGHT,

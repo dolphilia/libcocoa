@@ -259,3 +259,13 @@ add_executable(libcocoa_appearance appearance.c)
 target_link_libraries(libcocoa_appearance PRIVATE libcocoa)
 add_test(NAME libcocoa_appearance COMMAND libcocoa_appearance)
 set_tests_properties(libcocoa_appearance PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_key_repeat key_repeat.c)
+target_link_libraries(libcocoa_key_repeat PRIVATE libcocoa)
+add_test(NAME libcocoa_key_repeat COMMAND libcocoa_key_repeat)
+set_tests_properties(libcocoa_key_repeat PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_find_controls find_controls.c)
+target_link_libraries(libcocoa_find_controls PRIVATE libcocoa)
+add_test(NAME libcocoa_find_controls COMMAND libcocoa_find_controls)
+set_tests_properties(libcocoa_find_controls PROPERTIES TIMEOUT 15)

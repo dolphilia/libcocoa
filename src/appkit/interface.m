@@ -2,6 +2,7 @@
 #import <objc/runtime.h>
 
 #include "libcocoa/interface.h"
+#include "libcocoa/input_view.h"
 #include "libcocoa/appkit/stack_view.h"
 #include "libcocoa/views.h"
 
@@ -136,6 +137,18 @@ void libcocoa_menu_command(const char *menu, const char *title, const char *key,
     item.target = action_for(item, invoke, enabled, context);
 }
 
+void libcocoa_menu_command_modified(const char *menu, const char *title, const char *key, unsigned modifiers,
+                                    libcocoa_callback invoke, libcocoa_enabled_callback enabled, void *context)
+{
+    libcocoa_menu_command(menu, title, key, invoke, enabled, context);
+    NSMenuItem *item = application_menu(menu).itemArray.lastObject;
+    NSEventModifierFlags flags = NSEventModifierFlagCommand;
+    if (modifiers & LIBCOCOA_MODIFIER_SHIFT) flags |= NSEventModifierFlagShift;
+    if (modifiers & LIBCOCOA_MODIFIER_CONTROL) flags |= NSEventModifierFlagControl;
+    if (modifiers & LIBCOCOA_MODIFIER_OPTION) flags |= NSEventModifierFlagOption;
+    item.keyEquivalentModifierMask = flags;
+}
+
 void libcocoa_menu_application_command(const char *title, const char *key, libcocoa_callback invoke,
                                        libcocoa_enabled_callback enabled, void *context)
 {
@@ -203,7 +216,7 @@ libcocoa_ref libcocoa_control_entry(const char *placeholder, double width)
 {
     NSTextField *entry = [NSTextField textFieldWithString:@""];
     entry.placeholderString = @(placeholder);
-    [entry.widthAnchor constraintEqualToConstant:width].active = YES;
+    if (width > 0) [entry.widthAnchor constraintEqualToConstant:width].active = YES;
     return (__bridge_retained libcocoa_ref)entry;
 }
 
@@ -212,6 +225,18 @@ libcocoa_ref libcocoa_control_button(const char *title, libcocoa_callback invoke
     NSButton *button = [NSButton buttonWithTitle:@(title) target:nil action:@selector(invoke:)];
     button.target = action_for(button, invoke, NULL, context);
     return (__bridge_retained libcocoa_ref)button;
+}
+
+bool libcocoa_view_place(libcocoa_ref ref, double x, double y, double width, double height)
+{
+    NSView *view = (__bridge NSView *)ref;
+    NSView *parent = view.superview;
+    if (!parent || !isfinite(x) || !isfinite(y) || !isfinite(width) || !isfinite(height) ||
+        width < 0 || height < 0) return false;
+    const BOOL flipped = parent.isFlipped;
+    view.autoresizingMask = NSViewMaxXMargin | (flipped ? NSViewMaxYMargin : NSViewMinYMargin);
+    view.frame = NSMakeRect(x, flipped ? y : NSHeight(parent.bounds) - y - height, width, height);
+    return true;
 }
 
 void libcocoa_control_text(libcocoa_ref control, const char *value)
