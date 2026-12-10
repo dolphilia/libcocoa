@@ -70,6 +70,26 @@ int main(void)
     spin();
     CHECK(exits == 1 && waitpid(child, NULL, 0) == child);
 
+    int writable = 0, fired = 0, cancelled = 0;
+    CHECK(!pipe(ends));
+    watch = libcocoa_watch_writable(ends[1], count, &writable);
+    CHECK(watch);
+    spin();
+    CHECK(writable > 0);
+    libcocoa_watch_cancel(watch);
+    close(ends[0]);
+    close(ends[1]);
+
+    watch = libcocoa_watch_after(0.02, count, &fired);
+    libcocoa_watch *never = libcocoa_watch_after(0.02, count, &cancelled);
+    CHECK(watch && never);
+    libcocoa_watch_cancel(never);
+    for (int i = 0; i < 200 && !fired; ++i) libcocoa_run_loop_step(0.01);
+    spin();
+    CHECK(fired == 1 && cancelled == 0); /* Once only. */
+    libcocoa_watch_cancel(watch);
+    CHECK(!libcocoa_watch_after(-1, count, &fired));
+
     CHECK(!libcocoa_watch_readable(-1, count, &exits));
     CHECK(!libcocoa_watch_readable(0, NULL, NULL));
     libcocoa_watch_cancel(NULL);

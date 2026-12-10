@@ -38,6 +38,8 @@ libcocoa_ref libcocoa_file_types(const char *const *extensions, size_t count);
 libcocoa_ref libcocoa_directory_url(libcocoa_ref path);
 const char *libcocoa_url_native_path(libcocoa_ref url);
 libcocoa_ref libcocoa_file_panel(bool open, bool multiple);
+/* Makes an open panel choose directories instead of files. */
+void libcocoa_file_panel_choose_directories(libcocoa_ref panel);
 typedef enum {
     LIBCOCOA_OPEN_PANEL_FILES,
     LIBCOCOA_OPEN_PANEL_DIRECTORIES,

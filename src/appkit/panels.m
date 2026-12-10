@@ -150,6 +150,14 @@ libcocoa_ref libcocoa_file_panel(bool open_panel, bool multiple)
     return (__bridge_retained libcocoa_ref)panel;
 }
 
+void libcocoa_file_panel_choose_directories(libcocoa_ref panel)
+{
+    NSOpenPanel *open_panel = (__bridge NSOpenPanel *)panel;
+    if (![open_panel isKindOfClass:[NSOpenPanel class]]) return;
+    [open_panel setCanChooseDirectories:YES];
+    [open_panel setCanChooseFiles:NO];
+}
+
 void libcocoa_file_panel_configure(libcocoa_ref panel, libcocoa_ref title, libcocoa_ref directory,
                                    libcocoa_ref filename, libcocoa_ref types)
 {

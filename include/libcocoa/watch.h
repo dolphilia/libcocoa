@@ -14,6 +14,11 @@ typedef void (*libcocoa_watch_callback)(void *context);
 /* Calls back while the descriptor has data or has reached its end, so cancel
  * the watch once reading reports the end. */
 libcocoa_watch *libcocoa_watch_readable(int descriptor, libcocoa_watch_callback callback, void *context);
+/* Calls back while the descriptor can accept data, so cancel the watch once
+ * there is nothing left to write. */
+libcocoa_watch *libcocoa_watch_writable(int descriptor, libcocoa_watch_callback callback, void *context);
+/* Calls back once after the delay. Cancel afterwards too, to free it. */
+libcocoa_watch *libcocoa_watch_after(double seconds, libcocoa_watch_callback callback, void *context);
 /* Calls back once when the process exits. */
 libcocoa_watch *libcocoa_watch_exit(long process_id, libcocoa_watch_callback callback, void *context);
 /* No callback runs afterwards, even one already pending. Safe from within the
