@@ -29,11 +29,15 @@ typedef enum {
     LIBCOCOA_INPUT_POINTER_DOWN, LIBCOCOA_INPUT_POINTER_DRAG, LIBCOCOA_INPUT_POINTER_UP
 } libcocoa_input_pointer_kind;
 
+/* Other buttons stay with the view's default handling. */
+typedef enum { LIBCOCOA_INPUT_BUTTON_PRIMARY, LIBCOCOA_INPUT_BUTTON_MIDDLE } libcocoa_input_button;
+
 typedef struct {
     libcocoa_input_pointer_kind kind;
     double x, y;
     unsigned modifiers;
     int click_count;
+    libcocoa_input_button button;
 } libcocoa_input_pointer;
 
 typedef struct {
@@ -66,6 +70,10 @@ bool libcocoa_input_view_attach(libcocoa_ref view, libcocoa_ref parent);
  * key and mouse events first. Held weakly. NULL removes it. */
 void libcocoa_input_view_set_text_input(libcocoa_ref view, libcocoa_ref input);
 bool libcocoa_input_view_take_focus(libcocoa_ref view);
+/* A constructed press, drag or release at a point in the window's content, for
+ * tests. Send it with libcocoa_window_send_event. The caller owns the event. */
+libcocoa_ref libcocoa_pointer_event(libcocoa_ref window, double x, double y, libcocoa_input_pointer_kind kind,
+                                    libcocoa_input_button button, unsigned modifiers);
 /* With two positive times in seconds, the view repeats a held key itself: it
  * drops the system's repeats and delivers new presses to the text input client,
  * the first after the delay and then at the interval. The key callback reports

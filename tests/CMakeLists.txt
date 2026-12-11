@@ -269,3 +269,8 @@ add_executable(libcocoa_find_controls find_controls.c)
 target_link_libraries(libcocoa_find_controls PRIVATE libcocoa)
 add_test(NAME libcocoa_find_controls COMMAND libcocoa_find_controls)
 set_tests_properties(libcocoa_find_controls PROPERTIES TIMEOUT 15)
+
+add_executable(libcocoa_pointer_buttons pointer_buttons.c)
+target_link_libraries(libcocoa_pointer_buttons PRIVATE libcocoa)
+add_test(NAME libcocoa_pointer_buttons COMMAND libcocoa_pointer_buttons)
+set_tests_properties(libcocoa_pointer_buttons PROPERTIES TIMEOUT 15)

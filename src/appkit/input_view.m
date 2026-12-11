@@ -192,7 +192,8 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     if (!context || !callbacks.pointer) return;
     const NSPoint point = [self convertPoint:event.locationInWindow fromView:nil];
     const libcocoa_input_pointer pointer = {kind, point.x, point.y, input_modifiers(event.modifierFlags),
-                                            (int)event.clickCount};
+        (int)event.clickCount,
+        event.buttonNumber == 2 ? LIBCOCOA_INPUT_BUTTON_MIDDLE : LIBCOCOA_INPUT_BUTTON_PRIMARY};
     callbacks.pointer(context, &pointer);
 }
 
@@ -215,6 +216,31 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
 {
     if (input && [input handleEvent:event]) return;
     [self pointer:LIBCOCOA_INPUT_POINTER_UP event:event];
+}
+
+/* The input method has no use for the middle button. */
+- (void)otherMouseDown:(NSEvent *)event
+{
+    if (event.buttonNumber != 2) {
+        [super otherMouseDown:event];
+        return;
+    }
+    if (!context) return;
+    [self stopRepeating];
+    [self.window makeFirstResponder:self];
+    [self pointer:LIBCOCOA_INPUT_POINTER_DOWN event:event];
+}
+
+- (void)otherMouseDragged:(NSEvent *)event
+{
+    if (event.buttonNumber != 2) [super otherMouseDragged:event];
+    else [self pointer:LIBCOCOA_INPUT_POINTER_DRAG event:event];
+}
+
+- (void)otherMouseUp:(NSEvent *)event
+{
+    if (event.buttonNumber != 2) [super otherMouseUp:event];
+    else [self pointer:LIBCOCOA_INPUT_POINTER_UP event:event];
 }
 
 - (void)scrollWheel:(NSEvent *)event
@@ -370,4 +396,34 @@ void libcocoa_input_view_invalidate(libcocoa_ref ref)
     view->input = nil;
     [NSNotificationCenter.defaultCenter removeObserver:view];
     [view removeFromSuperview];
+}
+
+libcocoa_ref libcocoa_pointer_event(libcocoa_ref ref, double x, double y, libcocoa_input_pointer_kind kind,
+                                    libcocoa_input_button button, unsigned modifiers)
+{
+    id window = (__bridge id)ref;
+    if (!NSThread.isMainThread || ![window isKindOfClass:NSWindow.class]) return NULL;
+    static const NSEventType types[2][3] = {
+        {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseDragged, NSEventTypeLeftMouseUp},
+        {NSEventTypeOtherMouseDown, NSEventTypeOtherMouseDragged, NSEventTypeOtherMouseUp}};
+    NSEventModifierFlags flags = 0;
+    if (modifiers & LIBCOCOA_MODIFIER_SHIFT) flags |= NSEventModifierFlagShift;
+    if (modifiers & LIBCOCOA_MODIFIER_CONTROL) flags |= NSEventModifierFlagControl;
+    if (modifiers & LIBCOCOA_MODIFIER_OPTION) flags |= NSEventModifierFlagOption;
+    if (modifiers & LIBCOCOA_MODIFIER_COMMAND) flags |= NSEventModifierFlagCommand;
+    NSView *content = ((NSWindow *)window).contentView;
+    const NSPoint local = NSMakePoint(x, content.isFlipped ? y : NSHeight(content.bounds) - y);
+    NSEvent *event = [NSEvent mouseEventWithType:types[button == LIBCOCOA_INPUT_BUTTON_MIDDLE][kind]
+                                        location:[content convertPoint:local toView:nil] modifierFlags:flags
+                                       timestamp:0 windowNumber:((NSWindow *)window).windowNumber context:nil
+                                     eventNumber:0 clickCount:1 pressure:kind != LIBCOCOA_INPUT_POINTER_UP];
+    if (button == LIBCOCOA_INPUT_BUTTON_MIDDLE) {
+        /* The factory above cannot name a button. */
+        CGEventRef native = CGEventCreateCopy(event.CGEvent);
+        if (!native) return NULL;
+        CGEventSetIntegerValueField(native, kCGMouseEventButtonNumber, 2);
+        event = [NSEvent eventWithCGEvent:native];
+        CFRelease(native);
+    }
+    return (__bridge_retained libcocoa_ref)event;
 }
