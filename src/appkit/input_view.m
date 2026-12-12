@@ -22,6 +22,7 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     NSData *areas; /* libcocoa_cursor_area values, or nil. */
     /* Zero while the system repeats keys. */
     NSTimeInterval repeatDelay, repeatInterval;
+    BOOL keyFirst;     /* Keys are offered before the text input. */
     NSEvent *held;     /* The key being repeated. */
     NSTimer *repeater;
     BOOL repeating;    /* A repeated press is being delivered. */
@@ -108,8 +109,9 @@ static BOOL secondary_event(NSEvent *event)
 
 - (void)dispatchKey:(NSEvent *)event
 {
+    if (keyFirst && [self offerKey:event]) return;
     if (input && [input handleEvent:event]) return;
-    if (![self offerKey:event]) [super keyDown:event];
+    if (keyFirst || ![self offerKey:event]) [super keyDown:event];
 }
 
 - (void)keyDown:(NSEvent *)event
@@ -356,6 +358,14 @@ bool libcocoa_input_view_set_key_repeat(libcocoa_ref ref, double delay, double i
     [view stopRepeating];
     view->repeatDelay = delay;
     view->repeatInterval = interval;
+    return true;
+}
+
+bool libcocoa_input_view_set_key_priority(libcocoa_ref ref, bool first)
+{
+    LibcocoaInputView *view = (__bridge LibcocoaInputView *)ref;
+    if (!view) return false;
+    view->keyFirst = first;
     return true;
 }
 

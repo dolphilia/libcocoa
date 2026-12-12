@@ -86,6 +86,10 @@ libcocoa_ref libcocoa_pointer_event(libcocoa_ref window, double x, double y, lib
  * leave all repetition to the system. Returns false, changing nothing, for
  * other values. */
 bool libcocoa_input_view_set_key_repeat(libcocoa_ref view, double delay, double interval);
+/* With true the key callback is offered every key before the text input, so
+ * that a key it uses never becomes text. It is false at first: the text input
+ * takes the keys it understands and the callback gets the rest. */
+bool libcocoa_input_view_set_key_priority(libcocoa_ref view, bool first);
 typedef enum {
     LIBCOCOA_CURSOR_ARROW,
     LIBCOCOA_CURSOR_TEXT,
