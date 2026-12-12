@@ -3,6 +3,8 @@
 #include "libcocoa/common/objc_utils.h"
 #include "control_action.h"
 
+#include <CoreGraphics/CoreGraphics.h>
+
 static bool is_kind_of(libcocoa_ref object, const char *class_name)
 {
     return ((BOOL (*)(id, SEL, Class))objc_msgSend)(
@@ -30,6 +32,12 @@ libcocoa_ref libcocoa_context_menu_create(const libcocoa_context_menu_item *item
     ((void (*)(id, SEL, BOOL))objc_msgSend)(menu, sel_registerName("setAutoenablesItems:"), NO);
     for (size_t index = 0; index < count; ++index) {
         const libcocoa_context_menu_item *entry = &items[index];
+        if (!entry->title && !entry->invoke) {
+            id separator = ((id (*)(id, SEL))objc_msgSend)((id)objc_getClass("NSMenuItem"),
+                                                           sel_registerName("separatorItem"));
+            NSMenu_addItem(menu, separator);
+            continue;
+        }
         id title = entry->title ? NSString_stringWithUTF8String(entry->title) : nil;
         if (!title || !entry->invoke) {
             ObjC_release(menu);
@@ -72,5 +80,13 @@ bool libcocoa_view_set_context_menu(libcocoa_ref view, libcocoa_ref menu)
         return false;
     }
     ((void (*)(id, SEL, id))objc_msgSend)((id)view, sel_registerName("setMenu:"), (id)menu);
+    return true;
+}
+
+bool libcocoa_context_menu_popup(libcocoa_ref menu, libcocoa_ref view, double x, double y)
+{
+    if (!is_kind_of(menu, "NSMenu") || !is_kind_of(view, "NSView")) return false;
+    ((BOOL (*)(id, SEL, id, CGPoint, id))objc_msgSend)((id)menu,
+        sel_registerName("popUpMenuPositioningItem:atLocation:inView:"), nil, CGPointMake(x, y), (id)view);
     return true;
 }

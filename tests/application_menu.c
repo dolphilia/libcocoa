@@ -41,5 +41,16 @@ int main(void)
     CHECK(!strcmp(title_of(item_at(menu, 1)), "Other"));
     CHECK(separator(item_at(menu, 2)));
     CHECK(!strcmp(title_of(item_at(menu, 3)), "Quit"));
+
+    /* A separator goes between items, never first and never twice. */
+    libcocoa_menu_separator("Group");
+    libcocoa_menu_command("Group", "One", "", nothing, NULL, NULL);
+    libcocoa_menu_separator("Group");
+    libcocoa_menu_separator("Group");
+    libcocoa_menu_command("Group", "Two", "", nothing, NULL, NULL);
+    id group = get(item_at(get(application, "mainMenu"), 1), "submenu");
+    CHECK(((long (*)(id, SEL))objc_msgSend)(group, sel_registerName("numberOfItems")) == 3);
+    CHECK(!strcmp(title_of(item_at(group, 0)), "One") && separator(item_at(group, 1)) &&
+          !strcmp(title_of(item_at(group, 2)), "Two"));
     return EXIT_SUCCESS;
 }

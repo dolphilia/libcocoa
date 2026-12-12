@@ -50,6 +50,9 @@ void libcocoa_menu_application_command(const char *title, const char *key, libco
  * input_view.h) held together with Command. */
 void libcocoa_menu_command_modified(const char *menu, const char *title, const char *key, unsigned modifiers,
                                     libcocoa_callback invoke, libcocoa_enabled_callback enabled, void *context);
+/* Sets off the items added so far in a menu from those added next. Nothing is
+ * added at the start of a menu, or after another separator. Call from start. */
+void libcocoa_menu_separator(const char *menu);
 void libcocoa_menu_install_window_list(void);
 /* An item without a target, sending an action such as "paste:" along the
  * responder chain. Text fields and custom views that implement it receive it,

@@ -29,8 +29,11 @@ typedef enum {
     LIBCOCOA_INPUT_POINTER_DOWN, LIBCOCOA_INPUT_POINTER_DRAG, LIBCOCOA_INPUT_POINTER_UP
 } libcocoa_input_pointer_kind;
 
-/* Other buttons stay with the view's default handling. */
-typedef enum { LIBCOCOA_INPUT_BUTTON_PRIMARY, LIBCOCOA_INPUT_BUTTON_MIDDLE } libcocoa_input_button;
+/* The primary, middle and secondary (right) buttons, and a control-click as the
+ * secondary one. Other buttons stay with the view's default handling. */
+typedef enum {
+    LIBCOCOA_INPUT_BUTTON_PRIMARY, LIBCOCOA_INPUT_BUTTON_MIDDLE, LIBCOCOA_INPUT_BUTTON_SECONDARY
+} libcocoa_input_button;
 
 typedef struct {
     libcocoa_input_pointer_kind kind;

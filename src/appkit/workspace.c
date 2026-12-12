@@ -73,3 +73,14 @@ bool libcocoa_workspace_reveal_file_urls(libcocoa_ref urls)
         workspace, sel_registerName("activateFileViewerSelectingURLs:"), (id)urls);
     return true;
 }
+
+bool libcocoa_workspace_trash_file_url(libcocoa_ref url)
+{
+    if (!is_file_url(url)) {
+        return false;
+    }
+    id manager = ((id (*)(Class, SEL))objc_msgSend)(objc_getClass("NSFileManager"),
+                                                    sel_registerName("defaultManager"));
+    return manager && ((BOOL (*)(id, SEL, id, id *, id *))objc_msgSend)(
+        manager, sel_registerName("trashItemAtURL:resultingItemURL:error:"), (id)url, NULL, NULL);
+}

@@ -42,8 +42,9 @@ int main(void)
 
     static const libcocoa_input_pointer_kind kinds[] = {
         LIBCOCOA_INPUT_POINTER_DOWN, LIBCOCOA_INPUT_POINTER_DRAG, LIBCOCOA_INPUT_POINTER_UP};
-    static const libcocoa_input_button buttons[] = {LIBCOCOA_INPUT_BUTTON_PRIMARY, LIBCOCOA_INPUT_BUTTON_MIDDLE};
-    for (int b = 0; b < 2; ++b) {
+    static const libcocoa_input_button buttons[] = {LIBCOCOA_INPUT_BUTTON_PRIMARY, LIBCOCOA_INPUT_BUTTON_MIDDLE,
+                                                    LIBCOCOA_INPUT_BUTTON_SECONDARY};
+    for (int b = 0; b < 3; ++b) {
         for (int k = 0; k < 3; ++k) {
             const int before = count;
             send(window, kinds[k], buttons[b], LIBCOCOA_MODIFIER_OPTION);

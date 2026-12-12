@@ -30,6 +30,13 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
 - (void)stopRepeating;
 @end
 
+/* The right button, which the system also reports for a control-click. */
+static BOOL secondary_event(NSEvent *event)
+{
+    return event.type == NSEventTypeRightMouseDown || event.type == NSEventTypeRightMouseDragged ||
+           event.type == NSEventTypeRightMouseUp;
+}
+
 @implementation LibcocoaInputView
 - (BOOL)isFlipped { return YES; }
 - (BOOL)acceptsFirstResponder { return context != NULL; }
@@ -193,7 +200,8 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     const NSPoint point = [self convertPoint:event.locationInWindow fromView:nil];
     const libcocoa_input_pointer pointer = {kind, point.x, point.y, input_modifiers(event.modifierFlags),
         (int)event.clickCount,
-        event.buttonNumber == 2 ? LIBCOCOA_INPUT_BUTTON_MIDDLE : LIBCOCOA_INPUT_BUTTON_PRIMARY};
+        secondary_event(event) ? LIBCOCOA_INPUT_BUTTON_SECONDARY
+        : event.buttonNumber == 2 ? LIBCOCOA_INPUT_BUTTON_MIDDLE : LIBCOCOA_INPUT_BUTTON_PRIMARY};
     callbacks.pointer(context, &pointer);
 }
 
@@ -202,6 +210,17 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     if (!context) return;
     [self stopRepeating];
     [self.window makeFirstResponder:self];
+    /* A control-click is a right click on a Mac. */
+    if (event.modifierFlags & NSEventModifierFlagControl) {
+        const NSPoint point = [self convertPoint:event.locationInWindow fromView:nil];
+        if (callbacks.pointer) {
+            const libcocoa_input_pointer pointer = {LIBCOCOA_INPUT_POINTER_DOWN, point.x, point.y,
+                input_modifiers(event.modifierFlags & ~NSEventModifierFlagControl), 1,
+                LIBCOCOA_INPUT_BUTTON_SECONDARY};
+            callbacks.pointer(context, &pointer);
+        }
+        return;
+    }
     if (input && [input handleEvent:event]) return;
     [self pointer:LIBCOCOA_INPUT_POINTER_DOWN event:event];
 }
@@ -242,6 +261,18 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
     if (event.buttonNumber != 2) [super otherMouseUp:event];
     else [self pointer:LIBCOCOA_INPUT_POINTER_UP event:event];
 }
+
+/* The secondary button goes to the host, which may show its own menu. */
+- (void)rightMouseDown:(NSEvent *)event
+{
+    if (!context) return;
+    [self stopRepeating];
+    [self.window makeFirstResponder:self];
+    [self pointer:LIBCOCOA_INPUT_POINTER_DOWN event:event];
+}
+
+- (void)rightMouseDragged:(NSEvent *)event { [self pointer:LIBCOCOA_INPUT_POINTER_DRAG event:event]; }
+- (void)rightMouseUp:(NSEvent *)event { [self pointer:LIBCOCOA_INPUT_POINTER_UP event:event]; }
 
 - (void)scrollWheel:(NSEvent *)event
 {
@@ -403,9 +434,10 @@ libcocoa_ref libcocoa_pointer_event(libcocoa_ref ref, double x, double y, libcoc
 {
     id window = (__bridge id)ref;
     if (!NSThread.isMainThread || ![window isKindOfClass:NSWindow.class]) return NULL;
-    static const NSEventType types[2][3] = {
+    static const NSEventType types[3][3] = {
         {NSEventTypeLeftMouseDown, NSEventTypeLeftMouseDragged, NSEventTypeLeftMouseUp},
-        {NSEventTypeOtherMouseDown, NSEventTypeOtherMouseDragged, NSEventTypeOtherMouseUp}};
+        {NSEventTypeOtherMouseDown, NSEventTypeOtherMouseDragged, NSEventTypeOtherMouseUp},
+        {NSEventTypeRightMouseDown, NSEventTypeRightMouseDragged, NSEventTypeRightMouseUp}};
     NSEventModifierFlags flags = 0;
     if (modifiers & LIBCOCOA_MODIFIER_SHIFT) flags |= NSEventModifierFlagShift;
     if (modifiers & LIBCOCOA_MODIFIER_CONTROL) flags |= NSEventModifierFlagControl;
@@ -413,7 +445,7 @@ libcocoa_ref libcocoa_pointer_event(libcocoa_ref ref, double x, double y, libcoc
     if (modifiers & LIBCOCOA_MODIFIER_COMMAND) flags |= NSEventModifierFlagCommand;
     NSView *content = ((NSWindow *)window).contentView;
     const NSPoint local = NSMakePoint(x, content.isFlipped ? y : NSHeight(content.bounds) - y);
-    NSEvent *event = [NSEvent mouseEventWithType:types[button == LIBCOCOA_INPUT_BUTTON_MIDDLE][kind]
+    NSEvent *event = [NSEvent mouseEventWithType:types[button == LIBCOCOA_INPUT_BUTTON_MIDDLE ? 1 : button == LIBCOCOA_INPUT_BUTTON_SECONDARY ? 2 : 0][kind]
                                         location:[content convertPoint:local toView:nil] modifierFlags:flags
                                        timestamp:0 windowNumber:((NSWindow *)window).windowNumber context:nil
                                      eventNumber:0 clickCount:1 pressure:kind != LIBCOCOA_INPUT_POINTER_UP];

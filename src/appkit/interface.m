@@ -171,6 +171,13 @@ void libcocoa_menu_responder_action(const char *menu, const char *title, const c
                                keyEquivalent:key ? @(key) : @""];
 }
 
+void libcocoa_menu_separator(const char *menu)
+{
+    NSMenu *target = application_menu(menu);
+    if (!target.numberOfItems || target.itemArray.lastObject.separatorItem) return;
+    [target addItem:NSMenuItem.separatorItem];
+}
+
 void libcocoa_menu_install_window_list(void) { NSApp.windowsMenu = application_menu("Window"); }
 
 void libcocoa_application_run(const libcocoa_application_callbacks *callbacks)

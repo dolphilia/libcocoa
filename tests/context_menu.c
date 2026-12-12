@@ -53,6 +53,13 @@ int main(void)
     CHECK(!libcocoa_context_menu_set_item_title(menu, 1, "\xff"));
     id actual = ((id (*)(id, SEL))objc_msgSend)(item, sel_registerName("title"));
     CHECK(strcmp(NSString_UTF8String(actual), "元の大きさ") == 0);
+    libcocoa_context_menu_item split[] = {{"A", call, &first}, {NULL, NULL, NULL}, {"B", call, &second}};
+    libcocoa_ref divided = libcocoa_context_menu_create(split, 3);
+    CHECK(divided);
+    CHECK(((NSInteger (*)(id, SEL))objc_msgSend)((id)divided, sel_registerName("numberOfItems")) == 3);
+    CHECK(get_flag(item_at((id)divided, sel_registerName("itemAtIndex:"), 1), sel_registerName("isSeparatorItem")));
+    CHECK(!libcocoa_context_menu_popup(view, view, 0, 0) && !libcocoa_context_menu_popup(divided, menu, 0, 0));
+    libcocoa_release(divided);
     libcocoa_release(menu);
     CHECK(view_menu(view));
     ((void (*)(id, SEL, NSInteger))objc_msgSend)(view_menu(view), sel_registerName("performActionForItemAtIndex:"), 1);

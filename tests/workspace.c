@@ -31,6 +31,10 @@ int main(void) {
     CHECK(!libcocoa_workspace_open_url(relative));
     CHECK(!libcocoa_workspace_default_app_url(NULL));
     CHECK(!libcocoa_workspace_default_app_url(relative));
+    /* Only what exists is moved to the Trash. */
+    CHECK(!libcocoa_workspace_trash_file_url(NULL) && !libcocoa_workspace_trash_file_url(relative));
+    CHECK(!libcocoa_workspace_trash_file_url(
+        libcocoa_url_from_path(libcocoa_string_from_utf8("/tmp/libcocoa-workspace-no-such-file"))));
 
     char directory[] = "/tmp/libcocoa-workspace.XXXXXX";
     CHECK(mkdtemp(directory) != NULL);

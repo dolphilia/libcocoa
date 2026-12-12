@@ -28,6 +28,10 @@ libcocoa_ref libcocoa_workspace_file_icon(libcocoa_ref file_url);
  * Finder provides no result for the individual items. Any thread. */
 bool libcocoa_workspace_reveal_file_urls(libcocoa_ref urls);
 
+/* macOS 10.8+. Moves the file or folder at a file NSURL to the Trash, so that
+ * it can be put back. Returns whether it was moved. Any thread. */
+bool libcocoa_workspace_trash_file_url(libcocoa_ref url);
+
 typedef void (*libcocoa_workspace_open_callback)(void *context, libcocoa_ref application,
                                                   const char *error_message);
 /* macOS 10.15+. Opens a nonempty NSArray of absolute NSURLs in the app at
