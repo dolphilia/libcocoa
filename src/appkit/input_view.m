@@ -16,6 +16,7 @@ static unsigned input_modifiers(NSEventModifierFlags flags)
 @interface LibcocoaInputView : NSView {
 @public
     libcocoa_input_view_callbacks callbacks;
+    libcocoa_key_release keyRelease;
     void *context;
     __weak LibcocoaTextInputClient *input;
     BOOL focused;
@@ -164,7 +165,14 @@ static BOOL secondary_event(NSEvent *event)
 - (void)keyUp:(NSEvent *)event
 {
     if (held && event.keyCode == held.keyCode) [self stopRepeating];
-    /* Releases are not input. An input context given one types the key again. */
+    /* 解放を IME に再入力しない。文字列はコールバック中だけ有効。 */
+    if (context && keyRelease) {
+        NSString *characters = event.charactersIgnoringModifiers ?: @"";
+        const libcocoa_input_key key = {event.keyCode, input_modifiers(event.modifierFlags),
+                                        characters.UTF8String ?: "", false};
+        keyRelease(context, &key);
+        return;
+    }
     [super keyUp:event];
 }
 
@@ -358,6 +366,14 @@ bool libcocoa_input_view_set_key_repeat(libcocoa_ref ref, double delay, double i
     [view stopRepeating];
     view->repeatDelay = delay;
     view->repeatInterval = interval;
+    return true;
+}
+
+bool libcocoa_input_view_set_key_release(libcocoa_ref ref, libcocoa_key_release release)
+{
+    LibcocoaInputView *view = (__bridge LibcocoaInputView *)ref;
+    if (!view) return false;
+    view->keyRelease = release;
     return true;
 }
 

@@ -90,6 +90,10 @@ bool libcocoa_input_view_set_key_repeat(libcocoa_ref view, double delay, double 
  * that a key it uses never becomes text. It is false at first: the text input
  * takes the keys it understands and the callback gets the rest. */
 bool libcocoa_input_view_set_key_priority(libcocoa_ref view, bool first);
+
+/* キー解放をテキスト入力に渡さずに通知する。NULL で解除。context は作成時と同じ。 */
+typedef void (*libcocoa_key_release)(void *context, const libcocoa_input_key *key);
+bool libcocoa_input_view_set_key_release(libcocoa_ref view, libcocoa_key_release release);
 typedef enum {
     LIBCOCOA_CURSOR_ARROW,
     LIBCOCOA_CURSOR_TEXT,
